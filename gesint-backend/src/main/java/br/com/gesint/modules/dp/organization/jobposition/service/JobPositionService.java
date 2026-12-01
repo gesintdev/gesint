@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -29,6 +30,10 @@ import br.com.gesint.modules.dp.organization.jobposition.entity.JobPositionNatur
 import br.com.gesint.modules.dp.organization.jobposition.exception.JobPositionException;
 import br.com.gesint.modules.dp.organization.jobposition.mapper.JobPositionMapper;
 import br.com.gesint.modules.dp.organization.jobposition.repository.JobPositionRepository;
+import br.com.gesint.modules.dp.organization.jobpositionbehavioralprofile.dto.JobPositionBehavioralProfileRequestDto;
+import br.com.gesint.modules.dp.organization.jobpositionbehavioralprofile.dto.JobPositionBehavioralProfileResponseDto;
+import br.com.gesint.modules.dp.organization.jobpositionbehavioralprofile.dto.JobPositionBehavioralTraitsDto;
+import br.com.gesint.modules.dp.organization.jobpositionbehavioralprofile.service.IJobPositionBehavioralProfileService;
 import br.com.gesint.modules.root.search.document.SearchDocumentType;
 import br.com.gesint.modules.root.search.document.service.ISearchDocumentIndexer;
 import br.com.gesint.modules.root.search.service.provider.JobPositionGlobalSearchProvider;
@@ -42,19 +47,22 @@ public class JobPositionService extends BaseService<JobPosition, JobPositionRequ
     private final DepartmentRepository departmentRepository;
     private final ISearchDocumentIndexer searchDocumentIndexer;
     private final BranchCatalogScopeApplier branchCatalogScopeApplier;
+    private final IJobPositionBehavioralProfileService behavioralProfileService;
 
     public JobPositionService(
             JobPositionRepository repository,
             JobPositionMapper mapper,
             DepartmentRepository departmentRepository,
             ISearchDocumentIndexer searchDocumentIndexer,
-            BranchCatalogScopeApplier branchCatalogScopeApplier) {
+            BranchCatalogScopeApplier branchCatalogScopeApplier,
+            IJobPositionBehavioralProfileService behavioralProfileService) {
         super(repository, mapper::toResponse, mapper::toEntity);
         this.repository = repository;
         this.mapper = mapper;
         this.departmentRepository = departmentRepository;
         this.searchDocumentIndexer = searchDocumentIndexer;
         this.branchCatalogScopeApplier = branchCatalogScopeApplier;
+        this.behavioralProfileService = behavioralProfileService;
     }
 
     @Override
@@ -68,7 +76,7 @@ public class JobPositionService extends BaseService<JobPosition, JobPositionRequ
     @Transactional(readOnly = true)
     @PreAuthorize("hasAuthority('jobposition:read')")
     public JobPositionResponseDto findById(UUID id) {
-        return toResponse(findEntity(id));
+        return toDetailResponse(findEntity(id), null);
     }
 
     @Override
@@ -118,9 +126,9 @@ public class JobPositionService extends BaseService<JobPosition, JobPositionRequ
         entity.setStatus(StatusEnum.ACTIVE);
         branchCatalogScopeApplier.apply(
                 entity, BranchCatalogScopes.resolveCompanyId(request.getCompanyId(), request.getSharedAcrossBranches()));
-        JobPositionResponseDto created = toResponse(repository.save(entity));
-        indexJobPosition(findEntity(created.getId()));
-        return created;
+        JobPosition saved = repository.save(entity);
+        indexJobPosition(findEntity(saved.getId()));
+        return toDetailResponse(saved, request.getBehavioralProfile());
     }
 
     @Override
@@ -131,9 +139,31 @@ public class JobPositionService extends BaseService<JobPosition, JobPositionRequ
         mapper.updateEntity(entity, request);
         branchCatalogScopeApplier.apply(
                 entity, BranchCatalogScopes.resolveCompanyId(request.getCompanyId(), request.getSharedAcrossBranches()));
-        JobPositionResponseDto updated = toResponse(repository.save(entity));
+        JobPosition saved = repository.save(entity);
         indexJobPosition(entity);
-        return updated;
+        return toDetailResponse(saved, request.getBehavioralProfile());
+    }
+
+    /**
+     * Detalhe do cargo com o perfil comportamental. Com {@code behavioralTraits} informado, cria ou
+     * atualiza o perfil na mesma transacao do cargo. Chama o service do perfil pela interface (proxy)
+     * para valer RBAC e a trilha de auditoria.
+     */
+    private JobPositionResponseDto toDetailResponse(JobPosition entity, JobPositionBehavioralTraitsDto behavioralTraits) {
+        Optional<JobPositionBehavioralProfileResponseDto> current =
+                behavioralProfileService.findByJobPositionId(entity.getId());
+        JobPositionBehavioralProfileResponseDto behavioralProfile = current.orElse(null);
+        if (behavioralTraits != null) {
+            JobPositionBehavioralProfileRequestDto request =
+                    JobPositionBehavioralProfileRequestDto.of(entity.getId(), behavioralTraits);
+            behavioralProfile = current
+                    .map(existing -> behavioralProfileService.update(existing.getId(), request))
+                    .orElseGet(() -> behavioralProfileService.create(request));
+        }
+        String departmentName = entity.getDepartmentId() == null
+                ? null
+                : loadDepartmentNames(List.of(entity.getDepartmentId())).get(entity.getDepartmentId());
+        return mapper.toResponse(entity, departmentName, behavioralProfile);
     }
 
     @Override
@@ -190,12 +220,6 @@ public class JobPositionService extends BaseService<JobPosition, JobPositionRequ
     @Override
     protected void updateEntity(JobPosition entity, JobPositionRequestDto request) {
         mapper.updateEntity(entity, request);
-    }
-
-    private JobPositionResponseDto toResponse(JobPosition entity) {
-        Map<UUID, String> names = loadDepartmentNames(List.of(entity.getDepartmentId()));
-        return mapper.toResponse(
-                entity, entity.getDepartmentId() == null ? null : names.get(entity.getDepartmentId()));
     }
 
     private List<JobPositionResponseDto> toResponses(Collection<JobPosition> entities) {

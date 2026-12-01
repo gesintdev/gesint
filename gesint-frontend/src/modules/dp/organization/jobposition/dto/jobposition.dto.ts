@@ -1,3 +1,8 @@
+import type {
+    JobPositionBehavioralProfile,
+    JobPositionBehavioralTraits,
+} from "@/modules/dp/organization/jobposition/behavioralprofile/dto/job-position-behavioral-profile.dto";
+
 export type JobPositionNature = "OPERATIONAL" | "TECHNICAL" | "SPECIALIST" | "LEADERSHIP" | "EXECUTIVE";
 
 export class JobPosition {
@@ -12,6 +17,8 @@ export class JobPosition {
     departmentName?: string;
     nature?: JobPositionNature;
     description?: string;
+    /** Só no detalhe; nulo quando o cargo ainda não tem perfil. */
+    behavioralProfile?: JobPositionBehavioralProfile | null;
     createdAt?: string;
     updatedAt?: string;
 }
@@ -23,4 +30,6 @@ export class JobPositionCreateDto {
     departmentId?: string;
     nature?: JobPositionNature;
     description?: string;
+    /** Nulo = não altera o perfil comportamental do cargo. */
+    behavioralProfile?: JobPositionBehavioralTraits | null;
 }

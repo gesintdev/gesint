@@ -2,18 +2,18 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { History, Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 
+import { JOBPOSITION_CLIENT_MESSAGES } from "@/modules/dp/organization/jobposition/exceptions/jobposition.messages";
 import { JobPositionSalaryTableFormModal } from "@/modules/dp/organization/jobposition/salarytable/components/JobPositionSalaryTableFormModal";
 import { JobPositionSalaryTableHistoryModal } from "@/modules/dp/organization/jobposition/salarytable/components/JobPositionSalaryTableHistoryModal";
 import { jobPositionSalaryTableKeys } from "@/modules/dp/organization/jobposition/salarytable/job-position-salary-table.query";
 import { JOB_POSITION_SALARY_LEVEL_LABELS } from "@/modules/dp/organization/jobposition/salarytable/lib/job-position-salary-level.options";
 import { jobPositionSalaryTableService } from "@/modules/dp/organization/jobposition/salarytable/services/job-position-salary-table.service";
-import { JOBPOSITION_CLIENT_MESSAGES } from "@/modules/dp/organization/jobposition/exceptions/jobposition.messages";
 import { useHasPermission } from "@/shared/auth/permissions";
 import { Button } from "@/shared/components/ui/Button";
-import { FormSection } from "@/shared/components/ui/FormSection";
 import { DataTable } from "@/shared/components/ui/DataTable";
+import { FormSection } from "@/shared/components/ui/FormSection";
 import { ExceptionCapture } from "@/shared/exceptions";
 import { type TableColumnConfig, TableDataType } from "@/shared/types/table.types";
 
@@ -49,7 +49,8 @@ type JobPositionSalaryTableSectionProps = {
     jobPositionId?: string | null;
 };
 
-export function JobPositionSalaryTableSection({ jobPositionId }: JobPositionSalaryTableSectionProps) {
+/** memo: so depende do cargo; nao redesenha a cada tecla/arraste do formulario do cargo. */
+export const JobPositionSalaryTableSection = memo(function JobPositionSalaryTableSection({ jobPositionId }: JobPositionSalaryTableSectionProps) {
     const canWrite = useHasPermission("jobposition:write");
     const [formOpen, setFormOpen] = useState(false);
     const [historyOpen, setHistoryOpen] = useState(false);
@@ -155,4 +156,4 @@ export function JobPositionSalaryTableSection({ jobPositionId }: JobPositionSala
             )}
         </FormSection>
     );
-}
+});

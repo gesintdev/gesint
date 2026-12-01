@@ -1,31 +1,45 @@
 "use client";
 
 import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {type SubmitEvent, useEffect, useState} from "react";
+import {type SubmitEvent, useCallback, useEffect, useState} from "react";
 import {toast} from "sonner";
 
 import {DepartmentPickerField} from "@/modules/dp/organization/department/components/DepartmentPickerField";
-import {JobPositionCompetencySection} from "@/modules/dp/organization/jobposition/competency/components/JobPositionCompetencySection";
+import {
+    JobPositionBehavioralProfileSection
+} from "@/modules/dp/organization/jobposition/behavioralprofile/components/JobPositionBehavioralProfileSection";
+import type {
+    JobPositionBehavioralTraitKey
+} from "@/modules/dp/organization/jobposition/behavioralprofile/dto/job-position-behavioral-profile.dto";
+import {
+    emptyBehavioralTraits
+} from "@/modules/dp/organization/jobposition/behavioralprofile/lib/job-position-behavioral-profile.options";
+import {
+    JobPositionCompetencySection
+} from "@/modules/dp/organization/jobposition/competency/components/JobPositionCompetencySection";
 import type {JobPositionCreateDto, JobPositionNature} from "@/modules/dp/organization/jobposition/dto/jobposition.dto";
 import {JOBPOSITION_CLIENT_MESSAGES} from "@/modules/dp/organization/jobposition/exceptions/jobposition.messages";
 import {jobpositionKeys} from "@/modules/dp/organization/jobposition/jobposition.query";
-import { JOB_POSITION_NATURE_ITEMS } from "@/modules/dp/organization/jobposition/lib/job-position.options";
+import {JOB_POSITION_NATURE_ITEMS} from "@/modules/dp/organization/jobposition/lib/job-position.options";
 import {
     emptyJobPositionForm,
+    jobpositionFormToRequest,
     jobpositionToFormDto,
 } from "@/modules/dp/organization/jobposition/lib/jobposition.mapper";
-import {JobPositionSalaryTableSection} from "@/modules/dp/organization/jobposition/salarytable/components/JobPositionSalaryTableSection";
+import {
+    JobPositionSalaryTableSection
+} from "@/modules/dp/organization/jobposition/salarytable/components/JobPositionSalaryTableSection";
 import {cboOccupationService} from "@/modules/dp/organization/jobposition/services/cbo-occupation.service";
 import {jobpositionService} from "@/modules/dp/organization/jobposition/services/jobposition.service";
 import {BranchRecordScopeField} from "@/shared/components/crud/BranchRecordScopeField";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
+import {CrudFormFooterActions} from "@/shared/components/crud/CrudFormFooterActions";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
 import {Button} from "@/shared/components/ui/Button";
 import {FormSection} from "@/shared/components/ui/FormSection";
 import {InputSelect, InputSelectAutocomplete, InputString} from "@/shared/components/ui/input/index";
-import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
+import {SkeletonStack} from "@/shared/components/ui/SkeletonStack";
 import {useActiveBranch} from "@/shared/context/ActiveBranchContext";
 import {ExceptionCapture} from "@/shared/exceptions";
 import {useBranchScopedDetailQuery} from "@/shared/hooks/useBranchScopedDetailQuery";
@@ -103,15 +117,22 @@ export function JobPositionFormClient() {
     const update = <K extends keyof JobPositionCreateDto>(field: K, value: JobPositionCreateDto[K]) => {
         setForm((prev) => ({...prev, [field]: value}));
     };
+    // Estável: o arraste do range chama a cada pixel e a seção (memo) depende dessa referência.
+    const updateBehavioralTrait = useCallback((key: JobPositionBehavioralTraitKey, value: number) => {
+        setForm((prev) => ({
+            ...prev,
+            behavioralProfile: {...(prev.behavioralProfile ?? emptyBehavioralTraits()), [key]: value},
+        }));
+    }, []);
     const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         setError(null);
-        saveMutation.mutate(form);
+        saveMutation.mutate(jobpositionFormToRequest(form, Boolean(detailQuery.data?.behavioralProfile)));
     };
 
     if (isEditing && detailQuery.isLoading) {
         return (
-            <SkeletonStack count={4} padded />
+            <SkeletonStack count={4} padded/>
         );
     }
 
@@ -134,7 +155,7 @@ export function JobPositionFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending}/>}
         >
             <FormSection id="cadastro" title="Cargo">
                 <BranchRecordScopeField
@@ -175,9 +196,15 @@ export function JobPositionFormClient() {
                 />
             </FormSection>
 
-            <JobPositionCompetencySection jobPositionId={isEditing ? editingId : null} />
+            <JobPositionCompetencySection jobPositionId={isEditing ? editingId : null}/>
 
-            <JobPositionSalaryTableSection jobPositionId={isEditing ? editingId : null} />
+            <JobPositionBehavioralProfileSection
+                value={form.behavioralProfile ?? emptyBehavioralTraits()}
+                onTraitChange={updateBehavioralTrait}
+                disabled={saveMutation.isPending}
+            />
+
+            <JobPositionSalaryTableSection jobPositionId={isEditing ? editingId : null}/>
 
             {error ? <p className="text-sm font-medium text-error">{error}</p> : null}
         </CrudFormShell>

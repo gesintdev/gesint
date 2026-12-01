@@ -45,6 +45,7 @@ public final class AuditRecordLabels {
             Map.entry("ExitInterview", "Entrevista de desligamento"),
             Map.entry("ExitInterviewReturnChecklistConfig", "Item de devolução"),
             Map.entry("JobPosition", "Cargo"),
+            Map.entry("JobPositionBehavioralProfile", "Perfil comportamental do cargo"),
             Map.entry("JobPositionCompetency", "Competência do cargo"),
             Map.entry("JobPositionSalaryTable", "Tabela salarial"),
             Map.entry("JobRequisition", "Requisição de vaga"),

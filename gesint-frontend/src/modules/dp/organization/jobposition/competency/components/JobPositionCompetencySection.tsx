@@ -2,11 +2,11 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 
 import { DevelopmentPlanDomainService } from "@/modules/cfg/settings/developmentplan/services/development-plan-domain.service";
-import type { JobPositionCompetency } from "@/modules/dp/organization/jobposition/competency/dto/job-position-competency.dto";
 import { JobPositionCompetencyFormModal } from "@/modules/dp/organization/jobposition/competency/components/JobPositionCompetencyFormModal";
+import type { JobPositionCompetency } from "@/modules/dp/organization/jobposition/competency/dto/job-position-competency.dto";
 import { jobPositionCompetencyKeys } from "@/modules/dp/organization/jobposition/competency/job-position-competency.query";
 import {
     buildExpectedLevelSelectItems,
@@ -17,8 +17,8 @@ import { jobPositionCompetencyService } from "@/modules/dp/organization/jobposit
 import { JOBPOSITION_CLIENT_MESSAGES } from "@/modules/dp/organization/jobposition/exceptions/jobposition.messages";
 import { useHasPermission } from "@/shared/auth/permissions";
 import { Button } from "@/shared/components/ui/Button";
-import { FormSection } from "@/shared/components/ui/FormSection";
 import { DataTable } from "@/shared/components/ui/DataTable";
+import { FormSection } from "@/shared/components/ui/FormSection";
 import { ExceptionCapture } from "@/shared/exceptions";
 import { type TableColumnConfig, TableDataType } from "@/shared/types/table.types";
 
@@ -30,7 +30,8 @@ type JobPositionCompetencySectionProps = {
     jobPositionId?: string | null;
 };
 
-export function JobPositionCompetencySection({ jobPositionId }: JobPositionCompetencySectionProps) {
+/** memo: so depende do cargo; nao redesenha a cada tecla/arraste do formulario do cargo. */
+export const JobPositionCompetencySection = memo(function JobPositionCompetencySection({ jobPositionId }: JobPositionCompetencySectionProps) {
     const canWrite = useHasPermission("jobposition:write");
     const [modalOpen, setModalOpen] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -187,4 +188,4 @@ export function JobPositionCompetencySection({ jobPositionId }: JobPositionCompe
             )}
         </FormSection>
     );
-}
+});

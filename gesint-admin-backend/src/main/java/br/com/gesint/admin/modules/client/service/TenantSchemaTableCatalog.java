@@ -16,6 +16,7 @@ public final class TenantSchemaTableCatalog {
             "job_position_salary_table",
             "job_position_salary_table_item",
             "job_position_competency",
+            "job_position_behavioral_profile",
             "collaborator",
             "collaborator_address",
             "collaborator_contact",

@@ -283,6 +283,7 @@ function WorkspaceTabGroupChip({
             ref={buttonRef}
             type="button"
             className={clsx("workspace-tab-group-chip", className)}
+            data-tone={WORKSPACE_TAB_GROUP_TONE[system]}
             style={style}
             aria-expanded={!collapsed}
             aria-label={`${collapsed ? "Expandir" : "Recolher"} grupo ${label}`}
@@ -291,7 +292,7 @@ function WorkspaceTabGroupChip({
             onContextMenu={onContextMenu}
             {...rest}
         >
-            <span>{acronym}</span>
+            <span className="workspace-tab-group-chip__acronym">{acronym}</span>
             {collapsed ? <span className="workspace-tab-group-chip__count">{count}</span> : null}
         </button>
     );
@@ -351,17 +352,8 @@ export function WorkspaceTabBar({
     const scrollRef = useRef<HTMLDivElement>(null);
     const activeSystemCtx = useOptionalActiveSystem();
     const activeSystem = activeSystemCtx?.activeSystem ?? null;
-    // Painel + sigla do sistema do rail ("Painel GP"): o conteúdo do Painel é do sistema ativo.
-    const dashboardTab = useMemo<WorkspaceTab>(() => {
-        const acronym = activeSystemCtx?.isSettingsMode
-            ? "CFG"
-            : activeSystem
-              ? SystemEnumHelper.getById(activeSystem).acronym
-              : null;
-        if (!acronym) return baseDashboardTab;
-        const label = `${baseDashboardTab.routeLabel} ${acronym}`;
-        return { ...baseDashboardTab, routeLabel: label, shortLabel: label };
-    }, [activeSystem, activeSystemCtx?.isSettingsMode, baseDashboardTab]);
+    // Aba fixa do Painel: título sempre "Painel", sem sigla do sistema.
+    const dashboardTab = baseDashboardTab;
     const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<SystemEnum>>(() => new Set());
     /*
      * Grupos por sistema, como grupos de abas do navegador. Com uma aba só não há grupo; fixadas
@@ -674,9 +666,8 @@ export function WorkspaceTabBar({
                                                     const groupCollapsed = system != null && collapsedGroups.has(system);
                                                     // Grupo recolhido: some, menos a aba ativa.
                                                     const hiddenInGroup = groupCollapsed && !active;
-                                                    const tone = system ? WORKSPACE_TAB_GROUP_TONE[system] : undefined;
-                                                    // Grupo: "DP ┃ aba | aba ┃ RH ┃ aba ┃" — barras grossas e altas no tom do grupo
-                                                    // depois do chip e no fim do grupo; entre abas, a divisória "|" de sempre.
+                                                    // Grupo = bandeja neutra desenhada por segmentos (ver .workspace-tab-group-item):
+                                                    // o chip abre a bandeja e a última aba visível fecha.
                                                     const visibleGroupTabIds = system
                                                         ? moduleTabs
                                                               .filter(
@@ -688,10 +679,6 @@ export function WorkspaceTabBar({
                                                         : [];
                                                     const closesGroup =
                                                         visibleGroupTabIds[visibleGroupTabIds.length - 1] === tab.id;
-                                                    const opensGroupRun = visibleGroupTabIds[0] === tab.id;
-                                                    const groupDivider = (
-                                                        <span className="workspace-tab-group-divider" aria-hidden />
-                                                    );
                                                     const items = [];
                                                     // Primeiro grupo logo após as fixadas: a divisória de fixadas vem antes do chip.
                                                     const pinDividerBeforeChip = showPinDivider && system != null && Boolean(group?.start);
@@ -718,7 +705,7 @@ export function WorkspaceTabBar({
                                                                     "workspace-tab-group-item inline-flex shrink-0 items-center gap-1",
                                                                     index > 0 && !pinDividerBeforeChip && "workspace-tab-group-item--gap",
                                                                 )}
-                                                                data-tone={tone}
+                                                                data-group-edge={visibleGroupTabIds.length === 0 ? "solo" : "start"}
                                                             >
                                                                 <SortableWorkspaceTabGroupChip
                                                                     system={system}
@@ -727,15 +714,12 @@ export function WorkspaceTabBar({
                                                                     onToggle={() => toggleGroup(system)}
                                                                     onContextMenu={(event) => openGroupMenu(system, event)}
                                                                 />
-                                                                {groupDivider}
                                                             </motion.div>,
                                                         );
                                                     }
                                                     if (hiddenInGroup) return items;
-                                                    // Divisória "|" de sempre antes da aba: entre abas do mesmo grupo, ou fora de grupo (fixadas / aba única).
-                                                    const showLeadingSeparator = system
-                                                        ? !opensGroupRun
-                                                        : index > 0 && !showPinDivider;
+                                                    // Divisória "|" só entre abas soltas (fixadas / aba única); dentro da bandeja não há "|".
+                                                    const showLeadingSeparator = !system && index > 0 && !showPinDivider;
                                                     items.push(
                                                         <motion.div
                                                             key={tab.id}
@@ -753,7 +737,7 @@ export function WorkspaceTabBar({
                                                                 "inline-flex shrink-0 items-center gap-1",
                                                                 system && "workspace-tab-group-item",
                                                             )}
-                                                            data-tone={tone}
+                                                            data-group-edge={system && closesGroup ? "end" : undefined}
                                                             style={{ transformOrigin: "left center" }}
                                                         >
                                                             {showLeadingSeparator ? (
@@ -774,7 +758,6 @@ export function WorkspaceTabBar({
                                                                     openContextMenu(tab, event)
                                                                 }
                                                             />
-                                                            {system && closesGroup ? groupDivider : null}
                                                         </motion.div>,
                                                     );
                                                     return items;
@@ -800,7 +783,7 @@ export function WorkspaceTabBar({
                                 {draggingGroup ? (
                                     <div
                                         className="workspace-tab-drag-overlay-wrap workspace-tab-group-item"
-                                        data-tone={WORKSPACE_TAB_GROUP_TONE[draggingGroup]}
+                                        data-group-edge="solo"
                                     >
                                         <WorkspaceTabGroupChip
                                             system={draggingGroup}

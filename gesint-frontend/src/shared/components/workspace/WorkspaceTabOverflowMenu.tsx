@@ -119,18 +119,19 @@ export function WorkspaceTabOverflowMenu({
                             const active = tab.id === activeTabId;
                             const group = tabGroups.info.get(tab.id);
                             const system = group?.system ?? null;
-                            const tone = system ? WORKSPACE_TAB_GROUP_TONE[system] : undefined;
                             const systemInfo = system ? SystemEnumHelper.getById(system) : null;
                             return (
                                 <Fragment key={tab.id}>
                                 {group?.start && systemInfo ? (
                                     <li
                                         role="presentation"
-                                        className="workspace-tab-group-item workspace-tab-menu-group"
-                                        data-tone={tone}
+                                        className="workspace-tab-menu-group"
                                     >
-                                        <span className="workspace-tab-group-chip workspace-tab-group-chip--static">
-                                            {systemInfo.acronym}
+                                        <span
+                                            className="workspace-tab-group-chip workspace-tab-group-chip--static"
+                                            data-tone={WORKSPACE_TAB_GROUP_TONE[system!]}
+                                        >
+                                            <span className="workspace-tab-group-chip__acronym">{systemInfo.acronym}</span>
                                         </span>
                                         <span className="truncate">{systemInfo.name}</span>
                                         <span className="workspace-tab-menu-group__count">
@@ -142,11 +143,8 @@ export function WorkspaceTabOverflowMenu({
                                     <div
                                         className={clsx(
                                             "flex items-center gap-0.5 pe-1 transition-colors",
-                                            system && "workspace-tab-group-item workspace-tab-menu-item",
-                                            system && active && "workspace-tab-menu-item--active",
-                                            !system && active && "bg-primary/8",
+                                            active && "bg-primary/8",
                                         )}
-                                        data-tone={tone}
                                     >
                                         <button
                                             type="button"

@@ -68,7 +68,7 @@ export function computeWorkspaceTabGroups(tabs: WorkspaceTab[]): {
     return { info, counts };
 }
 
-/** Classe de cor do grupo por sistema (tokens em `globals.css`). */
+/** Tom da sigla do grupo por sistema (`data-tone` de `.workspace-tab-group-chip` em `globals.css`). */
 export const WORKSPACE_TAB_GROUP_TONE: Record<SystemEnum, string> = {
     [SystemEnum.DP]: "dp",
     [SystemEnum.RH]: "rh",
