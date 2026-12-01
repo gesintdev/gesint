@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.111.0",
+      "hash": "03e7e914",
+      "date": "2026-12-01T01:06:30-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (perfil comportamental do cargo e grupos de abas em bandeja)",
+      "body": "**Commits incluídos**\n\n- feat: adiciona o perfil comportamental requerido no cadastro do cargo.\n- feat: redesenha os grupos de abas como bandeja e fixa o titulo do Painel.",
+      "pullRequest": null
+    },
+    {
       "version": "1.110.0",
       "hash": "3a8b1fe7",
       "date": "2026-11-28T13:11:43-03:00",
