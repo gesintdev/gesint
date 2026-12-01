@@ -243,7 +243,7 @@ export function HeaderNotifications() {
                 </motion.span>
                 {unreadCount > 0 ? (
                     <span
-                        className="absolute -right-1 -top-0.5 grid min-h-[1.2rem] min-w-[1.2rem] place-items-center rounded-full bg-error px-1 text-[9px] font-semibold leading-none text-white ring-2 ring-base-100">
+                        className="absolute -right-1 -top-0.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-error px-1 text-[9px] font-semibold leading-none text-white ring-2 ring-base-100">
                         {unreadCount > 9 ? "9+" : unreadCount}
                     </span>
                 ) : null}
