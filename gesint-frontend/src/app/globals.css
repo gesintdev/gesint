@@ -7972,6 +7972,146 @@ html.gesint-workspace-active .font-bold {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent);
 }
 
+/* Escala entre dois polos (InputRange). O preenchimento vem de --gesint-range-fill (0% a 100%). */
+.gesint-range-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.gesint-range {
+    --gesint-range-track-h: 6px;
+    --gesint-range-thumb: 14px;
+    --gesint-range-value-w: 2.75rem;
+    --gesint-range-track-bg: color-mix(in srgb, var(--color-base-content) 10%, transparent);
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.gesint-range__label {
+    font-size: 13px;
+    line-height: 1.45;
+    font-weight: var(--gesint-font-weight-strong);
+    color: var(--color-base-content);
+}
+
+.gesint-range__poles {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-right: calc(var(--gesint-range-value-w) + 0.75rem);
+    font-size: 12px;
+    line-height: 1.45;
+    color: color-mix(in srgb, var(--color-base-content) 58%, transparent);
+}
+
+.gesint-range__control {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Área de clique maior que a barra. Posição vem de --gesint-range-fill (escrita direto no DOM
+   durante o arraste); sem transição de posição com [data-dragging] para o marcador seguir o ponteiro. */
+.gesint-range__track {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 1.125rem;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+}
+
+.gesint-range__rail,
+.gesint-range__fill {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    height: var(--gesint-range-track-h);
+    border-radius: 9999px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.gesint-range__rail {
+    right: 0;
+    background: var(--gesint-range-track-bg);
+}
+
+.gesint-range__fill {
+    width: var(--gesint-range-fill, 0%);
+    background: var(--color-primary);
+}
+
+.gesint-range__thumb {
+    position: absolute;
+    top: 50%;
+    left: var(--gesint-range-fill, 0%);
+    box-sizing: border-box;
+    width: var(--gesint-range-thumb);
+    height: var(--gesint-range-thumb);
+    margin-top: calc(var(--gesint-range-thumb) / -2);
+    margin-left: calc(var(--gesint-range-thumb) / -2);
+    border: 2px solid var(--color-primary);
+    border-radius: 9999px;
+    background: var(--color-base-100);
+    box-shadow: var(--gesint-shadow-xs);
+    transition:
+        box-shadow 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gesint-range__track:hover .gesint-range__thumb {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+
+.gesint-range__thumb:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+.gesint-range[data-dragging] .gesint-range__track {
+    cursor: grabbing;
+}
+
+.gesint-range[data-dragging] .gesint-range__thumb {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+/* Teclado e assentamento ao soltar: deslize curto. Nunca durante o arraste. */
+.gesint-range:not([data-dragging]) .gesint-range__fill {
+    transition: width 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gesint-range:not([data-dragging]) .gesint-range__thumb {
+    transition:
+        left 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gesint-range__value {
+    min-width: var(--gesint-range-value-w);
+    text-align: right;
+    font-size: 12px;
+    font-weight: var(--gesint-font-weight-medium);
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, var(--color-base-content) 72%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gesint-range .gesint-range__fill,
+    .gesint-range .gesint-range__thumb,
+    .gesint-range:not([data-dragging]) .gesint-range__fill,
+    .gesint-range:not([data-dragging]) .gesint-range__thumb {
+        transition: none;
+    }
+}
+
 /* Frase de ajuda em linha */
 .gesint-time-help {
     display: flex;

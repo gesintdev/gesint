@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import br.com.gesint.core.entity.StatusEnum;
 import br.com.gesint.modules.dp.organization.jobposition.entity.JobPositionNatureEnum;
+import br.com.gesint.modules.dp.organization.jobpositionbehavioralprofile.dto.JobPositionBehavioralProfileResponseDto;
 
 @Getter
 @Builder
@@ -24,6 +25,8 @@ public class JobPositionResponseDto {
     private final String cboCode;
     private final JobPositionNatureEnum nature;
     private final String description;
+    /** So no detalhe (findById/create/update); nulo nas listagens ou quando o cargo nao tem perfil. */
+    private final JobPositionBehavioralProfileResponseDto behavioralProfile;
     private final OffsetDateTime createdAt;
     private final OffsetDateTime updatedAt;
 }

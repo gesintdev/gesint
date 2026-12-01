@@ -6,6 +6,7 @@ import br.com.gesint.core.branch.BranchCatalogScopes;
 import br.com.gesint.modules.dp.organization.jobposition.dto.JobPositionRequestDto;
 import br.com.gesint.modules.dp.organization.jobposition.dto.JobPositionResponseDto;
 import br.com.gesint.modules.dp.organization.jobposition.entity.JobPosition;
+import br.com.gesint.modules.dp.organization.jobpositionbehavioralprofile.dto.JobPositionBehavioralProfileResponseDto;
 
 @Component
 public class JobPositionMapper {
@@ -33,6 +34,13 @@ public class JobPositionMapper {
     }
 
     public JobPositionResponseDto toResponse(JobPosition entity, String departmentName) {
+        return toResponse(entity, departmentName, null);
+    }
+
+    public JobPositionResponseDto toResponse(
+            JobPosition entity,
+            String departmentName,
+            JobPositionBehavioralProfileResponseDto behavioralProfile) {
         return JobPositionResponseDto.builder()
                 .id(entity.getId())
                 .code(entity.getCode())
@@ -45,6 +53,7 @@ public class JobPositionMapper {
                 .cboCode(entity.getCboCode())
                 .nature(entity.getNature())
                 .description(entity.getDescription())
+                .behavioralProfile(behavioralProfile)
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .build();
