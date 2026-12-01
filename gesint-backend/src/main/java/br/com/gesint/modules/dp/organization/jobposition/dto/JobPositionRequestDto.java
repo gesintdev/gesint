@@ -1,5 +1,6 @@
 package br.com.gesint.modules.dp.organization.jobposition.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -11,6 +12,7 @@ import lombok.Setter;
 import java.util.UUID;
 
 import br.com.gesint.modules.dp.organization.jobposition.entity.JobPositionNatureEnum;
+import br.com.gesint.modules.dp.organization.jobpositionbehavioralprofile.dto.JobPositionBehavioralTraitsDto;
 
 @Getter
 @Setter
@@ -34,4 +36,7 @@ public class JobPositionRequestDto {
     private JobPositionNatureEnum nature;
 
     private String description;
+
+    /** Perfil comportamental requerido; nulo = nao altera o perfil do cargo. */
+    @Valid private JobPositionBehavioralTraitsDto behavioralProfile;
 }
