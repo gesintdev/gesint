@@ -72,7 +72,7 @@ function SystemCore({children, animate, progress}: {children: ReactNode; animate
     return (
         <div className="relative z-20 lg:col-start-2 lg:row-start-1">
             {animate ? (
-                <motion.div className="relative h-full will-change-transform" style={{scale}}>
+                <motion.div className="relative h-full" style={{scale}}>
                     {content}
                 </motion.div>
             ) : (
@@ -112,7 +112,7 @@ function Product({
     }
     return (
         <motion.div
-            className={`relative z-10 will-change-transform ${className}`}
+            className={`relative z-10 ${className}`}
             style={{
                 x: direction === "down" ? 0 : offset,
                 y: direction === "down" ? offset : 0,

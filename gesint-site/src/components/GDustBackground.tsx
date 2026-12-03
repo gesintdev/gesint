@@ -20,9 +20,9 @@ import {DESKTOP_QUERY, useMediaQuery} from "@/lib/use-media-query";
 const SOURCE = "/brand/logo-metalic.avif";
 /** Altura (px) em que a imagem é amostrada; define a densidade de pontos. */
 const SAMPLE_HEIGHT = 340;
-const MAX_PARTICLES = 12000;
+const MAX_PARTICLES = 8000;
 /** Máquina com poucos núcleos (≤ 4): começa com menos pontos. */
-const MAX_PARTICLES_LOW_END = 7000;
+const MAX_PARTICLES_LOW_END = 4500;
 
 /** Quadro médio (ms) acima do qual o G perde qualidade: ~40 fps. */
 const SLOW_FRAME_MS = 24;
@@ -165,7 +165,8 @@ export function GDustBackground() {
         const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         let particles: Particle[] = [];
         // Qualidade adaptativa: limite de densidade de pixels e medição do tempo de quadro.
-        let dprCap = 2;
+        // Marca d'água: resolução cheia de retina enche o quadro e a rolagem engasga. 1.25 basta.
+        let dprCap = 1.25;
         let lastTime = 0;
         let frameAvg = 1000 / 60;
         let measured = 0;
@@ -177,6 +178,13 @@ export function GDustBackground() {
         let height = 0;
         const pointer = {x: 0, y: 0, px: 0, py: 0, active: false};
         let scatter = 0;
+        // Altura rolável, medida fora do quadro. Ler scrollHeight dentro do desenho força layout todo frame.
+        let pageSpan = 1;
+        let lastScrollAt = 0;
+        let scrollFrame = 0;
+        const measurePage = () => {
+            pageSpan = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        };
         // A imagem carrega de forma assíncrona: se o efeito for desfeito antes (remontagem do React em dev,
         // troca de página), ela não pode iniciar um loop órfão, que desenharia por cima sem receber o cursor.
         let disposed = false;
@@ -188,6 +196,7 @@ export function GDustBackground() {
             canvas.width = Math.round(width * dpr);
             canvas.height = Math.round(height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            measurePage();
             if (still) draw(0);
         };
 
@@ -224,8 +233,7 @@ export function GDustBackground() {
             const scroll = window.scrollY;
             const t = time / 1000;
             // Dispersão ao longo da página inteira: 0 no topo (G formado) → 1 no rodapé (tela toda).
-            const maxScroll = Math.max(1, document.documentElement.scrollHeight - height);
-            const progress = clamp(scroll / maxScroll);
+            const progress = clamp(scroll / pageSpan);
             // Curva acelerada: sai logo no início e a expansão cresce até o máximo no fim da rolagem.
             const scatterTarget = still ? 0 : SCATTER_LINEAR * progress + (1 - SCATTER_LINEAR) * progress * progress;
             // Descendo, a poeira acompanha a rolagem; voltando, ela se junta mais devagar que a rolagem.
@@ -343,6 +351,7 @@ export function GDustBackground() {
         };
 
         const loop = (time: number) => {
+            frame = requestAnimationFrame(loop);
             const delta = time - lastTime;
             lastTime = time;
             // Saltos grandes (aba em segundo plano, aba voltando) não contam como lentidão.
@@ -361,8 +370,15 @@ export function GDustBackground() {
                 measured = 0;
                 frameAvg = 1000 / 60;
             }
+            // Pico isolado: o quadro já atrasou (em geral a rolagem). Desenhar agora atrasaria o próximo.
+            // Ritmo estável mais baixo continua desenhando, e a qualidade adaptativa entra no lugar.
+            if (delta > 28 && delta < 80 && frameAvg < 22) return;
+            // Durante a rolagem, um quadro sim e outro não: a poeira flutua devagar e a rolagem fica com o quadro livre.
+            if (time - lastScrollAt < 160) {
+                scrollFrame = (scrollFrame + 1) % 2;
+                if (scrollFrame === 1) return;
+            }
             draw(time);
-            frame = requestAnimationFrame(loop);
         };
 
         const onMouse = (event: PointerEvent) => {
@@ -398,6 +414,12 @@ export function GDustBackground() {
                 /* Sem a imagem, o site segue sem a marca d'água. */
             });
 
+        const onScroll = () => {
+            lastScrollAt = performance.now();
+        };
+        const pageObserver = new ResizeObserver(measurePage);
+        pageObserver.observe(document.body);
+        window.addEventListener("scroll", onScroll, {passive: true});
         window.addEventListener("resize", resize);
         if (!still) {
             window.addEventListener("pointermove", onMouse, {passive: true});
@@ -408,6 +430,8 @@ export function GDustBackground() {
         return () => {
             disposed = true;
             cancelAnimationFrame(frame);
+            pageObserver.disconnect();
+            window.removeEventListener("scroll", onScroll);
             window.removeEventListener("resize", resize);
             window.removeEventListener("pointermove", onMouse);
             document.documentElement.removeEventListener("pointerleave", onLeave);
@@ -415,7 +439,7 @@ export function GDustBackground() {
     }, [isDesktop]);
 
     if (!isDesktop) return null;
-    return <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0 -z-10 size-full"/>;
+    return <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0 -z-10 size-full contain-strict"/>;
 }
 
 function sampleParticles(image: HTMLImageElement, max: number): Particle[] {

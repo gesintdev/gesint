@@ -34,8 +34,9 @@ export function MotionProvider({children}: {children: ReactNode}) {
         if (reduce) return;
         const lenis = new Lenis({
             autoRaf: true,
-            lerp: 0.09,
-            anchors: {offset: -HEADER_OFFSET, duration: 1.2},
+            // 0.09 deixava a página "pesada": a rolagem ia atrás da roda e engasgava no meio.
+            lerp: 0.18,
+            anchors: {offset: -HEADER_OFFSET, duration: 0.9},
         });
         bindPageScroll(lenis);
         return () => {
@@ -152,19 +153,22 @@ export function StickyHeader({children}: {children: ReactNode}) {
     const {scrollY, scrollYProgress} = useScroll();
     const [scrolled, setScrolled] = useState(false);
     const [hidden, setHidden] = useState(false);
+    const anchor = useRef(0);
     const progress = useSpring(scrollYProgress, {stiffness: 200, damping: 30, restDelta: 0.001});
 
     useMotionValueEvent(scrollY, "change", (current) => {
-        const previous = scrollY.getPrevious() ?? 0;
-        setScrolled(current > 8);
-        setHidden(current > 240 && current > previous);
+        setScrolled((value) => (value === current > 8 ? value : current > 8));
+        // Pequenos recuos da inércia não escondem e mostram o cabeçalho a cada quadro.
+        const delta = current - anchor.current;
+        if (Math.abs(delta) < 12) return;
+        anchor.current = current;
+        const nextHidden = current > 240 && delta > 0;
+        setHidden((value) => (value === nextHidden ? value : nextHidden));
     });
 
     return (
         <motion.header
-            className={`sticky top-0 z-40 transition-[background-color,backdrop-filter] duration-300 ${
-                scrolled ? "bg-surface/85 backdrop-blur-md" : "bg-transparent"
-            }`}
+            className={`sticky top-0 z-40 transition-colors duration-300 ${scrolled ? "bg-surface" : "bg-transparent"}`}
             animate={{y: hidden ? "-100%" : "0%"}}
             transition={{duration: 0.45, ease: EASE}}
         >
