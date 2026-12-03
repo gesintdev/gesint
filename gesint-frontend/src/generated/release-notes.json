@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.111.2",
+      "hash": "4d4d2709",
+      "date": "2026-12-03T12:54:33-03:00",
+      "type": null,
+      "scope": null,
+      "breaking": false,
+      "title": "Publica o site institucional com hub de acessos e a imagem Docker da producao.",
+      "body": "O login do ERP recebe o e-mail do hub para o usuario informar so a senha.",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.1",
       "hash": "215ee92d",
       "date": "2026-12-01T10:10:47-03:00",
