@@ -81,8 +81,23 @@ export function Checkbox({label, ...props}: Omit<ComponentProps<"input">, "type"
     );
 }
 
-/** Aviso animado abaixo do formulário (erro de envio ou tela ainda só visual). */
-export function FormNotice({show, role = "status", children}: {show: boolean; role?: "status" | "alert"; children: ReactNode}) {
+const noticeTone = {
+    warning: "bg-warning-bg text-warning-fg",
+    success: "bg-brand-soft text-brand",
+} as const;
+
+/** Aviso animado abaixo do formulário. */
+export function FormNotice({
+    show,
+    role = "status",
+    tone = "warning",
+    children,
+}: {
+    show: boolean;
+    role?: "status" | "alert";
+    tone?: keyof typeof noticeTone;
+    children: ReactNode;
+}) {
     return (
         <AnimatePresence>
             {show && (
@@ -94,7 +109,7 @@ export function FormNotice({show, role = "status", children}: {show: boolean; ro
                     transition={{duration: 0.4, ease: EASE}}
                     className="overflow-hidden"
                 >
-                    <span className="block rounded-[5px] bg-warning-bg px-4 py-3 text-[13px] text-warning-fg">{children}</span>
+                    <span className={`block rounded-[5px] px-4 py-3 text-[13px] ${noticeTone[tone]}`}>{children}</span>
                 </motion.p>
             )}
         </AnimatePresence>
