@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.111.6",
+      "hash": "4a3c22be",
+      "date": "2026-12-03T15:21:50-03:00",
+      "type": null,
+      "scope": null,
+      "breaking": false,
+      "title": "Desenha o G do fundo em WebGL para o site ficar leve e o vitral abrir na primeira rolagem.",
+      "body": "",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.5",
       "hash": "812a0b6f",
       "date": "2026-12-03T14:20:33-03:00",
