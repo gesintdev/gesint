@@ -15,6 +15,8 @@ import {
 import Lenis from "lenis";
 import {useEffect, useRef, useState, type ReactNode} from "react";
 
+import {bindPageScroll} from "@/lib/page-scroll";
+
 /** Mesma curva do `gesint-frontend` (gesint-ui-system.mdc §12). */
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -35,7 +37,11 @@ export function MotionProvider({children}: {children: ReactNode}) {
             lerp: 0.09,
             anchors: {offset: -HEADER_OFFSET, duration: 1.2},
         });
-        return () => lenis.destroy();
+        bindPageScroll(lenis);
+        return () => {
+            bindPageScroll(null);
+            lenis.destroy();
+        };
     }, [reduce]);
 
     return <MotionConfig reducedMotion="user">{children}</MotionConfig>;

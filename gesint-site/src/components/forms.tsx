@@ -81,13 +81,13 @@ export function Checkbox({label, ...props}: Omit<ComponentProps<"input">, "type"
     );
 }
 
-/** Aviso que aparece abaixo do formulário: esta tela ainda é só visual, nada foi enviado. */
-export function DevNotice({show, children}: {show: boolean; children: ReactNode}) {
+/** Aviso animado abaixo do formulário (erro de envio ou tela ainda só visual). */
+export function FormNotice({show, role = "status", children}: {show: boolean; role?: "status" | "alert"; children: ReactNode}) {
     return (
         <AnimatePresence>
             {show && (
                 <motion.p
-                    role="status"
+                    role={role}
                     initial={{opacity: 0, y: -6, height: 0}}
                     animate={{opacity: 1, y: 0, height: "auto"}}
                     exit={{opacity: 0, height: 0}}
@@ -117,7 +117,7 @@ export function ShowcaseForm({notice, children, className = ""}: {notice: ReactN
             className={`flex flex-col gap-5 ${className}`}
         >
             {children}
-            <DevNotice show={sent}>{notice}</DevNotice>
+            <FormNotice show={sent}>{notice}</FormNotice>
         </form>
     );
 }

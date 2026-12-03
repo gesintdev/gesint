@@ -149,12 +149,13 @@ O Admin não usa a casca do Client. Telas novas copiam um módulo que já existe
 
 ## Migrations por schema
 
-Dois backends compartilham um PostgreSQL, com históricos Flyway independentes.
+Os apps compartilham um PostgreSQL, com históricos de schema independentes.
 
 | App | Pasta migrations | Schema PG | Histórico Flyway |
 |---|---|---|---|
 | `gesint-backend` | `gesint-backend/src/main/resources/db/migration/` | `public` | `public.flyway_schema_history` |
 | `gesint-admin-backend` | `gesint-admin-backend/src/main/resources/db/migration/` | `admin` | `admin.flyway_schema_history` |
+| `gesint-site` | aplicado pelo app na subida (`src/server/db.ts`) | `site` | `site.schema_migration` |
 
 Regras:
 
@@ -163,6 +164,7 @@ Regras:
 - DDL da plataforma Admin deve ir no `gesint-admin-backend`.
 - Integração cross-schema no código não substitui migration no backend dono do schema.
 - `application.yml` deve manter `flyway.schemas`, `default-schema` e `table` explícitos.
+- O schema `site` é do hub de acesso do `gesint-site`. O DDL não entra no Flyway do Client nem do Admin, e a tabela não entra no catálogo de tenant.
 
 ## Multi-tenant
 
@@ -187,7 +189,7 @@ O site da Gesint é um aplicativo separado. Não entra no `gesint-frontend`.
 1. Quando for construído, nasce no monorepo no mesmo modelo do `gesint-admin-frontend`: pasta própria (prevista `gesint-site/`), Dockerfile próprio, porta própria e uma Application própria no Coolify.
 2. Os únicos hosts desse app são `https://www.gesint.com.br` e `https://gesint.com.br`.
 3. O `gesint-frontend` continua sendo só o ERP: `https://app.gesint.com.br` e `https://{slug}.gesint.com.br`.
-4. Login, carreiras e ponto público permanecem no Client, no host do cliente. Essas páginas não são o site institucional.
+4. O site tem um hub de acesso (cadastro e login próprios, schema `site`). Depois de entrar, a pessoa vê as empresas em que o mesmo e-mail já é usuário ativo e abre o login do ERP em outra aba, com o e-mail preenchido. Licença com schema dedicado abre `https://{slug}.gesint.com.br` (em dev, `{slug}.localhost`). O schema `public` não é tenant: no localhost o acesso abre `http://localhost:3000` (dev-public); em produção esse schema não aparece na lista. A senha do ERP continua sendo informada no host do cliente. Com sessão no site, o cabeçalho mostra nome, e-mail e a opção de sair. Se o e-mail for contato ou usuário de um cliente com plano ou contrato no Admin, a página de contratos lista esses registros. Carreiras e ponto público permanecem no Client.
 5. É proibido criar landing, home institucional ou página de marketing dentro de `gesint-frontend`, `gesint-admin-frontend` ou de qualquer backend.
 6. Enquanto `gesint-site` não existir, `www.gesint.com.br` e `gesint.com.br` respondem 404 com `noindex` pelo Worker `gesint-site-placeholder` na Cloudflare. Esses hosts não apontam para o container do ERP.
 7. O wildcard `*.gesint.com.br` no Coolify do `gesint-frontend` não recebe `www` nem o apex. O registro DNS de `www` é específico e fica na frente do wildcard.

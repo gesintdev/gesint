@@ -1,9 +1,51 @@
+import {Suspense} from "react";
+
 import {SmartLink} from "@/components/SmartLink";
 
+import {AccountCard} from "@/components/AccountCard";
 import {MobileNav} from "@/components/home/MobileNav";
 import {StickyHeader} from "@/components/motion";
 import {ButtonLink, Container, Divider, Logo} from "@/components/ui";
 import {links, navItems} from "@/lib/links";
+import {loadHeaderAccount} from "@/server/account";
+
+function GuestLogin() {
+    return (
+        <SmartLink href={links.login} className="text-[14px] text-muted transition-colors hover:text-ink">
+            Entrar
+        </SmartLink>
+    );
+}
+
+function ContactButton() {
+    return <ButtonLink href={links.contact}>Fale com a Gesint</ButtonLink>;
+}
+
+function GuestActions() {
+    return (
+        <>
+            <GuestLogin/>
+            <ContactButton/>
+        </>
+    );
+}
+
+async function DesktopAccount() {
+    const account = await loadHeaderAccount();
+    if (!account) return <GuestActions/>;
+    return (
+        <>
+            <ContactButton/>
+            <span aria-hidden className="h-6 w-px bg-line"/>
+            <AccountCard account={account}/>
+        </>
+    );
+}
+
+async function MobileAccount() {
+    const account = await loadHeaderAccount();
+    return <MobileNav account={account}/>;
+}
 
 export function SiteHeader() {
     return (
@@ -27,14 +69,15 @@ export function SiteHeader() {
                         ))}
                     </nav>
 
-                    <div className="hidden items-center justify-end gap-8 lg:flex">
-                        <SmartLink href={links.login} className="text-[14px] text-muted transition-colors hover:text-ink">
-                            Entrar
-                        </SmartLink>
-                        <ButtonLink href={links.contact}>Fale com a Gesint</ButtonLink>
+                    <div className="hidden items-center justify-end gap-4 lg:flex">
+                        <Suspense fallback={<GuestActions/>}>
+                            <DesktopAccount/>
+                        </Suspense>
                     </div>
 
-                    <MobileNav/>
+                    <Suspense fallback={<MobileNav account={null}/>}>
+                        <MobileAccount/>
+                    </Suspense>
                 </div>
                 <Divider/>
             </Container>

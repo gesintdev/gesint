@@ -32,6 +32,7 @@ export type InputBaseProps = InputFieldChromeProps & {
     className?: string;
     inputClassName?: string;
     autoComplete?: string;
+    autoFocus?: boolean;
     inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"];
     type?: HTMLInputTypeAttribute;
     min?: string;

@@ -18,11 +18,11 @@ function isSystemUnavailable(status: number, code: string): boolean {
     return code === "AUTH_API_UNAVAILABLE" || status === 502 || status === 503 || status === 504;
 }
 
-export function LoginForm() {
+export function LoginForm({ initialUsername = "" }: { initialUsername?: string }) {
     const router = useRouter();
     const { data: session, status } = useSession();
     const [tenantSlugHint, setTenantSlugHint] = useState<string | null>(null);
-    const [username, setUsername] = useState("");
+    const [username, setUsername] = useState(initialUsername);
     const [password, setPassword] = useState("");
     const [remember, setRemember] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -169,6 +169,7 @@ export function LoginForm() {
             <InputPassword
                 label="Senha"
                 autoComplete="current-password"
+                autoFocus={initialUsername.trim().length > 0}
                 value={password}
                 onValueChange={setPassword}
                 required

@@ -34,7 +34,7 @@ export function SiteFooter() {
     return (
         <footer className="bg-white">
             <Container>
-                <div className="pt-10 pb-8 md:pt-[33px] md:pb-[33px]">
+                <div className="pt-10 pb-20 md:pt-[33px] md:pb-20 xl:pb-[33px]">
                     <div className="grid gap-10 sm:grid-cols-3 lg:grid-cols-[520fr_248fr_248fr_248fr] lg:gap-0">
                         <div className="sm:col-span-3 lg:col-span-1">
                             <div className="flex h-[62px] items-center">

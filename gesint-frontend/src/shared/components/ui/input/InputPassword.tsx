@@ -11,6 +11,7 @@ export type InputPasswordProps = InputFieldChromeProps & {
     onValueChange: (value: string) => void;
     placeholder?: string;
     autoComplete?: string;
+    autoFocus?: boolean;
     className?: string;
 };
 
@@ -18,6 +19,7 @@ export function InputPassword({
     value,
     onValueChange,
     autoComplete,
+    autoFocus,
     required,
     className,
     ...chrome
@@ -33,6 +35,7 @@ export function InputPassword({
             displayValue={value}
             onDisplayChange={onValueChange}
             autoComplete={autoComplete ?? (required ? "new-password" : "current-password")}
+            autoFocus={autoFocus}
             rightSlot={
                 <button
                     type="button"

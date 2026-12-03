@@ -1,5 +1,6 @@
 import type {Metadata} from "next";
 import {Inter, Outfit} from "next/font/google";
+import {BackToTop} from "@/components/BackToTop";
 import {GDustBackground} from "@/components/GDustBackground";
 import {MotionProvider} from "@/components/motion";
 import "./globals.css";
@@ -29,7 +30,10 @@ export default function RootLayout({children}: LayoutProps<"/">) {
         >
         <body className="min-h-full flex flex-col">
         <GDustBackground/>
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+            {children}
+            <BackToTop/>
+        </MotionProvider>
         </body>
         </html>
     );

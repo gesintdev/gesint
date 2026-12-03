@@ -4,12 +4,14 @@ import {AnimatePresence, motion} from "framer-motion";
 import {SmartLink} from "@/components/SmartLink";
 import {useEffect, useState} from "react";
 
+import {AccountMark, AccountMenuItems} from "@/components/AccountCard";
 import {EASE} from "@/components/motion";
 import {ButtonLink} from "@/components/ui";
+import type {HeaderAccount} from "@/lib/header-account";
 import {links, navItems} from "@/lib/links";
 
 /** Menu do celular: abre sob o botão e fecha ao escolher um destino ou apertar Esc. */
-export function MobileNav() {
+export function MobileNav({account = null}: {account?: HeaderAccount | null}) {
     const [open, setOpen] = useState(false);
 
     useEffect(() => {
@@ -45,16 +47,29 @@ export function MobileNav() {
                         animate={{opacity: 1, y: 0}}
                         exit={{opacity: 0, y: -6}}
                         transition={{duration: 0.25, ease: EASE}}
-                        className="absolute right-0 top-full z-20 mt-2 flex w-64 flex-col gap-1 rounded-md bg-white p-3 shadow-[0_12px_32px_rgba(17,29,39,0.12)]"
+                        className="absolute right-0 top-full z-20 mt-2 flex w-[19rem] max-w-[calc(100vw-2.5rem)] flex-col gap-1 rounded-md bg-white p-3 shadow-[0_12px_32px_rgba(17,29,39,0.12)]"
                     >
                         {navItems.map((item) => (
                             <SmartLink key={item.href} href={item.href} onClick={close} className="rounded px-3 py-2.5 text-[15px] text-ink hover:bg-surface">
                                 {item.label}
                             </SmartLink>
                         ))}
-                        <SmartLink href={links.login} onClick={close} className="rounded px-3 py-2.5 text-[14px] text-muted hover:bg-surface">
-                            Entrar
-                        </SmartLink>
+                        {account ? (
+                            <div className="mt-1 border-t border-line pt-3">
+                                <div className="flex items-center gap-2.5 px-2.5 pb-2">
+                                    <AccountMark name={account.name}/>
+                                    <span className="min-w-0">
+                                        <span className="block truncate text-[14px] font-medium leading-tight text-ink">{account.name}</span>
+                                        <span className="mt-0.5 block truncate text-[12px] leading-snug text-muted">{account.email}</span>
+                                    </span>
+                                </div>
+                                <AccountMenuItems account={account} onNavigate={close}/>
+                            </div>
+                        ) : (
+                            <SmartLink href={links.login} onClick={close} className="rounded px-3 py-2.5 text-[14px] text-muted hover:bg-surface">
+                                Entrar
+                            </SmartLink>
+                        )}
                         <ButtonLink href={links.contact} onClick={close} className="mt-1 justify-center">
                             Fale com a Gesint
                         </ButtonLink>

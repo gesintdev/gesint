@@ -5,6 +5,9 @@
 export const links = {
     home: "/",
     login: "/entrar",
+    register: "/entrar/cadastrar",
+    hub: "/acessos",
+    contracts: "/contratos",
     forgotPassword: "/entrar/recuperar-senha",
     contact: "/contato",
     privacy: "/privacidade",

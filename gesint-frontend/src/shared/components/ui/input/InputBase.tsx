@@ -27,6 +27,7 @@ export function InputBase({
     className,
     inputClassName,
     autoComplete,
+    autoFocus,
     inputMode,
     type = "text",
     min,
@@ -77,6 +78,7 @@ export function InputBase({
                     disabled={disabled}
                     placeholder={placeholder}
                     autoComplete={autoComplete}
+                    autoFocus={autoFocus}
                     inputMode={inputMode}
                     maxLength={maxLength}
                     min={min}
