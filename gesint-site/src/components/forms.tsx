@@ -1,15 +1,34 @@
 "use client";
 
 import {AnimatePresence, motion} from "framer-motion";
-import {useId, useState, type ComponentProps, type ReactNode} from "react";
+import {useId, useLayoutEffect, useRef, useState, type ComponentProps, type FormEvent, type ReactNode} from "react";
 
 import {EASE} from "@/components/motion";
+import {emailError, maskPhone, phoneError} from "@/lib/fields";
 
 /** Mesma caixa dos campos do sistema: 50px, raio 5px, borda fina, foco azul. Fonte 16px no celular (o iOS não dá zoom). */
-const fieldClassName =
-    "w-full rounded-[5px] border border-line bg-white px-4 text-[16px] text-ink placeholder:text-muted/60 outline-none transition-[border-color,box-shadow] duration-300 focus:border-brand focus:ring-4 focus:ring-brand/10 md:text-[15px]";
+const fieldBox =
+    "w-full rounded-[5px] bg-white px-4 text-[16px] text-ink placeholder:text-muted/60 outline-none transition-[border-color,box-shadow] duration-300 md:text-[15px]";
+const fieldOk = "border border-line focus:border-brand focus:ring-4 focus:ring-brand/10";
+const fieldBad = "border border-[#c83c3c] focus:border-[#c83c3c] focus:ring-4 focus:ring-[#c83c3c]/15";
 
-function FieldShell({id, label, hint, children, className = ""}: {id: string; label: string; hint?: ReactNode; children: ReactNode; className?: string}) {
+function FieldShell({
+    id,
+    label,
+    hint,
+    error,
+    errorId,
+    children,
+    className = "",
+}: {
+    id: string;
+    label: string;
+    hint?: ReactNode;
+    error?: string;
+    errorId?: string;
+    children: ReactNode;
+    className?: string;
+}) {
     return (
         <div className={className}>
             <div className="flex items-baseline justify-between gap-4">
@@ -19,20 +38,69 @@ function FieldShell({id, label, hint, children, className = ""}: {id: string; la
                 {hint}
             </div>
             <div className="relative mt-2">{children}</div>
+            {error ? (
+                <p id={errorId} className="mt-1.5 text-[12px] text-[#c83c3c]">
+                    {error}
+                </p>
+            ) : null}
         </div>
     );
 }
 
 type TextFieldProps = Omit<ComponentProps<"input">, "id"> & {label: string; hint?: ReactNode};
 
-/** Campo de texto. Com `type="password"` ganha o botão de mostrar/ocultar. */
-export function TextField({label, hint, className, type = "text", ...props}: TextFieldProps) {
+/** Campo de texto. Senha mostra/oculta. E-mail valida. Telefone usa a máscara do sistema. */
+export function TextField({label, hint, className, type = "text", required, onBlur, onChange, value, ...props}: TextFieldProps) {
     const id = useId();
+    const errorId = `${id}-error`;
+    const inputRef = useRef<HTMLInputElement>(null);
     const [visible, setVisible] = useState(false);
+    const [revealed, setRevealed] = useState(false);
+    const [draft, setDraft] = useState("");
     const isPassword = type === "password";
+    const isEmail = type === "email";
+    const isPhone = type === "tel";
+    const controlled = value !== undefined;
+    const current = controlled ? String(value ?? "") : draft;
+    const problem = isEmail ? emailError(current, Boolean(required)) : isPhone ? phoneError(current, Boolean(required)) : "";
+    const message = revealed ? problem : "";
+
+    useLayoutEffect(() => {
+        const input = inputRef.current;
+        if (!input) return;
+        input.setCustomValidity(problem);
+        const form = input.form;
+        if (!form) return;
+        const reveal = () => setRevealed(true);
+        form.addEventListener("submit", reveal);
+        return () => form.removeEventListener("submit", reveal);
+    }, [problem]);
+
     return (
-        <FieldShell id={id} label={label} hint={hint} className={className}>
-            <input id={id} type={isPassword && visible ? "text" : type} className={`${fieldClassName} h-[50px] ${isPassword ? "pr-20" : ""}`} {...props}/>
+        <FieldShell id={id} label={label} hint={hint} error={message} errorId={errorId} className={className}>
+            <input
+                {...props}
+                ref={inputRef}
+                id={id}
+                type={isPassword && visible ? "text" : type}
+                required={required}
+                value={isPhone ? maskPhone(current) : controlled ? value : draft}
+                inputMode={isPhone ? props.inputMode ?? "tel" : props.inputMode}
+                maxLength={isPhone ? 15 : props.maxLength}
+                aria-invalid={message ? true : undefined}
+                aria-describedby={message ? errorId : undefined}
+                className={`${fieldBox} h-[50px] ${message ? fieldBad : fieldOk} ${isPassword ? "pr-20" : ""}`}
+                onBlur={(event) => {
+                    setRevealed(true);
+                    onBlur?.(event);
+                }}
+                onChange={(event) => {
+                    const next = isPhone ? maskPhone(event.target.value) : event.target.value;
+                    event.target.value = next;
+                    if (!controlled) setDraft(next);
+                    onChange?.(event);
+                }}
+            />
             {isPassword && (
                 <button
                     type="button"
@@ -46,11 +114,17 @@ export function TextField({label, hint, className, type = "text", ...props}: Tex
     );
 }
 
+/** Impede o envio quando e-mail ou telefone do formulário não passam na validação do campo. */
+export function rejectInvalidForm(event: FormEvent<HTMLFormElement>): boolean {
+    const fields = event.currentTarget.querySelectorAll<HTMLInputElement>("input[type='email'], input[type='tel']");
+    return Array.from(fields).some((field) => !field.checkValidity());
+}
+
 export function SelectField({label, options, className, ...props}: Omit<ComponentProps<"select">, "id"> & {label: string; options: string[]}) {
     const id = useId();
     return (
         <FieldShell id={id} label={label} className={className}>
-            <select id={id} className={`${fieldClassName} h-[50px] appearance-none pr-10`} {...props}>
+            <select id={id} className={`${fieldBox} ${fieldOk} h-[50px] appearance-none pr-10`} {...props}>
                 <option value="">Selecione</option>
                 {options.map((option) => (
                     <option key={option}>{option}</option>
@@ -67,7 +141,7 @@ export function TextAreaField({label, className, ...props}: Omit<ComponentProps<
     const id = useId();
     return (
         <FieldShell id={id} label={label} className={className}>
-            <textarea id={id} rows={4} className={`${fieldClassName} resize-none py-3`} {...props}/>
+            <textarea id={id} rows={4} className={`${fieldBox} ${fieldOk} resize-none py-3`} {...props}/>
         </FieldShell>
     );
 }
@@ -127,6 +201,7 @@ export function ShowcaseForm({notice, children, className = ""}: {notice: ReactN
             noValidate
             onSubmit={(event) => {
                 event.preventDefault();
+                if (rejectInvalidForm(event)) return;
                 setSent(true);
             }}
             className={`flex flex-col gap-5 ${className}`}

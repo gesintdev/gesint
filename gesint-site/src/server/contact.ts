@@ -1,8 +1,7 @@
 import "server-only";
 
+import {isEmail, maskPhone, digitsOnly} from "@/lib/fields";
 import {contactInbox, sendPlatformMail} from "@/server/platform-mail";
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TEAM_SIZES = ["Até 20 colaboradores", "21 a 50", "51 a 200", "201 a 500", "Mais de 500"];
 const INTERESTS = ["Departamento pessoal", "Recursos humanos", "Gestão de ponto", "DP e RH", "Ainda estou conhecendo"];
 
@@ -43,13 +42,18 @@ export function parseContactBody(body: unknown, ip: string): ContactMessage {
     const message = text(record.message, 4000);
 
     if (name.length < 2) throw new ContactError("Informe seu nome.", 400);
-    if (!EMAIL.test(email)) throw new ContactError("Informe um e-mail válido.", 400);
+    if (!isEmail(email)) throw new ContactError("Informe um e-mail válido.", 400);
+    const phoneDigits = digitsOnly(phone);
+    if (phoneDigits && (phoneDigits.length < 10 || phoneDigits.length > 11)) {
+        throw new ContactError("Informe um telefone com DDD.", 400);
+    }
+    const formattedPhone = phoneDigits ? maskPhone(phoneDigits) : "";
     if (teamSize && !TEAM_SIZES.includes(teamSize)) throw new ContactError("Escolha um tamanho de time da lista.", 400);
     if (interest && !INTERESTS.includes(interest)) throw new ContactError("Escolha um interesse da lista.", 400);
     if (message.length < 10) throw new ContactError("Conte um pouco da rotina, com pelo menos algumas palavras.", 400);
     if (record.consent !== true) throw new ContactError("Confirme que podemos entrar em contato sobre esta mensagem.", 400);
 
-    return {name, company, email, phone, teamSize, interest, message};
+    return {name, company, email, phone: formattedPhone, teamSize, interest, message};
 }
 
 export async function deliverContact(input: ContactMessage): Promise<void> {

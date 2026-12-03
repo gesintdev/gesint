@@ -6,7 +6,8 @@ import {ensureSchema, getPool} from "@/server/db";
 import {hashPassword, verifyPassword} from "@/server/password";
 import {isLocalTenantApp, localPublicLoginTarget, tenantLoginTarget} from "@/server/tenant-url";
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import {isEmail} from "@/lib/fields";
+
 const SCHEMA_NAME = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
 const SLUG = /^[a-z0-9][a-z0-9_-]{0,62}$/i;
 const RESERVED_SLUGS = new Set(["www", "api", "admin", "app", "ponto", "public", "dev-public"]);
@@ -69,7 +70,7 @@ export function parseRegisterBody(value: unknown): RegisterInput {
     if (name.length < 2 || name.length > 200) {
         throw new HubError("Informe o seu nome.", 400);
     }
-    if (!EMAIL.test(email) || email.length > 200) {
+    if (!isEmail(email) || email.length > 200) {
         throw new HubError("Informe um e-mail válido.", 400);
     }
     if (password.length < 8 || password.length > 200) {
@@ -85,7 +86,7 @@ export function parseLoginBody(value: unknown): LoginInput & {remember: boolean}
     const body = asRecord(value);
     const email = readEmail(body?.email);
     const password = readPassword(body?.password);
-    if (!EMAIL.test(email) || password.length < 1 || password.length > 200) {
+    if (!isEmail(email) || password.length < 1 || password.length > 200) {
         throw new HubError("E-mail ou senha inválidos.", 401);
     }
     return {email, password, remember: body?.remember === true};

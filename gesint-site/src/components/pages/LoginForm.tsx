@@ -4,7 +4,7 @@ import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {useState, type FormEvent} from "react";
 
-import {Checkbox, FormNotice, ShowcaseForm, TextField} from "@/components/forms";
+import {Checkbox, FormNotice, rejectInvalidForm, ShowcaseForm, TextField} from "@/components/forms";
 import {Button} from "@/components/ui";
 import {links} from "@/lib/links";
 
@@ -40,6 +40,7 @@ export function LoginForm() {
 
     async function onSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (rejectInvalidForm(event)) return;
         setError(null);
         setPending(true);
         const message = await postHub("/api/hub/login", {email, password, remember});
@@ -105,6 +106,7 @@ export function RegisterForm() {
 
     async function onSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (rejectInvalidForm(event)) return;
         setError(null);
         setPending(true);
         const message = await postHub("/api/hub/register", {name, email, password, passwordConfirm});
@@ -170,7 +172,7 @@ export function RegisterForm() {
 export function ForgotPasswordForm() {
     return (
         <ShowcaseForm notice="A recuperação de senha pelo site ainda está em desenvolvimento. Fale com o administrador do Gesint na sua empresa.">
-            <TextField label="E-mail" type="email" name="email" placeholder="voce@suaempresa.com.br" autoComplete="email"/>
+            <TextField label="E-mail" type="email" name="email" placeholder="voce@suaempresa.com.br" autoComplete="email" required/>
             <Button type="submit" className="mt-1 w-full">
                 Enviar link de recuperação
             </Button>

@@ -2,7 +2,7 @@
 
 import {useState, type FormEvent} from "react";
 
-import {Checkbox, FormNotice, SelectField, TextAreaField, TextField} from "@/components/forms";
+import {Checkbox, FormNotice, rejectInvalidForm, SelectField, TextAreaField, TextField} from "@/components/forms";
 import {Button} from "@/components/ui";
 
 const teamSizes = ["Até 20 colaboradores", "21 a 50", "51 a 200", "201 a 500", "Mais de 500"];
@@ -25,7 +25,7 @@ export function ContactForm() {
 
     async function onSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (pending || sent) return;
+        if (pending || sent || rejectInvalidForm(event)) return;
         setError(null);
         setPending(true);
         try {
