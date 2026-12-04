@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.111.15",
+      "hash": "53437840",
+      "date": "2026-12-04T17:38:11-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (registro de ponto no assistente)",
+      "body": "**Commits incluídos**\n\n- Responde o registro do próprio ponto pelo relógio e pela página, sem exigir o Gestão de Ponto.",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.14",
       "hash": "18f2fe21",
       "date": "2026-12-04T17:12:16-03:00",
