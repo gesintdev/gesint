@@ -32,6 +32,7 @@ import br.com.gesint.core.tenant.MultiTenantProperties;
 import br.com.gesint.core.tenant.TenantContext;
 import br.com.gesint.core.tenant.TenantContextHolder;
 import br.com.gesint.core.tenant.TenantContractedSystemsLookup;
+import br.com.gesint.modules.cfg.access.entity.SystemScopeEnum;
 import br.com.gesint.modules.cfg.access.security.AccessScopePolicy;
 import br.com.gesint.modules.gp.attendance.service.AttendanceEvaluationService;
 import br.com.gesint.modules.root.assistant.activity.AssistantActivity;
@@ -156,8 +157,15 @@ public class AssistantChatService implements IAssistantChatService {
         boolean specificAdmissionCase = contextSelector.isAdmissionDeadlineQuestion(latestUser)
                 && contextSelector.mentionsAdmissionPerson(latestUser);
 
-        // Sistema não contratado: indica o produto e o site, sem explicar o módulo.
+        // Registrar o próprio ponto vale para todo cliente (relógio do cabeçalho ou página).
+        // O Gestão de Ponto é o gerenciamento e continua no filtro de contrato.
         String menuLabel = request.getMenuFocus() != null ? request.getMenuFocus().getLabel() : null;
+        AssistantCatalogItem openAccess = catalogLoader.leadingOpenAccessItem(latestUser);
+        if (openAccess != null && "gp-clock-in".equals(openAccess.getId())) {
+            return clockInReply();
+        }
+
+        // Sistema não contratado: indica o produto e o site, sem explicar o módulo.
         AssistantChatResponseDto uncontracted = replyForUncontractedSystem(userContents(messages));
         if (uncontracted != null) {
             return uncontracted;
@@ -396,6 +404,21 @@ public class AssistantChatService implements IAssistantChatService {
         return UncontractedSystemQuestion.subject(subjectScores(userMessages));
     }
 
+    private AssistantChatResponseDto clockInReply() {
+        String url = clientPublicUrl.pontoPage();
+        String reply = "O ponto é registrado pelo relógio no cabeçalho do Gesint ou pela página da empresa:\n\n"
+                + url
+                + "\n\nNo cabeçalho, clique no relógio e confirme. "
+                + "Na página, informe o Código do Colaborador. O aplicativo Gesint Tick também registra.";
+        return AssistantChatResponseDto.builder()
+                .reply(reply)
+                .links(List.of(AssistantDeepLinkDto.builder()
+                        .label("Abrir página de ponto")
+                        .href(url)
+                        .build()))
+                .build();
+    }
+
     private AssistantChatResponseDto publicPontoLinkReply() {
         String url = clientPublicUrl.pontoPage();
         String reply = "A página de registro de ponto da empresa é:\n\n"
@@ -420,7 +443,7 @@ public class AssistantChatService implements IAssistantChatService {
 
     private String systemInstruction(AssistantMenuFocusDto focus, boolean focusedFollowUp, boolean timeManagement) {
         StringBuilder instruction = new StringBuilder(knowledgeLoader.systemPrompt());
-        if (timeManagement) {
+        if (timeManagement && accessScopePolicy.isSystemContracted(SystemScopeEnum.PONTO)) {
             LocalDate today = LocalDate.now(AttendanceEvaluationService.BUSINESS_ZONE);
             instruction.append("\n\n## GESTÃO DE PONTO\n\nHoje é ")
                     .append(today.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
@@ -449,7 +472,8 @@ public class AssistantChatService implements IAssistantChatService {
                 .filter(tool -> !focusedFollowUp || !"guide_flow".equals(tool.getName()))
                 .filter(tool -> vacation || !"diagnose_vacation_listing".equals(tool.getName()))
                 .filter(tool -> attendance || !"diagnose_attendance_listing".equals(tool.getName()))
-                .filter(tool -> timeManagement || !TIME_MANAGEMENT_SKILLS.contains(tool.getName()))
+                .filter(tool -> (timeManagement && accessScopePolicy.isSystemContracted(SystemScopeEnum.PONTO))
+                        || !TIME_MANAGEMENT_SKILLS.contains(tool.getName()))
                 .toList();
     }
 

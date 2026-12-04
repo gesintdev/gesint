@@ -395,6 +395,7 @@
     {
       "id": "gp-clock-in",
       "system": "GP",
+      "availableWithoutContract": true,
       "menu": "Registro de ponto",
       "topic": "Registrar o próprio ponto",
       "action": "Bater o próprio ponto pelo Gesint, pelo Gesint Tick ou pela página pública",
@@ -402,7 +403,7 @@
       "routeId": null,
       "permission": null,
       "complexity": "GUIDE_ONLY",
-      "keywords": ["bater ponto", "registrar ponto", "registrar meu ponto", "gesint tick", "tick", "selfie", "relógio", "relogio", "página de ponto", "pagina de ponto", "código do colaborador", "codigo do colaborador"],
+      "keywords": ["bater ponto", "bater o ponto", "bater meu ponto", "registrar ponto", "registrar o ponto", "registrar meu ponto", "registro o ponto", "registro meu ponto", "gesint tick", "tick", "selfie", "relógio", "relogio", "página de ponto", "pagina de ponto", "código do colaborador", "codigo do colaborador"],
       "guidance": [
         "Pelo relógio no cabeçalho do Gesint, pelo aplicativo Gesint Tick ou pela página pública no endereço da empresa terminando em /ponto, com o Código do Colaborador.",
         "A ordem é entrada, saída para o intervalo, retorno e fim do expediente. Depois da quarta marcação o dia está concluído.",
