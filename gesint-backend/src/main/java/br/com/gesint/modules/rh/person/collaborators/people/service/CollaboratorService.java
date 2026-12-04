@@ -24,6 +24,7 @@ import br.com.gesint.modules.dp.organization.jobposition.repository.JobPositionR
 import br.com.gesint.modules.rh.person.collaborators.admission.entity.AdmissionProcess;
 import br.com.gesint.modules.rh.person.collaborators.admission.entity.AdmissionStatusEnum;
 import br.com.gesint.modules.rh.person.collaborators.admission.repository.AdmissionProcessRepository;
+import br.com.gesint.modules.rh.person.collaborators.admission.service.AdmissionProcessService;
 import br.com.gesint.modules.rh.person.collaborators.people.dto.CollaboratorAccessCodeResponseDto;
 import br.com.gesint.modules.rh.person.collaborators.people.dto.CollaboratorPickerDiagnosis;
 import br.com.gesint.modules.rh.person.collaborators.people.dto.CollaboratorRequestDto;
@@ -56,6 +57,7 @@ public class CollaboratorService extends BaseService<Collaborator, CollaboratorR
     private final AppUserRepository appUserRepository;
     private final ISearchDocumentIndexer searchDocumentIndexer;
     private final CollaboratorAccessCodeGenerator accessCodeGenerator;
+    private final AdmissionProcessService admissionProcessService;
 
     public CollaboratorService(
             CollaboratorRepository CollaboratorRepository,
@@ -66,7 +68,8 @@ public class CollaboratorService extends BaseService<Collaborator, CollaboratorR
             JobPositionRepository jobPositionRepository,
             AppUserRepository appUserRepository,
             ISearchDocumentIndexer searchDocumentIndexer,
-            CollaboratorAccessCodeGenerator accessCodeGenerator) {
+            CollaboratorAccessCodeGenerator accessCodeGenerator,
+            AdmissionProcessService admissionProcessService) {
         super(CollaboratorRepository, CollaboratorMapper::toResponse, CollaboratorMapper::toEntity);
         this.CollaboratorRepository = CollaboratorRepository;
         this.CollaboratorMapper = CollaboratorMapper;
@@ -77,6 +80,7 @@ public class CollaboratorService extends BaseService<Collaborator, CollaboratorR
         this.appUserRepository = appUserRepository;
         this.searchDocumentIndexer = searchDocumentIndexer;
         this.accessCodeGenerator = accessCodeGenerator;
+        this.admissionProcessService = admissionProcessService;
     }
 
     @Override
@@ -331,7 +335,9 @@ public class CollaboratorService extends BaseService<Collaborator, CollaboratorR
                     throw CollaboratorException.cpfAlreadyExists();
                 });
         CollaboratorResponseDto updated = super.update(id, request);
-        indexCollaborator(findEntity(id));
+        Collaborator saved = findEntity(id);
+        indexCollaborator(saved);
+        admissionProcessService.copyIdentityFromCollaborator(saved);
         return updated;
     }
 

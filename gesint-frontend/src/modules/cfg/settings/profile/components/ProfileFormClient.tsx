@@ -29,10 +29,9 @@ import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useCrudFormDirty} from "@/shared/components/crud/useCrudFormDirty";
 import {useFormDirtyByComparison} from "@/shared/components/crud/useFormDirtyByComparison";
-import {Button} from "@/shared/components/ui/Button";
-import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import {FormSection} from "@/shared/components/ui/FormSection";
 import {type CheckboxState, resolveCheckboxState} from "@/shared/components/ui/input/index";
+import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import {ExceptionCapture} from "@/shared/exceptions";
 import {useBranchScopedQueryKey} from "@/shared/hooks/useBranchScopedQueryKey";
 
@@ -101,7 +100,7 @@ function toProfileDirtySnapshot(drafts: ProfileDraftItem[]): ProfileDirtySnapsho
 const shownProfileDraftRestoreToasts = new Set<string>();
 
 export function ProfileFormClient() {
-    const {editingId, isEditing, goToList, showSavedRecord, startCreate, cancelAndClose} = useCrudScreen();
+    const {editingId, isEditing, goToList, showSavedRecord, startCreate} = useCrudScreen();
     const queryClient = useQueryClient();
     const {data: session} = useSession();
     const tenantSlug = session?.tenantSlug?.trim() || "default";
@@ -703,36 +702,25 @@ export function ProfileFormClient() {
         <CrudFormShell
             onSubmit={handleSubmit}
             bodyClassName="!flex !min-h-0 !flex-1 !flex-col !overflow-hidden !p-0"
-            header={
-                isSystemAdminProfile ? (
-                    <>
-                        <Button type="button" variant="ghost" onClick={handleCancel}>
-                            Voltar
-                        </Button>
-                        <Button type="button" variant="warning" onClick={() => void cancelAndClose()}>
-                            Cancelar e Fechar
-                        </Button>
-                    </>
-                ) : (
-                    <>
-                        <Button type="button" variant="ghost" onClick={handleCancel}>
-                            Cancelar
-                        </Button>
-                        <Button type="button" variant="warning" onClick={() => void cancelAndClose()}>
-                            Cancelar e Fechar
-                        </Button>
-                        <Button type="button" variant="outline" onClick={handleNewCadastro}>
-                            Novo cadastro
-                        </Button>
-                        <Button type="submit" variant="primary" loading={saveMutation.isPending}>
-                            {isEditing
+            submitting={saveMutation.isPending}
+            crudActions={
+                isSystemAdminProfile
+                    ? {
+                        cancel: {label: "Voltar", onClick: handleCancel},
+                        new: false,
+                        save: false,
+                    }
+                    : {
+                        cancel: {onClick: handleCancel},
+                        new: {onClick: handleNewCadastro},
+                        save: {
+                            label: isEditing
                                 ? "Salvar perfil"
                                 : drafts.filter((draft) => draft.name.trim()).length > 1
-                                  ? "Salvar perfis"
-                                  : "Salvar perfil"}
-                        </Button>
-                    </>
-                )
+                                    ? "Salvar perfis"
+                                    : "Salvar perfil",
+                        },
+                    }
             }
         >
             <FormSection

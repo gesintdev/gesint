@@ -32,7 +32,6 @@ import {
 import {cboOccupationService} from "@/modules/dp/organization/jobposition/services/cbo-occupation.service";
 import {jobpositionService} from "@/modules/dp/organization/jobposition/services/jobposition.service";
 import {BranchRecordScopeField} from "@/shared/components/crud/BranchRecordScopeField";
-import {CrudFormFooterActions} from "@/shared/components/crud/CrudFormFooterActions";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -155,7 +154,7 @@ export function JobPositionFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending}/>}
+            submitting={saveMutation.isPending}
         >
             <FormSection id="cadastro" title="Cargo">
                 <BranchRecordScopeField

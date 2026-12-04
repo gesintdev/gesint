@@ -12,7 +12,6 @@ import {departmentToFormDto, emptyDepartmentForm} from "@/modules/dp/organizatio
 import {departmentService} from "@/modules/dp/organization/department/services/department.service";
 import {BranchRecordScopeField} from "@/shared/components/crud/BranchRecordScopeField";
 import {CollaboratorMultiPickerField} from "@/shared/components/crud/CollaboratorMultiPickerField";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -137,7 +136,7 @@ export function DepartmentFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            submitting={saveMutation.isPending}
         >
             <FormSection id="cadastro" title="Departamento">
                 <BranchRecordScopeField

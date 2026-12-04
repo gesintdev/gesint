@@ -14,7 +14,6 @@ import {
 } from "@/modules/rh/person/contract/lib/employment-contract.mapper";
 import { employmentcontractService } from "@/modules/rh/person/contract/services/employment-contract.service";
 import { CollaboratorPickerField } from "@/shared/components/crud/CollaboratorPickerField";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -107,7 +106,7 @@ export function EmploymentContractFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            submitting={saveMutation.isPending}
         >
             <FormSection id="cadastro" title="Contrato">
                 <div className="sm:col-span-12">

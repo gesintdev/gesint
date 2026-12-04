@@ -21,7 +21,6 @@ import {
 } from "@/modules/rh/person/jobvacancyapplication/lib/job-vacancy-application.mapper";
 import { JOB_VACANCY_APPLICATION_STATUS_ITEMS } from "@/modules/rh/person/jobvacancyapplication/lib/job-vacancy-application.options";
 import { jobVacancyApplicationService } from "@/modules/rh/person/jobvacancyapplication/services/job-vacancy-application.service";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -165,7 +164,7 @@ export function JobVacancyApplicationFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            submitting={saveMutation.isPending}
         >
             <FormSection id="dados" title="Candidatura">
                 <InputSelectAutocomplete

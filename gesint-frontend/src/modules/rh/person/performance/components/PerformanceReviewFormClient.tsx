@@ -14,7 +14,6 @@ import { PERFORMANCE_RATING_ITEMS } from "@/modules/rh/person/performance/lib/pe
 import { performanceReviewKeys } from "@/modules/rh/person/performance/performance.query";
 import { performanceReviewService } from "@/modules/rh/person/performance/services/performance-review.service";
 import { CollaboratorPickerField } from "@/shared/components/crud/CollaboratorPickerField";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -107,7 +106,7 @@ export function PerformanceReviewFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            submitting={saveMutation.isPending}
         >
             <FormSection id="cadastro" title="Avaliação">
                 <div className="sm:col-span-12">

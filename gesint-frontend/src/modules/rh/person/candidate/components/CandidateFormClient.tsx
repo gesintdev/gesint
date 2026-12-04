@@ -14,7 +14,6 @@ import {
     emptyCandidateForm,
 } from "@/modules/rh/person/candidate/lib/candidate.mapper";
 import { candidateService } from "@/modules/rh/person/candidate/services/candidate.service";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -112,7 +111,7 @@ export function CandidateFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            submitting={saveMutation.isPending}
         >
             <FormSection id="dados" title="Dados do candidato">
                 <InputString

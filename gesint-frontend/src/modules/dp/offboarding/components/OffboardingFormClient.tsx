@@ -42,7 +42,7 @@ import {useWorkspaceNavigation} from "@/shared/workspace/useWorkspaceNavigation"
 import {findRouteById} from "@/shared/workspace/workspace-routes";
 
 export function OffboardingFormClient() {
-    const {editingId, isEditing, goToList, startCreate, showSavedRecord, cancelAndClose} = useCrudScreen();
+    const {editingId, isEditing, showSavedRecord} = useCrudScreen();
     const queryClient = useQueryClient();
     const {openRouteRecord, openRouteCreate} = useWorkspaceNavigation();
     const [form, setForm] = useState<OffboardingCreateDto>(emptyOffboardingForm);
@@ -294,33 +294,19 @@ export function OffboardingFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={
-                <>
-                    <Button type="button" variant="ghost" onClick={goToList}>
-                        Cancelar
-                    </Button>
-                    <Button type="button" variant="warning" onClick={() => void cancelAndClose()}>
-                        Cancelar e Fechar
-                    </Button>
-                    <Button type="button" variant="outline" onClick={startCreate}>
-                        Novo cadastro
-                    </Button>
-                    {!readOnly ? (
-                        <Button type="submit" loading={saveMutation.isPending}>
-                            Salvar
-                        </Button>
-                    ) : null}
-                    {!readOnly && isEditing ? (
-                        <Button
-                            type="button"
-                            loading={concludeMutation.isPending}
-                            onClick={() => void handleConclude()}
-                        >
-                            Concluir desligamento
-                        </Button>
-                    ) : null}
-                </>
-            }
+            submitting={saveMutation.isPending}
+            crudActions={{
+                save: readOnly ? false : {label: "Salvar"},
+            }}
+            otherActions={[
+                !readOnly && isEditing
+                    ? {
+                        label: "Concluir desligamento",
+                        loading: concludeMutation.isPending,
+                        onClick: () => void handleConclude(),
+                    }
+                    : null,
+            ]}
         >
             {isEditing ? (
                 <p className="sm:col-span-12 text-sm text-base-content/70">

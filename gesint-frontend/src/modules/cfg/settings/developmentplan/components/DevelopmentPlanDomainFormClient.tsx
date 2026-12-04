@@ -13,7 +13,6 @@ import {
     DevelopmentPlanDomainService,
     type DomainFieldConfig
 } from "@/modules/cfg/settings/developmentplan/services/development-plan-domain.service";
-import {CrudFormFooterActions} from "@/shared/components/crud/CrudFormFooterActions";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -82,7 +81,7 @@ export function DevelopmentPlanDomainFormClient({config}: { config: DevelopmentP
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            submitting={saveMutation.isPending}
         >
             <FormSection id="cadastro" title={config.title}>
                 {config.fields.map((field) => renderField(field, form[field.name], update))}

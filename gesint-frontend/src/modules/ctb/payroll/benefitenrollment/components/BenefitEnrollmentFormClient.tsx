@@ -14,7 +14,6 @@ import {
 } from "@/modules/ctb/payroll/benefitenrollment/lib/benefit-enrollment.mapper";
 import { benefitEnrollmentService } from "@/modules/ctb/payroll/benefitenrollment/services/benefit-enrollment.service";
 import { CollaboratorPickerField } from "@/shared/components/crud/CollaboratorPickerField";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { EntityPickerField } from "@/shared/components/crud/EntityPickerField";
@@ -122,7 +121,7 @@ export function BenefitEnrollmentFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            submitting={saveMutation.isPending}
         >
             <FormSection id="cadastro" title="Adesão">
                 <CollaboratorPickerField

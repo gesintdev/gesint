@@ -27,7 +27,6 @@ import {profileService} from "@/modules/cfg/settings/profile/services/profile.se
 import {collaboratorService} from "@/modules/rh/person/collaborators/people/services/collaborator.service";
 import {showAccessTokenReveal} from "@/shared/access-token-reveal";
 import {CollaboratorPickerField} from "@/shared/components/crud/CollaboratorPickerField";
-import {CrudFormFooterActions} from "@/shared/components/crud/CrudFormFooterActions";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useCrudFormDirty} from "@/shared/components/crud/useCrudFormDirty";
@@ -325,9 +324,11 @@ export function AppUserFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={
-                <CrudFormFooterActions hideNew isSubmitting={saving} submitLabel="Salvar usuário" />
-            }
+            submitting={saving}
+            crudActions={{
+                new: false,
+                save: {label: "Salvar usuário"},
+            }}
         >
             <FormSection id="dados" title="Dados do usuário">
                 <CollaboratorPickerField

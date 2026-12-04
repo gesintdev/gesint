@@ -238,7 +238,7 @@ function validateBeforeComplete(form: ExitInterviewCreateDto): string | null {
 
 export function ExitInterviewFormClient() {
     const { data: session } = useSession();
-    const { editingId, isEditing, goToList, showSavedRecord, startCreate, cancelAndClose } = useCrudScreen();
+    const { editingId, isEditing, goToList, showSavedRecord } = useCrudScreen();
     const queryClient = useQueryClient();
     const [form, setForm] = useState<ExitInterviewCreateDto>(emptyExitInterviewForm);
     const [error, setError] = useState<string | null>(null);
@@ -582,44 +582,29 @@ export function ExitInterviewFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={
-                <>
-                    <Button type="button" variant="ghost" onClick={goToList}>
-                        Voltar
-                    </Button>
-                    <Button type="button" variant="warning" onClick={() => void cancelAndClose()}>
-                        Cancelar e Fechar
-                    </Button>
-                    <Button type="button" variant="outline" onClick={startCreate}>
-                        Novo cadastro
-                    </Button>
-                    {isEditing && !isFinal ? (
-                        <Button
-                            type="button"
-                            variant="danger"
-                            loading={cancelMutation.isPending}
-                            onClick={() => void handleCancelInterview()}
-                        >
-                            Cancelar entrevista
-                        </Button>
-                    ) : null}
-                    {isEditing && !isFinal ? (
-                        <Button
-                            type="button"
-                            variant="success"
-                            loading={completeMutation.isPending}
-                            onClick={() => void handleComplete()}
-                        >
-                            Concluir
-                        </Button>
-                    ) : null}
-                    {!isFinal ? (
-                        <Button type="submit" loading={saveMutation.isPending}>
-                            {isEditing ? "Salvar" : "Cadastrar"}
-                        </Button>
-                    ) : null}
-                </>
-            }
+            submitting={saveMutation.isPending}
+            crudActions={{
+                cancel: {label: "Voltar"},
+                save: isFinal ? false : undefined,
+            }}
+            otherActions={[
+                isEditing && !isFinal
+                    ? {
+                        label: "Cancelar entrevista",
+                        variant: "danger",
+                        loading: cancelMutation.isPending,
+                        onClick: () => void handleCancelInterview(),
+                    }
+                    : null,
+                isEditing && !isFinal
+                    ? {
+                        label: "Concluir",
+                        variant: "success",
+                        loading: completeMutation.isPending,
+                        onClick: () => void handleComplete(),
+                    }
+                    : null,
+            ]}
         >
             <FormSection id="dados" title="Dados básicos">
                 <CollaboratorPickerField

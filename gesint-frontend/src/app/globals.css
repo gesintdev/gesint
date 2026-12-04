@@ -1060,51 +1060,79 @@ body {
     pointer-events: none;
 }
 
-/* ─── Primary ─── (sólido, realce interno sutil — sem glow) */
+/* ─── Primary ─── (sólido chapado — sem borda interna e sem glow) */
 .gesint-btn--primary {
     background: var(--gesint-primary);
     color: #fff;
-    border-color: color-mix(in srgb, var(--gesint-primary-dark) 70%, transparent);
-    box-shadow:
-        inset 0 1px 0 color-mix(in srgb, white 16%, transparent),
-        0 1px 2px color-mix(in srgb, var(--gesint-primary-darker) 22%, transparent);
+    border-color: var(--gesint-primary);
+    box-shadow: none;
 }
 
 .gesint-btn--primary:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--gesint-primary) 90%, var(--gesint-primary-darker));
+    background: var(--gesint-primary-dark);
     border-color: var(--gesint-primary-dark);
-    box-shadow:
-        inset 0 1px 0 color-mix(in srgb, white 14%, transparent),
-        0 2px 6px color-mix(in srgb, var(--gesint-primary-darker) 22%, transparent);
+    box-shadow: none;
 }
 
 .gesint-btn--primary:active:not(:disabled) {
-    background: var(--gesint-primary-dark);
-    border-color: var(--gesint-primary-dark);
+    background: var(--gesint-primary-darker);
+    border-color: var(--gesint-primary-darker);
     transform: translateY(0.5px);
-    box-shadow: inset 0 1px 2px color-mix(in srgb, black 18%, transparent);
+    box-shadow: none;
 }
 
 .gesint-btn--primary:focus-visible {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--gesint-primary) 22%, transparent);
 }
 
-/* ─── Secondary / Outline ─── */
-.gesint-btn--secondary,
+/* ─── Secondary: sólido neutro (Cancelar e Fechar). Sem borda interna. ─── */
+.gesint-btn--secondary {
+    background: color-mix(in srgb, var(--color-base-content) 58%, var(--color-base-100));
+    color: #fff;
+    border-color: color-mix(in srgb, var(--color-base-content) 58%, var(--color-base-100));
+    box-shadow: none;
+}
+
+.gesint-btn--secondary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-base-content) 70%, var(--color-base-100));
+    border-color: color-mix(in srgb, var(--color-base-content) 70%, var(--color-base-100));
+}
+
+.gesint-btn--secondary:active:not(:disabled) {
+    background: color-mix(in srgb, var(--color-base-content) 78%, var(--color-base-100));
+    border-color: color-mix(in srgb, var(--color-base-content) 78%, var(--color-base-100));
+    transform: translateY(1px);
+}
+
+[data-theme="dark"] .gesint-btn--secondary {
+    background: color-mix(in srgb, var(--color-base-content) 42%, var(--color-base-100));
+    color: var(--color-base-content);
+    border-color: color-mix(in srgb, var(--color-base-content) 42%, var(--color-base-100));
+}
+
+[data-theme="dark"] .gesint-btn--secondary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-base-content) 52%, var(--color-base-100));
+    border-color: color-mix(in srgb, var(--color-base-content) 52%, var(--color-base-100));
+}
+
+[data-theme="dark"] .gesint-btn--secondary:active:not(:disabled) {
+    background: color-mix(in srgb, var(--color-base-content) 60%, var(--color-base-100));
+    border-color: color-mix(in srgb, var(--color-base-content) 60%, var(--color-base-100));
+}
+
+/* ─── Outline ─── */
 .gesint-btn--outline {
     background: var(--color-base-100);
     color: var(--color-base-content);
     border: 1px solid var(--gesint-border);
-    box-shadow: var(--gesint-shadow-xs);
+    box-shadow: none;
 }
 
-.gesint-btn--secondary:hover:not(:disabled),
 .gesint-btn--outline:hover:not(:disabled) {
     background: color-mix(in srgb, var(--color-base-content) 4%, var(--color-base-100));
     border-color: var(--gesint-border-strong);
 }
 
-.gesint-btn--secondary:active:not(:disabled),
 .gesint-btn--outline:active:not(:disabled) {
     background: color-mix(in srgb, var(--color-base-content) 5%, var(--color-base-100));
     transform: translateY(1px);
@@ -1114,7 +1142,7 @@ body {
 /* ─── Ghost ─── */
 .gesint-btn--ghost {
     background: transparent;
-    color: var(--color-base-content);
+    color: color-mix(in srgb, var(--color-base-content) 58%, transparent);
     border-color: transparent;
     box-shadow: none;
 }
@@ -1170,9 +1198,7 @@ body {
     background: var(--color-success);
     color: var(--color-success-content);
     border-color: transparent;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        0 1px 2px color-mix(in srgb, var(--color-success) 28%, transparent);
+    box-shadow: none;
 }
 
 .gesint-btn--success:hover:not(:disabled) {

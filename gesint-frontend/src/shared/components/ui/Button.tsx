@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import type {ButtonHTMLAttributes, ReactNode} from "react";
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "outline" | "danger" | "warning" | "success";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "outline" | "danger" | "warning" | "success";
 
 type ButtonSize = "sm" | "md" | "lg";
 

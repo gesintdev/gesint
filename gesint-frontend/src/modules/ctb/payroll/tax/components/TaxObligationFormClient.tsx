@@ -11,7 +11,6 @@ import { OBLIGATION_TYPE_ITEMS } from "@/modules/ctb/payroll/tax/lib/tax-obligat
 import { taxObligationService } from "@/modules/ctb/payroll/tax/services/tax-obligation.service";
 import { taxObligationKeys } from "@/modules/ctb/payroll/tax/tax.query";
 import { CollaboratorPickerField } from "@/shared/components/crud/CollaboratorPickerField";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -105,7 +104,7 @@ export function TaxObligationFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            submitting={saveMutation.isPending}
         >
             <FormSection id="cadastro" title="Obrigação">
                 <div className="sm:col-span-12">

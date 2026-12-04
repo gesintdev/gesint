@@ -18,13 +18,12 @@ import { paymentPeriodService } from "@/modules/dp/payment/services/payment-peri
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
-import { Button } from "@/shared/components/ui/Button";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import { InputMonth, InputString } from "@/shared/components/ui/input/index";
 import { ExceptionCapture } from "@/shared/exceptions";
 
 export function PaymentPeriodFormClient() {
-    const { editingId, isEditing, goToList, showSavedRecord, cancelAndClose } = useCrudScreen();
+    const { editingId, isEditing, showSavedRecord } = useCrudScreen();
     const queryClient = useQueryClient();
     const [form, setForm] = useState<PaymentPeriodCreateDto>(() => emptyPaymentPeriodForm());
     const [error, setError] = useState<string | null>(null);
@@ -87,19 +86,12 @@ export function PaymentPeriodFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={
-                <>
-                    <Button type="button" variant="ghost" onClick={goToList}>
-                        {periodId ? "Voltar para lista" : "Cancelar"}
-                    </Button>
-                    <Button type="button" variant="warning" onClick={() => void cancelAndClose()}>
-                        Cancelar e Fechar
-                    </Button>
-                    <Button type="submit" variant="primary" loading={saveMutation.isPending}>
-                        Salvar período
-                    </Button>
-                </>
-            }
+            submitting={saveMutation.isPending}
+            crudActions={{
+                cancel: {label: periodId ? "Voltar para lista" : "Cancelar"},
+                new: false,
+                save: {label: "Salvar período"},
+            }}
         >
             <div className="flex min-h-0 flex-col gap-2">
                 {error ? <p className="text-sm text-error">{error}</p> : null}

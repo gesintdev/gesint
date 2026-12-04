@@ -100,7 +100,7 @@ function offboardingLabel(name?: string | null, dismissalDate?: string | null, d
 }
 
 export function JobRequisitionFormClient() {
-    const { editingId, isEditing, goToList, showSavedRecord, cancelAndClose } = useCrudScreen();
+    const { editingId, isEditing, goToList, showSavedRecord } = useCrudScreen();
     const { activeBranch, branches } = useActiveBranch();
     const queryClient = useQueryClient();
     const [form, setForm] = useState<JobRequisitionFormDto>(emptyJobRequisitionForm);
@@ -382,55 +382,51 @@ export function JobRequisitionFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={
-                <>
-                    <Button type="button" variant="ghost" onClick={goToList}>
-                        {readOnly ? "Voltar" : "Cancelar"}
-                    </Button>
-                    <Button type="button" variant="warning" onClick={() => void cancelAndClose()}>
-                        Cancelar e Fechar
-                    </Button>
-                    {isEditing && isPending && canWrite ? (
-                        <Button
-                            type="button"
-                            variant="danger"
-                            loading={cancelMutation.isPending}
-                            onClick={() => void handleCancelRequisition()}
-                        >
-                            Cancelar requisição
-                        </Button>
-                    ) : null}
-                    {isEditing && canDecide ? (
-                        <>
-                            <Button type="button" variant="warning" onClick={() => setRejectOpen(true)}>
-                                Reprovar
-                            </Button>
-                            <Button
-                                type="button"
-                                variant="success"
-                                loading={approveMutation.isPending}
-                                onClick={() => void handleApprove()}
-                            >
-                                Aprovar
-                            </Button>
-                        </>
-                    ) : null}
-                    {isDraft ? (
-                        <>
-                            <Button type="submit" variant="outline" loading={saveMutation.isPending}>
-                                Salvar rascunho
-                            </Button>
-                            <Button
-                                type="button"
-                                loading={submitMutation.isPending}
-                                onClick={() => void handleSendForApproval()}
-                            >
-                                Enviar para aprovação
-                            </Button>
-                        </>
-                    ) : null}
-                </>
-            }
+            crudActions={{
+                cancel: {label: readOnly ? "Voltar" : "Cancelar"},
+                new: false,
+                save: false,
+            }}
+            otherActions={[
+                isEditing && isPending && canWrite
+                    ? {
+                        label: "Cancelar requisição",
+                        variant: "danger",
+                        loading: cancelMutation.isPending,
+                        onClick: () => void handleCancelRequisition(),
+                    }
+                    : null,
+                isEditing && canDecide
+                    ? {
+                        label: "Reprovar",
+                        variant: "warning",
+                        onClick: () => setRejectOpen(true),
+                    }
+                    : null,
+                isEditing && canDecide
+                    ? {
+                        label: "Aprovar",
+                        variant: "success",
+                        loading: approveMutation.isPending,
+                        onClick: () => void handleApprove(),
+                    }
+                    : null,
+                isDraft
+                    ? {
+                        type: "submit",
+                        label: "Salvar rascunho",
+                        variant: "outline",
+                        loading: saveMutation.isPending,
+                    }
+                    : null,
+                isDraft
+                    ? {
+                        label: "Enviar para aprovação",
+                        loading: submitMutation.isPending,
+                        onClick: () => void handleSendForApproval(),
+                    }
+                    : null,
+            ]}
         >
             <FormSection id="posicao" title="Posição">
                 <JobPositionPickerField
