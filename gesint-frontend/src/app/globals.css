@@ -1329,7 +1329,7 @@ aside[data-collapsed="true"] .nav-section-abbr,
     font: inherit;
     font-size: var(--gesint-font-menu);
     font-weight: var(--gesint-font-weight-regular);
-    /* ≥1.25: overflow do label não corta g/ç/y (line-height 1 clipava) */
+    /* Folga real do g/ç/y fica no rótulo (span.sidebar-copy), não na linha de 30px. */
     line-height: 1.25;
     text-align: left;
     color: color-mix(in srgb, var(--color-base-content) 68%, transparent);
@@ -1363,6 +1363,20 @@ aside[data-collapsed="true"] .nav-section-abbr,
     transition:
         opacity 0.2s ease,
         transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * Rótulo (pai, filho, flyout, árvore de perfil).
+ * A Segoe UI Variable desenha g/ç/y/ã fora do em-box. O ellipsis cortava esses
+ * pixels, e o corte mudava com a posição vertical — abrir outro grupo
+ * desloca o item e a perna do "g" caía fora do clip.
+ * line-height + padding entram no clip; o margin negativo não cresce a linha de 30px.
+ */
+span.sidebar-copy {
+    line-height: 1.5;
+    overflow: hidden;
+    padding-block: 0.15em;
+    margin-block: -0.15em;
 }
 
 aside[data-collapsed="true"] .sidebar-copy,
