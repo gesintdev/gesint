@@ -18,6 +18,7 @@ public class AssistantKnowledgeLoader {
 
     private static final String SYSTEM_PROMPT_PATH = "assistant/system-prompt.md";
     private static final String ROUTE_GUIDE_PATH = "assistant/route-guide.md";
+    private static final String TIME_MANAGEMENT_PATH = "assistant/time-management.md";
 
     private final ConcurrentHashMap<String, String> cache = new ConcurrentHashMap<>();
 
@@ -27,6 +28,11 @@ public class AssistantKnowledgeLoader {
 
     public String routeGuide() {
         return load(ROUTE_GUIDE_PATH).trim();
+    }
+
+    /** Regras da Gestão de Ponto. Só entra no prompt quando a conversa é sobre ponto. */
+    public String timeManagementGuide() {
+        return load(TIME_MANAGEMENT_PATH).trim();
     }
 
     /**

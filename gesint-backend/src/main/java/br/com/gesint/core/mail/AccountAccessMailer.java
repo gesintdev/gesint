@@ -5,35 +5,33 @@ import java.nio.charset.StandardCharsets;
 
 import org.springframework.stereotype.Service;
 
-import br.com.gesint.core.tenant.MultiTenantProperties;
-import br.com.gesint.core.tenant.TenantContext;
-import br.com.gesint.core.tenant.TenantContextHolder;
+import br.com.gesint.core.tenant.ClientPublicUrl;
 
 /** E-mails de primeiro acesso e redefinição de senha do Client. */
 @Service
 public class AccountAccessMailer {
 
     private final EmailService emailService;
-    private final MultiTenantProperties multiTenantProperties;
+    private final ClientPublicUrl clientPublicUrl;
 
-    public AccountAccessMailer(EmailService emailService, MultiTenantProperties multiTenantProperties) {
+    public AccountAccessMailer(EmailService emailService, ClientPublicUrl clientPublicUrl) {
         this.emailService = emailService;
-        this.multiTenantProperties = multiTenantProperties;
+        this.clientPublicUrl = clientPublicUrl;
     }
 
     public void sendPasswordReset(String email, String token) {
-        send(email, "Redefinição de senha — Gesint", "criar uma nova senha", token, currentSlug());
+        send(email, "Redefinição de senha — Gesint", "criar uma nova senha", token);
     }
 
     public void sendFirstAccess(String email, String token) {
-        send(email, "Primeiro acesso — Gesint", "criar sua senha de acesso", token, currentSlug());
+        send(email, "Primeiro acesso — Gesint", "criar sua senha de acesso", token);
     }
 
-    private void send(String email, String subject, String action, String token, String slug) {
+    private void send(String email, String subject, String action, String token) {
         if (email == null || email.isBlank() || token == null || token.isBlank()) {
             return;
         }
-        String link = setupUrl(slug, token);
+        String link = setupUrl(token);
         String body = """
                 Olá,
 
@@ -46,25 +44,8 @@ public class AccountAccessMailer {
         emailService.sendAfterCommit(EmailMessage.text(email.trim(), subject, body), null);
     }
 
-    private String currentSlug() {
-        TenantContext tenant = TenantContextHolder.getOptional().orElse(null);
-        if (tenant == null || tenant.slug() == null || tenant.slug().isBlank()) {
-            return multiTenantProperties.getDevTenantSlug();
-        }
-        return tenant.slug();
-    }
-
-    private String setupUrl(String slug, String token) {
+    private String setupUrl(String token) {
         String encoded = URLEncoder.encode(token, StandardCharsets.UTF_8);
-        return clientBase(slug) + "/definir-senha?token=" + encoded;
-    }
-
-    private String clientBase(String slug) {
-        String domain = multiTenantProperties.getBaseDomain();
-        boolean local = domain == null || domain.isBlank() || "localhost".equalsIgnoreCase(domain);
-        if (slug == null || slug.isBlank() || "dev-public".equalsIgnoreCase(slug)) {
-            return local ? "http://localhost:3000" : "https://app." + domain;
-        }
-        return local ? "http://" + slug + ".localhost:3000" : "https://" + slug + "." + domain;
+        return clientPublicUrl.appBase() + "/definir-senha?token=" + encoded;
     }
 }

@@ -1,10 +1,14 @@
 package br.com.gesint.modules.root.assistant.service;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -23,10 +27,12 @@ import br.com.gesint.core.llm.LlmTool;
 import br.com.gesint.core.llm.LlmToolCall;
 import br.com.gesint.core.llm.LlmUsageSnapshot;
 import br.com.gesint.core.llm.LlmUsageTracker;
+import br.com.gesint.core.tenant.ClientPublicUrl;
 import br.com.gesint.core.tenant.MultiTenantProperties;
 import br.com.gesint.core.tenant.TenantContext;
 import br.com.gesint.core.tenant.TenantContextHolder;
 import br.com.gesint.core.tenant.TenantContractedSystemsLookup;
+import br.com.gesint.modules.gp.attendance.service.AttendanceEvaluationService;
 import br.com.gesint.modules.root.assistant.activity.AssistantActivity;
 import br.com.gesint.modules.root.assistant.dto.AssistantChatMessageDto;
 import br.com.gesint.modules.root.assistant.dto.AssistantChatRequestDto;
@@ -46,6 +52,7 @@ import br.com.gesint.modules.root.assistant.skill.AssistantSkill;
 import br.com.gesint.modules.root.assistant.skill.AssistantSkillRegistry;
 import br.com.gesint.modules.root.assistant.skill.AssistantSkillResult;
 import br.com.gesint.modules.root.assistant.knowledge.AttendanceListingQuestion;
+import br.com.gesint.modules.root.assistant.knowledge.TimeManagementQuestion;
 import br.com.gesint.modules.root.assistant.knowledge.VacationListingQuestion;
 import br.com.gesint.modules.root.assistant.skill.DiagnoseAttendanceListingSkill;
 import br.com.gesint.modules.root.assistant.skill.DiagnoseVacationListingSkill;
@@ -56,6 +63,8 @@ public class AssistantChatService implements IAssistantChatService {
     private static final Logger log = LoggerFactory.getLogger(AssistantChatService.class);
     private static final int MAX_HISTORY_MESSAGES = 12;
     private static final int MAX_TOOL_ROUNDS = 3;
+    private static final Set<String> TIME_MANAGEMENT_SKILLS =
+            Set.of("consult_collaborator_attendance", "consult_attendance_status");
 
     private final LlmClient llmClient;
     private final AssistantKnowledgeLoader knowledgeLoader;
@@ -67,6 +76,7 @@ public class AssistantChatService implements IAssistantChatService {
     private final AssistantErrorLogWriter errorLogWriter;
     private final TenantContractedSystemsLookup contractedSystemsLookup;
     private final MultiTenantProperties multiTenantProperties;
+    private final ClientPublicUrl clientPublicUrl;
     private final AdmissionDeadlineAssistant admissionDeadlineAssistant;
     private final DiagnoseVacationListingSkill diagnoseVacationListingSkill;
     private final DiagnoseAttendanceListingSkill diagnoseAttendanceListingSkill;
@@ -82,6 +92,7 @@ public class AssistantChatService implements IAssistantChatService {
             AssistantErrorLogWriter errorLogWriter,
             TenantContractedSystemsLookup contractedSystemsLookup,
             MultiTenantProperties multiTenantProperties,
+            ClientPublicUrl clientPublicUrl,
             AdmissionDeadlineAssistant admissionDeadlineAssistant,
             DiagnoseVacationListingSkill diagnoseVacationListingSkill,
             DiagnoseAttendanceListingSkill diagnoseAttendanceListingSkill) {
@@ -95,6 +106,7 @@ public class AssistantChatService implements IAssistantChatService {
         this.errorLogWriter = errorLogWriter;
         this.contractedSystemsLookup = contractedSystemsLookup;
         this.multiTenantProperties = multiTenantProperties;
+        this.clientPublicUrl = clientPublicUrl;
         this.admissionDeadlineAssistant = admissionDeadlineAssistant;
         this.diagnoseVacationListingSkill = diagnoseVacationListingSkill;
         this.diagnoseAttendanceListingSkill = diagnoseAttendanceListingSkill;
@@ -150,6 +162,9 @@ public class AssistantChatService implements IAssistantChatService {
         if (vacationListing != null) {
             return vacationListing;
         }
+        if (TimeManagementQuestion.asksForPublicPageLink(latestUser)) {
+            return publicPontoLinkReply();
+        }
 
         // Só a abertura do menu é texto do catálogo. A pergunta seguinte vai para a I.A.
         boolean focusedFollowUp = isFocusedFollowUp(request.getMenuFocus());
@@ -160,15 +175,20 @@ public class AssistantChatService implements IAssistantChatService {
             }
         }
 
+        // Ponto tem cálculo e caso de pessoa: só o pedido de caminho fica com o texto fixo do catálogo.
+        boolean timeManagement = TimeManagementQuestion.isAbout(userContents(messages), menuLabel);
+        boolean catalogShortcut = !specificAdmissionCase && !focusedFollowUp
+                && (!timeManagement || contextSelector.isWhereQuestion(latestUser));
+
         // Orientação de tela pelo catálogo (determinística): navegação ou "por que a tela é assim".
         // Na conversa do menu isso não vale: a pergunta já é sobre a tela escolhida.
-        if (!specificAdmissionCase && !focusedFollowUp && contextSelector.needsRouteGuide(latestUser)) {
+        if (catalogShortcut && contextSelector.needsRouteGuide(latestUser)) {
             AssistantChatResponseDto catalogGuide = guideFromCatalog(latestUser, true, false);
             if (catalogGuide != null) {
                 return catalogGuide;
             }
         }
-        if (!specificAdmissionCase && !focusedFollowUp && contextSelector.needsModuleGuidance(latestUser)) {
+        if (catalogShortcut && contextSelector.needsModuleGuidance(latestUser)) {
             AssistantChatResponseDto catalogGuide = guideFromCatalog(latestUser, true, true);
             if (catalogGuide != null) {
                 return catalogGuide;
@@ -187,9 +207,9 @@ public class AssistantChatService implements IAssistantChatService {
                 try {
                     response = llmClient.complete(LlmRequest.builder()
                             .purpose(LlmPurpose.SUPPORT_CHAT)
-                            .systemInstruction(systemInstruction(request.getMenuFocus(), focusedFollowUp))
+                            .systemInstruction(systemInstruction(request.getMenuFocus(), focusedFollowUp, timeManagement))
                             .messages(history)
-                            .tools(toolsFor(latestUser, menuLabel, focusedFollowUp))
+                            .tools(toolsFor(latestUser, menuLabel, focusedFollowUp, timeManagement))
                             .build());
                 } catch (RuntimeException ex) {
                     if (!linkByHref.isEmpty() || !skillSummaries.isEmpty()) {
@@ -323,6 +343,21 @@ public class AssistantChatService implements IAssistantChatService {
                 .build();
     }
 
+    private AssistantChatResponseDto publicPontoLinkReply() {
+        String url = clientPublicUrl.pontoPage();
+        String reply = "A página de registro de ponto da empresa é:\n\n"
+                + url
+                + "\n\nO colaborador abre esse endereço, informa o Código do Colaborador e registra a marcação. "
+                + "Não precisa entrar no Gesint.";
+        return AssistantChatResponseDto.builder()
+                .reply(reply)
+                .links(List.of(AssistantDeepLinkDto.builder()
+                        .label("Abrir página de ponto")
+                        .href(url)
+                        .build()))
+                .build();
+    }
+
     /** Abertura pelo menu. As mensagens seguintes não usam o guia fixo de caminho. */
     private static boolean isFocusedFollowUp(AssistantMenuFocusDto focus) {
         return focus != null
@@ -330,17 +365,30 @@ public class AssistantChatService implements IAssistantChatService {
                 && (StringUtils.hasText(focus.getRouteId()) || StringUtils.hasText(focus.getLabel()));
     }
 
-    private String systemInstruction(AssistantMenuFocusDto focus, boolean focusedFollowUp) {
-        if (!focusedFollowUp) {
-            return knowledgeLoader.systemPrompt();
+    private String systemInstruction(AssistantMenuFocusDto focus, boolean focusedFollowUp, boolean timeManagement) {
+        StringBuilder instruction = new StringBuilder(knowledgeLoader.systemPrompt());
+        if (timeManagement) {
+            LocalDate today = LocalDate.now(AttendanceEvaluationService.BUSINESS_ZONE);
+            instruction.append("\n\n## GESTÃO DE PONTO\n\nHoje é ")
+                    .append(today.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                    .append(" (")
+                    .append(today.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.forLanguageTag("pt-BR")))
+                    .append("). Use esta data para converter ontem, esta semana, mês passado etc. em datas AAAA-MM-DD.\n\n")
+                    .append(knowledgeLoader.timeManagementGuide())
+                    .append("\n\nA URL da página pública de registro de ponto desta empresa é ")
+                    .append(clientPublicUrl.pontoPage())
+                    .append(". Quando pedirem o link, a URL ou o endereço dessa página, responda com ela por extenso. ")
+                    .append("Controle de ponto é a tela interna da equipe, não essa página.");
         }
-        AssistantCatalogItem item = catalogLoader.findForMenu(focus.getRouteId(), focus.getLabel());
-        return knowledgeLoader.systemPrompt()
-                + "\n\n"
-                + AssistantMenuReply.modelContext(item, focus.getLabel());
+        if (focusedFollowUp) {
+            AssistantCatalogItem item = catalogLoader.findForMenu(focus.getRouteId(), focus.getLabel());
+            instruction.append("\n\n").append(AssistantMenuReply.modelContext(item, focus.getLabel()));
+        }
+        return instruction.toString();
     }
 
-    private List<LlmTool> toolsFor(String latestUser, String menuLabel, boolean focusedFollowUp) {
+    private List<LlmTool> toolsFor(
+            String latestUser, String menuLabel, boolean focusedFollowUp, boolean timeManagement) {
         boolean vacation = VacationListingQuestion.matches(latestUser, menuLabel);
         boolean attendance = AttendanceListingQuestion.matches(latestUser, menuLabel);
         return skillRegistry.toolDefinitions().stream()
@@ -348,6 +396,14 @@ public class AssistantChatService implements IAssistantChatService {
                 .filter(tool -> !focusedFollowUp || !"guide_flow".equals(tool.getName()))
                 .filter(tool -> vacation || !"diagnose_vacation_listing".equals(tool.getName()))
                 .filter(tool -> attendance || !"diagnose_attendance_listing".equals(tool.getName()))
+                .filter(tool -> timeManagement || !TIME_MANAGEMENT_SKILLS.contains(tool.getName()))
+                .toList();
+    }
+
+    private static List<String> userContents(List<LlmMessage> messages) {
+        return messages.stream()
+                .filter(message -> "user".equals(message.getRole()))
+                .map(LlmMessage::getContent)
                 .toList();
     }
 
@@ -541,7 +597,8 @@ public class AssistantChatService implements IAssistantChatService {
         }
         return switch (skillName) {
             case "diagnose_vacation_listing" -> "Consultando férias...";
-            case "diagnose_attendance_listing" -> "Consultando ponto...";
+            case "diagnose_attendance_listing", "consult_collaborator_attendance" -> "Consultando ponto...";
+            case "consult_attendance_status" -> "Consultando o ponto da equipe...";
             case "summarize_admission" -> "Consultando admissão...";
             case "guide_flow" -> "Consultando o guia...";
             case "create_agenda_event" -> "Registrando na agenda...";

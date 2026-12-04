@@ -25,6 +25,8 @@ public class JobPositionResponseDto {
     private final String cboCode;
     private final JobPositionNatureEnum nature;
     private final String description;
+    private final String responsibilities;
+    private final String requirements;
     /** So no detalhe (findById/create/update); nulo nas listagens ou quando o cargo nao tem perfil. */
     private final JobPositionBehavioralProfileResponseDto behavioralProfile;
     private final OffsetDateTime createdAt;

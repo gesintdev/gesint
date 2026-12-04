@@ -156,20 +156,264 @@
       ]
     },
     {
-      "id": "dp-attendance",
-      "system": "DP",
-      "menu": "Ponto",
-      "topic": "Registro de ponto",
-      "action": "Consultar e tratar ponto",
+      "id": "gp-attendance",
+      "system": "GP",
+      "menu": "Controle de ponto",
+      "topic": "Controle de ponto",
+      "action": "Acompanhar o ponto do período por colaborador e corrigir marcações no Histórico de ponto",
       "href": "/attendance",
       "routeId": "attendance",
       "permission": "attendance:read",
       "complexity": "GUIDE_ONLY",
-      "keywords": ["ponto", "batida", "marcação", "marcacao", "espelho", "jornada"],
+      "keywords": ["ponto", "controle de ponto", "batida", "marcação", "marcacao", "histórico de ponto", "historico de ponto", "lançar ponto", "lancar ponto", "corrigir ponto", "pendências do ponto"],
+      "guidance": [
+        "A listagem resume o período por colaborador: Escala, Horas trabalhadas, Horas extras (quando a empresa paga), Banco de horas acumulado (verde positivo, vermelho negativo) e Pendências.",
+        "Pendência é dia Incompleto, Sem registro ou com ajuste aguardando decisão. \"Em dia\" quer dizer que não há nada a resolver.",
+        "Os selos Em férias, Afastado e Ajuste pendente aparecem junto ao nome.",
+        "Só entra no ponto quem tem admissão concluída, está ativo e não foi desligado.",
+        "No Histórico de ponto, os dias ficam agrupados por semana e as marcações são Entrada, Saída, Retorno e Fim expediente. Lançar em dia fora da escala vira banco de horas ou hora extra.",
+        "Espelho fechado trava as marcações do período até ser reaberto."
+      ],
       "steps": [
-        "Abra o sistema DP.",
-        "Acesse Ponto.",
-        "Filtre o período e o colaborador; trate inconsistências nas abas da tela."
+        "Abra o sistema GP.",
+        "Acesse Controle de ponto.",
+        "Escolha o período e abra a linha do colaborador para ver o Histórico de ponto.",
+        "Clique na célula do horário para lançar ou corrigir (exige permissão de editar ponto)."
+      ]
+    },
+    {
+      "id": "gp-attendance-requests",
+      "system": "GP",
+      "menu": "Solicitações de ajuste",
+      "topic": "Solicitações de ajuste",
+      "action": "Decidir os pedidos de ajuste de ponto dos colaboradores",
+      "href": "/attendance/requests",
+      "routeId": "attendance-requests",
+      "permission": "attendance:read",
+      "complexity": "GUIDE_ONLY",
+      "keywords": ["solicitação de ajuste", "solicitacao de ajuste", "ajuste de ponto", "aprovar ajuste", "recusar ajuste", "abono", "atestado", "fora da escala", "ajuste pendente"],
+      "guidance": [
+        "As abas são Pendentes, Aprovadas e Reprovadas. O detalhe compara o horário original com o solicitado.",
+        "Aprovar aplica o pedido ao ponto. Ponto fora da escala exige escolher Banco de horas ou Hora extra.",
+        "Abono, atestado e afastamento aprovados deixam o dia abonado: jornada cumprida, sem crédito nem débito.",
+        "Recusar exige motivo, que fica na auditoria. O colaborador é avisado no sino.",
+        "Não dá para aprovar ajuste de dia com espelho fechado. Reabra o espelho antes.",
+        "Decidir exige a permissão de editar ponto."
+      ],
+      "steps": [
+        "Abra o sistema GP.",
+        "Acesse Solicitações de ajuste.",
+        "Na aba Pendentes, abra a solicitação.",
+        "Aprove (escolhendo banco ou hora extra, se for fora da escala) ou recuse com o motivo."
+      ]
+    },
+    {
+      "id": "gp-hour-bank",
+      "system": "GP",
+      "menu": "Banco de horas",
+      "topic": "Banco de horas",
+      "action": "Ver o saldo de banco de horas de cada colaborador e o extrato dia a dia",
+      "href": "/attendance/hour-bank",
+      "routeId": "hour-bank",
+      "permission": "hourbank:read",
+      "complexity": "GUIDE_ONLY",
+      "keywords": ["banco de horas", "saldo de horas", "extrato", "crédito de horas", "credito de horas", "débito de horas", "debito de horas", "banco negativo", "banco positivo"],
+      "guidance": [
+        "O saldo é a soma dos saldos diários desde o início da apuração (Preferências de ponto; padrão 1º de janeiro).",
+        "Colunas: Saldo anterior, Créditos, Débitos, Saldo do período e Banco de horas acumulado até o fim do período.",
+        "Não há lançamento manual no banco: para mudar o saldo, corrige-se o ponto do dia.",
+        "Diferença dentro da tolerância diária não gera saldo. Acima dela, conta a diferença inteira.",
+        "Dias Sem registro e Falta debitam a jornada inteira. Férias e afastamentos aprovados não mexem no saldo."
+      ],
+      "steps": [
+        "Abra o sistema GP.",
+        "Acesse Banco de horas.",
+        "Escolha o período e use Ver extrato na linha do colaborador."
+      ]
+    },
+    {
+      "id": "gp-timesheets",
+      "system": "GP",
+      "menu": "Espelho de ponto",
+      "topic": "Espelho de ponto",
+      "action": "Fechar, reabrir e gerar o PDF do espelho de ponto do período",
+      "href": "/attendance/timesheets",
+      "routeId": "timesheets",
+      "permission": "timesheet:read",
+      "complexity": "GUIDE_ONLY",
+      "keywords": ["espelho", "espelho de ponto", "fechar espelho", "reabrir espelho", "fechamento do ponto", "pdf do ponto", "folha de ponto"],
+      "guidance": [
+        "Aberto: as marcações podem ser ajustadas. Fechado: guarda os totais e trava lançar, editar, excluir e aprovar ajuste no período.",
+        "Só fecha depois do último dia do período e sem pendências. O fechamento em lote fecha quem está em dia e informa quem ficou aberto.",
+        "Reabrir exige motivo, registrado na auditoria.",
+        "O PDF traz empregador, totais, tabela diária com situação e alertas, banco de horas, limites da CLT e campos de assinatura.",
+        "Fechar e reabrir exigem a permissão de editar espelho; o PDF exige a de exportar espelho."
+      ],
+      "steps": [
+        "Abra o sistema GP.",
+        "Acesse Espelho de ponto.",
+        "Escolha o período já encerrado e use Fechar espelhos, ou abra a linha para fechar, reabrir ou gerar o PDF de uma pessoa."
+      ]
+    },
+    {
+      "id": "gp-absence-calendar",
+      "system": "GP",
+      "menu": "Agenda de ausências",
+      "topic": "Agenda de ausências",
+      "action": "Ver no calendário do mês quem está de férias, afastado ou com falta",
+      "href": "/attendance/calendar",
+      "routeId": "absence-calendar",
+      "permission": "attendance:read",
+      "complexity": "GUIDE_ONLY",
+      "keywords": ["agenda de ausências", "agenda de ausencias", "calendário de ausências", "calendario de ausencias", "quem está de férias", "quem esta de ferias", "ausências do mês"],
+      "guidance": [
+        "Mostra férias, afastamentos e faltas aprovados no mês, com filtro por tipo, e os feriados.",
+        "A agenda só mostra. O lançamento é feito em Férias e Afastamento, no RH.",
+        "Mês vazio quer dizer que ninguém está de férias ou afastado nele."
+      ],
+      "steps": [
+        "Abra o sistema GP.",
+        "Acesse Agenda de ausências.",
+        "Navegue pelos meses e clique no evento para abrir a tela de origem."
+      ]
+    },
+    {
+      "id": "gp-status-report",
+      "system": "GP",
+      "menu": "Status dos colaboradores",
+      "topic": "Status dos colaboradores",
+      "action": "Ver a lista de quem está por trás de cada número do Painel do ponto",
+      "href": "/attendance/status",
+      "routeId": "attendance-status",
+      "permission": "attendance:read",
+      "complexity": "GUIDE_ONLY",
+      "keywords": ["status dos colaboradores", "quem está atrasado", "quem esta atrasado", "atrasados", "absenteísmo", "absenteismo", "trabalhando agora", "ausentes hoje", "relatório de ponto", "relatorio de ponto"],
+      "guidance": [
+        "Visão Hoje: Trabalhando, Em intervalo, Atrasados, Em hora extra, Saída antecipada e Ausentes hoje.",
+        "Visão Período: Absenteísmo, Horas além da jornada, limites da CLT (10h, 2h extras, intervalo, 6h sem pausa, interjornada), Atrasos, Saídas antecipadas, Dias sem registro e Marcações incompletas.",
+        "Atrasado é quem passou do horário de entrada da escala mais a tolerância e ainda não registrou entrada.",
+        "Lista vazia quer dizer que ninguém está naquela situação."
+      ],
+      "steps": [
+        "Abra o sistema GP.",
+        "Acesse Relatórios › Status dos colaboradores.",
+        "Escolha Hoje ou Período e o status."
+      ]
+    },
+    {
+      "id": "gp-settings",
+      "system": "GP",
+      "menu": "Preferências de ponto",
+      "topic": "Preferências de ponto",
+      "action": "Definir como o ponto é registrado, apurado e avisado",
+      "href": "/attendance/settings",
+      "routeId": "attendance-settings",
+      "permission": "attendance:read",
+      "complexity": "GUIDE_ONLY",
+      "keywords": ["preferências de ponto", "preferencias de ponto", "tolerância", "tolerancia", "exigir foto", "exigir localização", "início da apuração", "inicio da apuracao", "ligar banco de horas", "pagar hora extra", "avisos de ponto"],
+      "guidance": [
+        "Registro: exigir foto (selfie) e exigir localização no Gesint Tick e na página pública.",
+        "Tolerância diária de 0 a 60 min (padrão 10, CLT art. 58 §1º): variação até ela não vira atraso, débito nem crédito.",
+        "Banco de horas com início da apuração, e Horas extras pagas em folha. Com banco ligado, só vira hora extra o que o RH aprovar como Hora extra.",
+        "Avisos no sino e por e-mail para o colaborador e resumo diário para o RH, com o botão Enviar avisos de ontem agora.",
+        "As escalas não ficam aqui: ficam em Configurações › Escalas. Salvar exige a permissão de editar ponto."
+      ],
+      "steps": [
+        "Abra o sistema GP.",
+        "Acesse Configurações › Preferências de ponto.",
+        "Ajuste as opções e clique em Salvar."
+      ]
+    },
+    {
+      "id": "gp-dashboard",
+      "system": "GP",
+      "menu": "Painel Gestão de Ponto",
+      "topic": "Painel Gestão de Ponto",
+      "action": "Acompanhar a situação de agora, os limites da CLT e as pendências do ponto",
+      "href": "/dashboard",
+      "routeId": null,
+      "permission": "attendance:read",
+      "complexity": "GUIDE_ONLY",
+      "keywords": ["painel do ponto", "painel gestão de ponto", "painel gestao de ponto", "dashboard do ponto", "quem pede atenção", "quem pede atencao"],
+      "guidance": [
+        "É a aba Painel fixa ao abrir o sistema GP.",
+        "Cartões de agora: Trabalhando agora, Atrasados, Em hora extra e Ausentes hoje. Cada um abre o Status dos colaboradores.",
+        "Mostra horas extras e limites da CLT do período, intervalo, interjornada, absenteísmo, ajustes pendentes dos últimos 90 dias, banco de horas da equipe e quem pede atenção."
+      ],
+      "steps": [
+        "Abra o sistema GP pelo rail.",
+        "A aba Painel abre sozinha.",
+        "Clique num cartão para ver as pessoas por trás do número."
+      ]
+    },
+    {
+      "id": "gp-day-calculation",
+      "system": "GP",
+      "menu": "Regras do ponto",
+      "topic": "Cálculo do dia no ponto",
+      "action": "Entender como o dia é apurado: prevista, trabalhada, tolerância e saldo",
+      "href": "/attendance",
+      "routeId": null,
+      "permission": null,
+      "complexity": "GUIDE_ONLY",
+      "keywords": ["cálculo do ponto", "calculo do ponto", "como é calculado", "como e calculado", "jornada prevista", "horas trabalhadas", "saldo do dia", "situação do dia", "incompleto", "sem registro", "hora extra", "horas extras"],
+      "guidance": [
+        "Jornada prevista vem da escala do dia. Sem escala, usa a carga da admissão nos dias úteis (40h = 8h, 44h = 8h48, 12x36 = 12h). Feriado nacional tem jornada 0.",
+        "Horas trabalhadas = fim do expediente − entrada − intervalo. Jornada que passa da meia-noite é contada.",
+        "Diferença até a tolerância (padrão 10 min) não gera saldo. Acima dela, conta a diferença inteira.",
+        "Com banco de horas, a diferença vira crédito ou débito no banco. Sem banco e com hora extra paga, o positivo vira hora extra e o negativo, falta de horas.",
+        "Incompleto não inventa horas e fica pendente. Sem registro e Falta debitam a jornada. Férias e afastamento aprovados não mexem no saldo. Folga e feriado trabalhados são crédito integral."
+      ],
+      "steps": [
+        "Veja o dia no Histórico de ponto do colaborador, em Controle de ponto.",
+        "Corrija a marcação ou lance o afastamento para mudar a situação do dia."
+      ]
+    },
+    {
+      "id": "gp-clt-alerts",
+      "system": "GP",
+      "menu": "Regras do ponto",
+      "topic": "Alertas da CLT no ponto",
+      "action": "Entender os alertas de jornada da Gestão de Ponto",
+      "href": "/attendance/status",
+      "routeId": null,
+      "permission": null,
+      "complexity": "GUIDE_ONLY",
+      "keywords": ["alerta", "alertas", "interjornada", "intervalo curto", "sem intervalo", "acima de 10h", "10 horas", "2h extras", "6h seguidas", "atraso", "saída antecipada", "saida antecipada", "clt"],
+      "guidance": [
+        "Acima de 10h trabalhadas e mais de 2h além da jornada no dia (CLT art. 59).",
+        "Jornada acima de 6h sem intervalo ou com intervalo menor que 1h (art. 71), e bloco contínuo acima de 6h.",
+        "Menos de 11h de descanso desde a jornada anterior (art. 66).",
+        "Atraso e saída antecipada só contam acima da tolerância.",
+        "Alerta não muda o saldo: avisa que um limite foi passado."
+      ],
+      "steps": [
+        "Veja os totais no Painel do GP.",
+        "Abra Status dos colaboradores, visão Período, para ver quem e em que dia."
+      ]
+    },
+    {
+      "id": "gp-clock-in",
+      "system": "GP",
+      "menu": "Registro de ponto",
+      "topic": "Registrar o próprio ponto",
+      "action": "Bater o próprio ponto pelo Gesint, pelo Gesint Tick ou pela página pública",
+      "href": null,
+      "routeId": null,
+      "permission": null,
+      "complexity": "GUIDE_ONLY",
+      "keywords": ["bater ponto", "registrar ponto", "registrar meu ponto", "gesint tick", "tick", "selfie", "relógio", "relogio", "página de ponto", "pagina de ponto", "código do colaborador", "codigo do colaborador"],
+      "guidance": [
+        "Pelo relógio no cabeçalho do Gesint, pelo aplicativo Gesint Tick ou pela página pública no endereço da empresa terminando em /ponto, com o Código do Colaborador.",
+        "A ordem é entrada, saída para o intervalo, retorno e fim do expediente. Depois da quarta marcação o dia está concluído.",
+        "Foto e localização podem ser exigidas nas Preferências de ponto.",
+        "Registrar em dia fora da escala cria uma solicitação para o RH decidir entre banco de horas e hora extra.",
+        "Esqueceu ou errou a marcação? Peça o ajuste pelo Gesint Tick ou pelo histórico, informando o motivo."
+      ],
+      "steps": [
+        "Clique no relógio do cabeçalho (ou abra o Gesint Tick).",
+        "Autorize a câmera e a localização, se pedidas.",
+        "Confirme o registro."
       ]
     },
     {

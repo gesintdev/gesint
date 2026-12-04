@@ -4,6 +4,7 @@ O sistema tem um rail à esquerda para escolher o domínio ativo:
 
 - DP (Departamento Pessoal)
 - RH (Recursos Humanos)
+- GP (Gestão de Ponto)
 - CFG (Configurações) — muda o menu para telas de configuração
 
 Contabilidade (CTB) não entra nesse rail para o usuário: o módulo ainda está em desenvolvimento.
@@ -16,11 +17,6 @@ Importante: o domínio ativo vem do rail, não da URL.
 
 - Departamentos → `/organization/departments`
 - Cargos → `/organization/job-positions`
-
-### Ponto
-
-- Ponto (registros) → `/attendance`
-- Solicitações de ajuste de ponto → dentro de Ponto
 
 ### Férias / afastamento / desligamento (lado DP)
 
@@ -77,6 +73,31 @@ Importante: o domínio ativo vem do rail, não da URL.
 
 - Relatórios → `/report`
 
+## GP — Gestão de Ponto
+
+Acesse pelo ícone GP (impressão digital) no rail. Ao abrir, a aba fixa Painel mostra o Painel Gestão de Ponto.
+
+### Gestão de ponto
+
+- Controle de ponto → `/attendance` (listagem por colaborador; o Histórico de ponto abre pela linha)
+- Solicitações de ajuste → `/attendance/requests` (abas Pendentes, Aprovadas, Reprovadas)
+- Banco de horas → `/attendance/hour-bank` (extrato pela linha)
+- Espelho de ponto → `/attendance/timesheets` (fechar, reabrir e PDF)
+- Agenda de ausências → `/attendance/calendar`
+
+### Relatórios
+
+- Status dos colaboradores → `/attendance/status` (visões Hoje e Período)
+
+### Configurações
+
+- Preferências de ponto → `/attendance/settings`
+- As escalas continuam em CFG › Escalas → `/settings/work-schedules`
+
+### Registro do próprio ponto
+
+- Relógio no cabeçalho do Gesint, aplicativo Gesint Tick ou página pública `/ponto` com o Código do Colaborador
+
 ## Contabilidade
 
 O módulo de Contabilidade está em desenvolvimento e ainda não faz parte do que o cliente usa.
@@ -111,7 +132,7 @@ Acesse pelo ícone CFG no rail. Exemplos:
 
 ## Dicas de resposta
 
-- Se perguntarem "onde fica X", indique domínio (DP/RH/CFG), caminho de menu e a rota quando útil.
+- Se perguntarem "onde fica X", indique domínio (DP/RH/GP/CFG), caminho de menu e a rota quando útil.
 - Pergunta sobre o módulo de Contabilidade não é "onde fica": responda que está em desenvolvimento e em breve entra no Gesint. Não indique domínio, menu nem rota.
 - Se não souber, diga que a base ainda está sendo enriquecida e sugira a busca global do header.
 - Não invente telas que não estejam neste mapa.

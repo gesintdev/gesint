@@ -1430,6 +1430,41 @@ aside[data-collapsed="true"] .sidebar-copy,
     padding-left: 0.625rem;
 }
 
+/* Grupo recolhido: marca fora do grid, para não empurrar o rótulo. */
+.nav-item-group-cue {
+    display: none;
+}
+
+.sidebar-routes-panel--collapsed .nav-item {
+    position: relative;
+}
+
+.sidebar-routes-panel--collapsed .nav-item-group-cue {
+    display: flex;
+    position: absolute;
+    left: calc(var(--sidebar-nav-item-pl) + var(--sidebar-nav-icon-col) + 1px);
+    top: 50%;
+    width: 0.625rem;
+    height: 0.625rem;
+    transform: translateY(-50%);
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: color-mix(in srgb, var(--color-base-content) 42%, transparent);
+    pointer-events: none;
+}
+
+.sidebar-routes-panel--collapsed .nav-item-group-cue svg {
+    display: block;
+    width: 0.625rem;
+    height: 0.625rem;
+}
+
+.sidebar-routes-panel--collapsed .nav-item:hover .nav-item-group-cue,
+.sidebar-routes-panel--collapsed .nav-item[aria-expanded="true"] .nav-item-group-cue {
+    color: color-mix(in srgb, var(--color-base-content) 68%, transparent);
+}
+
 .sidebar-toolbar {
     position: relative;
     display: flex;
@@ -2676,13 +2711,6 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
     align-items: center;
     justify-content: flex-end;
     gap: 0.3125rem;
-}
-
-.gesint-table .gesint-table-actions .admission-access-code-button {
-    width: auto;
-    min-width: max-content;
-    padding-inline: 0.6rem;
-    white-space: nowrap;
 }
 
 .job-vacancy-candidates-scroll {

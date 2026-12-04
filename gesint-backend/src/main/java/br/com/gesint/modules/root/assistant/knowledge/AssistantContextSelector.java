@@ -39,6 +39,15 @@ public class AssistantContextSelector {
                     + "\\b(menu|tela|rota|caminho|m[oó]dulo|se[cç][aã]o)\\b"
                     + ")");
 
+    /** Só o pedido de caminho até a tela, sem dúvida sobre o funcionamento dela. */
+    private static final Pattern WHERE_PATTERN = Pattern.compile(
+            "(?i)("
+                    + "\\bonde\\s+(fica|est[aá]|encontro|acho|vejo|acesso|abre)\\b|"
+                    + "\\bn[aã]o\\s+sei\\s+onde\\b|"
+                    + "\\bcomo\\s+(acesso|entro|abro|chego|encontro)\\b|"
+                    + "\\b(me\\s+leve|abrir\\s+a\\s+tela|qual\\s+(menu|tela|caminho))\\b"
+                    + ")");
+
     /**
      * Pergunta sobre a tela que já é o assunto da conversa (aberta pelo menu).
      * Não inclui pedido de dado, CPF ou consulta de uma pessoa.
@@ -133,6 +142,15 @@ public class AssistantContextSelector {
             return false;
         }
         return NAVIGATION_PATTERN.matcher(normalized).find();
+    }
+
+    /** "Onde fica", "como acesso", "qual menu": quer o caminho, não a regra. */
+    public boolean isWhereQuestion(String latestUserMessage) {
+        if (!StringUtils.hasText(latestUserMessage)) {
+            return false;
+        }
+        String normalized = latestUserMessage.trim().toLowerCase(Locale.ROOT);
+        return !isDataOrActionRequest(normalized) && WHERE_PATTERN.matcher(normalized).find();
     }
 
     /**

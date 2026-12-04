@@ -12,18 +12,27 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import br.com.gesint.core.llm.LlmTool;
+import br.com.gesint.core.tenant.ClientPublicUrl;
 import br.com.gesint.modules.root.assistant.dto.AssistantDeepLinkDto;
 import br.com.gesint.modules.root.assistant.knowledge.AssistantCatalogItem;
 import br.com.gesint.modules.root.assistant.knowledge.AssistantKnowledgeCatalogLoader;
+import br.com.gesint.modules.root.assistant.knowledge.TimeManagementQuestion;
 
 @Component
 public class GuideFlowSkill implements AssistantSkill {
 
+    private static final String CLOCK_IN_ID = "gp-clock-in";
+
     private final AssistantKnowledgeCatalogLoader catalogLoader;
+    private final ClientPublicUrl clientPublicUrl;
     private final ObjectMapper objectMapper;
 
-    public GuideFlowSkill(AssistantKnowledgeCatalogLoader catalogLoader, ObjectMapper objectMapper) {
+    public GuideFlowSkill(
+            AssistantKnowledgeCatalogLoader catalogLoader,
+            ClientPublicUrl clientPublicUrl,
+            ObjectMapper objectMapper) {
         this.catalogLoader = catalogLoader;
+        this.clientPublicUrl = clientPublicUrl;
         this.objectMapper = objectMapper;
     }
 
@@ -58,6 +67,12 @@ public class GuideFlowSkill implements AssistantSkill {
     public AssistantSkillResult execute(String argumentsJson) {
         String query = readQuery(argumentsJson);
         List<AssistantCatalogItem> matches = catalogLoader.search(query, 3);
+        if (TimeManagementQuestion.isPublicPage(query)) {
+            AssistantCatalogItem clockIn = catalogLoader.findById(CLOCK_IN_ID);
+            if (clockIn != null) {
+                matches = List.of(clockIn);
+            }
+        }
         List<AssistantDeepLinkDto> links = new ArrayList<>();
         List<Map<String, Object>> payload = new ArrayList<>();
         for (AssistantCatalogItem item : matches) {
@@ -70,11 +85,15 @@ public class GuideFlowSkill implements AssistantSkill {
             if (item.getGuidance() != null && !item.getGuidance().isEmpty()) {
                 row.put("guidance", item.getGuidance());
             }
-            if (StringUtils.hasText(item.getHref())) {
-                row.put("href", item.getHref());
+            String href = CLOCK_IN_ID.equals(item.getId()) ? clientPublicUrl.pontoPage() : item.getHref();
+            if (StringUtils.hasText(href)) {
+                row.put("href", href);
+                boolean publicPage = CLOCK_IN_ID.equals(item.getId());
                 links.add(AssistantDeepLinkDto.builder()
-                        .label(item.getSystem() + " → " + item.getMenu() + " → " + item.getTopic())
-                        .href(item.getHref())
+                        .label(publicPage
+                                ? "Abrir página de ponto"
+                                : item.getSystem() + " → " + item.getMenu() + " → " + item.getTopic())
+                        .href(href)
                         .build());
             }
             payload.add(row);

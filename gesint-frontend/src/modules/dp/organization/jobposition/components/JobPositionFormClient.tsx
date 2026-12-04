@@ -157,15 +157,28 @@ export function JobPositionFormClient() {
             submitting={saveMutation.isPending}
         >
             <FormSection id="cadastro" title="Cargo">
-                <BranchRecordScopeField
-                    companyId={form.companyId}
-                    onChange={(companyId) => update("companyId", companyId)}
-                />
                 <InputString
                     label="Título do cargo"
                     value={form.title ?? ""}
                     onValueChange={(v) => update("title", v)}
                     required
+                    wrapperClassName="sm:col-span-12"
+                />
+                <BranchRecordScopeField
+                    companyId={form.companyId}
+                    onChange={(companyId) => update("companyId", companyId)}
+                    wrapperClassName="sm:col-span-6"
+                />
+                <DepartmentPickerField
+                    value={form.departmentId ?? ""}
+                    onValueChange={(v) => update("departmentId", v || undefined)}
+                    wrapperClassName="sm:col-span-6"
+                />
+                <InputSelect
+                    label="Natureza do cargo"
+                    items={JOB_POSITION_NATURE_ITEMS}
+                    value={form.nature ?? ""}
+                    onValueChange={(v) => update("nature", (v || undefined) as JobPositionNature | undefined)}
                     wrapperClassName="sm:col-span-6"
                 />
                 <InputSelectAutocomplete
@@ -181,16 +194,16 @@ export function JobPositionFormClient() {
                     placeholder="Busque por código ou ocupação..."
                     wrapperClassName="sm:col-span-6"
                 />
-                <InputSelect
-                    label="Natureza do cargo"
-                    items={JOB_POSITION_NATURE_ITEMS}
-                    value={form.nature ?? ""}
-                    onValueChange={(v) => update("nature", (v || undefined) as JobPositionNature | undefined)}
+                <InputString
+                    label="Responsabilidades e atribuições"
+                    value={form.responsibilities ?? ""}
+                    onValueChange={(v) => update("responsibilities", v)}
                     wrapperClassName="sm:col-span-6"
                 />
-                <DepartmentPickerField
-                    value={form.departmentId ?? ""}
-                    onValueChange={(v) => update("departmentId", v || undefined)}
+                <InputString
+                    label="Requisitos do cargo"
+                    value={form.requirements ?? ""}
+                    onValueChange={(v) => update("requirements", v)}
                     wrapperClassName="sm:col-span-6"
                 />
             </FormSection>

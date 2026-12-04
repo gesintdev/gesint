@@ -95,5 +95,11 @@ public class JobPositionDataImporter implements DataImporter {
         if (request.getDescription() == null) {
             request.setDescription(existing.getDescription());
         }
+        if (request.getResponsibilities() == null) {
+            request.setResponsibilities(existing.getResponsibilities());
+        }
+        if (request.getRequirements() == null) {
+            request.setRequirements(existing.getRequirements());
+        }
     }
 }

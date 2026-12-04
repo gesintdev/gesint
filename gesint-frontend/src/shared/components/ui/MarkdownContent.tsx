@@ -8,9 +8,11 @@ type MarkdownContentProps = {
     value?: string | null;
     className?: string;
     emptyFallback?: string;
+    /** Links http(s) abrem em outra aba. Usado no chat, para a URL da página de ponto. */
+    openLinksInNewTab?: boolean;
 };
 
-export function MarkdownContent({ value, className, emptyFallback }: MarkdownContentProps) {
+export function MarkdownContent({ value, className, emptyFallback, openLinksInNewTab }: MarkdownContentProps) {
     const content = value?.trim() ?? "";
     if (!content) {
         return emptyFallback ? (
@@ -37,7 +39,27 @@ export function MarkdownContent({ value, className, emptyFallback }: MarkdownCon
                 className,
             )}
         >
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+            <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={
+                    openLinksInNewTab
+                        ? {
+                              a: ({href, children}) => (
+                                  <a
+                                      href={href}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="break-all"
+                                  >
+                                      {children}
+                                  </a>
+                              ),
+                          }
+                        : undefined
+                }
+            >
+                {content}
+            </ReactMarkdown>
         </div>
     );
 }

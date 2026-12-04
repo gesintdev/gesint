@@ -9,6 +9,14 @@ import {AssistantComposer} from "@/shared/components/assistant/AssistantComposer
 import {MarkdownContent} from "@/shared/components/ui/MarkdownContent";
 import {useWorkspaceNavigation} from "@/shared/workspace/useWorkspaceNavigation";
 
+function openAssistantLink(href: string, openFromHref: (href: string) => void) {
+    if (/^https?:\/\//i.test(href)) {
+        window.open(href, "_blank", "noopener,noreferrer");
+        return;
+    }
+    openFromHref(href);
+}
+
 type AssistantTranscriptProps = {
     listRef?: Ref<HTMLDivElement>;
     inputRef?: Ref<HTMLTextAreaElement>;
@@ -105,6 +113,7 @@ export function AssistantTranscript({listRef, inputRef, onOpenLink}: AssistantTr
                                     <>
                                         <MarkdownContent
                                             value={message.content}
+                                            openLinksInNewTab
                                             className="text-[13px] leading-5 text-base-content [&_p]:mb-2 [&_ul]:mb-2 [&_ol]:mb-2"
                                         />
                                         {message.links && message.links.length > 0 ? (
@@ -115,7 +124,7 @@ export function AssistantTranscript({listRef, inputRef, onOpenLink}: AssistantTr
                                                         type="button"
                                                         onClick={(event) => {
                                                             event.stopPropagation();
-                                                            openFromHref(link.href);
+                                                            openAssistantLink(link.href, openFromHref);
                                                             onOpenLink?.();
                                                         }}
                                                         className="inline-flex items-center rounded-lg border border-primary/25 bg-primary/8 px-2.5 py-1 text-[12px] font-medium text-primary transition-colors hover:bg-primary/14"

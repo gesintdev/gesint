@@ -18,6 +18,8 @@ public class JobPositionMapper {
                 .cboCode(dto.getCboCode())
                 .nature(dto.getNature())
                 .description(dto.getDescription())
+                .responsibilities(dto.getResponsibilities())
+                .requirements(dto.getRequirements())
                 .build();
     }
 
@@ -27,6 +29,8 @@ public class JobPositionMapper {
         entity.setCboCode(dto.getCboCode());
         entity.setNature(dto.getNature());
         entity.setDescription(dto.getDescription());
+        entity.setResponsibilities(dto.getResponsibilities());
+        entity.setRequirements(dto.getRequirements());
     }
 
     public JobPositionResponseDto toResponse(JobPosition entity) {
@@ -53,6 +57,8 @@ public class JobPositionMapper {
                 .cboCode(entity.getCboCode())
                 .nature(entity.getNature())
                 .description(entity.getDescription())
+                .responsibilities(entity.getResponsibilities())
+                .requirements(entity.getRequirements())
                 .behavioralProfile(behavioralProfile)
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
