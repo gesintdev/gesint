@@ -1,6 +1,28 @@
 {
   "releases": [
     {
+      "version": "1.111.9",
+      "hash": "5fc06260",
+      "date": "2026-12-04T07:59:09-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Merge remote-tracking branch 'origin/main'",
+      "body": "**Commits incluídos**\n\n- chore(release): v1.111.7",
+      "pullRequest": null
+    },
+    {
+      "version": "1.111.8",
+      "hash": "d619b403",
+      "date": "2026-12-04T07:58:47-03:00",
+      "type": null,
+      "scope": null,
+      "breaking": false,
+      "title": "Remove ring from notification icon",
+      "body": "",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.7",
       "hash": "a477b018",
       "date": "2026-12-04T07:40:25-03:00",
