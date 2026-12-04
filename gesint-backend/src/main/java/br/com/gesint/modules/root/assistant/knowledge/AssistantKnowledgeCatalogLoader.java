@@ -83,8 +83,11 @@ public class AssistantKnowledgeCatalogLoader {
         if (!StringUtils.hasText(normalized)) {
             return best;
         }
+        if (leadingOpenAccessItem(query) != null) {
+            return best;
+        }
         for (AssistantCatalogItem item : items) {
-            if (!StringUtils.hasText(item.getSystem())) {
+            if (item.isAvailableWithoutContract() || !StringUtils.hasText(item.getSystem())) {
                 continue;
             }
             int score = score(item, normalized);
@@ -92,6 +95,38 @@ public class AssistantKnowledgeCatalogLoader {
         }
         best.values().removeIf(score -> score <= 0);
         return best;
+    }
+
+    /**
+     * Item de uso geral quando a frase casa com ele pelo menos tanto quanto com as telas
+     * do produto. Registrar o próprio ponto não identifica o Gestão de Ponto.
+     */
+    public AssistantCatalogItem leadingOpenAccessItem(String query) {
+        String normalized = normalize(query);
+        if (!StringUtils.hasText(normalized)) {
+            return null;
+        }
+        AssistantCatalogItem bestOpen = null;
+        int openScore = 0;
+        int productScore = 0;
+        for (AssistantCatalogItem item : items) {
+            int score = score(item, normalized);
+            if (score <= 0) {
+                continue;
+            }
+            if (item.isAvailableWithoutContract()) {
+                if (score > openScore) {
+                    openScore = score;
+                    bestOpen = item;
+                }
+            } else if (score > productScore) {
+                productScore = score;
+            }
+        }
+        if (bestOpen == null || openScore < UncontractedSystemQuestion.keywordHit() || openScore < productScore) {
+            return null;
+        }
+        return bestOpen;
     }
 
     public List<AssistantCatalogItem> search(String query, int limit) {
@@ -217,6 +252,7 @@ public class AssistantKnowledgeCatalogLoader {
                 .routeId(nullableText(node, "routeId"))
                 .permission(nullableText(node, "permission"))
                 .complexity(complexity)
+                .availableWithoutContract(node.path("availableWithoutContract").asBoolean(false))
                 .keywords(keywords)
                 .steps(steps)
                 .guidance(guidance)

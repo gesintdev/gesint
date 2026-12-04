@@ -26,6 +26,12 @@ public class AssistantCatalogItem {
     private String permission;
     private AssistantCatalogComplexity complexity;
 
+    /**
+     * Vale para qualquer cliente, sem o produto do {@code system}.
+     * Registrar o próprio ponto é assim: o gerenciamento fica no Gestão de Ponto.
+     */
+    private boolean availableWithoutContract;
+
     @Builder.Default
     private List<String> keywords = new ArrayList<>();
 

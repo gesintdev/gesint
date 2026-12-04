@@ -13,6 +13,10 @@ public final class UncontractedSystemQuestion {
     /** Um keyword inteiro dentro da frase (peso 10 + bônus 12 do catálogo). */
     private static final int KEYWORD_HIT = 22;
 
+    static int keywordHit() {
+        return KEYWORD_HIT;
+    }
+
     /** Folga para o sistema vencedor não empatar com outro. */
     private static final int CLEAR_LEAD = 10;
 

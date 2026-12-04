@@ -125,6 +125,10 @@ O assistente conhece o GP por três fontes, todas em `gesint-backend/src/main/re
   Se o produto não está contratado, o assistente não explica o módulo: diz que o recurso está naquele
   sistema, sugere contratar com a Gesint e encerra com o site (`https://www.gesint.com.br`). Vale para
   qualquer sistema do catálogo que seja um produto comercial, sem lista própria na barragem.
+- Registrar o próprio ponto não entra nessa barragem. O item `gp-clock-in` vale sem o produto
+  (`availableWithoutContract`): relógio do cabeçalho, Gesint Tick ou página da empresa. Se essa fala
+  casa pelo menos tanto quanto as telas de gerenciamento, a resposta explica o registro e manda o link.
+  Controle, banco, espelho, ajustes, painel e preferências continuam no Gestão de Ponto.
 
 Consultas (só leitura, mesma apuração das telas):
 
