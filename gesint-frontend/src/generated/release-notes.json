@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.111.13",
+      "hash": "e204873d",
+      "date": "2026-12-04T16:13:25-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (scroll da grade de admissão)",
+      "body": "**Commits incluídos**\n\n- Impede a grade de admissão de estourar a margem e restaura o scroll horizontal.",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.12",
       "hash": "c3ca4327",
       "date": "2026-12-04T15:50:17-03:00",
