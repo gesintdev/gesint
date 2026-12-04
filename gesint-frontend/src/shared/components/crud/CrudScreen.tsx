@@ -635,7 +635,7 @@ export function CrudScreen({
                             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                                 <div
                                     className={clsx(
-                                        "min-h-0 flex-1 flex-col",
+                                        "min-h-0 min-w-0 flex-1 flex-col",
                                         activeTab === CRUD_TAB_LIST ? "flex" : "hidden",
                                         listContained && "overflow-hidden",
                                     )}
