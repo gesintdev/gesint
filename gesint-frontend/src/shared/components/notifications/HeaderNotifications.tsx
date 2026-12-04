@@ -62,7 +62,7 @@ function NotificationRow({
                     <p className="flex items-center gap-1.5 text-[13px] font-semibold text-base-content">
                         <span className="truncate">{notification.title}</span>
                         {notification.personal ? (
-                            <span className="gesint-badge gesint-badge--info shrink-0 !py-0 text-[10.5px]">Para você</span>
+                            <span className="gesint-badge gesint-badge--info shrink-0 py-0! text-[10.5px]">Para você</span>
                         ) : null}
                     </p>
                     <p className="mt-0.5 text-xs leading-5 text-base-content/58">{notification.message}</p>
@@ -243,7 +243,7 @@ export function HeaderNotifications() {
                 </motion.span>
                 {unreadCount > 0 ? (
                     <span
-                        className="absolute -right-1 -top-0.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-error px-1 text-[9px] font-semibold leading-none text-white ring-2 ring-base-100">
+                        className="absolute -right-1 -top-0.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-error px-1 text-[9px] font-semibold leading-none text-white">
                         {unreadCount > 9 ? "9+" : unreadCount}
                     </span>
                 ) : null}
