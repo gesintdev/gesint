@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.111.14",
+      "hash": "18f2fe21",
+      "date": "2026-12-04T17:12:16-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (assistente e sistema não contratado)",
+      "body": "**Commits incluídos**\n\n- Não explica no assistente um sistema que a empresa não contratou e indica o site para contratar.",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.13",
       "hash": "e204873d",
       "date": "2026-12-04T16:13:25-03:00",
