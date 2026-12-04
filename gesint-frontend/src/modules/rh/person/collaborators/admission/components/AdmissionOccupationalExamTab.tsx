@@ -143,34 +143,29 @@ export function AdmissionOccupationalExamTab() {
     }
 
     return (
-        <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
-            <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                    <h3 className="text-[13px] font-semibold tracking-tight text-base-content">
-                        Exames ocupacionais
-                    </h3>
-                    <p className="mt-0.5 text-[11px] text-base-content/45">
-                        Exames desta admissão. Duplo clique para editar.
-                    </p>
-                </div>
+        <div className="flex min-h-0 flex-1 flex-col">
+            <div className="crud-list-toolbar flex flex-wrap items-center justify-end gap-2 border-b px-4 py-1.5">
+                <p className="me-auto text-xs text-base-content/50">
+                    Exames desta admissão. Duplo clique para editar.
+                </p>
                 {canWrite ? (
-                    <Button type="button" size="sm" leftIcon={<Plus className="size-3.5" />} onClick={openCreate}>
+                    <Button type="button" leftIcon={<Plus className="size-4" strokeWidth={2} />} onClick={openCreate}>
                         Novo exame
                     </Button>
                 ) : null}
             </div>
 
             {examsQuery.isLoading ? (
-                <SkeletonStack count={3} />
+                <SkeletonStack count={3} padded />
             ) : examsQuery.isError ? (
-                <p className="text-sm font-medium text-error">
+                <p className="p-5 text-sm font-medium text-error">
                     {ExceptionCapture.displayMessage(
                         examsQuery.error,
                         OCCUPATIONAL_EXAM_CLIENT_MESSAGES.LOAD_FAILED,
                     )}
                 </p>
             ) : (
-                <section className="overflow-hidden rounded-xl border border-(--gesint-border-subtle) bg-base-100">
+                <section className="m-2 overflow-hidden rounded-xl border border-(--gesint-border-subtle) bg-base-100">
                     <DataTable<OccupationalExam>
                         data={rows}
                         columns={ADMISSION_EXAM_COLUMNS}

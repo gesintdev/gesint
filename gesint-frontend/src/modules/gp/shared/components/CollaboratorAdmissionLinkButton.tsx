@@ -22,17 +22,20 @@ type CollaboratorAdmissionLinkButtonProps = {
     collaboratorName?: string | null;
     /** DP ou RH: sistema em que a admissão abre (ver `useAdmissionLinkColumn`). */
     targetSystem: SystemEnum.DP | SystemEnum.RH;
+    /** Texto do chip. Sem ele, mostra a sigla do sistema de destino. */
+    label?: string;
 };
 
-/** Leva o colaborador da grid do GP para a admissão dele (DP ou RH), sem trocar o rail. */
+/** Abre a admissão do colaborador (DP ou RH), sem trocar o rail. */
 export function CollaboratorAdmissionLinkButton({
                                                     collaboratorId,
                                                     collaboratorName,
                                                     targetSystem,
+                                                    label,
                                                 }: CollaboratorAdmissionLinkButtonProps) {
     const [loading, setLoading] = useState(false);
     const systemAcronym = SystemEnumHelper.getById(targetSystem).acronym;
-    const label = collaboratorName
+    const ariaLabel = collaboratorName
         ? `Abrir admissão de ${collaboratorName} no ${systemAcronym}`
         : `Abrir admissão no ${systemAcronym}`;
 
@@ -80,8 +83,8 @@ export function CollaboratorAdmissionLinkButton({
             variant="ghost"
             size="sm"
             className="gesint-table-link-chip"
-            aria-label={label}
-            title={label}
+            aria-label={ariaLabel}
+            title={ariaLabel}
             loading={loading}
             rightIcon={<MoveUpRight className="gesint-table-link-chip__icon" strokeWidth={2.25} aria-hidden/>}
             onClick={(event) => {
@@ -89,7 +92,7 @@ export function CollaboratorAdmissionLinkButton({
                 void openAdmission();
             }}
         >
-            {systemAcronym}
+            {label ?? systemAcronym}
         </Button>
     );
 }

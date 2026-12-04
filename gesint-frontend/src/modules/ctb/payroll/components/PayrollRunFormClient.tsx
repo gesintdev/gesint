@@ -14,7 +14,6 @@ import {
 } from "@/modules/ctb/payroll/lib/payroll-run-lifecycle";
 import { payrollrunKeys } from "@/modules/ctb/payroll/payroll.query";
 import { payrollrunService } from "@/modules/ctb/payroll/services/payroll-run.service";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -25,7 +24,7 @@ import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { ExceptionCapture } from "@/shared/exceptions";
 
 export function PayrollRunFormClient() {
-    const { editingId, isEditing, goToList, showSavedRecord, cancelAndClose } = useCrudScreen();
+    const { editingId, isEditing, goToList, showSavedRecord } = useCrudScreen();
     const queryClient = useQueryClient();
     const [form, setForm] = useState<PayrollRunCreateDto>(() => emptyPayrollRunForm());
     const [error, setError] = useState<string | null>(null);
@@ -107,20 +106,8 @@ export function PayrollRunFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={
-                readOnly ? (
-                    <>
-                        <Button type="button" variant="ghost" onClick={goToList}>
-                            Cancelar
-                        </Button>
-                        <Button type="button" variant="warning" onClick={() => void cancelAndClose()}>
-                            Cancelar e Fechar
-                        </Button>
-                    </>
-                ) : (
-                    <CrudFormFooterActions isSubmitting={saveMutation.isPending} />
-                )
-            }
+            submitting={saveMutation.isPending}
+            crudActions={readOnly ? {new: false, save: false} : undefined}
         >
             <FormSection id="cadastro" title="Competência">
                 {isEditing ? (

@@ -16,7 +16,6 @@ import {
     DIGITAL_CERTIFICATE_PURPOSE_ITEMS,
 } from "@/modules/cfg/settings/digital-certificate/lib/digital-certificate.options";
 import { digitalCertificateService } from "@/modules/cfg/settings/digital-certificate/services/digital-certificate.service";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -169,7 +168,7 @@ export function DigitalCertificateFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            submitting={saveMutation.isPending}
         >
             <FormSection
                 id="dados"

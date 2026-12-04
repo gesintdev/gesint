@@ -37,7 +37,6 @@ import {
 import {admissionprocessService} from "@/modules/rh/person/collaborators/admission/services/admission-process.service";
 import {collaboratorKeys} from "@/modules/rh/person/collaborators/people/collaborator.query";
 import {storageService} from "@/modules/storage/services/storage.service";
-import {CrudFormFooterActions} from "@/shared/components/crud/CrudFormFooterActions";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -302,13 +301,11 @@ export function AdmissionProcessFormClient({admissionId}: AdmissionProcessFormCl
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={
-                <CrudFormFooterActions
-                    isSubmitting={saveMutation.isPending}
-                    newLabel="Nova admissão"
-                    submitLabel={isEditing ? "Salvar" : "Cadastrar admissão"}
-                />
-            }
+            submitting={saveMutation.isPending}
+            crudActions={{
+                new: {label: "Nova admissão"},
+                save: {label: isEditing ? "Salvar" : "Cadastrar admissão"},
+            }}
         >
             <FormSection
                 id="dados-basicos"

@@ -14,7 +14,6 @@ import {
 } from "@/modules/ctb/payroll/payroll-event/lib/payroll-event.mapper";
 import { payrollEventKeys } from "@/modules/ctb/payroll/payroll-event/payroll-event.query";
 import { payrollEventService } from "@/modules/ctb/payroll/payroll-event/services/payroll-event.service";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -141,7 +140,7 @@ export function PayrollEventFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            submitting={saveMutation.isPending}
         >
             <FormSection id="cadastro" title="Evento de folha">
                 <InputString

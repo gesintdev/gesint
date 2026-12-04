@@ -190,6 +190,21 @@ export function AdmissionVacationHistoryTab() {
 
     return (
         <div className="flex min-h-0 flex-1 flex-col">
+            <div className="crud-list-toolbar flex flex-wrap items-center justify-end gap-2 border-b px-4 py-1.5">
+                <p className="me-auto text-xs text-base-content/50">
+                    {eligible
+                        ? "Colaborador apto para lançamento de férias."
+                        : "Colaborador sem período apto para lançamento de férias no momento."}
+                </p>
+                <Button
+                    type="button"
+                    disabled={!eligible}
+                    leftIcon={<CalendarPlus className="size-4" strokeWidth={2} />}
+                    onClick={launchVacation}
+                >
+                    Lançar férias
+                </Button>
+            </div>
             <div className="grid flex-1 gap-4 p-2">
                 <VacationHistorySection
                     title="Férias atuais"
@@ -206,22 +221,6 @@ export function AdmissionVacationHistoryTab() {
                     onView={setSelected}
                 />
             </div>
-            <footer className="flex items-center justify-between gap-3 border-t border-[var(--gesint-border-subtle)] bg-base-100 px-4 py-3">
-                <p className="text-xs text-base-content/50">
-                    {eligible
-                        ? "Colaborador apto para lançamento de férias."
-                        : "Colaborador sem período apto para lançamento de férias no momento."}
-                </p>
-                <Button
-                    type="button"
-                    size="sm"
-                    disabled={!eligible}
-                    leftIcon={<CalendarPlus className="size-3.5" strokeWidth={2} />}
-                    onClick={launchVacation}
-                >
-                    Lançar férias
-                </Button>
-            </footer>
             <VacationHistoryDetailModal
                 row={selected}
                 open={Boolean(selected)}

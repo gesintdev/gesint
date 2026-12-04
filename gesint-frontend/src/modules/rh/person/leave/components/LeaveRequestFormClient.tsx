@@ -12,7 +12,6 @@ import { LEAVE_TYPE_ITEMS } from "@/modules/rh/person/leave/lib/leave-types";
 import { leaveRequestFormSchema } from "@/modules/rh/person/leave/schemas/leave-request.schema";
 import { leaverequestService } from "@/modules/rh/person/leave/services/leave-request.service";
 import { CollaboratorPickerField } from "@/shared/components/crud/CollaboratorPickerField";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -125,7 +124,7 @@ export function LeaveRequestFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            submitting={saveMutation.isPending}
         >
             <FormSection id="cadastro" title="Afastamento">
                 {isEditing && detailQuery.data?.approved !== true ? (

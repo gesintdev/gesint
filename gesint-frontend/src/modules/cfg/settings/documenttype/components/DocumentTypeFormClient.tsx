@@ -16,7 +16,6 @@ import {
     DOCUMENT_TYPE_CONTEXT_ITEMS,
 } from "@/modules/cfg/settings/documenttype/lib/document-type.options";
 import {documentTypeService} from "@/modules/cfg/settings/documenttype/services/document-type.service";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -144,7 +143,7 @@ export function DocumentTypeFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            submitting={saveMutation.isPending}
         >
             <FormSection
                 id="cadastro"

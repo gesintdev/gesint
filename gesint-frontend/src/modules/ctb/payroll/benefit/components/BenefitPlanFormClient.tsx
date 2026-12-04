@@ -9,7 +9,6 @@ import type { BenefitPlanCreateDto } from "@/modules/ctb/payroll/benefit/dto/ben
 import { BENEFIT_CLIENT_MESSAGES } from "@/modules/ctb/payroll/benefit/exceptions/benefit-plan.messages";
 import { benefitplanToFormDto, emptyBenefitPlanForm } from "@/modules/ctb/payroll/benefit/lib/benefit-plan.mapper";
 import { benefitplanService } from "@/modules/ctb/payroll/benefit/services/benefit-plan.service";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -102,7 +101,7 @@ export function BenefitPlanFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            submitting={saveMutation.isPending}
         >
             <FormSection id="cadastro" title="Benefício">
                 <InputString

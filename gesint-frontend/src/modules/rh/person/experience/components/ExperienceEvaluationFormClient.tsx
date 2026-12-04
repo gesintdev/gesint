@@ -95,7 +95,7 @@ function formatDueDate(value?: string | null): string {
 }
 
 export function ExperienceEvaluationFormClient() {
-    const {editingId, goToList, cancelAndClose} = useCrudScreen();
+    const {editingId, goToList} = useCrudScreen();
     const queryClient = useQueryClient();
     const {openRouteRecord} = useWorkspaceNavigation();
     const [drafts, setDrafts] = useState<Record<string, ScoreDraft>>({});
@@ -278,46 +278,38 @@ export function ExperienceEvaluationFormClient() {
 
     return (
         <>
-            <CrudFormShell onSubmit={handleFormSubmit} header={
-                                                           <>
-                                                               <Button type="button" variant="ghost"
-                                                                       onClick={() => void goToList()}>
-                                                                   Cancelar
-                                                               </Button>
-                                                               <Button type="button" variant="warning"
-                                                                       onClick={() => void cancelAndClose()}>
-                                                                   Cancelar e Fechar
-                                                               </Button>
-                                                               {!decided ? (
-                                                                   <Button
-                                                                       type="button"
-                                                                       variant={locked ? "primary" : "outline"}
-                                                                       disabled={busy}
-                                                                       onClick={() => setDecisionOpen(true)}
-                                                                   >
-                                                                       Registrar decisão
-                                                                   </Button>
-                                                               ) : null}
-                                                               {!locked ? (
-                                                                   <>
-                                                                       <Button
-                                                                           type="button"
-                                                                           variant="outline"
-                                                                           loading={draftMutation.isPending}
-                                                                           disabled={busy || buildPayload().length === 0}
-                                                                           onClick={() => draftMutation.mutate()}
-                                                                       >
-                                                                           Salvar rascunho
-                                                                       </Button>
-                                                                       <Button type="submit"
-                                                                               loading={submitMutation.isPending}
-                                                                               disabled={busy}>
-                                                                           Enviar avaliação
-                                                                       </Button>
-                                                                   </>
-                                                               ) : null}
-                                                           </>
-                                                       }>
+            <CrudFormShell
+                onSubmit={handleFormSubmit}
+                crudActions={{
+                    new: false,
+                    save: locked
+                        ? false
+                        : {
+                            label: "Enviar avaliação",
+                            loading: submitMutation.isPending,
+                            disabled: busy,
+                        },
+                }}
+                otherActions={[
+                    !decided
+                        ? {
+                            label: "Registrar decisão",
+                            variant: locked ? "primary" : "outline",
+                            disabled: busy,
+                            onClick: () => setDecisionOpen(true),
+                        }
+                        : null,
+                    !locked
+                        ? {
+                            label: "Salvar rascunho",
+                            variant: "outline",
+                            loading: draftMutation.isPending,
+                            disabled: busy || buildPayload().length === 0,
+                            onClick: () => draftMutation.mutate(),
+                        }
+                        : null,
+                ]}
+            >
                 <FormSection id="periodo" title="Período" bodyClassName="!block">
                     <div className="flex flex-wrap items-center gap-2">
                         <span className={clsx("gesint-badge", periodBadgeClass(detail.periodStatus))}>

@@ -31,7 +31,6 @@ import {
 } from "@/modules/rh/person/vacation/schemas/vacation-request.schema";
 import type { VacationPeriodContext } from "@/modules/rh/person/vacation/types/vacation.types";
 import { CollaboratorPickerField } from "@/shared/components/crud/CollaboratorPickerField";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useCrudFormDirty } from "@/shared/components/crud/useCrudFormDirty";
@@ -327,13 +326,11 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={
-                <CrudFormFooterActions
-                    isSubmitting={saveMutation.isPending}
-                    hideNew={isRh}
-                    submitLabel={isRh ? "Enviar solicitação" : isEditing ? "Salvar" : "Cadastrar férias"}
-                />
-            }
+            submitting={saveMutation.isPending}
+            crudActions={{
+                new: isRh ? false : undefined,
+                save: {label: isRh ? "Enviar solicitação" : isEditing ? "Salvar" : "Cadastrar férias"},
+            }}
         >
             <FormSection
                 id="periodos"

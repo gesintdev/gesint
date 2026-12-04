@@ -18,7 +18,6 @@ import {
 } from "@/modules/cfg/settings/workschedule/lib/work-schedule.mapper";
 import {workScheduleService} from "@/modules/cfg/settings/workschedule/services/work-schedule.service";
 import {workScheduleKeys} from "@/modules/cfg/settings/workschedule/workschedule.query";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -151,7 +150,7 @@ export function WorkScheduleFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            submitting={saveMutation.isPending}
         >
             <FormSection id="dados" title="Dados da escala" description="Identificação da jornada.">
                 <InputString

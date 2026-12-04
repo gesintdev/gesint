@@ -282,6 +282,38 @@ public class AdmissionProcessService
         searchDocumentIndexer.remove(SearchDocumentType.ADMISSION, id);
     }
 
+    /**
+     * A edição do cadastro de pessoa grava a identificação também nas admissões dela.
+     * Não passa pelo update da admissão: aquele regrava o colaborador e recalcula o andamento.
+     */
+    @Transactional
+    public void copyIdentityFromCollaborator(Collaborator collaborator) {
+        if (collaborator == null || collaborator.getId() == null) {
+            return;
+        }
+        List<AdmissionProcess> admissions =
+                repository.findAllByCollaboratorIdAndStatusNot(collaborator.getId(), StatusEnum.DELETED);
+        for (AdmissionProcess admission : admissions) {
+            if (admission.getAdmissionStatus() == AdmissionStatusEnum.CANCELLED) {
+                continue;
+            }
+            admission.setFullName(collaborator.getFullName());
+            admission.setSocialName(collaborator.getSocialName());
+            admission.setCpf(collaborator.getCpf());
+            admission.setRg(collaborator.getRg());
+            admission.setRgIssuer(collaborator.getRgIssuer());
+            admission.setRgStateCode(collaborator.getRgStateCode());
+            admission.setBirthDate(collaborator.getBirthDate());
+            admission.setGender(collaborator.getGender());
+            admission.setMaritalStatus(collaborator.getMaritalStatus());
+            admission.setMotherName(collaborator.getMotherName());
+            admission.setFatherName(collaborator.getFatherName());
+            admission.setNationality(collaborator.getNationality());
+            admission.setPisPasep(collaborator.getPisPasep());
+            indexAdmission(repository.save(admission));
+        }
+    }
+
     private void indexAdmission(AdmissionProcess admission) {
         if (admission.getAdmissionStatus() == AdmissionStatusEnum.CANCELLED) {
             searchDocumentIndexer.remove(SearchDocumentType.ADMISSION, admission.getId());

@@ -13,7 +13,6 @@ import {
 import { medicalClinicKeys } from "@/modules/dp/occupational-exam/clinic/medical-clinic.query";
 import { medicalClinicService } from "@/modules/dp/occupational-exam/clinic/services/medical-clinic.service";
 import { OCCUPATIONAL_EXAM_CLIENT_MESSAGES } from "@/modules/dp/occupational-exam/exceptions/occupational-exam.messages";
-import { CrudFormFooterActions } from "@/shared/components/crud/CrudFormFooterActions";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -127,7 +126,7 @@ export function MedicalClinicFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={<CrudFormFooterActions isSubmitting={saveMutation.isPending} />}
+            submitting={saveMutation.isPending}
         >
             <FormSection id="dados" title="Dados da clínica" description="Cadastro da clínica credenciada para exames.">
                 <InputString

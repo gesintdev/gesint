@@ -1,84 +1,52 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type SubmitEvent, useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
+import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {type SubmitEvent, useEffect, useState} from "react";
+import {toast} from "sonner";
 
-import { AdmissionProcessFormClient } from "@/modules/rh/person/collaborators/admission/components/AdmissionProcessFormClient";
-import { admissionprocessKeys } from "@/modules/rh/person/collaborators/admission/admission.query";
-import { admissionprocessService } from "@/modules/rh/person/collaborators/admission/services/admission-process.service";
-import { collaboratorKeys } from "@/modules/rh/person/collaborators/people/collaborator.query";
-import type { CollaboratorCreateDto } from "@/modules/rh/person/collaborators/people/dto/collaborator.dto";
-import { COLLABORATOR_CLIENT_MESSAGES } from "@/modules/rh/person/collaborators/people/exceptions/collaborator.messages";
+import {admissionprocessKeys} from "@/modules/rh/person/collaborators/admission/admission.query";
+import {collaboratorKeys} from "@/modules/rh/person/collaborators/people/collaborator.query";
+import type {CollaboratorCreateDto} from "@/modules/rh/person/collaborators/people/dto/collaborator.dto";
+import {COLLABORATOR_CLIENT_MESSAGES} from "@/modules/rh/person/collaborators/people/exceptions/collaborator.messages";
 import {
     collaboratorFormToPayload,
     collaboratorToFormDto,
     emptyCollaboratorForm,
 } from "@/modules/rh/person/collaborators/people/lib/collaborator.mapper";
-import { collaboratorService } from "@/modules/rh/person/collaborators/people/services/collaborator.service";
-import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
-import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
-import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
-import { Button } from "@/shared/components/ui/Button";
-import { FormSection } from "@/shared/components/ui/FormSection";
-import { InputCPF, InputDate, InputSelect, InputString, RgIdentityFields } from "@/shared/components/ui/input/index";
-import type { SelectItem } from "@/shared/components/ui/input/select-item.types";
-import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
-import {
-    hasPermission,
-    permissionsForSystem,
-    useSessionPermissions,
-    useSessionSystemPermissions,
-} from "@/shared/auth/permissions";
-import { useOptionalActiveSystem } from "@/shared/context/ActiveSystemContext";
-import { ExceptionCapture } from "@/shared/exceptions";
-import { useSyncWorkspaceTabTitle } from "@/shared/workspace/useSyncWorkspaceTabTitle";
+import {collaboratorService} from "@/modules/rh/person/collaborators/people/services/collaborator.service";
+import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
+import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
+import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
+import {Button} from "@/shared/components/ui/Button";
+import {FormSection} from "@/shared/components/ui/FormSection";
+import {InputCPF, InputDate, InputSelect, InputString, RgIdentityFields} from "@/shared/components/ui/input/index";
+import type {SelectItem} from "@/shared/components/ui/input/select-item.types";
+import {SkeletonStack} from "@/shared/components/ui/SkeletonStack";
+import {ExceptionCapture} from "@/shared/exceptions";
+import {useSyncWorkspaceTabTitle} from "@/shared/workspace/useSyncWorkspaceTabTitle";
 
 const GENDER_ITEMS: SelectItem[] = [
-    { value: "MALE", label: "Masculino" },
-    { value: "FEMALE", label: "Feminino" },
-    { value: "OTHER", label: "Outro" },
-    { value: "NOT_INFORMED", label: "Prefere não informar" },
+    {value: "MALE", label: "Masculino"},
+    {value: "FEMALE", label: "Feminino"},
+    {value: "OTHER", label: "Outro"},
+    {value: "NOT_INFORMED", label: "Prefere não informar"},
 ];
 const MARITAL_ITEMS: SelectItem[] = [
-    { value: "SINGLE", label: "Solteiro(a)" },
-    { value: "MARRIED", label: "Casado(a)" },
-    { value: "DIVORCED", label: "Divorciado(a)" },
-    { value: "WIDOWED", label: "Viúvo(a)" },
-    { value: "OTHER", label: "Outro" },
+    {value: "SINGLE", label: "Solteiro(a)"},
+    {value: "MARRIED", label: "Casado(a)"},
+    {value: "DIVORCED", label: "Divorciado(a)"},
+    {value: "WIDOWED", label: "Viúvo(a)"},
+    {value: "OTHER", label: "Outro"},
 ];
 
 export function CollaboratorFormClient() {
-    const { editingId, isEditing, goToList, showSavedRecord, cancelAndClose } = useCrudScreen();
-    const flatPermissions = useSessionPermissions();
-    const systemPermissions = useSessionSystemPermissions();
-    const activeSystemCtx = useOptionalActiveSystem();
-    const canEditAdmission = useMemo(() => {
-        const activeSystem = activeSystemCtx?.activeSystem;
-        const isSettingsMode = Boolean(activeSystemCtx?.isSettingsMode);
-        let granted = flatPermissions;
-        if (systemPermissions && !flatPermissions.includes("*")) {
-            const scopeKey = isSettingsMode ? ("CFG" as const) : activeSystem;
-            if (scopeKey) {
-                const scoped = permissionsForSystem(flatPermissions, systemPermissions, scopeKey);
-                granted = scoped.includes("*")
-                    ? scoped
-                    : Array.from(new Set([...flatPermissions, ...scoped]));
-            }
-        }
-        return hasPermission(granted, "admission:write");
-    }, [activeSystemCtx, flatPermissions, systemPermissions]);
+    const {editingId, isEditing, goToList, showSavedRecord} = useCrudScreen();
     const queryClient = useQueryClient();
     const [form, setForm] = useState<CollaboratorCreateDto>(emptyCollaboratorForm);
     const [error, setError] = useState<string | null>(null);
     const detailQuery = useQuery({
         queryKey: collaboratorKeys.detail(editingId ?? ""),
         queryFn: () => collaboratorService.getById(editingId!),
-        enabled: isEditing && Boolean(editingId),
-    });
-    const admissionQuery = useQuery({
-        queryKey: [...admissionprocessKeys.all, "by-collaborator", editingId ?? ""],
-        queryFn: () => admissionprocessService.findCurrentByCollaborator(editingId!),
         enabled: isEditing && Boolean(editingId),
     });
 
@@ -110,8 +78,9 @@ export function CollaboratorFormClient() {
             return collaboratorService.update(editingId, collaboratorFormToPayload(dto));
         },
         onSuccess: async (saved) => {
-            await queryClient.invalidateQueries({ queryKey: collaboratorKeys.all });
-            if (editingId) await queryClient.invalidateQueries({ queryKey: collaboratorKeys.detail(editingId) });
+            await queryClient.invalidateQueries({queryKey: collaboratorKeys.all});
+            await queryClient.invalidateQueries({queryKey: admissionprocessKeys.all});
+            if (editingId) await queryClient.invalidateQueries({queryKey: collaboratorKeys.detail(editingId)});
             toast.success("Dados pessoais atualizados");
             void showSavedRecord(saved.id, saved);
         },
@@ -128,7 +97,7 @@ export function CollaboratorFormClient() {
             return collaboratorService.resendAccessCode(editingId);
         },
         onSuccess: async (result) => {
-            if (editingId) await queryClient.invalidateQueries({ queryKey: collaboratorKeys.detail(editingId) });
+            if (editingId) await queryClient.invalidateQueries({queryKey: collaboratorKeys.detail(editingId)});
             window.alert(`Código de acesso do colaborador: ${result.accessCode}`);
         },
         onError: (err: unknown) => {
@@ -139,7 +108,7 @@ export function CollaboratorFormClient() {
         },
     });
     const update = <K extends keyof CollaboratorCreateDto>(field: K, value: CollaboratorCreateDto[K]) => {
-        setForm((prev) => ({ ...prev, [field]: value }));
+        setForm((prev) => ({...prev, [field]: value}));
     };
     const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -149,20 +118,17 @@ export function CollaboratorFormClient() {
 
     if (!isEditing) {
         return (
-            <div className="flex min-h-[12rem] items-center justify-center p-8 text-center text-sm text-base-content/50">
+            <div
+                className="flex min-h-[12rem] items-center justify-center p-8 text-center text-sm text-base-content/50">
                 Selecione uma pessoa na listagem para editar o cadastro.
             </div>
         );
     }
 
-    if (detailQuery.isLoading || admissionQuery.isLoading) {
+    if (detailQuery.isLoading) {
         return (
-            <SkeletonStack count={6} padded />
+            <SkeletonStack count={6} padded/>
         );
-    }
-
-    if (canEditAdmission && admissionQuery.data?.id) {
-        return <AdmissionProcessFormClient admissionId={admissionQuery.data.id} />;
     }
 
     if (detailQuery.isError) {
@@ -184,27 +150,16 @@ export function CollaboratorFormClient() {
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            header={
-                <>
-                    <Button type="button" variant="ghost" onClick={goToList}>
-                        Cancelar
-                    </Button>
-                    <Button type="button" variant="warning" onClick={() => void cancelAndClose()}>
-                        Cancelar e Fechar
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        loading={resendAccessCodeMutation.isPending}
-                        onClick={() => resendAccessCodeMutation.mutate()}
-                    >
-                        Reenviar código
-                    </Button>
-                    <Button type="submit" loading={saveMutation.isPending}>
-                        Salvar
-                    </Button>
-                </>
-            }
+            submitting={saveMutation.isPending}
+            crudActions={{new: false}}
+            otherActions={[
+                {
+                    label: "Reenviar código",
+                    variant: "outline",
+                    loading: resendAccessCodeMutation.isPending,
+                    onClick: () => resendAccessCodeMutation.mutate(),
+                },
+            ]}
         >
             <FormSection id="identificacao" title="Identificação" description="Dados pessoais do colaborador.">
                 <InputString
