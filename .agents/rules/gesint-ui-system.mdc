@@ -130,7 +130,7 @@ Exceção: `.crud-page-card` (painel da página CRUD) não tem raio — encosta 
 - **Árvore** `.nav-group-children`: fio em `--sidebar-nav-guide-x` (eixo do ícone pai); filhos com `--sidebar-nav-tree-gap`.
 - **Modal de perfis** `.nav-item-linked`: anel interno `base-content`, sem barra. Se a rota também é a aba aberta, a barra permanece e o anel se soma.
 - Hover: `base-content 4%`. Com o menu de contexto aberto, `.nav-item-hover` mantém esse hover. Rótulos de seção: `12px` / 450, caixa normal, `base-content 52%`. Abreviação colapsada (`.nav-section-abbr`) centra no mesmo eixo dos ícones.
-- Grupos abrem só por clique; filhos indentados à direita do fio.
+- Grupos abrem só por clique; filhos indentados à direita do fio. Recolhida, o grupo mostra um chevron (`>`) ao lado do ícone. O clique abre a lista lateral; a partir daí os outros grupos abrem no hover. Esse hover continua enquanto a lista está aberta ou o ponteiro está no menu, e só acaba com Esc, clique fora ou navegação.
 
 ### Abas do workspace
 - Trilha 40px (`--sidebar-toolbar-h` = 30+5+5); `.gesint-workspace-tabs` com gap **12px** e pad vertical `--sidebar-toolbar-pad-y`. Aba **30px** (`--sidebar-nav-item-h`, igual ao `.nav-item`), raio `--radius-gesint-card` (**6px**), fonte `--gesint-font-tab` (**14px** / regular → medium na ativa); ícone **16px**. Largura `fit-content` (cap via `max-w-*`); padding assimétrico com fechar (`0.625rem` / `0.25rem`); label com `line-height: 1.45` e `overflow-x: hidden` / `overflow-y: visible` (ellipsis sem cortar g/ç da Segoe). **Sem** badge de sistema na face (rail já indica o domínio).

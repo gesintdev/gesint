@@ -14,6 +14,7 @@ type SidebarFlyoutProps = {
     onSelectRoute: (route: AppRoute) => void;
     onClose: () => void;
     onMouseEnterFlyout?: () => void;
+    onMouseLeaveFlyout?: (event: MouseEvent) => void;
     onContextMenu?: (route: AppRoute, event: MouseEvent) => void;
 };
 
@@ -26,6 +27,7 @@ export function SidebarFlyout({
     onSelectRoute,
     onClose,
     onMouseEnterFlyout,
+    onMouseLeaveFlyout,
     onContextMenu,
 }: SidebarFlyoutProps) {
     const { openRouteModule } = useWorkspaceNavigation();
@@ -41,7 +43,7 @@ export function SidebarFlyout({
                 className="sidebar-flyout fixed z-50 ml-[calc(var(--system-rail-width)+var(--sidebar-collapsed)+0.125rem)] min-w-44 p-2"
                 style={{ top: anchorTop }}
                 onMouseEnter={onMouseEnterFlyout}
-                onMouseLeave={onClose}
+                onMouseLeave={onMouseLeaveFlyout ?? onClose}
             >
                 <p className="px-3 py-2 text-[10px] font-bold uppercase tracking-[0.12em] text-base-content/40">
                     {route.label}
@@ -99,7 +101,7 @@ export function SidebarFlyout({
                                         )}
                                         strokeWidth={active ? 2.25 : 2}
                                     />
-                                    <span className="truncate">{child.label}</span>
+                                    <span className="sidebar-copy truncate">{child.label}</span>
                                 </button>
                             </li>
                         );

@@ -17,6 +17,8 @@ export class JobPosition {
     departmentName?: string;
     nature?: JobPositionNature;
     description?: string;
+    responsibilities?: string;
+    requirements?: string;
     /** Só no detalhe; nulo quando o cargo ainda não tem perfil. */
     behavioralProfile?: JobPositionBehavioralProfile | null;
     createdAt?: string;
@@ -30,6 +32,8 @@ export class JobPositionCreateDto {
     departmentId?: string;
     nature?: JobPositionNature;
     description?: string;
+    responsibilities?: string;
+    requirements?: string;
     /** Nulo = não altera o perfil comportamental do cargo. */
     behavioralProfile?: JobPositionBehavioralTraits | null;
 }

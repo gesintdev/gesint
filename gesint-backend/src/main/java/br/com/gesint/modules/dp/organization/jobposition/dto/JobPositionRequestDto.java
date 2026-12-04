@@ -37,6 +37,10 @@ public class JobPositionRequestDto {
 
     private String description;
 
+    @Size(max = 4000) private String responsibilities;
+
+    @Size(max = 4000) private String requirements;
+
     /** Perfil comportamental requerido; nulo = nao altera o perfil do cargo. */
     @Valid private JobPositionBehavioralTraitsDto behavioralProfile;
 }

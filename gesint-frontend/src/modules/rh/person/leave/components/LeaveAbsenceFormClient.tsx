@@ -34,6 +34,7 @@ const YES_NO_ITEMS: SelectItem[] = [
     { value: "false", label: "Nao" },
 ];
 const LEAVE_ABSENCE_ENTITY_TYPE = "leave_request";
+const ABSENCE_PREFILL_STORAGE_KEY = "gesint-absence-request-prefill";
 
 type LeaveFormField = keyof LeaveRequestCreateDto | "notes";
 
@@ -74,7 +75,20 @@ export function LeaveAbsenceFormClient() {
 
     useEffect(() => {
         if (!isEditing) {
-            setForm(emptyLeaveAbsenceForm());
+            const next = emptyLeaveAbsenceForm();
+            const raw = window.sessionStorage.getItem(ABSENCE_PREFILL_STORAGE_KEY);
+            if (raw) {
+                // O dev remonta o efeito uma vez. Apagar na hora faria o segundo ciclo abrir sem colaborador.
+                window.setTimeout(() => window.sessionStorage.removeItem(ABSENCE_PREFILL_STORAGE_KEY), 0);
+                try {
+                    const prefill = JSON.parse(raw) as { collaboratorId?: string };
+                    const collaboratorId = prefill.collaboratorId?.trim();
+                    if (collaboratorId) next.collaboratorId = collaboratorId;
+                } catch {
+                    window.sessionStorage.removeItem(ABSENCE_PREFILL_STORAGE_KEY);
+                }
+            }
+            setForm(next);
             setError(null);
             setFieldErrors({});
             clearPendingAttachments();

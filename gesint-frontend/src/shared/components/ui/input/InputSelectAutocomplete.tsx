@@ -43,7 +43,7 @@ function mergeVisibleItems(staticFiltered: SelectItem[], remote: SelectItem[]): 
     for (const item of remote) {
         if (!merged.some((m) => m.value === item.value)) merged.push(item);
     }
-    return merged.slice(0, MAX_VISIBLE * 2);
+    return merged;
 }
 
 export type InputSelectAutocompleteProps = InputFieldChromeProps & {
@@ -211,7 +211,7 @@ export function InputSelectAutocomplete({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => void runRemoteSearch(query.trim(), page + 1, true)}
             >
-                {loading ? "Carregando..." : "Carregar mais resultados remotos"}
+                {loading ? "Carregando..." : "Carregar mais"}
             </button>
         </div>
     ) : null;

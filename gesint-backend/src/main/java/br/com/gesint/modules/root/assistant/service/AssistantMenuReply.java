@@ -8,6 +8,7 @@ import org.springframework.util.StringUtils;
 import br.com.gesint.modules.root.assistant.dto.AssistantChatResponseDto;
 import br.com.gesint.modules.root.assistant.dto.AssistantDeepLinkDto;
 import br.com.gesint.modules.root.assistant.knowledge.AssistantCatalogItem;
+import br.com.gesint.modules.root.assistant.knowledge.TimeManagementQuestion;
 
 /**
  * Resposta sobre o menu que o usuário já escolheu. Explica a tela, sem o caminho até ela.
@@ -161,8 +162,10 @@ public final class AssistantMenuReply {
         text.append("Não responda com a regra de outra tela: ponto não se explica com férias, e férias não se explica com ponto. ");
         if (menuMentions(menu, "férias") || menuMentions(menu, "ferias")) {
             text.append("Se for por que alguém não aparece na listagem de férias, use diagnose_vacation_listing e repita o texto devolvido. ");
-        } else if (menuMentions(menu, "ponto")) {
+        } else if (menuMentions(menu, "ponto") || TimeManagementQuestion.isMenu(menu)) {
             text.append("Se for por que alguém não aparece para lançar ponto, use diagnose_attendance_listing e repita o texto devolvido. ");
+            text.append("Para saldo, horas, dias, alertas ou espelho de uma pessoa (ou do próprio usuário), use consult_collaborator_attendance. ");
+            text.append("Para a equipe (quem está atrasado, absenteísmo, ajustes pendentes, limites da CLT), use consult_attendance_status. ");
         }
         text.append("Se não houver ferramenta para consultar o dado desta tela, diga isso. Não invente o motivo.");
         return text.toString();

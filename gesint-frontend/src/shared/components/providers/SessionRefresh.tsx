@@ -22,7 +22,8 @@ import { signOutToTenantLogin } from "@/shared/lib/sign-out.client";
 import { useWorkspaceStore } from "@/shared/workspace/workspace.store";
 import { findRouteById } from "@/shared/workspace/workspace-routes";
 
-const SESSION_CHECK_INTERVAL_MS = 15_000;
+/** Sessão ociosa: a API já derruba token morto no próximo clique. Isto só cobre quem ficou parado. */
+const SESSION_CHECK_INTERVAL_MS = 5 * 60_000;
 
 /** Mantém o token em memória sincronizado e reage a falha de refresh / FORCE_LOGOUT */
 export function SessionRefresh() {
@@ -117,14 +118,27 @@ export function SessionRefresh() {
             }
         };
 
-        void checkSession();
-        const timer = window.setInterval(() => {
+        let timer = 0;
+
+        const arm = () => {
+            window.clearInterval(timer);
+            if (document.visibilityState !== "visible") return;
             void checkSession();
-        }, SESSION_CHECK_INTERVAL_MS);
+            timer = window.setInterval(() => {
+                if (document.visibilityState !== "visible") return;
+                void checkSession();
+            }, SESSION_CHECK_INTERVAL_MS);
+        };
+
+        const onVisibility = () => arm();
+
+        arm();
+        document.addEventListener("visibilitychange", onVisibility);
 
         return () => {
             cancelled = true;
             window.clearInterval(timer);
+            document.removeEventListener("visibilitychange", onVisibility);
         };
     }, [hasRefreshSession]);
 

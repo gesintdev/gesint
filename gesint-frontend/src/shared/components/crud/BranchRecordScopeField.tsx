@@ -15,7 +15,7 @@ type BranchRecordScopeFieldProps = {
 };
 
 /**
- * Select com as filiais acessiveis ao usuario e a opcao Total (todas as filiais).
+ * Onde o cadastro vale: uma filial ou todas. Sem filial cadastrada, fica visível e desativado.
  */
 export function BranchRecordScopeField({
     companyId,
@@ -23,28 +23,31 @@ export function BranchRecordScopeField({
     wrapperClassName = "sm:col-span-12",
 }: BranchRecordScopeFieldProps) {
     const {branches} = useActiveBranch();
+    const hasBranches = branches.length > 0;
 
     const items = useMemo(
         () => [
-            {value: BRANCH_CATALOG_TOTAL_VALUE, label: "Total"},
+            {value: BRANCH_CATALOG_TOTAL_VALUE, label: "Todas as filiais"},
             ...branches.map((branch) => ({value: branch.id, label: branch.name})),
         ],
         [branches],
     );
 
-    if (branches.length === 0) {
-        return null;
-    }
-
-    const value = companyId == null ? BRANCH_CATALOG_TOTAL_VALUE : companyId;
+    const value = !hasBranches || companyId == null ? BRANCH_CATALOG_TOTAL_VALUE : companyId;
+    const hint = hasBranches
+        ? "Escolha uma filial ou deixe valendo em todas."
+        : "Nenhuma filial cadastrada. O cadastro vale para a empresa toda.";
 
     return (
-        <InputSelect
-            label="Disponibilidade"
-            items={items}
-            value={value}
-            onValueChange={(next) => onChange(next === BRANCH_CATALOG_TOTAL_VALUE ? null : next)}
-            wrapperClassName={wrapperClassName}
-        />
+        <div className={wrapperClassName}>
+            <InputSelect
+                label="Válido para"
+                items={items}
+                value={value}
+                disabled={!hasBranches}
+                onValueChange={(next) => onChange(next === BRANCH_CATALOG_TOTAL_VALUE ? null : next)}
+            />
+            <p className="gesint-hint">{hint}</p>
+        </div>
     );
 }

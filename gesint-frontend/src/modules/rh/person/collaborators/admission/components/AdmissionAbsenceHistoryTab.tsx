@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ClipboardList } from "lucide-react";
+import { CalendarPlus, ClipboardList } from "lucide-react";
 
 import { admissionprocessKeys } from "@/modules/rh/person/collaborators/admission/admission.query";
 import { ADMISSION_CLIENT_MESSAGES } from "@/modules/rh/person/collaborators/admission/exceptions/admission-process.messages";
@@ -12,9 +12,14 @@ import { leaverequestKeys } from "@/modules/rh/person/leave/leave.query";
 import { isAbsenceLeave } from "@/modules/rh/person/leave/lib/leave-request.filters";
 import { leaverequestService } from "@/modules/rh/person/leave/services/leave-request.service";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
+import { Button } from "@/shared/components/ui/Button";
 import { DataTable } from "@/shared/components/ui/DataTable";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { ExceptionCapture } from "@/shared/exceptions";
+import { useWorkspaceNavigation } from "@/shared/workspace/useWorkspaceNavigation";
+import { findRouteById } from "@/shared/workspace/workspace-routes";
+
+const ABSENCE_PREFILL_STORAGE_KEY = "gesint-absence-request-prefill";
 
 const ABSENCE_HISTORY_COLUMNS = LEAVE_TABLE_COLUMNS.filter((column) => column.id !== "collaboratorName");
 
@@ -71,6 +76,7 @@ function EmptyAdmissionState() {
 
 export function AdmissionAbsenceHistoryTab() {
     const { editingId } = useCrudScreen();
+    const { openRouteCreate } = useWorkspaceNavigation();
     const admissionQuery = useQuery({
         queryKey: admissionprocessKeys.detail(editingId ?? ""),
         queryFn: () => admissionprocessService.getById(editingId!),
@@ -126,21 +132,43 @@ export function AdmissionAbsenceHistoryTab() {
     const today = new Date().toISOString().slice(0, 10);
     const currentRows = rows.filter((row) => String(row.endDate ?? "") >= today);
     const pastRows = rows.filter((row) => String(row.endDate ?? "") < today);
+    const launchAbsence = () => {
+        window.sessionStorage.setItem(
+            ABSENCE_PREFILL_STORAGE_KEY,
+            JSON.stringify({ collaboratorId }),
+        );
+        const route = findRouteById("leave-absence");
+        if (route) openRouteCreate(route, route.tabShortLabel);
+    };
 
     return (
-        <div className="grid flex-1 gap-4 p-2">
-            <AbsenceHistorySection
-                title="Afastamentos atuais"
-                description="Registros em andamento ou programados para o colaborador."
-                rows={currentRows}
-                emptyMessage="Nenhum afastamento atual ou programado."
-            />
-            <AbsenceHistorySection
-                title="Afastamentos encerrados"
-                description="Registros já encerrados no histórico do colaborador."
-                rows={pastRows}
-                emptyMessage="Nenhum afastamento encerrado registrado."
-            />
+        <div className="flex min-h-0 flex-1 flex-col">
+            <div className="crud-list-toolbar flex flex-wrap items-center justify-end gap-2 border-b px-4 py-1.5">
+                <p className="me-auto text-xs text-base-content/50">
+                    Lançamento de afastamento deste colaborador.
+                </p>
+                <Button
+                    type="button"
+                    leftIcon={<CalendarPlus className="size-4" strokeWidth={2} />}
+                    onClick={launchAbsence}
+                >
+                    Lançar afastamento
+                </Button>
+            </div>
+            <div className="grid flex-1 gap-4 p-2">
+                <AbsenceHistorySection
+                    title="Afastamentos atuais"
+                    description="Registros em andamento ou programados para o colaborador."
+                    rows={currentRows}
+                    emptyMessage="Nenhum afastamento atual ou programado."
+                />
+                <AbsenceHistorySection
+                    title="Afastamentos encerrados"
+                    description="Registros já encerrados no histórico do colaborador."
+                    rows={pastRows}
+                    emptyMessage="Nenhum afastamento encerrado registrado."
+                />
+            </div>
         </div>
     );
 }

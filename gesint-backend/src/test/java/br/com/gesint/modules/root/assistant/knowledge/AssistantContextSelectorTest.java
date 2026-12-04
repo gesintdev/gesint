@@ -38,4 +38,12 @@ class AssistantContextSelectorTest {
         assertThat(selector.hasCpfNumber(message)).isFalse();
         assertThat(selector.needsModuleGuidance(message)).isTrue();
     }
+
+    @Test
+    void whereQuestionAsksForThePathNotTheRule() {
+        assertThat(selector.isWhereQuestion("onde fica o banco de horas?")).isTrue();
+        assertThat(selector.isWhereQuestion("como acesso o espelho de ponto?")).isTrue();
+        assertThat(selector.isWhereQuestion("como funciona o banco de horas?")).isFalse();
+        assertThat(selector.isWhereQuestion("por que o banco da Maria está negativo?")).isFalse();
+    }
 }

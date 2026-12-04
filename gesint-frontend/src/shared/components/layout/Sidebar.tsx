@@ -24,7 +24,6 @@ import {findRouteByHref} from "@/shared/workspace/workspace-routes";
 /** Alinhado a `.sidebar-submenu` / `--sidebar-transition-duration`. */
 const SUBMENU_CLOSE_MS = 140;
 const SIDEBAR_WIDTH_MS = 280;
-const FLYOUT_HOVER_OPEN_MS = 1000;
 const FLYOUT_HOVER_CLOSE_MS = 160;
 
 type SidebarProps = {
@@ -124,7 +123,7 @@ export function Sidebar({collapsed, onCollapsedToggle, mobileOpen = false, onMob
     const {data: session} = useSession();
     const {open: openAssistant} = useAssistantLaunch();
     const {startMenuConversation} = useAssistantChat();
-    const {navSections} = useActiveSystem();
+    const {activeSystem, navSections} = useActiveSystem();
     const activeSystemRoutes = useActiveSystemRoutes();
     const {openRouteModule} = useWorkspaceNavigation();
     /*
@@ -141,25 +140,21 @@ export function Sidebar({collapsed, onCollapsedToggle, mobileOpen = false, onMob
     /** Fase 1 do collapse: fecha listas e esconde a trilha expandir/retrair antes de estreitar. */
     const [collapsePrep, setCollapsePrep] = useState(false);
     const [flyout, setFlyout] = useState<{ route: AppRoute; top: number } | null>(null);
+    /** Depois do primeiro clique num grupo recolhido, os outros abrem no hover. */
+    const [flyoutArmed, setFlyoutArmed] = useState(false);
     const [navContextMenu, setNavContextMenu] = useState<NavRouteContextMenuState | null>(null);
     const [linkedProfilesRoute, setLinkedProfilesRoute] = useState<AppRoute | null>(null);
     /** Botão dispara click também no direito (Firefox). Esse clique não pode navegar. */
     const secondaryPointerRef = useRef(false);
     const savedOpenIdsRef = useRef<Set<string>>(new Set());
     const toggleLockedRef = useRef(false);
-    const flyoutOpenTimerRef = useRef<number | null>(null);
     const flyoutCloseTimerRef = useRef<number | null>(null);
+    const desktopSidebarRef = useRef<HTMLElement>(null);
+    const flyoutRootRef = useRef<HTMLDivElement>(null);
     const flat = useMemo(() => flattenRoutes(activeSystemRoutes), [activeSystemRoutes]);
     const isSearching = query.trim().length > 0;
     const panelCollapsed = collapsed && !mobileOpen;
     const groupActionsHidden = panelCollapsed || collapsePrep;
-
-    const clearFlyoutOpenTimer = useCallback(() => {
-        if (flyoutOpenTimerRef.current != null) {
-            window.clearTimeout(flyoutOpenTimerRef.current);
-            flyoutOpenTimerRef.current = null;
-        }
-    }, []);
 
     const clearFlyoutCloseTimer = useCallback(() => {
         if (flyoutCloseTimerRef.current != null) {
@@ -170,24 +165,17 @@ export function Sidebar({collapsed, onCollapsedToggle, mobileOpen = false, onMob
 
     const openFlyoutAt = useCallback(
         (route: AppRoute, anchor: HTMLElement) => {
-            clearFlyoutOpenTimer();
             clearFlyoutCloseTimer();
             setFlyout({route, top: anchor.getBoundingClientRect().top});
         },
-        [clearFlyoutCloseTimer, clearFlyoutOpenTimer],
+        [clearFlyoutCloseTimer],
     );
 
-    const scheduleFlyoutOpen = useCallback(
-        (route: AppRoute, anchor: HTMLElement) => {
-            clearFlyoutOpenTimer();
-            clearFlyoutCloseTimer();
-            flyoutOpenTimerRef.current = window.setTimeout(() => {
-                setFlyout({route, top: anchor.getBoundingClientRect().top});
-                flyoutOpenTimerRef.current = null;
-            }, FLYOUT_HOVER_OPEN_MS);
-        },
-        [clearFlyoutCloseTimer, clearFlyoutOpenTimer],
-    );
+    const disarmFlyout = useCallback(() => {
+        clearFlyoutCloseTimer();
+        setFlyout(null);
+        setFlyoutArmed(false);
+    }, [clearFlyoutCloseTimer]);
 
     const scheduleFlyoutClose = useCallback(() => {
         clearFlyoutCloseTimer();
@@ -197,11 +185,17 @@ export function Sidebar({collapsed, onCollapsedToggle, mobileOpen = false, onMob
         }, FLYOUT_HOVER_CLOSE_MS);
     }, [clearFlyoutCloseTimer]);
 
+    const pointerLeftMenu = (next: EventTarget | null) => {
+        if (!(next instanceof Node)) return true;
+        if (desktopSidebarRef.current?.contains(next)) return false;
+        if (flyoutRootRef.current?.contains(next)) return false;
+        return true;
+    };
+
     const closeFlyout = useCallback(() => {
-        clearFlyoutOpenTimer();
         clearFlyoutCloseTimer();
         setFlyout(null);
-    }, [clearFlyoutCloseTimer, clearFlyoutOpenTimer]);
+    }, [clearFlyoutCloseTimer]);
 
     const askAssistantAboutMenu = useCallback(
         (route: AppRoute) => {
@@ -219,10 +213,9 @@ export function Sidebar({collapsed, onCollapsedToggle, mobileOpen = false, onMob
 
     useEffect(() => {
         return () => {
-            clearFlyoutOpenTimer();
             clearFlyoutCloseTimer();
         };
-    }, [clearFlyoutCloseTimer, clearFlyoutOpenTimer]);
+    }, [clearFlyoutCloseTimer]);
 
     const openRouteFromMenu = (route: AppRoute, event?: MouseEvent) => {
         event?.preventDefault();
@@ -345,6 +338,36 @@ export function Sidebar({collapsed, onCollapsedToggle, mobileOpen = false, onMob
     }, [pathname]);
 
     useEffect(() => {
+        disarmFlyout();
+    }, [pathname, activeSystem, disarmFlyout]);
+
+    useEffect(() => {
+        if (!panelCollapsed) {
+            disarmFlyout();
+            return;
+        }
+        const onPointerDown = (event: PointerEvent) => {
+            const target = event.target;
+            if (!(target instanceof Node)) return;
+            if (desktopSidebarRef.current?.contains(target)) return;
+            if (flyoutRootRef.current?.contains(target)) return;
+            disarmFlyout();
+        };
+        document.addEventListener("pointerdown", onPointerDown);
+        return () => document.removeEventListener("pointerdown", onPointerDown);
+    }, [disarmFlyout, panelCollapsed]);
+
+    useEffect(() => {
+        if (!panelCollapsed || (!flyoutArmed && !flyout)) return;
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key !== "Escape") return;
+            disarmFlyout();
+        };
+        document.addEventListener("keydown", onKey);
+        return () => document.removeEventListener("keydown", onKey);
+    }, [disarmFlyout, flyout, flyoutArmed, panelCollapsed]);
+
+    useEffect(() => {
         if (panelCollapsed) {
             setQuery("");
         }
@@ -411,6 +434,8 @@ export function Sidebar({collapsed, onCollapsedToggle, mobileOpen = false, onMob
                         event.stopPropagation();
                         return;
                     }
+                    setFlyoutArmed(false);
+                    closeFlyout();
                     openRouteFromMenu(route, event);
                 }}
                 onContextMenu={
@@ -466,7 +491,8 @@ export function Sidebar({collapsed, onCollapsedToggle, mobileOpen = false, onMob
                 <button
                     type="button"
                     aria-label={route.label}
-                    aria-expanded={expanded}
+                    title={panelCollapsed && !flyoutArmed ? route.label : undefined}
+                    aria-expanded={panelCollapsed ? flyout?.route.id === route.id : expanded}
                     onMouseDown={notePointerButton}
                     onClick={(event) => {
                         if (isSecondaryActivation(event)) {
@@ -475,6 +501,7 @@ export function Sidebar({collapsed, onCollapsedToggle, mobileOpen = false, onMob
                             return;
                         }
                         if (panelCollapsed) {
+                            setFlyoutArmed(true);
                             openFlyoutAt(route, event.currentTarget);
                             return;
                         }
@@ -489,12 +516,11 @@ export function Sidebar({collapsed, onCollapsedToggle, mobileOpen = false, onMob
                             : undefined
                     }
                     onMouseEnter={(e) => {
-                        if (!panelCollapsed) return;
-                        scheduleFlyoutOpen(route, e.currentTarget);
+                        if (!panelCollapsed || !flyoutArmed) return;
+                        openFlyoutAt(route, e.currentTarget);
                     }}
-                    onMouseLeave={() => {
-                        if (!panelCollapsed) return;
-                        clearFlyoutOpenTimer();
+                    onMouseLeave={(event) => {
+                        if (!panelCollapsed || !pointerLeftMenu(event.relatedTarget)) return;
                         scheduleFlyoutClose();
                     }}
                     className={clsx(
@@ -511,7 +537,9 @@ export function Sidebar({collapsed, onCollapsedToggle, mobileOpen = false, onMob
                         )}
                         strokeWidth={2}
                     />
-                    {/* Colapsado: só o ícone (sem chevron) — centro óptico da coluna */}
+                    <span className="nav-item-group-cue" aria-hidden>
+                        <ChevronRight width={10} height={10} strokeWidth={2.25}/>
+                    </span>
                     <span className="sidebar-copy truncate text-left">{route.label}</span>
                     <ChevronRight
                         className={clsx(
@@ -674,7 +702,16 @@ export function Sidebar({collapsed, onCollapsedToggle, mobileOpen = false, onMob
             </AnimatePresence>
             {/* Desktop — abaixo do header: coluna sistemas | coluna rotas */}
             <aside
+                ref={desktopSidebarRef}
                 data-collapsed={collapsed ? "true" : undefined}
+                onMouseEnter={() => {
+                    if (!panelCollapsed) return;
+                    clearFlyoutCloseTimer();
+                }}
+                onMouseLeave={(event) => {
+                    if (!panelCollapsed || !pointerLeftMenu(event.relatedTarget)) return;
+                    scheduleFlyoutClose();
+                }}
                 className="fixed left-0 z-40 hidden overflow-hidden transition-[width] duration-(--sidebar-transition-duration) ease-[cubic-bezier(0.22,1,0.36,1)] lg:flex"
                 style={{
                     ...sidebarBodyStyle,
@@ -684,17 +721,26 @@ export function Sidebar({collapsed, onCollapsedToggle, mobileOpen = false, onMob
                 {sidebarShell({desktop: true})}
             </aside>
             {collapsed && flyout && (
-                <SidebarFlyout
-                    route={flyout.route}
-                    anchorTop={flyout.top}
-                    highlightRouteId={navHighlightRouteId}
-                    linkedRouteId={linkedProfilesRoute?.id ?? null}
-                    contextRouteId={navContextMenu?.route.id ?? null}
-                    onSelectRoute={(route) => setHighlightRouteId(route.id)}
-                    onMouseEnterFlyout={clearFlyoutCloseTimer}
-                    onClose={closeFlyout}
-                    onContextMenu={openNavContextMenu}
-                />
+                <div ref={flyoutRootRef}>
+                    <SidebarFlyout
+                        route={flyout.route}
+                        anchorTop={flyout.top}
+                        highlightRouteId={navHighlightRouteId}
+                        linkedRouteId={linkedProfilesRoute?.id ?? null}
+                        contextRouteId={navContextMenu?.route.id ?? null}
+                        onSelectRoute={(route) => {
+                            setHighlightRouteId(route.id);
+                            setFlyoutArmed(false);
+                        }}
+                        onMouseEnterFlyout={clearFlyoutCloseTimer}
+                        onMouseLeaveFlyout={(event) => {
+                            if (!pointerLeftMenu(event.relatedTarget)) return;
+                            scheduleFlyoutClose();
+                        }}
+                        onClose={closeFlyout}
+                        onContextMenu={openNavContextMenu}
+                    />
+                </div>
             )}
             <NavRouteContextMenu
                 state={navContextMenu}

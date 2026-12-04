@@ -13,6 +13,8 @@ export function jobpositionToFormDto(entity: JobPosition): JobPositionCreateDto 
         nature: entity.nature ?? undefined,
         companyId: entity.companyId ?? null,
         description: entity.description ?? "",
+        responsibilities: entity.responsibilities ?? "",
+        requirements: entity.requirements ?? "",
         behavioralProfile: entity.behavioralProfile
             ? pickBehavioralTraits(entity.behavioralProfile)
             : emptyBehavioralTraits(),
@@ -26,6 +28,8 @@ export const emptyJobPositionForm = (defaultCompanyId?: string | null): JobPosit
     departmentId: "",
     nature: undefined,
     description: "",
+    responsibilities: "",
+    requirements: "",
     behavioralProfile: emptyBehavioralTraits(),
 });
 

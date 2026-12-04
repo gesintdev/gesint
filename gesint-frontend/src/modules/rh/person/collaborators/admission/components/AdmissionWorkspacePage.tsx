@@ -1,13 +1,9 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 
 import { admissionprocessKeys } from "@/modules/rh/person/collaborators/admission/admission.query";
 import { admissionprocessService } from "@/modules/rh/person/collaborators/admission/services/admission-process.service";
-import { leaverequestKeys } from "@/modules/rh/person/leave/leave.query";
-import { isAbsenceLeave, isVacationHistory } from "@/modules/rh/person/leave/lib/leave-request.filters";
-import { leaverequestService } from "@/modules/rh/person/leave/services/leave-request.service";
 import { SystemEnum } from "@/modules/root/enum/SystemEnum";
 import {
     type CrudExtraTab,
@@ -71,19 +67,6 @@ function AdmissionHistoryExtraTabsController() {
     );
     const collaboratorId = admissionQuery.data?.collaboratorId;
 
-    const historyPresenceQuery = useQuery({
-        queryKey: [...leaverequestKeys.all, "admission-history-presence", collaboratorId ?? ""],
-        queryFn: async () => {
-            const rows = await leaverequestService.getAll();
-            const forCollaborator = rows.filter((row) => row.collaboratorId === collaboratorId);
-            return {
-                hasVacationHistory: forCollaborator.some(isVacationHistory),
-                hasAbsenceHistory: forCollaborator.some(isAbsenceLeave),
-            };
-        },
-        enabled: Boolean(collaboratorId),
-    });
-
     const extraTabs = useMemo((): CrudExtraTab[] => {
         const tabs: CrudExtraTab[] = [];
 
@@ -121,35 +104,28 @@ function AdmissionHistoryExtraTabsController() {
 
         if (!editingId || !collaboratorId) return tabs;
 
-        const presence = historyPresenceQuery.data;
-        if (!presence) return tabs;
-
-        if (presence.hasVacationHistory) {
-            tabs.push({
-                id: "vacation-history",
-                label: "Histórico de férias",
-                permission: "leave:read",
-                content: (
-                    <Suspense fallback={null}>
-                        <VacationHistory />
-                    </Suspense>
-                ),
-            });
-        }
-        if (presence.hasAbsenceHistory) {
-            tabs.push({
-                id: "absence-history",
-                label: "Histórico de afastamento",
-                permission: "leave:read",
-                content: (
-                    <Suspense fallback={null}>
-                        <AbsenceHistory />
-                    </Suspense>
-                ),
-            });
-        }
+        tabs.push({
+            id: "vacation-history",
+            label: "Férias",
+            permission: "leave:read",
+            content: (
+                <Suspense fallback={null}>
+                    <VacationHistory />
+                </Suspense>
+            ),
+        });
+        tabs.push({
+            id: "absence-history",
+            label: "Afastamento",
+            permission: "leave:read",
+            content: (
+                <Suspense fallback={null}>
+                    <AbsenceHistory />
+                </Suspense>
+            ),
+        });
         return tabs;
-    }, [pipelineUnlocked, collaboratorId, editingId, historyPresenceQuery.data]);
+    }, [pipelineUnlocked, collaboratorId, editingId]);
 
     useCrudExtraTabs(extraTabs);
     return null;

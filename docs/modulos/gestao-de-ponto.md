@@ -109,6 +109,29 @@ pode disparar o resumo de ontem em Preferências de ponto › "Enviar avisos de 
 
 E-mail usa o SMTP da plataforma (Admin › E-mail). Sem SMTP configurado, os avisos ficam só no sino.
 
+## Assistente de I.A.
+
+O assistente conhece o GP por três fontes, todas em `gesint-backend/src/main/resources/assistant/`:
+
+- `time-management.md`: telas, permissões, cálculo do dia, banco, espelho, avisos, exemplos e dúvidas comuns. Entra no
+  prompt só quando a conversa é sobre ponto (`TimeManagementQuestion`: menu do GP aberto ou uma das 4 últimas falas
+  sobre ponto), junto com a data de hoje.
+- `knowledge-catalog.json`: um item por tela do GP (`gp-*`) e itens de regra (cálculo do dia, alertas da CLT, registro
+  do próprio ponto). Abertura pelo menu e pergunta "onde fica" usam esse texto. Outras perguntas de ponto vão para o
+  modelo.
+- `route-guide.md`: seção GP do rail. Pedido de link da página de registro responde com a URL pública da empresa
+  (`https://{slug}.{domínio}/ponto`), não com o Controle de ponto.
+
+Consultas (só leitura, mesma apuração das telas):
+
+| Skill | O que responde | Permissão |
+|---|---|---|
+| `consult_collaborator_attendance` | Dias, marcações, saldo, alertas, pendências, banco acumulado e espelho de uma pessoa no período (até 93 dias) | `attendance:read` para outra pessoa; o próprio ponto só exige usuário vinculado que entra no quadro. O vínculo do administrador do sistema fica de fora. Espelho só com `timesheet:read` |
+| `consult_attendance_status` | Panorama do Painel ou a lista de um status do relatório Status dos colaboradores | `attendance:read` |
+| `diagnose_attendance_listing` | Por que alguém não aparece para lançar ponto | `attendance:read`, `collaborator:read` ou `collaborator:picker` |
+
+Quando uma regra do GP mudar, atualize `time-management.md` e o item `gp-*` da tela junto com este documento.
+
 ## Notificações: regras de acesso
 
 - A caixa do RH (`recipient_user_id` nulo) só aparece para quem tem `attendance:read`, `leave:read`,

@@ -139,7 +139,7 @@ export function AdmissionProcessListClient() {
                                 <GenerateAdmissionAccessCodeButton
                                     admissionId={row.id}
                                     stopPropagation
-                                    className="admission-access-code-button"
+                                    asTableAction
                                 />
                             ) : null}
                             <TableActionButton
