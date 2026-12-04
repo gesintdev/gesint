@@ -93,7 +93,7 @@ export function AdmissionProcessListClient() {
 
     return (
         <>
-            <div className="grid min-h-0 flex-1 grid-rows-[auto_1fr] gap-2">
+            <div className="grid min-h-0 min-w-0 w-full flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-2">
                 <div
                     className="flex flex-wrap items-center gap-2 px-1 pt-3"
                     role="radiogroup"
