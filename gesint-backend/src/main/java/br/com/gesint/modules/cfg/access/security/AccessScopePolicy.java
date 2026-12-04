@@ -29,13 +29,16 @@ import br.com.gesint.modules.cfg.access.entity.SystemScopeEnum;
 @Component
 public class AccessScopePolicy {
 
-    private static final Map<SystemScopeEnum, String> PRODUCT_KEY_BY_SYSTEM = new EnumMap<>(SystemScopeEnum.class);
+    /** Produtos que o contrato pode incluir. CFG fica de fora: não se vende. */
+    private record CommercialProduct(String key, String name) {}
+
+    private static final Map<SystemScopeEnum, CommercialProduct> PRODUCTS = new EnumMap<>(SystemScopeEnum.class);
 
     static {
-        PRODUCT_KEY_BY_SYSTEM.put(SystemScopeEnum.DP, "DP");
-        PRODUCT_KEY_BY_SYSTEM.put(SystemScopeEnum.RH, "RH");
-        PRODUCT_KEY_BY_SYSTEM.put(SystemScopeEnum.CONTABILIDADE, "CTB");
-        PRODUCT_KEY_BY_SYSTEM.put(SystemScopeEnum.PONTO, "GP");
+        PRODUCTS.put(SystemScopeEnum.DP, new CommercialProduct("DP", "Departamento Pessoal"));
+        PRODUCTS.put(SystemScopeEnum.RH, new CommercialProduct("RH", "Recursos Humanos"));
+        PRODUCTS.put(SystemScopeEnum.CONTABILIDADE, new CommercialProduct("CTB", "Contabilidade"));
+        PRODUCTS.put(SystemScopeEnum.PONTO, new CommercialProduct("GP", "Gestão de Ponto"));
     }
 
     private final MultiTenantProperties multiTenantProperties;
@@ -67,11 +70,45 @@ public class AccessScopePolicy {
         if (tenant == null || tenant.isPlatformAccess() || tenant.isDevelopmentPublic()) {
             return true;
         }
-        String productKey = PRODUCT_KEY_BY_SYSTEM.get(system);
-        if (productKey == null) {
+        CommercialProduct product = PRODUCTS.get(system);
+        if (product == null) {
             return true;
         }
-        return contractedKeys(tenant).contains(productKey);
+        return contractedKeys(tenant).contains(product.key());
+    }
+
+    /**
+     * Nome para a resposta comercial, quando o sistema identificado no catálogo é um produto
+     * que este cliente não contratou. Nulo se não é produto, se ainda não está à venda
+     * ou se o contrato já cobre.
+     * A chave é a do catálogo ({@code GP}, {@code DP}, {@code CTB}), a mesma do produto.
+     */
+    public String uncontractedProductName(String catalogSystem) {
+        SystemScopeEnum scope = scopeOf(catalogSystem);
+        if (scope == null || scope == SystemScopeEnum.CFG) {
+            return null;
+        }
+        if (!ctbSystemAvailability.isSystemScopeAvailable(scope)) {
+            return null;
+        }
+        if (isSystemContracted(scope)) {
+            return null;
+        }
+        CommercialProduct product = PRODUCTS.get(scope);
+        return product == null ? null : product.name();
+    }
+
+    private static SystemScopeEnum scopeOf(String catalogSystem) {
+        if (catalogSystem == null || catalogSystem.isBlank()) {
+            return null;
+        }
+        String key = catalogSystem.trim().toUpperCase(Locale.ROOT);
+        for (Map.Entry<SystemScopeEnum, CommercialProduct> entry : PRODUCTS.entrySet()) {
+            if (entry.getValue().key().equals(key) || entry.getKey().name().equals(key)) {
+                return entry.getKey();
+            }
+        }
+        return null;
     }
 
     /** Authorities do usuario logado; um admin global as possui todas, logo nao e filtrado na pratica. */
