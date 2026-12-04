@@ -125,7 +125,7 @@ Exceção: `.crud-page-card` (painel da página CRUD) não tem raio — encosta 
 - Regras de domínio ativo (não derivar da URL etc.) seguem `gesint.mdc`.
 
 ### Sidebar
-- Fundo `base-100`, largura `--sidebar-width` (**16rem = 256px**, igual ao ClickUp). Itens `.nav-item`: altura `--sidebar-nav-item-h` (**30px**), ícone **16px** (`--sidebar-nav-icon-col`), `line-height: 1.25` (não use 1 — corta g/ç com `overflow: hidden`), pad vertical 0 (centro óptico). Fonte `--gesint-font-menu`, cor `base-content 68%`. Padding-left via `--sidebar-nav-item-pl` (centro do ícone = meio do painel colapsado, borda inclusa).
+- Fundo `base-100`, largura `--sidebar-width` (**16rem = 256px**, igual ao ClickUp). Itens `.nav-item`: altura `--sidebar-nav-item-h` (**30px**), ícone **16px** (`--sidebar-nav-icon-col`), pad vertical 0 (centro óptico). O rótulo `span.sidebar-copy` usa `line-height: 1.5` e `padding-block: 0.15em` com `margin-block` negativo (o ellipsis não corta g/ç/y da Segoe; a linha continua 30px). Fonte `--gesint-font-menu`, cor `base-content 68%`. Padding-left via `--sidebar-nav-item-pl` (centro do ícone = meio do painel colapsado, borda inclusa).
 - **Ativo** `.nav-item-active`: fundo `primary 8%`, texto `primary`, **barra 3×16px** centrada na altura (`::before`). Sem gradiente, sem sombra.
 - **Árvore** `.nav-group-children`: fio em `--sidebar-nav-guide-x` (eixo do ícone pai); filhos com `--sidebar-nav-tree-gap`.
 - **Modal de perfis** `.nav-item-linked`: anel interno `base-content`, sem barra. Se a rota também é a aba aberta, a barra permanece e o anel se soma.
