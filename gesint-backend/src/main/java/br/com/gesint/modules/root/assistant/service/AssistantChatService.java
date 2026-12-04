@@ -32,6 +32,7 @@ import br.com.gesint.core.tenant.MultiTenantProperties;
 import br.com.gesint.core.tenant.TenantContext;
 import br.com.gesint.core.tenant.TenantContextHolder;
 import br.com.gesint.core.tenant.TenantContractedSystemsLookup;
+import br.com.gesint.modules.cfg.access.security.AccessScopePolicy;
 import br.com.gesint.modules.gp.attendance.service.AttendanceEvaluationService;
 import br.com.gesint.modules.root.assistant.activity.AssistantActivity;
 import br.com.gesint.modules.root.assistant.dto.AssistantChatMessageDto;
@@ -53,6 +54,7 @@ import br.com.gesint.modules.root.assistant.skill.AssistantSkillRegistry;
 import br.com.gesint.modules.root.assistant.skill.AssistantSkillResult;
 import br.com.gesint.modules.root.assistant.knowledge.AttendanceListingQuestion;
 import br.com.gesint.modules.root.assistant.knowledge.TimeManagementQuestion;
+import br.com.gesint.modules.root.assistant.knowledge.UncontractedSystemQuestion;
 import br.com.gesint.modules.root.assistant.knowledge.VacationListingQuestion;
 import br.com.gesint.modules.root.assistant.skill.DiagnoseAttendanceListingSkill;
 import br.com.gesint.modules.root.assistant.skill.DiagnoseVacationListingSkill;
@@ -80,6 +82,7 @@ public class AssistantChatService implements IAssistantChatService {
     private final AdmissionDeadlineAssistant admissionDeadlineAssistant;
     private final DiagnoseVacationListingSkill diagnoseVacationListingSkill;
     private final DiagnoseAttendanceListingSkill diagnoseAttendanceListingSkill;
+    private final AccessScopePolicy accessScopePolicy;
 
     public AssistantChatService(
             LlmClient llmClient,
@@ -95,7 +98,8 @@ public class AssistantChatService implements IAssistantChatService {
             ClientPublicUrl clientPublicUrl,
             AdmissionDeadlineAssistant admissionDeadlineAssistant,
             DiagnoseVacationListingSkill diagnoseVacationListingSkill,
-            DiagnoseAttendanceListingSkill diagnoseAttendanceListingSkill) {
+            DiagnoseAttendanceListingSkill diagnoseAttendanceListingSkill,
+            AccessScopePolicy accessScopePolicy) {
         this.llmClient = llmClient;
         this.knowledgeLoader = knowledgeLoader;
         this.catalogLoader = catalogLoader;
@@ -110,6 +114,7 @@ public class AssistantChatService implements IAssistantChatService {
         this.admissionDeadlineAssistant = admissionDeadlineAssistant;
         this.diagnoseVacationListingSkill = diagnoseVacationListingSkill;
         this.diagnoseAttendanceListingSkill = diagnoseAttendanceListingSkill;
+        this.accessScopePolicy = accessScopePolicy;
     }
 
     @Override
@@ -151,8 +156,14 @@ public class AssistantChatService implements IAssistantChatService {
         boolean specificAdmissionCase = contextSelector.isAdmissionDeadlineQuestion(latestUser)
                 && contextSelector.mentionsAdmissionPerson(latestUser);
 
-        // "Por que fulano não aparece?" consulta a regra da tela em que a conversa está.
+        // Sistema não contratado: indica o produto e o site, sem explicar o módulo.
         String menuLabel = request.getMenuFocus() != null ? request.getMenuFocus().getLabel() : null;
+        AssistantChatResponseDto uncontracted = replyForUncontractedSystem(userContents(messages));
+        if (uncontracted != null) {
+            return uncontracted;
+        }
+
+        // "Por que fulano não aparece?" consulta a regra da tela em que a conversa está.
         AssistantChatResponseDto attendanceListing =
                 diagnoseAttendanceListingSkill.tryDirect(latestUser, menuLabel);
         if (attendanceListing != null) {
@@ -341,6 +352,48 @@ public class AssistantChatService implements IAssistantChatService {
                         .href(href)
                         .build()))
                 .build();
+    }
+
+    /**
+     * Pergunta sobre um sistema comercial que a empresa não contratou. Não explica a tela:
+     * diz que o recurso existe naquele sistema e aponta o site para contratar.
+     */
+    private AssistantChatResponseDto replyForUncontractedSystem(List<String> userMessages) {
+        String systemName = accessScopePolicy.uncontractedProductName(subjectSystem(userMessages));
+        if (systemName == null) {
+            return null;
+        }
+        String site = "https://www." + multiTenantProperties.getProductionBaseDomain();
+        String reply = "Temos o que você precisa no sistema **"
+                + systemName
+                + "**.\n\n"
+                + "Para contratar esse sistema, entre em contato com a Gesint.\n\n"
+                + "Se quiser entrar, o site é "
+                + site;
+        return AssistantChatResponseDto.builder()
+                .reply(reply)
+                .links(List.of(AssistantDeepLinkDto.builder()
+                        .label("Site da Gesint")
+                        .href(site)
+                        .build()))
+                .build();
+    }
+
+    /** Placar de cada fala recente, da mais antiga para a atual. A fala atual vem por último. */
+    private List<Map<String, Integer>> subjectScores(List<String> userMessages) {
+        if (userMessages == null || userMessages.isEmpty()) {
+            return List.of();
+        }
+        int from = Math.max(0, userMessages.size() - 4);
+        List<Map<String, Integer>> scores = new ArrayList<>();
+        for (String message : userMessages.subList(from, userMessages.size())) {
+            scores.add(catalogLoader.bestScoreBySystem(message));
+        }
+        return scores;
+    }
+
+    private String subjectSystem(List<String> userMessages) {
+        return UncontractedSystemQuestion.subject(subjectScores(userMessages));
     }
 
     private AssistantChatResponseDto publicPontoLinkReply() {

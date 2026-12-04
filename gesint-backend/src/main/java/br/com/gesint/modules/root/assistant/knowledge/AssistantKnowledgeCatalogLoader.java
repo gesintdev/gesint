@@ -4,8 +4,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 import jakarta.annotation.PostConstruct;
@@ -68,6 +70,28 @@ public class AssistantKnowledgeCatalogLoader {
         Collection<? extends GrantedAuthority> authorities =
                 authentication != null ? authentication.getAuthorities() : List.of();
         return items.stream().filter(item -> isAllowed(item, authorities)).toList();
+    }
+
+    /**
+     * Maior pontuação de cada sistema no catálogo inteiro, sem filtrar permissão.
+     * Serve para saber de qual sistema é a pergunta, mesmo quando o cliente não contratou
+     * o módulo e o usuário não tem a authority da tela.
+     */
+    public Map<String, Integer> bestScoreBySystem(String query) {
+        String normalized = normalize(query);
+        Map<String, Integer> best = new LinkedHashMap<>();
+        if (!StringUtils.hasText(normalized)) {
+            return best;
+        }
+        for (AssistantCatalogItem item : items) {
+            if (!StringUtils.hasText(item.getSystem())) {
+                continue;
+            }
+            int score = score(item, normalized);
+            best.merge(item.getSystem().trim(), score, Math::max);
+        }
+        best.values().removeIf(score -> score <= 0);
+        return best;
     }
 
     public List<AssistantCatalogItem> search(String query, int limit) {

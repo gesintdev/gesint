@@ -121,6 +121,10 @@ O assistente conhece o GP por três fontes, todas em `gesint-backend/src/main/re
   modelo.
 - `route-guide.md`: seção GP do rail. Pedido de link da página de registro responde com a URL pública da empresa
   (`https://{slug}.{domínio}/ponto`), não com o Controle de ponto.
+- Cliente sem o produto no contrato: o catálogo diz de qual sistema é a pergunta e o contrato filtra.
+  Se o produto não está contratado, o assistente não explica o módulo: diz que o recurso está naquele
+  sistema, sugere contratar com a Gesint e encerra com o site (`https://www.gesint.com.br`). Vale para
+  qualquer sistema do catálogo que seja um produto comercial, sem lista própria na barragem.
 
 Consultas (só leitura, mesma apuração das telas):
 
