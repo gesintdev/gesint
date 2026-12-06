@@ -156,7 +156,7 @@ public class TenantBranchProvisioner {
                 branch.getStateRegistration(),
                 branch.getMunicipalRegistration(),
                 branch.getEmail(),
-                branch.getPhone(),
+                firstPhone(branch.getPhone()),
                 branch.getStreet(),
                 branch.getNumber(),
                 branch.getComplement(),
@@ -214,6 +214,15 @@ public class TenantBranchProvisioner {
                 .map(String::trim)
                 .findFirst()
                 .orElse(null);
+    }
+
+    /** O cadastro aceita vários telefones; a company do tenant guarda só o primeiro. */
+    private String firstPhone(String raw) {
+        if (!StringUtils.hasText(raw)) {
+            return null;
+        }
+        String first = raw.split("[;\\r\\n]")[0];
+        return limit(first, 20);
     }
 
     private String limit(String value, int max) {

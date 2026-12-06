@@ -35,7 +35,7 @@ public class ClientBranchRequestDto {
 
     @Email @Size(max = 200) private String email;
 
-    @Size(max = 20) private String phone;
+    @Size(max = 200) private String phone;
 
     @Size(max = 200) private String street;
 

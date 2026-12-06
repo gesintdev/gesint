@@ -62,7 +62,8 @@ public class ClientBranch extends AuditEntity {
     @Column(length = 200)
     private String email;
 
-    @Column(length = 20)
+    /** Vários telefones no mesmo formato do cliente, separados por "; ". */
+    @Column(length = 200)
     private String phone;
 
     @Column(length = 200)
