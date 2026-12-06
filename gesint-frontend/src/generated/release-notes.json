@@ -1,6 +1,28 @@
 {
   "releases": [
     {
+      "version": "1.111.17",
+      "hash": "405314f2",
+      "date": "2026-12-06T12:24:42-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Origin/main into main (release v1.111.15)",
+      "body": "**Commits incluídos**\n\n- chore(release): v1.111.15",
+      "pullRequest": null
+    },
+    {
+      "version": "1.111.16",
+      "hash": "8125a4d0",
+      "date": "2026-12-06T12:24:09-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (texto do cargo e Válido para)",
+      "body": "**Commits incluídos**\n\n- Desativa Válido para quando o cliente é só a matriz e deixa o texto do cargo com 5 linhas.",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.15",
       "hash": "53437840",
       "date": "2026-12-04T17:38:11-03:00",
