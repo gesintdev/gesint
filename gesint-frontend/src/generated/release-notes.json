@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.111.19",
+      "hash": "1faba8e7",
+      "date": "2026-12-06T13:57:23-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (indicadores do painel por filial)",
+      "body": "**Commits incluídos**\n\n- Recalcula os indicadores do painel ao trocar a filial no header.",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.18",
       "hash": "1c7140ab",
       "date": "2026-12-06T13:15:37-03:00",
