@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.111.18",
+      "hash": "1c7140ab",
+      "date": "2026-12-06T13:15:37-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (cadastro de filial igual à matriz)",
+      "body": "**Commits incluídos**\n\n- Alinha o cadastro de filial do admin ao da matriz, com busca automática de CNPJ.",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.17",
       "hash": "405314f2",
       "date": "2026-12-06T12:24:42-03:00",
