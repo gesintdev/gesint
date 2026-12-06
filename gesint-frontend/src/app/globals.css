@@ -716,6 +716,23 @@ body {
     line-height: var(--gesint-control-h);
 }
 
+/* Texto multilinha: 5 linhas (a trava de 30px do controle não se aplica). */
+textarea.gesint-field.gesint-textarea {
+    display: block;
+    height: calc(1.5em * 5 + 14px);
+    min-height: calc(1.5em * 5 + 14px);
+    line-height: 1.5;
+    padding-block: 6px;
+    overflow: auto;
+    resize: vertical;
+    white-space: pre-wrap;
+}
+
+textarea.gesint-field.gesint-textarea::placeholder {
+    color: color-mix(in srgb, var(--color-base-content) 36%, transparent);
+    font-weight: 350;
+}
+
 .gesint-field:hover,
 .gesint-control:hover:not(:disabled):not(.gesint-btn--primary):not(.gesint-btn--danger):not(.gesint-btn--warning) {
     border-color: var(--gesint-border-strong);
