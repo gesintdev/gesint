@@ -15,7 +15,11 @@ type BranchRecordScopeFieldProps = {
 };
 
 /**
- * Onde o cadastro vale: uma filial ou todas. Sem filial cadastrada, fica visível e desativado.
+ * Onde o cadastro vale: uma filial ou todas.
+ *
+ * Cliente sem filial fica só com a matriz (uma company). Nesse caso não há escolha, o campo
+ * continua visível e desativado, e o cadastro vale para a empresa toda. O seletor do header
+ * usa o mesmo critério: some quando há no máximo um estabelecimento.
  */
 export function BranchRecordScopeField({
     companyId,
@@ -23,7 +27,7 @@ export function BranchRecordScopeField({
     wrapperClassName = "sm:col-span-12",
 }: BranchRecordScopeFieldProps) {
     const {branches} = useActiveBranch();
-    const hasBranches = branches.length > 0;
+    const canChooseBranch = branches.length > 1;
 
     const items = useMemo(
         () => [
@@ -33,8 +37,8 @@ export function BranchRecordScopeField({
         [branches],
     );
 
-    const value = !hasBranches || companyId == null ? BRANCH_CATALOG_TOTAL_VALUE : companyId;
-    const hint = hasBranches
+    const value = companyId == null ? BRANCH_CATALOG_TOTAL_VALUE : companyId;
+    const hint = canChooseBranch
         ? "Escolha uma filial ou deixe valendo em todas."
         : "Nenhuma filial cadastrada. O cadastro vale para a empresa toda.";
 
@@ -44,7 +48,7 @@ export function BranchRecordScopeField({
                 label="Válido para"
                 items={items}
                 value={value}
-                disabled={!hasBranches}
+                disabled={!canChooseBranch}
                 onValueChange={(next) => onChange(next === BRANCH_CATALOG_TOTAL_VALUE ? null : next)}
             />
             <p className="gesint-hint">{hint}</p>
