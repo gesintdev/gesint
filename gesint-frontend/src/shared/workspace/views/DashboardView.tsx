@@ -52,6 +52,7 @@ import { CrudPageCard, CrudPageLayout } from "@/shared/components/layout/CrudPag
 import { Button } from "@/shared/components/ui/Button";
 import { useActiveSystem } from "@/shared/context/ActiveSystemContext";
 import { ExceptionCapture } from "@/shared/exceptions";
+import { useBranchScopedQueryKey } from "@/shared/hooks/useBranchScopedQueryKey";
 
 const METRIC_ICONS: Record<string, LucideIcon> = {
     collaborators: Users,
@@ -671,8 +672,9 @@ function DashboardContent({ data, showPeopleCharts }: { data: DashboardSummary; 
 
 export function DashboardView() {
     const { activeSystem } = useActiveSystem();
+    const summaryQueryKey = useBranchScopedQueryKey(dashboardKeys.summary(activeSystem));
     const summaryQuery = useQuery({
-        queryKey: dashboardKeys.summary(activeSystem),
+        queryKey: summaryQueryKey,
         queryFn: () => dashboardService.getSummary(),
         // Gestão de Ponto tem painel próprio (situação do dia e limites da CLT).
         enabled: activeSystem !== SystemEnum.PONTO,
