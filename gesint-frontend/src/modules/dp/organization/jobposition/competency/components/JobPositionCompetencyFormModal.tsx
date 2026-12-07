@@ -19,6 +19,7 @@ import {
 } from "@/modules/dp/organization/jobposition/competency/lib/job-position-competency.mapper";
 import {
     buildExpectedLevelSelectItems,
+    COMPETENCY_TYPE_LABELS,
     JOB_POSITION_COMPETENCY_USAGE_ITEMS,
 } from "@/modules/dp/organization/jobposition/competency/lib/job-position-competency.options";
 import { jobPositionCompetencyService } from "@/modules/dp/organization/jobposition/competency/services/job-position-competency.service";
@@ -164,10 +165,18 @@ export function JobPositionCompetencyFormModal({
         });
     };
 
-    const searchCompetencies = useCallback(
-        (query: string, page: number) => developmentPlanDomainOptionsService.search(COMPETENCY_OPTIONS, query, page),
-        [],
-    );
+    const searchCompetencies = useCallback(async (query: string, page: number) => {
+        const result = await developmentPlanDomainOptionsService.search(COMPETENCY_OPTIONS, query, page);
+        return {
+            ...result,
+            items: result.items.map((item) => ({
+                ...item,
+                description: item.description
+                    ? (COMPETENCY_TYPE_LABELS[item.description] ?? item.description)
+                    : undefined,
+            })),
+        };
+    }, []);
 
     const requestClose = async () => {
         if (isDirty) {
@@ -260,6 +269,7 @@ export function JobPositionCompetencyFormModal({
                                             )
                                         }
                                         required
+                                        wrapItems
                                         wrapperClassName="sm:col-span-4"
                                     />
                                     <InputDate
