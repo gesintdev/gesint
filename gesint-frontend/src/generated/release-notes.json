@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.111.20",
+      "hash": "b4c3ae69",
+      "date": "2026-12-07T07:45:45-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (nível esperado e tipo da competência)",
+      "body": "**Commits incluídos**\n\n- Mostra a descrição inteira do nível esperado e o tipo da competência em português.",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.19",
       "hash": "1faba8e7",
       "date": "2026-12-06T13:57:23-03:00",
