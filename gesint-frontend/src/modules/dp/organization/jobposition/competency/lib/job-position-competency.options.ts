@@ -1,5 +1,5 @@
-import type { SelectItem } from "@/shared/components/ui/input/select-item.types";
 import type { JobPositionCompetencyUsage } from "@/modules/dp/organization/jobposition/competency/dto/job-position-competency.dto";
+import type { SelectItem } from "@/shared/components/ui/input/select-item.types";
 
 /** Indicadores observáveis padrão (RN-10 / mock HTML), usados quando o catálogo não traz descrição. */
 export const DEFAULT_EXPECTED_LEVEL_OBSERVABLES: Record<string, string> = {
@@ -29,6 +29,7 @@ export function buildExpectedLevelSelectItems(
             value,
             label: formatExpectedLevelLabel(order, observable),
             description: observable || undefined,
+            marker: `${order}.`,
         };
     });
 }

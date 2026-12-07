@@ -14,6 +14,8 @@ type InputSelectPanelProps = {
     onPick: (item: SelectItem) => void;
     onHighlight: (index: number) => void;
     emptyMessage?: string;
+    /** Quebra o texto do item. O valor fechado do campo continua em uma linha. */
+    wrapItems?: boolean;
     footer?: React.ReactNode;
     className?: string;
     style?: React.CSSProperties;
@@ -28,6 +30,7 @@ export const InputSelectPanel = forwardRef<HTMLDivElement, InputSelectPanelProps
         onPick,
         onHighlight,
         emptyMessage = "Nenhum item encontrado",
+        wrapItems = false,
         footer,
         className,
         style,
@@ -66,11 +69,24 @@ export const InputSelectPanel = forwardRef<HTMLDivElement, InputSelectPanelProps
                                 onClick={() => !item.disabled && onPick(item)}
                             >
                                 <span className="min-w-0 flex-1">
-                                    <span className="block truncate font-medium">{item.label}</span>
-                                    {item.description && (
-                                        <span className="mt-0.5 block truncate text-[11px] text-base-content/50">
-                                            {item.description}
+                                    {wrapItems ? (
+                                        <span className="gesint-listbox-option__wrap">
+                                            {item.marker ? (
+                                                <span className="gesint-listbox-option__marker">{item.marker}</span>
+                                            ) : null}
+                                            <span className="gesint-listbox-option__text">
+                                                {item.description || item.label}
+                                            </span>
                                         </span>
+                                    ) : (
+                                        <>
+                                            <span className="block truncate font-medium">{item.label}</span>
+                                            {item.description && (
+                                                <span className="mt-0.5 block truncate text-[11px] text-base-content/50">
+                                                    {item.description}
+                                                </span>
+                                            )}
+                                        </>
                                     )}
                                 </span>
                                 {item.badge ? (

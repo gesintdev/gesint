@@ -1747,6 +1747,28 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     color: color-mix(in srgb, var(--color-base-content) 88%, transparent);
 }
 
+.gesint-listbox-option__wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    min-width: 0;
+}
+
+.gesint-listbox-option__marker {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--gesint-font-weight-medium);
+    line-height: 1.45;
+}
+
+.gesint-listbox-option__text {
+    min-width: 0;
+    flex: 1;
+    white-space: normal;
+    overflow-wrap: break-word;
+    line-height: 1.45;
+}
+
 .gesint-listbox-option__badge {
     margin-top: 0.1rem;
     padding: 0.05rem 0.4rem;

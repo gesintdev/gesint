@@ -21,6 +21,8 @@ export type InputSelectProps = InputFieldChromeProps & {
     placeholder?: string;
     clearable?: boolean;
     className?: string;
+    /** Quebra a descrição na lista. O valor selecionado permanece em uma linha. */
+    wrapItems?: boolean;
 };
 
 export function InputSelect({
@@ -38,6 +40,7 @@ export function InputSelect({
     sensitive,
     sensitivePermission,
     className,
+    wrapItems = false,
 }: InputSelectProps) {
     const autoId = useId();
     const id = idProp ?? (label ? label.toLowerCase().replace(/\s+/g, "-") : autoId);
@@ -118,6 +121,7 @@ export function InputSelect({
                               selectedValue={value}
                               onPick={pick}
                               onHighlight={setActiveIndex}
+                              wrapItems={wrapItems}
                               className="fixed z-200"
                               style={{
                                   position: "fixed",
