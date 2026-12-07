@@ -249,12 +249,12 @@ export function GlobalSearchPalette() {
                 {open ? (
                     <motion.div
                         key="global-search-float"
-                        initial={{ opacity: 0, width: 36 }}
-                        animate={{ opacity: 1, width: FLOATING_WIDTH_PX }}
-                        exit={{ opacity: 0, width: 36 }}
+                        initial={{ opacity: 0, width: 36, y: "-50%" }}
+                        animate={{ opacity: 1, width: FLOATING_WIDTH_PX, y: "-50%" }}
+                        exit={{ opacity: 0, width: 36, y: "-50%" }}
                         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                         style={{ maxWidth: FLOATING_MAX_WIDTH }}
-                        className="absolute right-0 top-0 z-10 overflow-hidden"
+                        className="absolute right-0 top-1/2 z-10 overflow-hidden"
                     >
                         <label className="gesint-field cursor-text shadow-[var(--gesint-shadow-md)]">
                             <input
