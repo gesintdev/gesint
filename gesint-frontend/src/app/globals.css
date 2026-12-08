@@ -728,11 +728,6 @@ textarea.gesint-field.gesint-textarea {
     white-space: pre-wrap;
 }
 
-textarea.gesint-field.gesint-textarea::placeholder {
-    color: color-mix(in srgb, var(--color-base-content) 36%, transparent);
-    font-weight: 350;
-}
-
 .gesint-field:hover,
 .gesint-control:hover:not(:disabled):not(.gesint-btn--primary):not(.gesint-btn--danger):not(.gesint-btn--warning) {
     border-color: var(--gesint-border-strong);
@@ -829,9 +824,14 @@ textarea.gesint-field.gesint-textarea::placeholder {
 }
 
 .gesint-field input::placeholder,
-.gesint-control input::placeholder {
+.gesint-field textarea::placeholder,
+.gesint-control input::placeholder,
+.gesint-control textarea::placeholder,
+textarea.gesint-field::placeholder,
+textarea.gesint-control::placeholder {
     color: color-mix(in srgb, var(--color-base-content) 36%, transparent);
     font-weight: 350;
+    opacity: 1;
 }
 
 .gesint-field input[type="search"]::-webkit-search-cancel-button,
@@ -881,6 +881,60 @@ textarea.gesint-field.gesint-textarea::placeholder {
     height: 1.375rem;
     min-height: 1.375rem;
     line-height: 1.375rem;
+}
+
+/* Valor selecionado (multi-value e seleções múltiplas): 22px, raio de badge, texto de campo. */
+.gesint-value-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gesint-field-gap-y);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gesint-value-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    max-width: 100%;
+    height: 1.375rem;
+    padding: 0 0.125rem 0 0.5rem;
+    border-radius: var(--gesint-radius-badge);
+    border: 1px solid var(--gesint-border);
+    background: color-mix(in srgb, var(--color-base-content) 5%, var(--color-base-100));
+    color: var(--color-base-content);
+    font-size: var(--gesint-field-font-size);
+    font-weight: var(--gesint-font-weight-regular);
+    line-height: 1;
+}
+
+.gesint-value-chip__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gesint-value-chip__remove {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--gesint-radius-badge);
+    background: transparent;
+    color: color-mix(in srgb, var(--color-base-content) 42%, transparent);
+    cursor: pointer;
+}
+
+.gesint-value-chip__remove:hover {
+    background: color-mix(in srgb, var(--color-base-content) 8%, transparent);
+    color: var(--color-error);
 }
 
 /* Select / placeholder de valor vazio (Selecione, Não informado…) */

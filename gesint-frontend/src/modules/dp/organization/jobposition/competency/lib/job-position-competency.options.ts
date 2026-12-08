@@ -1,4 +1,7 @@
-import type { JobPositionCompetencyUsage } from "@/modules/dp/organization/jobposition/competency/dto/job-position-competency.dto";
+import type {
+    CompetencyType,
+    JobPositionCompetencyUsage,
+} from "@/modules/dp/organization/jobposition/competency/dto/job-position-competency.dto";
 import type { SelectItem } from "@/shared/components/ui/input/select-item.types";
 
 /** Indicadores observáveis padrão (RN-10 / mock HTML), usados quando o catálogo não traz descrição. */
@@ -58,3 +61,13 @@ export const COMPETENCY_TYPE_LABELS: Record<string, string> = {
     BEHAVIORAL: "Comportamental",
     LEADERSHIP: "Liderança",
 };
+
+/** O autocomplete mostra o nome do tipo; o cadastro guarda o código. */
+export function competencyTypeFromSubtitle(subtitle?: string): CompetencyType | undefined {
+    if (!subtitle) return undefined;
+    if (subtitle in COMPETENCY_TYPE_LABELS) return subtitle as CompetencyType;
+    const match = (Object.entries(COMPETENCY_TYPE_LABELS) as [CompetencyType, string][]).find(
+        ([, label]) => label === subtitle,
+    );
+    return match?.[0];
+}

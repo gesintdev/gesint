@@ -20,6 +20,7 @@ import org.springframework.util.StringUtils;
 
 import br.com.gesint.core.entity.StatusEnum;
 import br.com.gesint.core.llm.LlmProperties;
+import br.com.gesint.modules.dp.organization.jobposition.repository.JobPositionRepository;
 import br.com.gesint.modules.rh.person.candidate.dto.CandidateExperienceDto;
 import br.com.gesint.modules.rh.person.candidate.service.CandidateExperienceService;
 import br.com.gesint.modules.rh.person.jobvacancy.entity.JobVacancy;
@@ -39,6 +40,7 @@ public class ApplicationAiAnalysisService {
 
     private final JobVacancyApplicationRepository applicationRepository;
     private final JobVacancyRepository vacancyRepository;
+    private final JobPositionRepository jobPositionRepository;
     private final CandidateExperienceService experienceService;
     private final IStorageService storageService;
     private final ResumeTextExtractor resumeTextExtractor;
@@ -51,6 +53,7 @@ public class ApplicationAiAnalysisService {
     public ApplicationAiAnalysisService(
             JobVacancyApplicationRepository applicationRepository,
             JobVacancyRepository vacancyRepository,
+            JobPositionRepository jobPositionRepository,
             CandidateExperienceService experienceService,
             IStorageService storageService,
             ResumeTextExtractor resumeTextExtractor,
@@ -61,6 +64,7 @@ public class ApplicationAiAnalysisService {
             TransactionTemplate transactionTemplate) {
         this.applicationRepository = applicationRepository;
         this.vacancyRepository = vacancyRepository;
+        this.jobPositionRepository = jobPositionRepository;
         this.experienceService = experienceService;
         this.storageService = storageService;
         this.resumeTextExtractor = resumeTextExtractor;
@@ -139,7 +143,9 @@ public class ApplicationAiAnalysisService {
                     parsed.skills(),
                     parsed.seniorityGuess(),
                     hasCurriculum,
-                    application.getSalaryExpectation());
+                    application.getSalaryExpectation(),
+                    resumeText,
+                    jobPositionRequirements(vacancy));
 
             Map<String, Object> analysis = new LinkedHashMap<>(scored.analysis());
             analysis.put("provider", llmProperties.getProvider());
@@ -181,6 +187,16 @@ public class ApplicationAiAnalysisService {
         analysis.put("rubricVersion", "v1");
         application.setAiAnalysis(analysis);
         applicationRepository.save(application);
+    }
+
+    private String jobPositionRequirements(JobVacancy vacancy) {
+        if (vacancy.getJobPositionId() == null) {
+            return null;
+        }
+        return jobPositionRepository
+                .findByIdAndStatusNot(vacancy.getJobPositionId(), StatusEnum.DELETED)
+                .map(position -> position.getRequirements())
+                .orElse(null);
     }
 
     /** Candidatura publica guarda o curriculo enviado naquela vaga; o candidato pode ter varios. */

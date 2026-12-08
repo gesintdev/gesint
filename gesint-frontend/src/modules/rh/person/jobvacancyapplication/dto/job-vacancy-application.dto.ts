@@ -34,8 +34,10 @@ export type JobVacancyApplicationStageComment = {
 
 export type ApplicationAiCriterion = {
     id?: string;
+    key?: string;
     label?: string;
     required?: string;
+    expected?: string;
     found?: string;
     score?: number;
     weight?: number;

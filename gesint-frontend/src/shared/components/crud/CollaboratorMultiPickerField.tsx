@@ -83,7 +83,7 @@ export function CollaboratorMultiPickerField({
     };
 
     return (
-        <div className={clsx("grid gap-2", wrapperClassName)}>
+        <div className={clsx("grid gap-(--gesint-field-gap-y)", wrapperClassName)}>
             <InputAutocomplete
                 label={label}
                 hint={hint}
@@ -97,28 +97,25 @@ export function CollaboratorMultiPickerField({
                 error={error}
             />
             {loadingLabels ? (
-                <div className="skeleton-shimmer h-10 w-full rounded-lg" />
+                <div className="skeleton-shimmer h-[1.375rem] w-40 rounded-(--gesint-radius-badge)" />
             ) : selected.length > 0 ? (
-                <ul className="flex flex-wrap gap-2">
+                <ul className="gesint-value-chip-list">
                     {selected.map((item) => (
-                        <li
-                            key={item.id}
-                            className="inline-flex max-w-full items-center gap-1 rounded-full border border-base-content/10 bg-base-200/60 px-2.5 py-1 text-sm text-base-content/85"
-                        >
-                            <span className="truncate">{item.label}</span>
+                        <li key={item.id} className="gesint-value-chip">
+                            <span className="gesint-value-chip__label">{item.label}</span>
                             <button
                                 type="button"
-                                className="rounded-full p-0.5 text-base-content/45 transition-colors hover:bg-base-content/10 hover:text-error"
+                                className="gesint-value-chip__remove"
                                 aria-label={`Remover ${item.label}`}
                                 onClick={() => removeCollaborator(item.id)}
                             >
-                                <X className="size-3.5" />
+                                <X className="size-3" strokeWidth={2} />
                             </button>
                         </li>
                     ))}
                 </ul>
             ) : (
-                <p className="text-xs text-base-content/45">Nenhum responsável selecionado.</p>
+                <p className="gesint-hint mt-0">Nenhum responsável selecionado.</p>
             )}
         </div>
     );

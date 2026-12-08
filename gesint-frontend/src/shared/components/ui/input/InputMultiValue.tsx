@@ -141,15 +141,12 @@ export function InputMultiValue({
                 )}
             >
                 {items.map((item, index) => (
-                    <span
-                        key={`${item}-${index}`}
-                        className="inline-flex h-[1.375rem] max-w-full items-center gap-1 rounded-md border border-base-content/10 bg-base-content/5 px-2 text-[length:var(--gesint-control-font-size)] leading-none text-base-content/85"
-                    >
-                        <span className="truncate">{item}</span>
+                    <span key={`${item}-${index}`} className="gesint-value-chip">
+                        <span className="gesint-value-chip__label">{item}</span>
                         {editable ? (
                             <button
                                 type="button"
-                                className="inline-flex size-3.5 shrink-0 items-center justify-center rounded text-base-content/40 transition-colors hover:bg-base-content/10 hover:text-error"
+                                className="gesint-value-chip__remove"
                                 aria-label={`Remover ${item}`}
                                 onClick={(event) => {
                                     event.stopPropagation();

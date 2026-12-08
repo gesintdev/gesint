@@ -18,6 +18,7 @@ import {
 import {
     JobPositionCompetencySection
 } from "@/modules/dp/organization/jobposition/competency/components/JobPositionCompetencySection";
+import type {JobPositionCompetencyCreateDto} from "@/modules/dp/organization/jobposition/competency/dto/job-position-competency.dto";
 import type {JobPositionCreateDto, JobPositionNature} from "@/modules/dp/organization/jobposition/dto/jobposition.dto";
 import {JOBPOSITION_CLIENT_MESSAGES} from "@/modules/dp/organization/jobposition/exceptions/jobposition.messages";
 import {jobpositionKeys} from "@/modules/dp/organization/jobposition/jobposition.query";
@@ -30,6 +31,7 @@ import {
 import {
     JobPositionSalaryTableSection
 } from "@/modules/dp/organization/jobposition/salarytable/components/JobPositionSalaryTableSection";
+import type {JobPositionSalaryTableCreateDto} from "@/modules/dp/organization/jobposition/salarytable/dto/job-position-salary-table.dto";
 import {cboOccupationService} from "@/modules/dp/organization/jobposition/services/cbo-occupation.service";
 import {jobpositionService} from "@/modules/dp/organization/jobposition/services/jobposition.service";
 import {BranchRecordScopeField} from "@/shared/components/crud/BranchRecordScopeField";
@@ -143,6 +145,12 @@ export function JobPositionFormClient() {
         setForm((prev) => ({...prev, [field]: value}));
     };
     // Estável: o arraste do range chama a cada pixel e a seção (memo) depende dessa referência.
+    const updateCompetencies = useCallback((competencies: JobPositionCompetencyCreateDto[]) => {
+        setForm((prev) => ({...prev, competencies}));
+    }, []);
+    const updateSalaryTable = useCallback((salaryTable: JobPositionSalaryTableCreateDto | null) => {
+        setForm((prev) => ({...prev, salaryTable}));
+    }, []);
     const updateBehavioralTrait = useCallback((key: JobPositionBehavioralTraitKey, value: number) => {
         setForm((prev) => ({
             ...prev,
@@ -152,7 +160,11 @@ export function JobPositionFormClient() {
     const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         setError(null);
-        saveMutation.mutate(jobpositionFormToRequest(form, Boolean(detailQuery.data?.behavioralProfile)));
+        saveMutation.mutate(jobpositionFormToRequest(
+            form,
+            Boolean(detailQuery.data?.behavioralProfile),
+            !isEditing,
+        ));
     };
 
     if (isEditing && detailQuery.isLoading) {
@@ -234,7 +246,11 @@ export function JobPositionFormClient() {
                 />
             </FormSection>
 
-            <JobPositionCompetencySection jobPositionId={isEditing ? editingId : null}/>
+            <JobPositionCompetencySection
+                jobPositionId={isEditing ? editingId : null}
+                pendingItems={form.competencies}
+                onPendingItemsChange={updateCompetencies}
+            />
 
             <JobPositionBehavioralProfileSection
                 value={form.behavioralProfile ?? emptyBehavioralTraits()}
@@ -242,7 +258,11 @@ export function JobPositionFormClient() {
                 disabled={saveMutation.isPending}
             />
 
-            <JobPositionSalaryTableSection jobPositionId={isEditing ? editingId : null}/>
+            <JobPositionSalaryTableSection
+                jobPositionId={isEditing ? editingId : null}
+                pendingTable={form.salaryTable}
+                onPendingTableChange={updateSalaryTable}
+            />
 
             {error ? <p className="text-sm font-medium text-error">{error}</p> : null}
         </CrudFormShell>

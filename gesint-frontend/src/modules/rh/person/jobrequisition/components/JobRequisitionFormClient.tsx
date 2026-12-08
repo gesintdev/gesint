@@ -493,7 +493,10 @@ export function JobRequisitionFormClient() {
                     role="radiogroup"
                     aria-label="Motivo"
                     aria-disabled={readOnly || undefined}
-                    className={clsx("flex flex-col gap-1.5 sm:col-span-4", readOnly && "gesint-disabled-surface")}
+                    className={clsx(
+                        "grid grid-cols-2 gap-2 self-end sm:col-span-6",
+                        readOnly && "gesint-disabled-surface",
+                    )}
                 >
                     {JOB_REQUISITION_REASON_VALUES.map((value) => {
                         const active = form.reason === value;
@@ -532,7 +535,7 @@ export function JobRequisitionFormClient() {
                         placeholder="Busque pelo colaborador desligado..."
                         required
                         disabled={readOnly}
-                        wrapperClassName="sm:col-span-8"
+                        wrapperClassName="sm:col-span-6"
                     />
                 ) : null}
             </FormSection>

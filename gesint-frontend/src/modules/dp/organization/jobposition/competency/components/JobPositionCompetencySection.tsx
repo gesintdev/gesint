@@ -6,7 +6,10 @@ import { memo, useMemo, useState } from "react";
 
 import { DevelopmentPlanDomainService } from "@/modules/cfg/settings/developmentplan/services/development-plan-domain.service";
 import { JobPositionCompetencyFormModal } from "@/modules/dp/organization/jobposition/competency/components/JobPositionCompetencyFormModal";
-import type { JobPositionCompetency } from "@/modules/dp/organization/jobposition/competency/dto/job-position-competency.dto";
+import type {
+    JobPositionCompetency,
+    JobPositionCompetencyCreateDto,
+} from "@/modules/dp/organization/jobposition/competency/dto/job-position-competency.dto";
 import { jobPositionCompetencyKeys } from "@/modules/dp/organization/jobposition/competency/job-position-competency.query";
 import {
     buildExpectedLevelSelectItems,
@@ -26,12 +29,24 @@ type CompetencyRow = JobPositionCompetency & { usedInLabel: string };
 
 const proficiencyLevelService = new DevelopmentPlanDomainService("/api/v1/development/proficiency-levels");
 
+function usageLabel(usedIn: JobPositionCompetency["usedIn"] | undefined) {
+    return (usedIn ?? []).map((usage) => JOB_POSITION_COMPETENCY_USAGE_LABELS[usage] ?? usage).join(" · ");
+}
+
 type JobPositionCompetencySectionProps = {
     jobPositionId?: string | null;
+    /** Cadastro novo: linhas ainda não gravadas, incluídas no Salvar do cargo. */
+    pendingItems?: JobPositionCompetencyCreateDto[];
+    onPendingItemsChange?: (_items: JobPositionCompetencyCreateDto[]) => void;
 };
 
 /** memo: so depende do cargo; nao redesenha a cada tecla/arraste do formulario do cargo. */
-export const JobPositionCompetencySection = memo(function JobPositionCompetencySection({ jobPositionId }: JobPositionCompetencySectionProps) {
+export const JobPositionCompetencySection = memo(function JobPositionCompetencySection({
+    jobPositionId,
+    pendingItems,
+    onPendingItemsChange,
+}: JobPositionCompetencySectionProps) {
+    const isLocal = !jobPositionId && Boolean(onPendingItemsChange);
     const canWrite = useHasPermission("jobposition:write");
     const [modalOpen, setModalOpen] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -104,16 +119,30 @@ export const JobPositionCompetencySection = memo(function JobPositionCompetencyS
     );
 
     const rows = useMemo<CompetencyRow[]>(() => {
+        if (isLocal) {
+            return (pendingItems ?? []).map((row) => ({
+                id: row.clientId ?? row.competencyId,
+                code: 0,
+                status: "ACTIVE" as const,
+                jobPositionId: "",
+                competencyId: row.competencyId,
+                competencyName: row.competencyName,
+                competencyType: row.competencyType,
+                expectedLevel: row.expectedLevel,
+                usedIn: row.usedIn ?? [],
+                versionNumber: 1,
+                validFrom: row.validFrom,
+                usedInLabel: usageLabel(row.usedIn),
+            }));
+        }
         const all = requirementsQuery.data ?? [];
         return all
             .filter((row) => !row.validUntil)
             .map((row) => ({
                 ...row,
-                usedInLabel: (row.usedIn ?? [])
-                    .map((usage) => JOB_POSITION_COMPETENCY_USAGE_LABELS[usage] ?? usage)
-                    .join(" · "),
+                usedInLabel: usageLabel(row.usedIn),
             }));
-    }, [requirementsQuery.data]);
+    }, [isLocal, pendingItems, requirementsQuery.data]);
 
     const openCreate = () => {
         setEditingId(null);
@@ -125,8 +154,20 @@ export const JobPositionCompetencySection = memo(function JobPositionCompetencyS
         setModalOpen(true);
     };
 
+    const commitLocal = (dto: JobPositionCompetencyCreateDto) => {
+        const items = pendingItems ?? [];
+        const clientId = dto.clientId || crypto.randomUUID();
+        const next = { ...dto, clientId };
+        const exists = items.some((item) => item.clientId === clientId);
+        onPendingItemsChange?.(
+            exists ? items.map((item) => (item.clientId === clientId ? next : item)) : [...items, next],
+        );
+    };
+
+    const localDraft = isLocal ? (pendingItems ?? []).find((item) => item.clientId === editingId) ?? null : null;
+
     const headerActions =
-        canWrite && jobPositionId ? (
+        canWrite && (jobPositionId || isLocal) ? (
             <Button
                 type="button"
                 size="sm"
@@ -140,20 +181,20 @@ export const JobPositionCompetencySection = memo(function JobPositionCompetencyS
         <FormSection
             id="competencias"
             title="Competências exigidas"
-            disabled={!jobPositionId}
+            disabled={!jobPositionId && !isLocal}
             headerActions={headerActions}
         >
-            {!jobPositionId ? (
+            {!jobPositionId && !isLocal ? (
                 <p className="text-sm text-base-content/55 sm:col-span-12">
                     Salve o cargo para vincular competências exigidas.
                 </p>
-            ) : requirementsQuery.isLoading ? (
+            ) : !isLocal && requirementsQuery.isLoading ? (
                 <div className="grid gap-2 sm:col-span-12">
                     {Array.from({ length: 3 }).map((_, i) => (
                         <div key={i} className="skeleton-shimmer h-10 w-full" />
                     ))}
                 </div>
-            ) : requirementsQuery.isError ? (
+            ) : !isLocal && requirementsQuery.isError ? (
                 <p className="text-sm font-medium text-error sm:col-span-12">
                     {ExceptionCapture.displayMessage(
                         requirementsQuery.error,
@@ -167,7 +208,11 @@ export const JobPositionCompetencySection = memo(function JobPositionCompetencyS
                             data={rows}
                             columns={columns}
                             rowKey="id"
-                            emptyMessage="Nenhuma competência vinculada a este cargo."
+                            emptyMessage={
+                                isLocal
+                                    ? "Nenhuma competência incluída. Use + para adicionar."
+                                    : "Nenhuma competência vinculada a este cargo."
+                            }
                             rowActivateOn="doubleclick"
                             onRowActivate={canWrite ? openEdit : undefined}
                         />
@@ -179,7 +224,10 @@ export const JobPositionCompetencySection = memo(function JobPositionCompetencyS
                             setEditingId(null);
                         }}
                         jobPositionId={jobPositionId}
-                        requirementId={editingId}
+                        requirementId={isLocal ? null : editingId}
+                        onLocalCommit={isLocal ? commitLocal : undefined}
+                        localDraft={localDraft}
+                        takenCompetencyIds={isLocal ? (pendingItems ?? []).map((item) => item.competencyId) : undefined}
                         onSaved={() => {
                             void requirementsQuery.refetch();
                         }}
