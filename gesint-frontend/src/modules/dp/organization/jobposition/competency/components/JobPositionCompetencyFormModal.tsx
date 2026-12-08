@@ -20,6 +20,7 @@ import {
 import {
     buildExpectedLevelSelectItems,
     COMPETENCY_TYPE_LABELS,
+    competencyTypeFromSubtitle,
     JOB_POSITION_COMPETENCY_USAGE_ITEMS,
 } from "@/modules/dp/organization/jobposition/competency/lib/job-position-competency.options";
 import { jobPositionCompetencyService } from "@/modules/dp/organization/jobposition/competency/services/job-position-competency.service";
@@ -49,9 +50,14 @@ const proficiencyLevelService = new DevelopmentPlanDomainService("/api/v1/develo
 type JobPositionCompetencyFormModalProps = {
     open: boolean;
     onClose: () => void;
-    jobPositionId: string;
+    jobPositionId?: string | null;
     requirementId?: string | null;
     onSaved?: () => void;
+    /** Cadastro novo: a competência fica no formulário do cargo e grava no Salvar. */
+    onLocalCommit?: (_dto: JobPositionCompetencyCreateDto) => void;
+    localDraft?: JobPositionCompetencyCreateDto | null;
+    /** Competências já incluídas no cadastro novo, para não repetir o catálogo. */
+    takenCompetencyIds?: string[];
 };
 
 export function JobPositionCompetencyFormModal({
@@ -60,12 +66,17 @@ export function JobPositionCompetencyFormModal({
     jobPositionId,
     requirementId,
     onSaved,
+    onLocalCommit,
+    localDraft,
+    takenCompetencyIds,
 }: JobPositionCompetencyFormModalProps) {
     const formId = useId();
     const queryClient = useQueryClient();
-    const isEditing = Boolean(requirementId);
+    const isLocal = Boolean(onLocalCommit);
+    const isEditing = !isLocal && Boolean(requirementId);
+    const positionId = jobPositionId ?? "";
     const [form, setForm] = useState<JobPositionCompetencyCreateDto>(() =>
-        emptyJobPositionCompetencyForm(jobPositionId),
+        emptyJobPositionCompetencyForm(positionId),
     );
     const [baseline, setBaseline] = useState<JobPositionCompetencyCreateDto | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -74,7 +85,7 @@ export function JobPositionCompetencyFormModal({
     const detailQuery = useQuery({
         queryKey: jobPositionCompetencyKeys.detail(requirementId ?? ""),
         queryFn: () => jobPositionCompetencyService.getById(requirementId!),
-        enabled: open && isEditing && Boolean(requirementId),
+        enabled: open && isEditing && Boolean(requirementId) && !isLocal,
     });
 
     const proficiencyLevelsQuery = useQuery({
@@ -99,10 +110,20 @@ export function JobPositionCompetencyFormModal({
 
     useEffect(() => {
         if (!open) return;
+        if (isLocal) {
+            const next = localDraft
+                ? { ...localDraft, usedIn: [...(localDraft.usedIn ?? [])] }
+                : emptyJobPositionCompetencyForm(positionId);
+            setForm(next);
+            setBaseline(next);
+            setVersionNumber(undefined);
+            setError(null);
+            return;
+        }
         if (isEditing) {
             if (detailQuery.data) {
                 const next = jobPositionCompetencyToFormDto(detailQuery.data);
-                next.jobPositionId = jobPositionId;
+                next.jobPositionId = positionId;
                 setForm(next);
                 setBaseline(next);
                 setVersionNumber(detailQuery.data.versionNumber);
@@ -110,18 +131,18 @@ export function JobPositionCompetencyFormModal({
             }
             return;
         }
-        const next = emptyJobPositionCompetencyForm(jobPositionId);
+        const next = emptyJobPositionCompetencyForm(positionId);
         setForm(next);
         setBaseline(next);
         setVersionNumber(undefined);
         setError(null);
-    }, [open, isEditing, detailQuery.data, jobPositionId]);
+    }, [open, isLocal, isEditing, detailQuery.data, positionId, localDraft]);
 
     const isDirty = useFormDirtyByComparison(form, baseline);
 
     const saveMutation = useMutation({
         mutationFn: async (dto: JobPositionCompetencyCreateDto) => {
-            const payload = jobPositionCompetencyToApiPayload({ ...dto, jobPositionId });
+            const payload = jobPositionCompetencyToApiPayload({ ...dto, jobPositionId: positionId });
             if (isEditing && requirementId) {
                 return jobPositionCompetencyService.update(requirementId, payload as never);
             }
@@ -196,7 +217,7 @@ export function JobPositionCompetencyFormModal({
         e.preventDefault();
         e.stopPropagation();
         setError(null);
-        if (!jobPositionId) {
+        if (!isLocal && !positionId) {
             setError("Salve o cargo antes de vincular competências.");
             return;
         }
@@ -212,6 +233,17 @@ export function JobPositionCompetencyFormModal({
             setError("Informe a data de início da vigência.");
             return;
         }
+        if (isLocal) {
+            const taken = new Set(takenCompetencyIds ?? []);
+            if (localDraft?.competencyId) taken.delete(localDraft.competencyId);
+            if (taken.has(form.competencyId)) {
+                setError("Esta competência já está no cadastro.");
+                return;
+            }
+            onLocalCommit?.(form);
+            onClose();
+            return;
+        }
         saveMutation.mutate(form);
     };
 
@@ -219,7 +251,7 @@ export function JobPositionCompetencyFormModal({
         <Modal
             open={open}
             onClose={() => void requestClose()}
-            title={isEditing ? "Editar competência exigida" : "Adicionar competência"}
+            title={isEditing || localDraft ? "Editar competência exigida" : "Adicionar competência"}
             subtitle={
                 isEditing
                     ? `Versão atual v${versionNumber ?? "—"}. Salvar cria uma nova versão.`
@@ -232,7 +264,7 @@ export function JobPositionCompetencyFormModal({
                         Cancelar
                     </Button>
                     <Button type="submit" form={formId} loading={saveMutation.isPending}>
-                        {isEditing ? "Criar nova versão" : "Cadastrar"}
+                        {isEditing ? "Criar nova versão" : localDraft ? "Atualizar" : "Cadastrar"}
                     </Button>
                 </div>
             }
@@ -254,6 +286,7 @@ export function JobPositionCompetencyFormModal({
                                         onValueChange={(v, selected?: SelectItem) => {
                                             update("competencyId", v);
                                             update("competencyName", selected?.label ?? "");
+                                            update("competencyType", competencyTypeFromSubtitle(selected?.description));
                                         }}
                                         required
                                         wrapperClassName="sm:col-span-5"

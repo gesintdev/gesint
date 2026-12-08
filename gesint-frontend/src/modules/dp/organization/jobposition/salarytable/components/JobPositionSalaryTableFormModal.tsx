@@ -34,9 +34,12 @@ import { SystemAlert } from "@/shared/system-alert";
 type JobPositionSalaryTableFormModalProps = {
     open: boolean;
     onClose: () => void;
-    jobPositionId: string;
+    jobPositionId?: string | null;
     tableId?: string | null;
     onSaved?: () => void;
+    /** Cadastro novo: a tabela fica no formulário do cargo e grava no Salvar. */
+    onLocalCommit?: (_dto: JobPositionSalaryTableCreateDto) => void;
+    localDraft?: JobPositionSalaryTableCreateDto | null;
 };
 
 export function JobPositionSalaryTableFormModal({
@@ -45,12 +48,16 @@ export function JobPositionSalaryTableFormModal({
     jobPositionId,
     tableId,
     onSaved,
+    onLocalCommit,
+    localDraft,
 }: JobPositionSalaryTableFormModalProps) {
     const formId = useId();
     const queryClient = useQueryClient();
-    const isEditing = Boolean(tableId);
+    const isLocal = Boolean(onLocalCommit);
+    const isEditing = !isLocal && Boolean(tableId);
+    const positionId = jobPositionId ?? "";
     const [form, setForm] = useState<JobPositionSalaryTableCreateDto>(() =>
-        emptyJobPositionSalaryTableForm(jobPositionId),
+        emptyJobPositionSalaryTableForm(positionId),
     );
     const [baseline, setBaseline] = useState<JobPositionSalaryTableCreateDto | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -59,15 +66,25 @@ export function JobPositionSalaryTableFormModal({
     const detailQuery = useQuery({
         queryKey: jobPositionSalaryTableKeys.detail(tableId ?? ""),
         queryFn: () => jobPositionSalaryTableService.getById(tableId!),
-        enabled: open && isEditing && Boolean(tableId),
+        enabled: open && isEditing && Boolean(tableId) && !isLocal,
     });
 
     useEffect(() => {
         if (!open) return;
+        if (isLocal) {
+            const next = localDraft
+                ? { ...localDraft, items: localDraft.items.map((item) => ({ ...item })) }
+                : emptyJobPositionSalaryTableForm(positionId);
+            setForm(next);
+            setBaseline(next);
+            setVersionNumber(undefined);
+            setError(null);
+            return;
+        }
         if (isEditing) {
             if (detailQuery.data) {
                 const next = jobPositionSalaryTableToFormDto(detailQuery.data);
-                next.jobPositionId = jobPositionId;
+                next.jobPositionId = positionId;
                 next.validFrom = new Date().toISOString().slice(0, 10);
                 setForm(next);
                 setBaseline(next);
@@ -76,19 +93,19 @@ export function JobPositionSalaryTableFormModal({
             }
             return;
         }
-        const next = emptyJobPositionSalaryTableForm(jobPositionId);
+        const next = emptyJobPositionSalaryTableForm(positionId);
         setForm(next);
         setBaseline(next);
         setVersionNumber(undefined);
         setError(null);
-    }, [open, isEditing, detailQuery.data, jobPositionId]);
+    }, [open, isLocal, isEditing, detailQuery.data, positionId, localDraft]);
 
     const isDirty = useFormDirtyByComparison(form, baseline);
     const canAddLevel = nextAvailableSalaryLevel(form.items) != null;
 
     const saveMutation = useMutation({
         mutationFn: async (dto: JobPositionSalaryTableCreateDto) => {
-            const payload = jobPositionSalaryTableToApiPayload({ ...dto, jobPositionId });
+            const payload = jobPositionSalaryTableToApiPayload({ ...dto, jobPositionId: positionId });
             if (isEditing && tableId) return jobPositionSalaryTableService.update(tableId, payload as never);
             return jobPositionSalaryTableService.create(payload as never);
         },
@@ -160,7 +177,7 @@ export function JobPositionSalaryTableFormModal({
         e.preventDefault();
         e.stopPropagation();
         setError(null);
-        if (!jobPositionId) {
+        if (!isLocal && !positionId) {
             setError("Salve o cargo antes de cadastrar a tabela salarial.");
             return;
         }
@@ -199,6 +216,11 @@ export function JobPositionSalaryTableFormModal({
                 return;
             }
         }
+        if (isLocal) {
+            onLocalCommit?.(form);
+            onClose();
+            return;
+        }
         saveMutation.mutate(form);
     };
 
@@ -213,7 +235,7 @@ export function JobPositionSalaryTableFormModal({
         <Modal
             open={open}
             onClose={() => void requestClose()}
-            title={isEditing ? "Nova versão da tabela salarial" : "Nova tabela salarial"}
+            title={isEditing ? "Nova versão da tabela salarial" : localDraft ? "Tabela salarial" : "Nova tabela salarial"}
             subtitle={subtitle}
             layoutClassName="max-h-[90vh] w-[min(44rem,92vw)] max-w-[min(44rem,92vw)]"
             footer={
@@ -222,7 +244,7 @@ export function JobPositionSalaryTableFormModal({
                         Cancelar
                     </Button>
                     <Button type="submit" form={formId} loading={saveMutation.isPending}>
-                        {isEditing ? "Criar nova versão" : "Cadastrar"}
+                        {isEditing ? "Criar nova versão" : localDraft ? "Atualizar" : "Cadastrar"}
                     </Button>
                 </div>
             }

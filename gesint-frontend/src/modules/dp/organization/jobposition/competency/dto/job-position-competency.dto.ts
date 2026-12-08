@@ -30,8 +30,11 @@ export class JobPositionCompetency {
 
 export class JobPositionCompetencyCreateDto {
     jobPositionId!: string;
+    /** Identidade local enquanto o cargo ainda não foi salvo. */
+    clientId?: string;
     competencyId!: string;
     competencyName?: string;
+    competencyType?: CompetencyType;
     expectedLevel!: JobPositionCompetencyExpectedLevel;
     usedIn!: JobPositionCompetencyUsage[];
     validFrom!: string;

@@ -26,9 +26,9 @@ export function buildMatchBreakdownFromApplication(
     const criteria: MatchScoreCriterion[] = (analysis.criteria ?? [])
         .filter((item) => item != null)
         .map((item, index) => ({
-            id: item.id || `criterion-${index}`,
+            id: item.id || item.key || `criterion-${index}`,
             label: item.label || `Critério ${index + 1}`,
-            required: item.required || "—",
+            required: item.required || item.expected || "—",
             found: item.found || "—",
             score: Math.max(0, Math.min(100, Math.round(Number(item.score) || 0))),
             weight: Number(item.weight) || 1,

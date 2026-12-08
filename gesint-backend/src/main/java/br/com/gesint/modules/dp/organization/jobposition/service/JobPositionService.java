@@ -34,6 +34,12 @@ import br.com.gesint.modules.dp.organization.jobpositionbehavioralprofile.dto.Jo
 import br.com.gesint.modules.dp.organization.jobpositionbehavioralprofile.dto.JobPositionBehavioralProfileResponseDto;
 import br.com.gesint.modules.dp.organization.jobpositionbehavioralprofile.dto.JobPositionBehavioralTraitsDto;
 import br.com.gesint.modules.dp.organization.jobpositionbehavioralprofile.service.IJobPositionBehavioralProfileService;
+import br.com.gesint.modules.dp.organization.jobpositioncompetency.dto.JobPositionCompetencyInputDto;
+import br.com.gesint.modules.dp.organization.jobpositioncompetency.dto.JobPositionCompetencyRequestDto;
+import br.com.gesint.modules.dp.organization.jobpositioncompetency.service.IJobPositionCompetencyService;
+import br.com.gesint.modules.dp.organization.jobpositionsalarytable.dto.JobPositionSalaryTableInputDto;
+import br.com.gesint.modules.dp.organization.jobpositionsalarytable.dto.JobPositionSalaryTableRequestDto;
+import br.com.gesint.modules.dp.organization.jobpositionsalarytable.service.IJobPositionSalaryTableService;
 import br.com.gesint.modules.root.search.document.SearchDocumentType;
 import br.com.gesint.modules.root.search.document.service.ISearchDocumentIndexer;
 import br.com.gesint.modules.root.search.service.provider.JobPositionGlobalSearchProvider;
@@ -48,6 +54,8 @@ public class JobPositionService extends BaseService<JobPosition, JobPositionRequ
     private final ISearchDocumentIndexer searchDocumentIndexer;
     private final BranchCatalogScopeApplier branchCatalogScopeApplier;
     private final IJobPositionBehavioralProfileService behavioralProfileService;
+    private final IJobPositionCompetencyService competencyService;
+    private final IJobPositionSalaryTableService salaryTableService;
 
     public JobPositionService(
             JobPositionRepository repository,
@@ -55,7 +63,9 @@ public class JobPositionService extends BaseService<JobPosition, JobPositionRequ
             DepartmentRepository departmentRepository,
             ISearchDocumentIndexer searchDocumentIndexer,
             BranchCatalogScopeApplier branchCatalogScopeApplier,
-            IJobPositionBehavioralProfileService behavioralProfileService) {
+            IJobPositionBehavioralProfileService behavioralProfileService,
+            IJobPositionCompetencyService competencyService,
+            IJobPositionSalaryTableService salaryTableService) {
         super(repository, mapper::toResponse, mapper::toEntity);
         this.repository = repository;
         this.mapper = mapper;
@@ -63,6 +73,8 @@ public class JobPositionService extends BaseService<JobPosition, JobPositionRequ
         this.searchDocumentIndexer = searchDocumentIndexer;
         this.branchCatalogScopeApplier = branchCatalogScopeApplier;
         this.behavioralProfileService = behavioralProfileService;
+        this.competencyService = competencyService;
+        this.salaryTableService = salaryTableService;
     }
 
     @Override
@@ -127,6 +139,8 @@ public class JobPositionService extends BaseService<JobPosition, JobPositionRequ
         branchCatalogScopeApplier.apply(
                 entity, BranchCatalogScopes.resolveCompanyId(request.getCompanyId(), request.getSharedAcrossBranches()));
         JobPosition saved = repository.save(entity);
+        attachCompetencies(saved.getId(), request.getCompetencies());
+        attachSalaryTable(saved.getId(), request.getSalaryTable());
         indexJobPosition(findEntity(saved.getId()));
         return toDetailResponse(saved, request.getBehavioralProfile());
     }
@@ -142,6 +156,37 @@ public class JobPositionService extends BaseService<JobPosition, JobPositionRequ
         JobPosition saved = repository.save(entity);
         indexJobPosition(entity);
         return toDetailResponse(saved, request.getBehavioralProfile());
+    }
+
+    /** Grava as competências do cadastro novo na mesma transação do cargo. */
+    private void attachCompetencies(UUID jobPositionId, List<JobPositionCompetencyInputDto> competencies) {
+        if (competencies == null || competencies.isEmpty()) {
+            return;
+        }
+        for (JobPositionCompetencyInputDto input : competencies) {
+            JobPositionCompetencyRequestDto child = new JobPositionCompetencyRequestDto();
+            child.setJobPositionId(jobPositionId);
+            child.setCompetencyId(input.getCompetencyId());
+            child.setExpectedLevel(input.getExpectedLevel());
+            child.setUsedIn(input.getUsedIn() == null ? List.of() : input.getUsedIn());
+            child.setValidFrom(input.getValidFrom());
+            child.setValidUntil(input.getValidUntil());
+            competencyService.create(child);
+        }
+    }
+
+    /** Grava a tabela salarial do cadastro novo na mesma transação do cargo. */
+    private void attachSalaryTable(UUID jobPositionId, JobPositionSalaryTableInputDto input) {
+        if (input == null) {
+            return;
+        }
+        JobPositionSalaryTableRequestDto child = new JobPositionSalaryTableRequestDto();
+        child.setJobPositionId(jobPositionId);
+        child.setName(input.getName());
+        child.setValidFrom(input.getValidFrom());
+        child.setValidUntil(input.getValidUntil());
+        child.setItems(input.getItems());
+        salaryTableService.create(child);
     }
 
     /**

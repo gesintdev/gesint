@@ -181,11 +181,19 @@ export function InputAutocomplete({
         [close, onValueChange],
     );
     const { activeIndex, setActiveIndex, onKeyDown } = useListboxKeyboard(items, open, pick, close);
-    const handleFocus = () => {
+    const openList = () => {
         if (disabled) return;
         openRef.current = true;
         setOpen(true);
-        scheduleSearch(query);
+        scheduleSearch(queryRef.current);
+    };
+    const handleFocus = () => {
+        openList();
+    };
+    /** O foco permanece no campo depois da seleção; um novo clique não dispara focus de novo. */
+    const reopenOnMouseDown = () => {
+        if (openRef.current) return;
+        openList();
     };
     const handleChange = (next: string) => {
         queryRef.current = next;
@@ -274,6 +282,7 @@ export function InputAutocomplete({
                         value={displayText}
                         onChange={(e) => handleChange(e.target.value)}
                         onFocus={handleFocus}
+                        onMouseDown={reopenOnMouseDown}
                         onBlur={handleBlur}
                         onKeyDown={handleKeyDown}
                     />

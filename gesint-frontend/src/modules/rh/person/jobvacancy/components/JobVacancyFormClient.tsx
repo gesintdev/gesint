@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { Copy, ExternalLink } from "lucide-react";
-import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { JobPositionPickerField } from "@/modules/dp/organization/jobposition/components/JobPositionPickerField";
@@ -49,36 +49,9 @@ import {
     InputSelect,
     InputString,
 } from "@/shared/components/ui/input/index";
-import { fieldClass, InputFieldChrome } from "@/shared/components/ui/input/InputFieldChrome";
+import { fieldClass } from "@/shared/components/ui/input/InputFieldChrome";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { ExceptionCapture } from "@/shared/exceptions";
-
-type TextAreaProps = {
-    label: string;
-    value?: string;
-    onValueChange: (value: string) => void;
-    wrapperClassName?: string;
-    placeholder?: string;
-    rows?: number;
-};
-
-function TextAreaField({ label, value, onValueChange, wrapperClassName, placeholder, rows = 4 }: TextAreaProps) {
-    const autoId = useId();
-    const id = `job-vacancy-${label.toLowerCase().replace(/\s+/g, "-")}-${autoId}`;
-
-    return (
-        <InputFieldChrome label={label} id={id} wrapperClassName={wrapperClassName}>
-            <textarea
-                id={id}
-                rows={rows}
-                value={value ?? ""}
-                placeholder={placeholder}
-                onChange={(event) => onValueChange(event.target.value)}
-                className={clsx("gesint-control w-full resize-y px-3 py-2 text-sm", fieldClass())}
-            />
-        </InputFieldChrome>
-    );
-}
 
 function buildWhatsAppShareText(jobTitle: string, url: string): string {
     const title = jobTitle.trim() || "vaga";
@@ -467,12 +440,12 @@ export function JobVacancyFormClient() {
                     wrapperClassName="sm:col-span-12"
                     placeholder="Digite e pressione Tab"
                 />
-                <TextAreaField
+                <InputMultiValue
                     label="Benefícios"
-                    value={form.benefits}
+                    value={form.benefits ?? ""}
                     onValueChange={(v) => update("benefits", v)}
                     wrapperClassName="sm:col-span-12"
-                    placeholder="Um benefício por linha"
+                    placeholder="Digite e pressione Tab"
                 />
             </FormSection>
 

@@ -12,6 +12,7 @@ import {
     CandidateMatchScoreDetailModal,
     type CandidateMatchScoreDetailTarget,
 } from "@/modules/rh/person/jobvacancy/components/CandidateMatchScoreDetailModal";
+import { CandidateMatchScoreTag } from "@/modules/rh/person/jobvacancy/components/CandidateMatchScoreTag";
 import { HireProposalModal } from "@/modules/rh/person/jobvacancy/components/HireProposalModal";
 import { JobVacancyApplicationKanbanDetailModal } from "@/modules/rh/person/jobvacancy/components/JobVacancyApplicationKanbanDetailModal";
 import { JobVacancyApplicationRejectModal } from "@/modules/rh/person/jobvacancy/components/JobVacancyApplicationRejectModal";
@@ -300,6 +301,24 @@ export function JobVacancyAdmissionProcessTab() {
                     candidateId: row.candidateId,
                     title: row.candidateFullName ?? "Candidato",
                     subtitle: row.candidateEmail ?? undefined,
+                    badge: (
+                        <span
+                            onPointerDown={(event) => event.stopPropagation()}
+                            onClick={(event) => event.stopPropagation()}
+                        >
+                            <CandidateMatchScoreTag
+                                score={score < 0 ? null : score}
+                                pending={pending}
+                                onClick={() =>
+                                    openScoreDetail({
+                                        applicationId: row.id,
+                                        candidateId: row.candidateId,
+                                        candidateName: row.candidateFullName,
+                                    })
+                                }
+                            />
+                        </span>
+                    ),
                     meta: hired ? (
                         row.admissionProcessId ? (
                             <a
@@ -360,7 +379,7 @@ export function JobVacancyAdmissionProcessTab() {
                 onDrop: isHireColumn ? handleHireColumnDrop : undefined,
             };
         });
-    }, [applicationsQuery.data, handleHireColumnDrop, sortedColumns]);
+    }, [applicationsQuery.data, handleHireColumnDrop, openScoreDetail, sortedColumns]);
 
     const markPending = (itemId: string, pending: boolean) => {
         setPendingItemIds((current) => {

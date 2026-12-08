@@ -3,7 +3,9 @@ import {
     pickBehavioralTraits,
     sameBehavioralTraits,
 } from "@/modules/dp/organization/jobposition/behavioralprofile/lib/job-position-behavioral-profile.options";
+import { jobPositionCompetencyToApiPayload } from "@/modules/dp/organization/jobposition/competency/lib/job-position-competency.mapper";
 import type { JobPosition, JobPositionCreateDto } from "@/modules/dp/organization/jobposition/dto/jobposition.dto";
+import { jobPositionSalaryTableToApiPayload } from "@/modules/dp/organization/jobposition/salarytable/lib/job-position-salary-table.mapper";
 
 export function jobpositionToFormDto(entity: JobPosition): JobPositionCreateDto {
     return {
@@ -31,6 +33,8 @@ export const emptyJobPositionForm = (defaultCompanyId?: string | null): JobPosit
     responsibilities: "",
     requirements: "",
     behavioralProfile: emptyBehavioralTraits(),
+    competencies: [],
+    salaryTable: null,
 });
 
 /**
@@ -40,11 +44,20 @@ export const emptyJobPositionForm = (defaultCompanyId?: string | null): JobPosit
 export function jobpositionFormToRequest(
     form: JobPositionCreateDto,
     hasBehavioralProfile: boolean,
+    includeChildren = false,
 ): JobPositionCreateDto {
     const traits = form.behavioralProfile ?? null;
     const touched = traits != null && !sameBehavioralTraits(traits, emptyBehavioralTraits());
+    const { competencies, salaryTable, ...rest } = form;
     return {
-        ...form,
+        ...rest,
         behavioralProfile: hasBehavioralProfile || touched ? traits : null,
+        competencies: includeChildren
+            ? (competencies ?? []).map((item) => jobPositionCompetencyToApiPayload(item))
+            : undefined,
+        salaryTable:
+            includeChildren && salaryTable
+                ? (jobPositionSalaryTableToApiPayload(salaryTable) as unknown as JobPositionCreateDto["salaryTable"])
+                : undefined,
     };
 }

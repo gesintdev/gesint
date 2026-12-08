@@ -7,6 +7,7 @@ import { memo, useMemo, useState } from "react";
 import { JOBPOSITION_CLIENT_MESSAGES } from "@/modules/dp/organization/jobposition/exceptions/jobposition.messages";
 import { JobPositionSalaryTableFormModal } from "@/modules/dp/organization/jobposition/salarytable/components/JobPositionSalaryTableFormModal";
 import { JobPositionSalaryTableHistoryModal } from "@/modules/dp/organization/jobposition/salarytable/components/JobPositionSalaryTableHistoryModal";
+import type { JobPositionSalaryTableCreateDto } from "@/modules/dp/organization/jobposition/salarytable/dto/job-position-salary-table.dto";
 import { jobPositionSalaryTableKeys } from "@/modules/dp/organization/jobposition/salarytable/job-position-salary-table.query";
 import { JOB_POSITION_SALARY_LEVEL_LABELS } from "@/modules/dp/organization/jobposition/salarytable/lib/job-position-salary-level.options";
 import { jobPositionSalaryTableService } from "@/modules/dp/organization/jobposition/salarytable/services/job-position-salary-table.service";
@@ -47,10 +48,18 @@ const COLUMNS: TableColumnConfig[] = [
 
 type JobPositionSalaryTableSectionProps = {
     jobPositionId?: string | null;
+    /** Cadastro novo: tabela ainda não gravada, incluída no Salvar do cargo. */
+    pendingTable?: JobPositionSalaryTableCreateDto | null;
+    onPendingTableChange?: (_table: JobPositionSalaryTableCreateDto | null) => void;
 };
 
 /** memo: so depende do cargo; nao redesenha a cada tecla/arraste do formulario do cargo. */
-export const JobPositionSalaryTableSection = memo(function JobPositionSalaryTableSection({ jobPositionId }: JobPositionSalaryTableSectionProps) {
+export const JobPositionSalaryTableSection = memo(function JobPositionSalaryTableSection({
+    jobPositionId,
+    pendingTable,
+    onPendingTableChange,
+}: JobPositionSalaryTableSectionProps) {
+    const isLocal = !jobPositionId && Boolean(onPendingTableChange);
     const canWrite = useHasPermission("jobposition:write");
     const [formOpen, setFormOpen] = useState(false);
     const [historyOpen, setHistoryOpen] = useState(false);
@@ -61,29 +70,41 @@ export const JobPositionSalaryTableSection = memo(function JobPositionSalaryTabl
         enabled: Boolean(jobPositionId),
     });
 
-    const current = currentQuery.data ?? null;
-    const rows = useMemo(() => current?.items ?? [], [current]);
+    const current = isLocal ? null : (currentQuery.data ?? null);
+    const rows = useMemo(() => {
+        if (isLocal) {
+            return (pendingTable?.items ?? []).map((item) => ({
+                level: item.level,
+                minSalary: Number(item.minSalary),
+                referenceSalary: Number(item.referenceSalary),
+                maxSalary: Number(item.maxSalary),
+            }));
+        }
+        return current?.items ?? [];
+    }, [isLocal, pendingTable, current]);
 
     const openCreateOrNewVersion = () => {
         setFormOpen(true);
     };
 
-    const headerActions = jobPositionId ? (
+    const headerActions = jobPositionId || isLocal ? (
         <>
-            <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                leftIcon={<History className="size-4" strokeWidth={2} />}
-                aria-label="Histórico de tabelas"
-                onClick={() => setHistoryOpen(true)}
-            />
+            {jobPositionId ? (
+                <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    leftIcon={<History className="size-4" strokeWidth={2} />}
+                    aria-label="Histórico de tabelas"
+                    onClick={() => setHistoryOpen(true)}
+                />
+            ) : null}
             {canWrite ? (
                 <Button
                     type="button"
                     size="sm"
                     leftIcon={<Plus className="size-4" strokeWidth={2} />}
-                    aria-label={current ? "Nova versão da tabela" : "Nova tabela salarial"}
+                    aria-label={current || pendingTable ? "Nova versão da tabela" : "Nova tabela salarial"}
                     onClick={openCreateOrNewVersion}
                 />
             ) : null}
@@ -94,20 +115,20 @@ export const JobPositionSalaryTableSection = memo(function JobPositionSalaryTabl
         <FormSection
             id="niveis-faixas"
             title="Níveis e faixas"
-            disabled={!jobPositionId}
+            disabled={!jobPositionId && !isLocal}
             headerActions={headerActions}
         >
-            {!jobPositionId ? (
+            {!jobPositionId && !isLocal ? (
                 <p className="text-sm text-base-content/55 sm:col-span-12">
                     Salve o cargo para cadastrar a tabela salarial.
                 </p>
-            ) : currentQuery.isLoading ? (
+            ) : !isLocal && currentQuery.isLoading ? (
                 <div className="grid gap-2 sm:col-span-12">
                     {Array.from({ length: 3 }).map((_, i) => (
                         <div key={i} className="skeleton-shimmer h-10 w-full" />
                     ))}
                 </div>
-            ) : currentQuery.isError ? (
+            ) : !isLocal && currentQuery.isError ? (
                 <p className="text-sm font-medium text-error sm:col-span-12">
                     {ExceptionCapture.displayMessage(
                         currentQuery.error,
@@ -121,6 +142,11 @@ export const JobPositionSalaryTableSection = memo(function JobPositionSalaryTabl
                             {current.name?.trim() || `Tabela v${current.versionNumber}`} · vigente desde{" "}
                             {current.validFrom}
                         </p>
+                    ) : pendingTable ? (
+                        <p className="text-xs text-base-content/55 sm:col-span-12">
+                            {pendingTable.name?.trim() || "Tabela salarial"} · vigente desde {pendingTable.validFrom}.
+                            Será gravada junto com o cargo.
+                        </p>
                     ) : null}
                     <div className="min-w-0 sm:col-span-12">
                         <DataTable
@@ -130,7 +156,7 @@ export const JobPositionSalaryTableSection = memo(function JobPositionSalaryTabl
                             emptyMessage="Nenhuma tabela salarial vigente. Use + para cadastrar."
                             rowActivateOn="doubleclick"
                             onRowActivate={
-                                canWrite && current
+                                canWrite && (current || pendingTable)
                                     ? () => {
                                           setFormOpen(true);
                                       }
@@ -142,16 +168,20 @@ export const JobPositionSalaryTableSection = memo(function JobPositionSalaryTabl
                         open={formOpen}
                         onClose={() => setFormOpen(false)}
                         jobPositionId={jobPositionId}
-                        tableId={current?.id ?? null}
+                        tableId={isLocal ? null : (current?.id ?? null)}
+                        onLocalCommit={isLocal ? onPendingTableChange : undefined}
+                        localDraft={isLocal ? pendingTable : null}
                         onSaved={() => {
                             void currentQuery.refetch();
                         }}
                     />
-                    <JobPositionSalaryTableHistoryModal
-                        open={historyOpen}
-                        onClose={() => setHistoryOpen(false)}
-                        jobPositionId={jobPositionId}
-                    />
+                    {jobPositionId ? (
+                        <JobPositionSalaryTableHistoryModal
+                            open={historyOpen}
+                            onClose={() => setHistoryOpen(false)}
+                            jobPositionId={jobPositionId}
+                        />
+                    ) : null}
                 </>
             )}
         </FormSection>
