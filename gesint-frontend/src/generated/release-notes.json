@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.111.22",
+      "hash": "ae9c242f",
+      "date": "2026-12-08T09:07:54-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (compatibilidade do currículo e cadastro do cargo)",
+      "body": "**Commits incluídos**\n\n- Salva competências e faixas com o cargo, alinha os campos da vaga e mostra no kanban o quanto o currículo combina com o pedido.",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.21",
       "hash": "0a8b9d88",
       "date": "2026-12-07T08:05:09-03:00",
