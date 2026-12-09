@@ -40,7 +40,11 @@ export function ProfileDetailModal({open, profile, system, onClose}: ProfileDeta
             }
         >
             {data ? (
-                detailQuery.isLoading ? (
+                data.roleType === "ADMIN" ? (
+                    <p className="py-6 text-center text-sm font-medium text-base-content">
+                        Acesso total
+                    </p>
+                ) : detailQuery.isLoading ? (
                     <div className="flex items-center justify-center gap-2 py-8 text-sm text-base-content/50">
                         <Loader2 className="size-4 animate-spin"/>
                         Carregando detalhes…

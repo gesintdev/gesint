@@ -37,6 +37,12 @@ import br.com.gesint.modules.root.security.SystemAdminUsers;
 @Service
 public class TenantAppUserService implements ITenantAppUserService {
 
+    /**
+     * Chave usada no cadastro quando o cliente ainda não tem filial. O vínculo é gravado com
+     * company nula e vale para o cliente inteiro.
+     */
+    static final UUID UNSCOPED_BRANCH_ID = new UUID(0L, 0L);
+
     private final AppUserRepository appUserRepository;
     private final RoleRepository roleRepository;
     private final ActingProfileRepository actingProfileRepository;
@@ -357,9 +363,7 @@ public class TenantAppUserService implements ITenantAppUserService {
         List<UserRoleAssignment> assignments = new ArrayList<>();
         for (Map.Entry<UUID, Map<SystemScopeEnum, List<UUID>>> branchEntry : roleIdsByBranch.entrySet()) {
             UUID branchId = branchEntry.getKey();
-            if (branchId == null || !validBranchIds.contains(branchId)) {
-                throw BranchException.notFound();
-            }
+            UUID companyId = companyIdFor(branchId, validBranchIds);
             Map<SystemScopeEnum, List<UUID>> roleIdsBySystem = branchEntry.getValue();
             if (roleIdsBySystem == null) {
                 continue;
@@ -377,7 +381,7 @@ public class TenantAppUserService implements ITenantAppUserService {
                     assignments.add(UserRoleAssignment.builder()
                             .userId(user.getId())
                             .roleId(role.getId())
-                            .companyId(branchId)
+                            .companyId(companyId)
                             .build());
                 }
             }
@@ -399,9 +403,7 @@ public class TenantAppUserService implements ITenantAppUserService {
         for (Map.Entry<UUID, Map<SystemScopeEnum, List<UUID>>> branchEntry :
                 actingProfileIdsByBranch.entrySet()) {
             UUID branchId = branchEntry.getKey();
-            if (branchId == null || !validBranchIds.contains(branchId)) {
-                throw BranchException.notFound();
-            }
+            UUID companyId = companyIdFor(branchId, validBranchIds);
             Map<SystemScopeEnum, List<UUID>> profileIdsBySystem = branchEntry.getValue();
             if (profileIdsBySystem == null) {
                 continue;
@@ -419,12 +421,27 @@ public class TenantAppUserService implements ITenantAppUserService {
                     assignments.add(UserActingProfileAssignment.builder()
                             .userId(user.getId())
                             .actingProfileId(profile.getId())
-                            .companyId(branchId)
+                            .companyId(companyId)
                             .build());
                 }
             }
         }
         actingProfileAssignmentRepository.saveAll(assignments);
+    }
+
+    /** Filial real, ou vínculo sem filial quando o cliente ainda não tem estabelecimento. */
+    private UUID companyIdFor(UUID branchId, Set<UUID> validBranchIds) {
+        if (branchId != null && validBranchIds.contains(branchId)) {
+            return branchId;
+        }
+        if (UNSCOPED_BRANCH_ID.equals(branchId) && validBranchIds.isEmpty()) {
+            return null;
+        }
+        throw BranchException.notFound();
+    }
+
+    private static UUID branchKeyOf(UUID companyId) {
+        return companyId != null ? companyId : UNSCOPED_BRANCH_ID;
     }
 
     private Set<UUID> validBranchIds() {
@@ -446,11 +463,11 @@ public class TenantAppUserService implements ITenantAppUserService {
         Map<UUID, List<Role>> rolesByBranch = new LinkedHashMap<>();
         for (UserRoleAssignment assignment : assignments) {
             Role role = rolesById.get(assignment.getRoleId());
-            if (role == null || assignment.getCompanyId() == null) {
+            if (role == null) {
                 continue;
             }
             rolesByBranch
-                    .computeIfAbsent(assignment.getCompanyId(), key -> new ArrayList<>())
+                    .computeIfAbsent(branchKeyOf(assignment.getCompanyId()), key -> new ArrayList<>())
                     .add(role);
         }
         return rolesByBranch;
@@ -471,13 +488,11 @@ public class TenantAppUserService implements ITenantAppUserService {
         Map<UUID, List<ActingProfile>> profilesByBranch = new LinkedHashMap<>();
         for (UserActingProfileAssignment assignment : assignments) {
             ActingProfile profile = profilesById.get(assignment.getActingProfileId());
-            if (profile == null
-                    || profile.getStatus() == StatusEnum.DELETED
-                    || assignment.getCompanyId() == null) {
+            if (profile == null || profile.getStatus() == StatusEnum.DELETED) {
                 continue;
             }
             profilesByBranch
-                    .computeIfAbsent(assignment.getCompanyId(), key -> new ArrayList<>())
+                    .computeIfAbsent(branchKeyOf(assignment.getCompanyId()), key -> new ArrayList<>())
                     .add(profile);
         }
         return profilesByBranch;

@@ -19,6 +19,9 @@ import type {Profile} from "@/modules/cfg/settings/profile/dto/profile.dto";
 import {useProfileScopeAccess} from "@/modules/cfg/settings/profile/hooks/useProfileScopeAccess";
 import {useActiveBranch} from "@/shared/context/ActiveBranchContext";
 
+/** Mesma chave do backend: cliente sem filial grava o vínculo sem company. */
+const UNSCOPED_BRANCH_ID = "00000000-0000-0000-0000-000000000000";
+
 const MASTER_ITEM_CLASS =
     "group flex w-full items-center gap-3 rounded-xl border px-3.5 py-3.5 text-left transition-all duration-200";
 const MASTER_ITEM_ACTIVE_CLASS =
@@ -101,13 +104,16 @@ export function AppUserProfileAssignmentPanel({
         setSelectedSystem(availableSystems[0]!);
     }, [availableSystems, selectedSystem]);
 
+    const unscoped = branches.length === 0;
+    const effectiveBranchId = selectedBranchId ?? (unscoped ? UNSCOPED_BRANCH_ID : null);
+
     const selectedIdsBySystem = useMemo(
-        () => (selectedBranchId ? (selectedIdsByBranch[selectedBranchId] ?? {}) : {}),
-        [selectedBranchId, selectedIdsByBranch],
+        () => (effectiveBranchId ? (selectedIdsByBranch[effectiveBranchId] ?? {}) : {}),
+        [effectiveBranchId, selectedIdsByBranch],
     );
     const selectedActingIdsBySystem = useMemo(
-        () => (selectedBranchId ? (selectedActingIdsByBranch[selectedBranchId] ?? {}) : {}),
-        [selectedBranchId, selectedActingIdsByBranch],
+        () => (effectiveBranchId ? (selectedActingIdsByBranch[effectiveBranchId] ?? {}) : {}),
+        [effectiveBranchId, selectedActingIdsByBranch],
     );
 
     const selectedCountBySystem = useMemo(() => {
@@ -135,7 +141,7 @@ export function AppUserProfileAssignmentPanel({
 
     const showBranchColumn = branches.length > 1;
     const selectedBranch = branches.find((branch) => branch.id === selectedBranchId) ?? null;
-    const pickerKey = `${selectedBranchId ?? "none"}:${selectedSystem}`;
+    const pickerKey = `${effectiveBranchId ?? "none"}:${selectedSystem}`;
 
     return (
         <div
@@ -274,20 +280,22 @@ export function AppUserProfileAssignmentPanel({
                         {showBranchColumn && selectedBranch ? ` · ${selectedBranch.name}` : ""}
                     </h3>
                     <p className="mt-0.5 text-[11px] text-base-content/45">
-                        {selectedBranch
-                            ? "Marque os perfis de menus e ações neste sistema, nesta filial"
-                            : "Cadastre uma filial para vincular perfis a este usuário"}
+                        {unscoped
+                            ? "Sem filial cadastrada, o perfil vale para o cliente inteiro"
+                            : selectedBranch
+                              ? "Marque os perfis de menus e ações neste sistema, nesta filial"
+                              : "Cadastre uma filial para vincular perfis a este usuário"}
                     </p>
                 </div>
                 <div className="flex min-h-0 flex-1 flex-col px-3 pb-3">
                     <ProfileRolePicker
                         key={`menus:${pickerKey}`}
                         system={selectedSystem}
-                        profiles={selectedBranchId ? (profilesBySystem[selectedSystem] ?? []) : []}
+                        profiles={effectiveBranchId ? (profilesBySystem[selectedSystem] ?? []) : []}
                         selectedIds={selectedIdsBySystem[selectedSystem] ?? []}
                         onChange={(ids) => {
-                            if (!selectedBranchId) return;
-                            onChange(selectedBranchId, selectedSystem, ids);
+                            if (!effectiveBranchId) return;
+                            onChange(effectiveBranchId, selectedSystem, ids);
                         }}
                         loading={loadingBySystem[selectedSystem]}
                         fillHeight
@@ -302,20 +310,22 @@ export function AppUserProfileAssignmentPanel({
                         {showBranchColumn && selectedBranch ? ` · ${selectedBranch.name}` : ""}
                     </h3>
                     <p className="mt-0.5 text-[11px] text-base-content/45">
-                        {selectedBranch
-                            ? "Marque os perfis de atuação neste sistema, nesta filial"
-                            : "Cadastre uma filial para vincular atuações a este usuário"}
+                        {unscoped
+                            ? "Sem filial cadastrada, a atuação vale para o cliente inteiro"
+                            : selectedBranch
+                              ? "Marque os perfis de atuação neste sistema, nesta filial"
+                              : "Cadastre uma filial para vincular atuações a este usuário"}
                     </p>
                 </div>
                 <div className="flex min-h-0 flex-1 flex-col px-3 pb-3">
                     <ActingProfileRolePicker
                         key={`acting:${pickerKey}`}
                         system={selectedSystem}
-                        profiles={selectedBranchId ? (actingProfilesBySystem[selectedSystem] ?? []) : []}
+                        profiles={effectiveBranchId ? (actingProfilesBySystem[selectedSystem] ?? []) : []}
                         selectedIds={selectedActingIdsBySystem[selectedSystem] ?? []}
                         onChange={(ids) => {
-                            if (!selectedBranchId) return;
-                            onActingChange(selectedBranchId, selectedSystem, ids);
+                            if (!effectiveBranchId) return;
+                            onActingChange(effectiveBranchId, selectedSystem, ids);
                         }}
                         loading={actingLoadingBySystem[selectedSystem]}
                         fillHeight
