@@ -33,7 +33,6 @@ import {
     useState,
 } from "react";
 
-import { type SystemEnum, SystemEnumHelper } from "@/modules/root/enum/SystemEnum";
 import {
     WorkspaceTabContextMenu,
     type WorkspaceTabContextMenuState,
@@ -46,14 +45,16 @@ import { confirmDiscardUnsavedChanges } from "@/shared/workspace/dirty-tab-guard
 import { requestSidebarReveal } from "@/shared/workspace/sidebar-reveal";
 import { useWorkspaceNavigation } from "@/shared/workspace/useWorkspaceNavigation";
 import { useWorkspaceStore } from "@/shared/workspace/workspace.store";
-import type { WorkspaceTab } from "@/shared/workspace/workspace.types";
+import type { WorkspaceTab, WorkspaceTabGroupKey } from "@/shared/workspace/workspace.types";
 import { formatWorkspaceTabTitle } from "@/shared/workspace/workspace.types";
 import { isDashboardTabId } from "@/shared/workspace/workspace-dashboard";
 import { findRouteGroupShortLabel } from "@/shared/workspace/workspace-routes";
 import { findRouteById } from "@/shared/workspace/workspace-routes";
 import {
+    CFG_TAB_GROUP,
     computeWorkspaceTabGroups,
     WORKSPACE_TAB_GROUP_TONE,
+    workspaceTabGroupInfo,
     workspaceTabSystem,
 } from "@/shared/workspace/workspace-tab-groups";
 
@@ -245,16 +246,16 @@ function SortableWorkspaceTab({
 /** Id do chip no `SortableContext` (convive com os ids das abas). */
 const GROUP_DRAG_PREFIX = "group:";
 
-function groupDragId(system: SystemEnum): string {
+function groupDragId(system: WorkspaceTabGroupKey): string {
     return `${GROUP_DRAG_PREFIX}${system}`;
 }
 
-function systemFromGroupDragId(id: string): SystemEnum | null {
-    return id.startsWith(GROUP_DRAG_PREFIX) ? (id.slice(GROUP_DRAG_PREFIX.length) as SystemEnum) : null;
+function systemFromGroupDragId(id: string): WorkspaceTabGroupKey | null {
+    return id.startsWith(GROUP_DRAG_PREFIX) ? (id.slice(GROUP_DRAG_PREFIX.length) as WorkspaceTabGroupKey) : null;
 }
 
 type WorkspaceTabGroupChipProps = {
-    system: SystemEnum;
+    system: WorkspaceTabGroupKey;
     count: number;
     collapsed: boolean;
     onToggle?: () => void;
@@ -276,7 +277,7 @@ function WorkspaceTabGroupChip({
     buttonRef,
     ...rest
 }: WorkspaceTabGroupChipProps) {
-    const { acronym, name } = SystemEnumHelper.getById(system);
+    const { acronym, name } = workspaceTabGroupInfo(system);
     const label = `${name}: ${count} ${count === 1 ? "aba" : "abas"}`;
     return (
         <button
@@ -300,7 +301,7 @@ function WorkspaceTabGroupChip({
 
 /** Chip arrastável: arrastar o chip move o grupo inteiro de lugar na trilha. */
 function SortableWorkspaceTabGroupChip(props: {
-    system: SystemEnum;
+    system: WorkspaceTabGroupKey;
     count: number;
     collapsed: boolean;
     onToggle: () => void;
@@ -354,13 +355,13 @@ export function WorkspaceTabBar({
     const activeSystem = activeSystemCtx?.activeSystem ?? null;
     // Aba fixa do Painel: título sempre "Painel", sem sigla do sistema.
     const dashboardTab = baseDashboardTab;
-    const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<SystemEnum>>(() => new Set());
+    const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<WorkspaceTabGroupKey>>(() => new Set());
     /*
      * Grupos por sistema, como grupos de abas do navegador. Com uma aba só não há grupo; fixadas
      * ficam fora. A ordem já vem agrupada da store (`arrangeWorkspaceTabs`).
      */
     const tabGroups = useMemo(() => computeWorkspaceTabGroups(moduleTabs), [moduleTabs]);
-    const toggleGroup = useCallback((system: SystemEnum) => {
+    const toggleGroup = useCallback((system: WorkspaceTabGroupKey) => {
         setCollapsedGroups((current) => {
             const next = new Set(current);
             if (next.has(system)) next.delete(system);
@@ -487,7 +488,7 @@ export function WorkspaceTabBar({
                 const overSystem =
                     systemFromGroupDragId(overId) ?? tabGroups.info.get(overId)?.system ?? null;
                 if (!overSystem || overSystem === activeGroup) return;
-                const order: SystemEnum[] = [];
+                const order: WorkspaceTabGroupKey[] = [];
                 for (const tab of moduleTabs) {
                     const system = tabGroups.info.get(tab.id)?.system;
                     if (system && !order.includes(system)) order.push(system);
@@ -549,11 +550,13 @@ export function WorkspaceTabBar({
         [closeOtherTabs, focusTabById, moduleTabs],
     );
 
-    /** "Ir para Menu": troca o rail para o sistema da aba, se preciso, e mostra o item no menu. */
+    /** "Ir para Menu": troca o rail para o sistema da aba (ou para o CFG), se preciso, e mostra o item no menu. */
     const handleRevealInMenu = useCallback(
         (tab: WorkspaceTab) => {
             const system = workspaceTabSystem(tab);
-            if (system && activeSystemCtx && !activeSystemCtx.isSettingsMode && system !== activeSystem) {
+            if (system === CFG_TAB_GROUP) {
+                if (activeSystemCtx && !activeSystemCtx.isSettingsMode) activeSystemCtx.openSettings();
+            } else if (system && activeSystemCtx && !activeSystemCtx.isSettingsMode && system !== activeSystem) {
                 activeSystemCtx.selectSystem(system);
             }
             requestSidebarReveal(tab.routeId);
@@ -563,7 +566,7 @@ export function WorkspaceTabBar({
 
     /** Fecha todas as abas dos grupos informados (confirma se houver alteração não salva). */
     const closeGroups = useCallback(
-        async (systems: readonly SystemEnum[]) => {
+        async (systems: readonly WorkspaceTabGroupKey[]) => {
             if (systems.length === 0) return;
             const groupIds = moduleTabs
                 .filter((item) => {
@@ -596,8 +599,8 @@ export function WorkspaceTabBar({
     );
 
     /* Botão direito no chip do grupo. */
-    const [groupMenu, setGroupMenu] = useState<{ system: SystemEnum; x: number; y: number } | null>(null);
-    const openGroupMenu = useCallback((system: SystemEnum, event: MouseEvent) => {
+    const [groupMenu, setGroupMenu] = useState<{ system: WorkspaceTabGroupKey; x: number; y: number } | null>(null);
+    const openGroupMenu = useCallback((system: WorkspaceTabGroupKey, event: MouseEvent) => {
         event.preventDefault();
         event.stopPropagation();
         setContextMenu(null);
@@ -836,14 +839,13 @@ export function WorkspaceTabBar({
                           }
                         : undefined
                 }
-                groupLabel={contextGroupSystem ? SystemEnumHelper.getById(contextGroupSystem).acronym : undefined}
+                groupLabel={contextGroupSystem ? workspaceTabGroupInfo(contextGroupSystem).acronym : undefined}
             />
             <WorkspaceTabGroupContextMenu
                 state={
                     groupMenu
                         ? {
-                              acronym: SystemEnumHelper.getById(groupMenu.system).acronym,
-                              name: SystemEnumHelper.getById(groupMenu.system).name,
+                              ...workspaceTabGroupInfo(groupMenu.system),
                               x: groupMenu.x,
                               y: groupMenu.y,
                               collapsed: collapsedGroups.has(groupMenu.system),
@@ -855,7 +857,9 @@ export function WorkspaceTabBar({
                     if (groupMenu) toggleGroup(groupMenu.system);
                 }}
                 onOpenSystemMenu={() => {
-                    if (groupMenu && activeSystemCtx) activeSystemCtx.selectSystem(groupMenu.system);
+                    if (!groupMenu || !activeSystemCtx) return;
+                    if (groupMenu.system === CFG_TAB_GROUP) activeSystemCtx.openSettings();
+                    else activeSystemCtx.selectSystem(groupMenu.system);
                 }}
                 onCloseOtherGroups={() => {
                     if (groupMenu) void closeGroups(groupSystems.filter((system) => system !== groupMenu.system));

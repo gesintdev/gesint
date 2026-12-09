@@ -33,14 +33,14 @@ public class DevelopmentTrackService
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('developmenttrack:read', 'developmentplan:read')")
     public List<DevelopmentTrackResponseDto> findAll() {
         return findAll(StatusEnum.ACTIVE);
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('developmenttrack:read', 'developmentplan:read')")
     public List<DevelopmentTrackResponseDto> findAll(StatusEnum status) {
         StatusEnum resolved = status == StatusEnum.INACTIVE ? StatusEnum.INACTIVE : StatusEnum.ACTIVE;
         return repository.findAllByStatusNotOrderByNameAsc(StatusEnum.DELETED).stream()
@@ -51,28 +51,28 @@ public class DevelopmentTrackService
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('developmenttrack:read', 'developmentplan:read')")
     public DevelopmentTrackResponseDto findById(UUID id) {
         return super.findById(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('developmenttrack:read', 'developmentplan:read')")
     public PageableResponseDto<DevelopmentTrackResponseDto> findPage(int page, int size) {
         return super.findPage(page, size);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('developmenttrack:write')")
     public DevelopmentTrackResponseDto create(DevelopmentTrackRequestDto request) {
         return super.create(request);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('developmenttrack:write')")
     public DevelopmentTrackResponseDto update(UUID id, DevelopmentTrackRequestDto request) {
         return super.update(id, request);
     }
@@ -80,21 +80,21 @@ public class DevelopmentTrackService
     
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('developmenttrack:write')")
     public void activate(UUID id) {
         super.activate(id);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('developmenttrack:write')")
     public void deactivate(UUID id) {
         super.deactivate(id);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:delete')")
+    @PreAuthorize("hasAuthority('developmenttrack:delete')")
     public void delete(UUID id) {
         super.delete(id);
     }

@@ -703,8 +703,12 @@ body {
     font-size: var(--gesint-field-font-size);
 }
 
-/* Grades de campos dentro das seções do formulário seguem o mesmo espaçamento */
-.gesint-form-section__body .grid {
+/*
+ * Grades de campos dentro das seções do formulário seguem o mesmo espaçamento.
+ * Fora: o grupo da árvore de menus (cabeçalho + submenu), que não é grade de campos — o vão
+ * ficava embaixo de menu com sublista fechada (ex.: árvore do cadastro de perfis).
+ */
+.gesint-form-section__body .grid:not(.nav-route-group) {
     column-gap: var(--gesint-field-gap-x);
     row-gap: var(--gesint-field-gap-y);
 }
@@ -1053,12 +1057,14 @@ textarea.gesint-control::placeholder {
     cursor: default;
 }
 
-.gesint-choice-option .radio {
+.gesint-choice-option .radio,
+.gesint-choice-option .checkbox {
     flex-shrink: 0;
     align-self: center;
     margin: 0;
     width: 0.875rem;
     height: 0.875rem;
+    min-width: 0.875rem;
     min-height: 0.875rem;
 }
 
@@ -1067,6 +1073,7 @@ textarea.gesint-control::placeholder {
     align-items: center;
     min-height: 0.875rem;
     line-height: 1;
+    font-size: var(--gesint-field-font-size);
     font-weight: var(--gesint-font-weight-medium);
     color: var(--color-base-content);
 }
@@ -3336,6 +3343,8 @@ kbd {
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
     padding: 0.625rem 1rem 0.625rem 1.25rem;
     border-bottom: 1px solid var(--gesint-border-subtle);
     background: color-mix(in srgb, var(--color-base-content) 1.5%, var(--color-base-100));
@@ -3356,12 +3365,14 @@ kbd {
 
 .gesint-form-section__header-main {
     min-width: 0;
-    flex: 1;
+    /* Base de 12rem: sem espaço para título + ações, as ações descem de linha em vez de esmagar o título. */
+    flex: 1 1 12rem;
 }
 
 .gesint-form-section__header-actions {
     display: flex;
-    shrink: 0;
+    flex-shrink: 0;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
 }
@@ -3399,6 +3410,150 @@ kbd {
     .gesint-form-section__body {
         grid-template-columns: repeat(12, minmax(0, 1fr));
     }
+}
+
+/* ──────────────────────────────────────────────
+   Telas de preferências (SettingsPage): faixa com descrição + ações e
+   coluna centralizada de seções. Mobile (< 640px) ajusta no bloco do fim.
+────────────────────────────────────────────── */
+.gesint-settings-page__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    padding: 0.375rem 1rem;
+}
+
+.gesint-settings-page__description {
+    flex: 1 1 16rem;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: color-mix(in srgb, var(--color-base-content) 60%, transparent);
+}
+
+.gesint-settings-page__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.gesint-settings-page__body {
+    min-height: 0;
+    flex: 1;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+.gesint-settings-page__content {
+    display: grid;
+    width: 100%;
+    max-width: 56rem;
+    margin-inline: auto;
+    gap: 1rem;
+}
+
+/* Escolha única em cartões (ChoiceCardGroup): colunas pela largura do contêiner */
+.gesint-choice-cards {
+    container-type: inline-size;
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+}
+
+.gesint-choice-cards__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+}
+
+@container (min-width: 28rem) {
+    .gesint-choice-cards[data-count="2"] .gesint-choice-cards__grid,
+    .gesint-choice-cards[data-count="3"] .gesint-choice-cards__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container (min-width: 40rem) {
+    .gesint-choice-cards[data-count="3"] .gesint-choice-cards__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.gesint-choice-card {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--gesint-border);
+    border-radius: var(--radius-gesint-card);
+    background: color-mix(in srgb, var(--color-base-content) 2%, var(--color-base-100));
+    text-align: left;
+    cursor: pointer;
+    transition:
+        border-color 150ms ease,
+        background-color 150ms ease,
+        box-shadow 150ms ease;
+}
+
+.gesint-choice-card:hover:not(:disabled):not(.gesint-choice-card--active) {
+    border-color: var(--gesint-border-strong);
+    background: color-mix(in srgb, var(--color-base-content) 4%, var(--color-base-100));
+}
+
+.gesint-choice-card:focus-visible {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+
+.gesint-choice-card:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.gesint-choice-card--active {
+    border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 8%, var(--color-base-100));
+}
+
+.gesint-choice-card__icon {
+    display: flex;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--gesint-control-radius);
+    background: color-mix(in srgb, var(--color-base-content) 6%, transparent);
+    color: color-mix(in srgb, var(--color-base-content) 55%, transparent);
+}
+
+.gesint-choice-card--active .gesint-choice-card__icon {
+    background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+    color: var(--color-primary);
+}
+
+.gesint-choice-card__label {
+    display: block;
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: var(--gesint-font-weight-medium);
+    color: var(--color-base-content);
+}
+
+.gesint-choice-card__description {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: var(--gesint-font-helper);
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--color-base-content) 55%, transparent);
 }
 
 .gesint-photo-card {
@@ -3483,9 +3638,10 @@ kbd {
     padding: 0.5rem;
 }
 
-/* Paginação da listagem — mesma altura da faixa de ações. */
+/* Paginação da listagem — mesma altura da faixa de ações, presa ao fim do painel. */
 .gesint-table-pagination {
     box-sizing: border-box;
+    flex-shrink: 0;
     align-items: center;
     min-height: var(--gesint-shell-footer-h);
     padding-block: var(--gesint-shell-footer-pad-y);
@@ -3896,6 +4052,16 @@ html.gesint-workspace-active body {
 .workspace-tab-group-chip[data-tone="gp"] {
     --tab-group-bg: var(--gesint-primary);
     --tab-group-fg: var(--color-primary-content);
+}
+
+/* CFG não é sistema comercial: sigla contornada (sem preenchimento) no azul da marca, como no rail, onde fica à parte. */
+.workspace-tab-group-chip[data-tone="cfg"] {
+    --tab-group-bg: transparent;
+    --tab-group-fg: var(--color-primary);
+}
+
+.workspace-tab-group-chip[data-tone="cfg"] .workspace-tab-group-chip__acronym {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 60%, transparent);
 }
 
 .workspace-tab-group-chip:hover {
@@ -7357,6 +7523,14 @@ html.gesint-workspace-active .font-bold {
     .crud-list-toolbar {
         padding-inline: 0.75rem;
         gap: 0.5rem;
+    }
+
+    .gesint-settings-page__body {
+        padding: 0.625rem;
+    }
+
+    .gesint-settings-page__content {
+        gap: 0.625rem;
     }
 
     .login-page__brand {

@@ -47,6 +47,11 @@ public class SummarizeAdmissionSkill implements AssistantSkill {
     }
 
     @Override
+    public List<String> requiredAnyAuthority() {
+        return List.of("admission:read", "admission:pipeline");
+    }
+
+    @Override
     public String name() {
         return "summarize_admission";
     }

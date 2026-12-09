@@ -181,11 +181,21 @@ export function DocumentTypeFormClient() {
                     integer
                     wrapperClassName="sm:col-span-3"
                 />
-                <div className="sm:col-span-3 flex items-end pb-2">
+                <div className="flex min-w-0 items-end sm:col-span-6 xl:col-span-3">
                     <InputCheckbox
+                        size="xs"
                         label="Obrigatório para admissão"
                         checked={Boolean(form.requiredForAdmission)}
                         onCheckedChange={(checked) => update("requiredForAdmission", checked)}
+                        className={clsx(
+                            "gesint-choice-option gesint-choice-option--outlined w-full min-w-0",
+                            form.requiredForAdmission && "gesint-choice-option--active text-primary",
+                            !form.requiredForAdmission && "text-base-content/85",
+                        )}
+                        labelClassName={clsx(
+                            "gesint-choice-option__label min-w-0",
+                            form.requiredForAdmission ? "text-primary" : "text-base-content/75",
+                        )}
                     />
                 </div>
                 <InputString

@@ -53,14 +53,14 @@ public class OccupationalPhysicianService
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('occupationalexam:read')")
+    @PreAuthorize("hasAnyAuthority('occupationalphysician:read', 'occupationalexam:read')")
     public List<OccupationalPhysicianResponseDto> findAll() {
         return findAll(StatusEnum.ACTIVE);
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('occupationalexam:read')")
+    @PreAuthorize("hasAnyAuthority('occupationalphysician:read', 'occupationalexam:read')")
     public List<OccupationalPhysicianResponseDto> findAll(StatusEnum status) {
         StatusEnum resolved = resolveListStatus(status);
         List<OccupationalPhysician> entities =
@@ -70,14 +70,14 @@ public class OccupationalPhysicianService
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('occupationalexam:read')")
+    @PreAuthorize("hasAnyAuthority('occupationalphysician:read', 'occupationalexam:read')")
     public OccupationalPhysicianResponseDto findById(UUID id) {
         return toResponse(findEntity(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('occupationalexam:read')")
+    @PreAuthorize("hasAnyAuthority('occupationalphysician:read', 'occupationalexam:read')")
     public PageableResponseDto<OccupationalPhysicianResponseDto> findPage(int page, int size) {
         PageableResponseDto<OccupationalPhysicianResponseDto> pageResult = super.findPage(page, size);
         List<UUID> ids = pageResult.getContent().stream()
@@ -112,7 +112,7 @@ public class OccupationalPhysicianService
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('occupationalexam:write')")
+    @PreAuthorize("hasAuthority('occupationalphysician:write')")
     public OccupationalPhysicianResponseDto create(OccupationalPhysicianRequestDto request) {
         OccupationalPhysician entity = mapper.toEntity(request);
         entity.setStatus(StatusEnum.ACTIVE);
@@ -123,7 +123,7 @@ public class OccupationalPhysicianService
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('occupationalexam:write')")
+    @PreAuthorize("hasAuthority('occupationalphysician:write')")
     public OccupationalPhysicianResponseDto update(UUID id, OccupationalPhysicianRequestDto request) {
         OccupationalPhysician entity = findEntity(id);
         mapper.updateEntity(entity, request);
@@ -134,21 +134,21 @@ public class OccupationalPhysicianService
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('occupationalexam:write')")
+    @PreAuthorize("hasAuthority('occupationalphysician:write')")
     public void activate(UUID id) {
         super.activate(id);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('occupationalexam:write')")
+    @PreAuthorize("hasAuthority('occupationalphysician:write')")
     public void deactivate(UUID id) {
         super.deactivate(id);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('occupationalexam:delete')")
+    @PreAuthorize("hasAuthority('occupationalphysician:delete')")
     public void delete(UUID id) {
         clinicLinkRepository.deleteByPhysicianId(id);
         super.delete(id);

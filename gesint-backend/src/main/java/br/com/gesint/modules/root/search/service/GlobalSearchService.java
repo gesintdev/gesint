@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.gesint.core.security.AuthorityWildcards;
+import br.com.gesint.modules.cfg.access.security.AccessScopePolicy;
 import br.com.gesint.modules.root.search.dto.GlobalSearchGroupDto;
 import br.com.gesint.modules.root.search.dto.GlobalSearchItemDto;
 import br.com.gesint.modules.root.search.dto.GlobalSearchResponseDto;
@@ -21,9 +22,11 @@ public class GlobalSearchService implements IGlobalSearchService {
     public static final int MAX_LIMIT_PER_TYPE = 20;
 
     private final List<GlobalSearchProvider> providers;
+    private final AccessScopePolicy accessScopePolicy;
 
-    public GlobalSearchService(List<GlobalSearchProvider> providers) {
+    public GlobalSearchService(List<GlobalSearchProvider> providers, AccessScopePolicy accessScopePolicy) {
         this.providers = providers;
+        this.accessScopePolicy = accessScopePolicy;
     }
 
     @Override
@@ -38,6 +41,9 @@ public class GlobalSearchService implements IGlobalSearchService {
         List<GlobalSearchGroupDto> groups = new ArrayList<>();
         for (GlobalSearchProvider provider : providers) {
             if (!hasAuthority(provider.requiredAuthority())) {
+                continue;
+            }
+            if (provider.requiredSystem() != null && !accessScopePolicy.isSystemContracted(provider.requiredSystem())) {
                 continue;
             }
             List<GlobalSearchItemDto> items = provider.search(normalized, limit);

@@ -1,37 +1,18 @@
 "use client";
 
-import {FileText, Map, Stethoscope} from "lucide-react";
-import {type Ref} from "react";
 import {useSession} from "next-auth/react";
+import {type Ref, useMemo} from "react";
 
-import {AssistantComposer} from "@/shared/components/assistant/AssistantComposer";
+import {useSessionPermissions} from "@/shared/auth/permissions";
 import {useAssistantChat} from "@/shared/components/assistant/assistant-chat";
+import {suggestionsFor} from "@/shared/components/assistant/assistant-suggestions";
+import {AssistantComposer} from "@/shared/components/assistant/AssistantComposer";
+import {useOptionalActiveSystem} from "@/shared/context/ActiveSystemContext";
 
 type AssistantEmptyStateProps = {
     inputRef?: Ref<HTMLTextAreaElement>;
     spacious?: boolean;
 };
-
-const SUGGESTIONS = [
-    {
-        id: "route",
-        label: "Onde fica uma tela",
-        icon: Map,
-        fill: "Onde eu acesso ",
-    },
-    {
-        id: "admission",
-        label: "Resumir uma admissão",
-        icon: FileText,
-        fill: "Resume a admissão de ",
-    },
-    {
-        id: "aso",
-        label: "Por que o ASO está em atraso",
-        icon: Stethoscope,
-        send: "Por que a esteira mostra ASO em atraso?",
-    },
-] as const;
 
 function firstName(value?: string | null): string | null {
     const token = value?.trim().split(/\s+/)[0];
@@ -42,6 +23,17 @@ export function AssistantEmptyState({inputRef, spacious = false}: AssistantEmpty
     const {data: session} = useSession();
     const {setDraft, sendMessage, sending} = useAssistantChat();
     const name = firstName(session?.user?.name);
+    const permissions = useSessionPermissions();
+    const activeSystemContext = useOptionalActiveSystem();
+    const suggestions = useMemo(
+        () =>
+            suggestionsFor(
+                permissions,
+                activeSystemContext ? activeSystemContext.systems.map((system) => system.id) : null,
+                activeSystemContext?.activeSystem ?? null,
+            ),
+        [activeSystemContext, permissions],
+    );
 
     return (
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-4 py-8">
@@ -57,7 +49,7 @@ export function AssistantEmptyState({inputRef, spacious = false}: AssistantEmpty
                 </h2>
                 <AssistantComposer inputRef={inputRef}/>
                 <ul className="mt-3 grid gap-1">
-                    {SUGGESTIONS.map((item) => {
+                    {suggestions.map((item) => {
                         const Icon = item.icon;
                         return (
                             <li key={item.id}>

@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import {Plus, Trash2} from "lucide-react";
+import {ListChecks, ListX, Plus, Trash2} from "lucide-react";
 
 import {
     type SystemScope,
@@ -32,6 +32,8 @@ type ProfilePermissionAssignmentPanelProps = {
     allowMultipleDrafts: boolean;
     name: string;
     description: string;
+    /** Erro de validação do campo Nome (obrigatório, duplicado). */
+    nameError?: string;
     onNameChange: (value: string) => void;
     onDescriptionChange: (value: string) => void;
     navSections: NavSection[];
@@ -39,13 +41,22 @@ type ProfilePermissionAssignmentPanelProps = {
     markedRouteIds?: ReadonlySet<string>;
     routeAccessStateById: ReadonlyMap<string, CheckboxState>;
     onRouteAccessToggle: (route: AppRoute) => void;
-    onSelectAllMenus: () => void;
-    allMenusAccessState: CheckboxState;
+    /** Menus de acesso derivado (checkbox só leitura na árvore). */
+    derivedAccessRouteIds: ReadonlySet<string>;
+    onAddAllMenus: () => void;
+    onRemoveAllMenus: () => void;
+    /** Há ação comum de algum menu ainda não concedida. */
+    canAddAllMenus: boolean;
+    /** Há alguma permissão concedida neste perfil. */
+    canRemoveAllMenus: boolean;
     onRouteSelect: (route: AppRoute) => void;
     permissions: PermissionSummary[];
     selectedPermissionIds: Set<string>;
     onTogglePermission: (permissionId: string, checked: boolean) => void;
     permissionsLoading?: boolean;
+    /** Ver `ProfilePermissionPanel`. */
+    derivedFrom?: Array<{authority: string; granted: boolean | null}> | null;
+    sharedWith?: string[];
     /** Perfil ADMIN do sistema: visualizacao com tudo marcado e desabilitado. */
     readOnly?: boolean;
 };
@@ -64,6 +75,7 @@ export function ProfilePermissionAssignmentPanel({
     allowMultipleDrafts,
     name,
     description,
+    nameError,
     onNameChange,
     onDescriptionChange,
     navSections,
@@ -71,13 +83,18 @@ export function ProfilePermissionAssignmentPanel({
     markedRouteIds,
     routeAccessStateById,
     onRouteAccessToggle,
-    onSelectAllMenus,
-    allMenusAccessState,
+    derivedAccessRouteIds,
+    onAddAllMenus,
+    onRemoveAllMenus,
+    canAddAllMenus,
+    canRemoveAllMenus,
     onRouteSelect,
     permissions,
     selectedPermissionIds,
     onTogglePermission,
     permissionsLoading,
+    derivedFrom,
+    sharedWith,
     readOnly = false,
 }: ProfilePermissionAssignmentPanelProps) {
     return (
@@ -245,6 +262,7 @@ export function ProfilePermissionAssignmentPanel({
                                 label="Nome do perfil"
                                 value={name}
                                 onValueChange={onNameChange}
+                                error={nameError}
                                 required
                                 disabled={readOnly}
                                 wrapperClassName="min-w-0"
@@ -281,21 +299,35 @@ export function ProfilePermissionAssignmentPanel({
                 <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                     {activeDraft ? (
                         <>
-                            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-base-content/8 px-3 py-2">
-                                <p className="text-[11px] text-base-content/45">
+                            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-base-content/8 px-3 py-1.5">
+                                <p className="min-w-0 text-[11px] text-base-content/45">
                                     {readOnly
                                         ? "Perfil administrativo: acesso total ao sistema (somente visualização)"
-                                        : "Marque o menu para liberar todas as permissões"}
+                                        : "Marque o menu para liberar as ações comuns"}
                                 </p>
                                 {!readOnly ? (
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={onSelectAllMenus}
-                                    >
-                                        {allMenusAccessState === "checked" ? "Remover todos" : "Adicionar todos"}
-                                    </Button>
+                                    <div className="flex shrink-0 items-center gap-1">
+                                        <Button
+                                            type="button"
+                                            variant="success"
+                                            size="sm"
+                                            leftIcon={<ListChecks className="size-4" />}
+                                            title="Adicionar todos: libera as ações comuns de todos os menus"
+                                            aria-label="Adicionar todos os menus"
+                                            disabled={!canAddAllMenus}
+                                            onClick={onAddAllMenus}
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant="danger"
+                                            size="sm"
+                                            leftIcon={<ListX className="size-4" />}
+                                            title="Remover todos: retira todas as permissões deste perfil"
+                                            aria-label="Remover todos os menus"
+                                            disabled={!canRemoveAllMenus}
+                                            onClick={onRemoveAllMenus}
+                                        />
+                                    </div>
                                 ) : null}
                             </div>
                             <NavRouteTree
@@ -306,6 +338,7 @@ export function ProfilePermissionAssignmentPanel({
                                 accessCheckboxesReadOnly={readOnly}
                                 routeAccessStateById={routeAccessStateById}
                                 onRouteAccessToggle={readOnly ? undefined : onRouteAccessToggle}
+                                derivedAccessRouteIds={derivedAccessRouteIds}
                                 onRouteSelect={onRouteSelect}
                                 embedded
                             />
@@ -336,6 +369,8 @@ export function ProfilePermissionAssignmentPanel({
                             onToggle={onTogglePermission}
                             loading={permissionsLoading}
                             readOnly={readOnly}
+                            derivedFrom={derivedFrom}
+                            sharedWith={sharedWith}
                         />
                     ) : (
                         <p className="px-4 pt-2 text-xs text-base-content/40">

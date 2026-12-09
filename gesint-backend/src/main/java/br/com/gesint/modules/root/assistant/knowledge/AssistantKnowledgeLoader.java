@@ -3,11 +3,19 @@ package br.com.gesint.modules.root.assistant.knowledge;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StreamUtils;
+
+import br.com.gesint.core.security.AuthorityWildcards;
 
 /**
  * Carrega prompts/conhecimento do assistente a partir de arquivos em classpath
@@ -19,6 +27,7 @@ public class AssistantKnowledgeLoader {
     private static final String SYSTEM_PROMPT_PATH = "assistant/system-prompt.md";
     private static final String ROUTE_GUIDE_PATH = "assistant/route-guide.md";
     private static final String TIME_MANAGEMENT_PATH = "assistant/time-management.md";
+    private static final Pattern SECTION_MARKER = Pattern.compile("(?m)^<!--\\s*auth:\\s*([^>]+?)\\s*-->\\s*$");
 
     private final ConcurrentHashMap<String, String> cache = new ConcurrentHashMap<>();
 
@@ -33,6 +42,55 @@ public class AssistantKnowledgeLoader {
     /** Regras da Gestão de Ponto. Só entra no prompt quando a conversa é sobre ponto. */
     public String timeManagementGuide() {
         return load(TIME_MANAGEMENT_PATH).trim();
+    }
+
+    /**
+     * Trechos do guia de ponto que a sessão pode ver. Cada bloco do arquivo declara a authority
+     * ({@code <!-- auth: attendance:read -->}); {@code *} vale para quem já entrou no assunto.
+     */
+    public String timeManagementGuideFor(Collection<? extends GrantedAuthority> authorities) {
+        String raw = timeManagementGuide();
+        Matcher matcher = SECTION_MARKER.matcher(raw);
+        List<Integer> starts = new ArrayList<>();
+        List<Integer> ends = new ArrayList<>();
+        List<String> specs = new ArrayList<>();
+        while (matcher.find()) {
+            starts.add(matcher.start());
+            ends.add(matcher.end());
+            specs.add(matcher.group(1).trim());
+        }
+        if (specs.isEmpty()) {
+            return "";
+        }
+        StringBuilder guide = new StringBuilder();
+        for (int index = 0; index < specs.size(); index++) {
+            if (!sectionAllowed(specs.get(index), authorities)) {
+                continue;
+            }
+            int contentEnd = index + 1 < starts.size() ? starts.get(index + 1) : raw.length();
+            String chunk = raw.substring(ends.get(index), contentEnd).trim();
+            if (chunk.isEmpty()) {
+                continue;
+            }
+            if (!guide.isEmpty()) {
+                guide.append("\n\n");
+            }
+            guide.append(chunk);
+        }
+        return guide.toString();
+    }
+
+    private static boolean sectionAllowed(String spec, Collection<? extends GrantedAuthority> authorities) {
+        if ("*".equals(spec)) {
+            return true;
+        }
+        for (String part : spec.split("\\|")) {
+            String authority = part.trim();
+            if (!authority.isEmpty() && AuthorityWildcards.allows(authorities, authority)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

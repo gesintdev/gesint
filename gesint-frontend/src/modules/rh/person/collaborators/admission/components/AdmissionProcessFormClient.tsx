@@ -1,6 +1,7 @@
 "use client";
 
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import clsx from "clsx";
 import {type SubmitEvent, useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {toast} from "sonner";
 
@@ -541,11 +542,21 @@ export function AdmissionProcessFormClient({admissionId}: AdmissionProcessFormCl
                     clearable
                     wrapperClassName="sm:col-span-3"
                 />
-                <div className="sm:col-span-3 flex items-end pb-1">
+                <div className="flex min-w-0 items-end sm:col-span-6 xl:col-span-3">
                     <InputCheckbox
+                        size="xs"
                         label="Autodeclaração PCD"
                         checked={Boolean(form.pcdSelfDeclared)}
                         onCheckedChange={(checked) => update("pcdSelfDeclared", checked)}
+                        className={clsx(
+                            "gesint-choice-option gesint-choice-option--outlined w-full min-w-0",
+                            form.pcdSelfDeclared && "gesint-choice-option--active text-primary",
+                            !form.pcdSelfDeclared && "text-base-content/85",
+                        )}
+                        labelClassName={clsx(
+                            "gesint-choice-option__label min-w-0",
+                            form.pcdSelfDeclared ? "text-primary" : "text-base-content/75",
+                        )}
                     />
                 </div>
                 <InputString

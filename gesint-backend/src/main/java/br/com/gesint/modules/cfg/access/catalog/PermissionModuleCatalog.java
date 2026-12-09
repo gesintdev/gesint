@@ -23,9 +23,15 @@ public final class PermissionModuleCatalog {
                         "documenttype",
                         "admission",
                         "exitinterview",
-                        "developmentplanconfig",
+                        "competency",
+                        "proficiencylevel",
+                        "developmenttrack",
+                        "developmentactiontemplate",
+                        "evidencetype",
+                        "developmentplanorigin",
                         "notification",
                         "careerspage",
+                        "dataimport",
                         "audit"));
         MODULES_BY_SYSTEM.put(
                 SystemScopeEnum.DP,
@@ -42,6 +48,9 @@ public final class PermissionModuleCatalog {
                         // occupationalexam e o cadastro de perfis mostra "Nenhuma permissao"
                         // para o menu Exames no DP, impedindo conceder acesso a ele.
                         "occupationalexam",
+                        "medicalclinic",
+                        "occupationalphysician",
+                        "dpreport",
                         "notification",
                         "agenda",
                         "leave",
@@ -63,6 +72,10 @@ public final class PermissionModuleCatalog {
                 SystemScopeEnum.PONTO,
                 Set.of(
                         "attendance",
+                        "attendancerequest",
+                        "absencecalendar",
+                        "attendancestatus",
+                        "attendancesettings",
                         "hourbank",
                         "timesheet",
                         "notification",
@@ -83,6 +96,7 @@ public final class PermissionModuleCatalog {
                         "jobvacancyapplication",
                         "experience",
                         "developmentplan",
+                        "rhreport",
                         "notification",
                         "agenda",
                         "storage"));

@@ -32,63 +32,63 @@ public class MedicalClinicService extends BaseService<MedicalClinic, MedicalClin
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('occupationalexam:read')")
+    @PreAuthorize("hasAnyAuthority('medicalclinic:read', 'occupationalexam:read')")
     public List<MedicalClinicResponseDto> findAll() {
         return super.findAll();
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('occupationalexam:read')")
+    @PreAuthorize("hasAnyAuthority('medicalclinic:read', 'occupationalexam:read')")
     public List<MedicalClinicResponseDto> findAll(StatusEnum status) {
         return super.findAll(status);
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('occupationalexam:read')")
+    @PreAuthorize("hasAnyAuthority('medicalclinic:read', 'occupationalexam:read')")
     public MedicalClinicResponseDto findById(UUID id) {
         return super.findById(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('occupationalexam:read')")
+    @PreAuthorize("hasAnyAuthority('medicalclinic:read', 'occupationalexam:read')")
     public PageableResponseDto<MedicalClinicResponseDto> findPage(int page, int size) {
         return super.findPage(page, size);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('occupationalexam:write')")
+    @PreAuthorize("hasAuthority('medicalclinic:write')")
     public MedicalClinicResponseDto create(MedicalClinicRequestDto request) {
         return super.create(request);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('occupationalexam:write')")
+    @PreAuthorize("hasAuthority('medicalclinic:write')")
     public MedicalClinicResponseDto update(UUID id, MedicalClinicRequestDto request) {
         return super.update(id, request);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('occupationalexam:write')")
+    @PreAuthorize("hasAuthority('medicalclinic:write')")
     public void activate(UUID id) {
         super.activate(id);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('occupationalexam:write')")
+    @PreAuthorize("hasAuthority('medicalclinic:write')")
     public void deactivate(UUID id) {
         super.deactivate(id);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('occupationalexam:delete')")
+    @PreAuthorize("hasAuthority('medicalclinic:delete')")
     public void delete(UUID id) {
         super.delete(id);
     }

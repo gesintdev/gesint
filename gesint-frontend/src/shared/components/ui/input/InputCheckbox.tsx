@@ -15,7 +15,14 @@ export type InputCheckboxProps = {
     /** Clique binário: recebe o próximo valor checked. */
     onCheckedChange?: (checked: boolean) => void;
     label?: ReactNode;
+    /** Frase abaixo do rótulo (só na variante `option`). */
+    description?: ReactNode;
     labelClassName?: string;
+    /**
+     * `plain` (padrão): checkbox + rótulo soltos. `option`: opção em caixa (`.gesint-choice-option`, mesmo
+     * visual do `InputRadio`), realçada quando marcada. Use em listas de opções (ex.: ações de um perfil).
+     */
+    variant?: "plain" | "option";
     disabled?: boolean;
     readOnly?: boolean;
     className?: string;
@@ -41,7 +48,9 @@ export function InputCheckbox({
     onChange,
     onCheckedChange,
     label,
+    description,
     labelClassName,
+    variant = "plain",
     disabled = false,
     readOnly = false,
     className,
@@ -53,6 +62,7 @@ export function InputCheckbox({
     const interactive = !disabled && !readOnly;
     const hasLabel = label != null && label !== "";
     const labelText = typeof label === "string" ? label : undefined;
+    const option = variant === "option";
 
     useEffect(() => {
         const el = inputRef.current;
@@ -76,7 +86,11 @@ export function InputCheckbox({
             className={clsx(
                 "flex items-center gap-2 leading-none",
                 interactive ? "cursor-pointer" : "cursor-default",
-                disabled && "opacity-60",
+                option && "gesint-choice-option gesint-choice-option--outlined",
+                option && description != null && "gesint-choice-option--multiline",
+                option && resolvedState !== "unchecked" && "gesint-choice-option--active",
+                option && !interactive && "gesint-choice-option--disabled",
+                !option && disabled && "opacity-60",
                 className,
             )}
             onMouseDown={(event) => {
@@ -111,7 +125,12 @@ export function InputCheckbox({
                     onCheckedChange?.(resolvedState !== "checked");
                 }}
             />
-            {hasLabel ? (
+            {hasLabel && option ? (
+                <span className="flex min-w-0 flex-1 flex-col justify-center">
+                    <span className={clsx("gesint-choice-option__label", labelClassName)}>{label}</span>
+                    {description != null ? <span className="gesint-hint mt-0">{description}</span> : null}
+                </span>
+            ) : hasLabel ? (
                 <span className={clsx("text-sm font-normal leading-none text-base-content", labelClassName)}>
                     {label}
                 </span>

@@ -4,12 +4,15 @@ import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import {
     Briefcase,
+    Building2,
     FileText,
     LayoutGrid,
     Network,
     Search,
+    Stethoscope,
     UserPlus,
     UserRound,
+    Users,
     type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -20,6 +23,7 @@ import { globalSearchService } from "@/modules/root/search/services/global-searc
 import { useSessionPermissions } from "@/shared/auth/permissions";
 import { FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import { canAccessRoute } from "@/shared/auth/route-access";
+import { routeMatchesSearch } from "@/shared/routing/route-search-keywords";
 import { useWorkspaceNavigation } from "@/shared/workspace/useWorkspaceNavigation";
 import { defaultShortLabel, findRouteByHref } from "@/shared/workspace/workspace-routes";
 
@@ -41,6 +45,12 @@ const TYPE_ICONS: Record<string, LucideIcon> = {
     ADMISSION: UserPlus,
     DEPARTMENT: Network,
     JOB_POSITION: Briefcase,
+    MEDICAL_CLINIC: Building2,
+    OCCUPATIONAL_PHYSICIAN: Stethoscope,
+    CANDIDATE: UserRound,
+    JOB_VACANCY: Briefcase,
+    JOB_REQUISITION: FileText,
+    APP_USER: Users,
 };
 
 function isAbortError(error: unknown): boolean {
@@ -81,7 +91,7 @@ export function GlobalSearchPalette() {
         const q = query.trim().toLowerCase();
         if (!q) return [] as FlatNavRoute[];
         return navRoutes
-            .filter((route) => route.searchLabel.toLowerCase().includes(q) || route.label.toLowerCase().includes(q))
+            .filter((route) => routeMatchesSearch(route, q))
             .slice(0, MAX_NAV_RESULTS);
     }, [navRoutes, query]);
 

@@ -4,11 +4,11 @@ import clsx from "clsx";
 import {ChevronRight} from "lucide-react";
 import {
     memo,
+    type MouseEvent,
+    type ReactNode,
     useCallback,
     useEffect,
     useState,
-    type MouseEvent,
-    type ReactNode,
 } from "react";
 
 import {parentGroupIdsForRoute} from "@/modules/cfg/settings/lib/access-menu-catalog";
@@ -30,10 +30,12 @@ type AccessCheckboxProps = {
     label: string;
     accessState: CheckboxState;
     readOnly: boolean;
+    /** Menu de acesso derivado: o estado reflete outras permissões e não se clica. */
+    derived?: boolean;
     onToggle: () => void;
 };
 
-function AccessCheckbox({routeId, label, accessState, readOnly, onToggle}: AccessCheckboxProps) {
+function AccessCheckbox({routeId, label, accessState, readOnly, derived = false, onToggle}: AccessCheckboxProps) {
     return (
         <span
             className="profile-access-checkbox"
@@ -56,9 +58,11 @@ function AccessCheckbox({routeId, label, accessState, readOnly, onToggle}: Acces
                 disabled={readOnly}
                 readOnly={readOnly}
                 aria-label={
-                    accessState === "checked"
-                        ? `Remover permissões de ${label}`
-                        : `Conceder todas as permissões de ${label}`
+                    derived
+                        ? `${label}: liberado pelas permissões de outros menus`
+                        : accessState === "checked"
+                          ? `Remover permissões de ${label}`
+                          : `Conceder todas as permissões de ${label}`
                 }
                 onChange={readOnly ? undefined : onToggle}
             />
@@ -128,6 +132,7 @@ type NavRouteLeafProps = {
     accessEnabled: boolean;
     accessState: CheckboxState;
     accessReadOnly: boolean;
+    accessDerived?: boolean;
     onSelect: (route: AppRoute) => void;
     onAccessToggle?: (route: AppRoute) => void;
 };
@@ -140,6 +145,7 @@ const NavRouteLeaf = memo(function NavRouteLeaf({
     accessEnabled,
     accessState,
     accessReadOnly,
+    accessDerived = false,
     onSelect,
     onAccessToggle,
 }: NavRouteLeafProps) {
@@ -165,7 +171,8 @@ const NavRouteLeaf = memo(function NavRouteLeaf({
                 routeId={route.id}
                 label={route.label}
                 accessState={accessState}
-                readOnly={accessReadOnly}
+                readOnly={accessReadOnly || accessDerived}
+                derived={accessDerived}
                 onToggle={handleToggle}
             />
             <button type="button" className="nav-item__main" onClick={handleSelect}>
@@ -187,6 +194,7 @@ type NavRouteGroupProps = {
     onSelect: (route: AppRoute) => void;
     onAccessToggle?: (route: AppRoute) => void;
     routeAccessStateById?: ReadonlyMap<string, CheckboxState>;
+    derivedAccessRouteIds?: ReadonlySet<string>;
 };
 
 const NavRouteGroup = memo(
@@ -202,6 +210,7 @@ const NavRouteGroup = memo(
         onSelect,
         onAccessToggle,
         routeAccessStateById,
+        derivedAccessRouteIds,
     }: NavRouteGroupProps) {
         const groupActive = routeIsActive(route, selectedRouteId);
         const marked =
@@ -219,7 +228,7 @@ const NavRouteGroup = memo(
         );
 
         return (
-            <li className="grid gap-0">
+            <li className="nav-route-group grid gap-0">
                 {accessEnabled ? (
                     <div
                         className={itemClassName({
@@ -292,6 +301,7 @@ const NavRouteGroup = memo(
                                                 routeAccessStateById?.get(child.id) ?? "unchecked"
                                             }
                                             accessReadOnly={accessReadOnly}
+                                            accessDerived={derivedAccessRouteIds?.has(child.id) ?? false}
                                             onSelect={onSelect}
                                             onAccessToggle={onAccessToggle}
                                         />
@@ -314,6 +324,7 @@ const NavRouteGroup = memo(
         if (prev.onSelect !== next.onSelect) return false;
         if (prev.onAccessToggle !== next.onAccessToggle) return false;
         if (prev.routeAccessStateById !== next.routeAccessStateById) return false;
+        if (prev.derivedAccessRouteIds !== next.derivedAccessRouteIds) return false;
         if (prev.markedRouteIds !== next.markedRouteIds) return false;
 
         const prevGroupActive = routeIsActive(prev.route, prev.selectedRouteId);
@@ -347,6 +358,8 @@ export type NavRouteTreeProps = {
     routeAccessStateById?: ReadonlyMap<string, CheckboxState>;
     /** Alterna acesso completo das permissões do menu. */
     onRouteAccessToggle?: (route: AppRoute) => void;
+    /** Menus de acesso derivado: checkbox só mostra o estado (não se clica). */
+    derivedAccessRouteIds?: ReadonlySet<string>;
 };
 
 export function NavRouteTree({
@@ -360,6 +373,7 @@ export function NavRouteTree({
     accessCheckboxesReadOnly = false,
     routeAccessStateById,
     onRouteAccessToggle,
+    derivedAccessRouteIds,
 }: NavRouteTreeProps) {
     const accessEnabled =
         showAccessCheckbox &&
@@ -435,6 +449,7 @@ export function NavRouteTree({
                                             onSelect={onRouteSelect}
                                             onAccessToggle={onRouteAccessToggle}
                                             routeAccessStateById={routeAccessStateById}
+                                            derivedAccessRouteIds={derivedAccessRouteIds}
                                         />
                                     );
                                 }
@@ -453,6 +468,7 @@ export function NavRouteTree({
                                                 routeAccessStateById?.get(route.id) ?? "unchecked"
                                             }
                                             accessReadOnly={accessCheckboxesReadOnly}
+                                            accessDerived={derivedAccessRouteIds?.has(route.id) ?? false}
                                             onSelect={onRouteSelect}
                                             onAccessToggle={onRouteAccessToggle}
                                         />

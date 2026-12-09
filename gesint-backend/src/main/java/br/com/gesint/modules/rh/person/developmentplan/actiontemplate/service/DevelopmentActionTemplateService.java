@@ -37,14 +37,14 @@ public class DevelopmentActionTemplateService
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('developmentactiontemplate:read', 'developmentplan:read')")
     public List<DevelopmentActionTemplateResponseDto> findAll() {
         return findAll(StatusEnum.ACTIVE);
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('developmentactiontemplate:read', 'developmentplan:read')")
     public List<DevelopmentActionTemplateResponseDto> findAll(StatusEnum status) {
         StatusEnum resolved = status == StatusEnum.INACTIVE ? StatusEnum.INACTIVE : StatusEnum.ACTIVE;
         return repository.findAllByStatusNotOrderByTitleAsc(StatusEnum.DELETED).stream()
@@ -55,28 +55,28 @@ public class DevelopmentActionTemplateService
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('developmentactiontemplate:read', 'developmentplan:read')")
     public DevelopmentActionTemplateResponseDto findById(UUID id) {
         return super.findById(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('developmentactiontemplate:read', 'developmentplan:read')")
     public PageableResponseDto<DevelopmentActionTemplateResponseDto> findPage(int page, int size) {
         return super.findPage(page, size);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('developmentactiontemplate:write')")
     public DevelopmentActionTemplateResponseDto create(DevelopmentActionTemplateRequestDto request) {
         return super.create(request);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('developmentactiontemplate:write')")
     public DevelopmentActionTemplateResponseDto update(UUID id, DevelopmentActionTemplateRequestDto request) {
         return super.update(id, request);
     }
@@ -84,21 +84,21 @@ public class DevelopmentActionTemplateService
     
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('developmentactiontemplate:write')")
     public void activate(UUID id) {
         super.activate(id);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('developmentactiontemplate:write')")
     public void deactivate(UUID id) {
         super.deactivate(id);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:delete')")
+    @PreAuthorize("hasAuthority('developmentactiontemplate:delete')")
     public void delete(UUID id) {
         super.delete(id);
     }

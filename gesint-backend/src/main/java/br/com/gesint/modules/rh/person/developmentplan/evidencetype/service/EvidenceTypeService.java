@@ -32,14 +32,14 @@ public class EvidenceTypeService extends BaseService<EvidenceType, EvidenceTypeR
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('evidencetype:read', 'developmentplan:read')")
     public List<EvidenceTypeResponseDto> findAll() {
         return findAll(StatusEnum.ACTIVE);
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('evidencetype:read', 'developmentplan:read')")
     public List<EvidenceTypeResponseDto> findAll(StatusEnum status) {
         StatusEnum resolved = status == StatusEnum.INACTIVE ? StatusEnum.INACTIVE : StatusEnum.ACTIVE;
         return repository.findAllByStatusNotOrderByNameAsc(StatusEnum.DELETED).stream()
@@ -50,28 +50,28 @@ public class EvidenceTypeService extends BaseService<EvidenceType, EvidenceTypeR
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('evidencetype:read', 'developmentplan:read')")
     public EvidenceTypeResponseDto findById(UUID id) {
         return super.findById(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('evidencetype:read', 'developmentplan:read')")
     public PageableResponseDto<EvidenceTypeResponseDto> findPage(int page, int size) {
         return super.findPage(page, size);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('evidencetype:write')")
     public EvidenceTypeResponseDto create(EvidenceTypeRequestDto request) {
         return super.create(request);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('evidencetype:write')")
     public EvidenceTypeResponseDto update(UUID id, EvidenceTypeRequestDto request) {
         return super.update(id, request);
     }
@@ -79,21 +79,21 @@ public class EvidenceTypeService extends BaseService<EvidenceType, EvidenceTypeR
     
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('evidencetype:write')")
     public void activate(UUID id) {
         super.activate(id);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('evidencetype:write')")
     public void deactivate(UUID id) {
         super.deactivate(id);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:delete')")
+    @PreAuthorize("hasAuthority('evidencetype:delete')")
     public void delete(UUID id) {
         super.delete(id);
     }

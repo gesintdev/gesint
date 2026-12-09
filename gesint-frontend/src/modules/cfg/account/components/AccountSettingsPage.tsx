@@ -1,33 +1,27 @@
 "use client";
 
-import { AccountAssistantPreferenceCard } from "@/modules/cfg/account/components/AccountAssistantPreferenceCard";
-import { AccountMobileAccessCard } from "@/modules/cfg/account/components/AccountMobileAccessCard";
-import { AccountPasswordCard } from "@/modules/cfg/account/components/AccountPasswordCard";
-import { AccountPdfPreferenceCard } from "@/modules/cfg/account/components/AccountPdfPreferenceCard";
-import { AccountProfileCard } from "@/modules/cfg/account/components/AccountProfileCard";
-import { AccountThemeCard } from "@/modules/cfg/account/components/AccountThemeCard";
+import { AccountAssistantPreferenceSection } from "@/modules/cfg/account/components/AccountAssistantPreferenceSection";
+import { AccountMobileAccessSection } from "@/modules/cfg/account/components/AccountMobileAccessSection";
+import { AccountPasswordSection } from "@/modules/cfg/account/components/AccountPasswordSection";
+import { AccountPdfPreferenceSection } from "@/modules/cfg/account/components/AccountPdfPreferenceSection";
+import { AccountProfileSection } from "@/modules/cfg/account/components/AccountProfileSection";
+import { AccountThemeSection } from "@/modules/cfg/account/components/AccountThemeSection";
+import { SettingsPage } from "@/shared/components/layout/SettingsPage";
 import { useAppBootstrap } from "@/shared/components/providers/AppBootstrapProvider";
 
+/** Configurações pessoais. Tema e preferências salvam no clique; a senha tem o próprio botão. */
 export function AccountSettingsPage() {
     const { assistantEnabled } = useAppBootstrap();
 
     return (
-        <div className="flex min-h-0 flex-1 flex-col overflow-auto p-4 md:p-6">
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-                <div>
-                    <h1 className="text-lg font-semibold tracking-tight text-base-content">Configurações</h1>
-                    <p className="mt-1 text-sm text-base-content/55">
-                        Preferências da sua conta, senha e aparência do sistema.
-                    </p>
-                </div>
-                <AccountProfileCard />
-                <AccountMobileAccessCard />
-                <AccountThemeCard />
-                {assistantEnabled ? <AccountAssistantPreferenceCard /> : null}
-                <AccountPdfPreferenceCard />
-                <AccountPasswordCard />
-            </div>
-        </div>
+        <SettingsPage description="Preferências da sua conta, senha e aparência do sistema. As escolhas valem só para você e são salvas no clique.">
+            <AccountProfileSection />
+            <AccountMobileAccessSection />
+            <AccountThemeSection />
+            {assistantEnabled ? <AccountAssistantPreferenceSection /> : null}
+            <AccountPdfPreferenceSection />
+            <AccountPasswordSection />
+        </SettingsPage>
     );
 }
 

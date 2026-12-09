@@ -1,5 +1,4 @@
 import clsx from "clsx";
-import type {ReactNode} from "react";
 
 import type {PermissionSummary} from "@/modules/cfg/settings/profile/dto/profile.dto";
 import {InputCheckbox} from "@/shared/components/ui/input/index";
@@ -23,6 +22,20 @@ const ACTION_LABELS: Record<string, string> = {
     pipeline: "Esteira",
     exammatrix: "Matriz de exames",
 };
+
+/** Ordem de leitura das ações: a do mapa acima (consultar, editar, excluir...), desconhecidas no fim. */
+const ACTION_ORDER = Object.keys(ACTION_LABELS);
+
+function actionRank(authority: string): number {
+    const index = ACTION_ORDER.indexOf(actionOf(authority));
+    return index === -1 ? ACTION_ORDER.length : index;
+}
+
+function sortByAction(permissions: PermissionSummary[]): PermissionSummary[] {
+    return [...permissions].sort(
+        (a, b) => actionRank(a.authority) - actionRank(b.authority) || a.authority.localeCompare(b.authority),
+    );
+}
 
 /** Fallback quando a API ainda não trouxe a description (hints do HTML RN-03). */
 const SENSITIVE_HINTS: Record<string, string> = {
@@ -53,6 +66,24 @@ const MODULE_LABELS: Record<string, string> = {
     digitalcertificate: "Certificados digitais",
     role: "Perfis",
     user: "Usuários",
+    department: "Departamentos",
+    jobposition: "Cargos",
+    developmentplan: "PDI",
+    competency: "Competências PDI",
+    proficiencylevel: "Níveis de proficiência",
+    developmenttrack: "Trilhas de desenvolvimento",
+    developmentactiontemplate: "Modelos de ação PDI",
+    evidencetype: "Tipos de evidência",
+    developmentplanorigin: "Origens de PDI",
+    medicalclinic: "Clínicas médicas",
+    occupationalphysician: "Médicos ocupacionais",
+    dpreport: "Relatórios do DP",
+    rhreport: "Relatórios do RH",
+    dataimport: "Importação Excel",
+    attendancerequest: "Solicitações de ajuste",
+    absencecalendar: "Agenda de ausências",
+    attendancestatus: "Status dos colaboradores",
+    attendancesettings: "Preferências de ponto",
 };
 
 function actionOf(authority: string): string {
@@ -72,6 +103,12 @@ function moduleLabel(module: string): string {
     return MODULE_LABELS[module] ?? module;
 }
 
+/** "Admissão · Criar / editar" a partir de `admission:write`. */
+export function authorityLabel(authority: string): string {
+    const [module = authority, action = ""] = authority.split(":");
+    return `${moduleLabel(module)} · ${ACTION_LABELS[action] ?? action}`;
+}
+
 function groupPermissionsByModule(
     permissions: PermissionSummary[],
 ): Array<{module: string; label: string; permissions: PermissionSummary[]}> {
@@ -88,7 +125,7 @@ function groupPermissionsByModule(
     return order.map((module) => ({
         module,
         label: moduleLabel(module),
-        permissions: byModule.get(module) ?? [],
+        permissions: sortByAction(byModule.get(module) ?? []),
     }));
 }
 
@@ -116,45 +153,24 @@ function PermissionCheckboxList({
     disabled?: boolean;
 }) {
     return (
-        <ul className="flex flex-col gap-1.5">
+        <ul className="flex flex-col gap-1">
             {permissions.map((permission) => {
-                const checked = selectedIds.has(permission.id);
                 const hint = withHints ? sensitiveHint(permission) : null;
-                const label: ReactNode = hint ? (
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className="truncate text-xs font-normal leading-none">
-                            {actionLabel(permission)}
-                        </span>
-                        <span className="text-[10px] leading-snug font-normal text-base-content/45">
-                            {hint}
-                        </span>
-                    </span>
-                ) : (
-                    actionLabel(permission)
-                );
+                const label = actionLabel(permission);
                 return (
                     <li key={permission.id}>
                         <InputCheckbox
+                            variant="option"
                             size="xs"
-                            checked={checked}
+                            checked={selectedIds.has(permission.id)}
                             disabled={disabled}
                             readOnly={disabled}
                             onCheckedChange={disabled ? undefined : (next) => onToggle(permission.id, next)}
                             label={label}
-                            aria-label={
-                                hint
-                                    ? `${actionLabel(permission)} — ${hint}`
-                                    : actionLabel(permission)
-                            }
-                            className={clsx(
-                                "min-h-7 w-full items-center rounded px-2 py-1.5 font-normal transition-colors",
-                                disabled && "cursor-default opacity-90",
-                                checked
-                                    ? "bg-primary/10 text-primary"
-                                    : "text-base-content/85 hover:bg-base-content/5",
-                                disabled && !checked && "hover:bg-transparent",
-                            )}
-                            labelClassName="min-w-0 flex-1 truncate text-xs font-normal leading-none"
+                            description={hint ?? undefined}
+                            aria-label={hint ? `${label} — ${hint}` : label}
+                            className="w-full"
+                            labelClassName="truncate"
                         />
                     </li>
                 );
@@ -203,7 +219,7 @@ function PermissionSection({
                   ))
                 : (
                       <PermissionCheckboxList
-                          permissions={permissions}
+                          permissions={groups[0]?.permissions ?? []}
                           selectedIds={selectedIds}
                           onToggle={onToggle}
                           withHints={withHints}
@@ -221,6 +237,13 @@ type ProfilePermissionPanelProps = {
     onToggle: (permissionId: string, checked: boolean) => void;
     loading?: boolean;
     readOnly?: boolean;
+    /**
+     * Menu de acesso derivado (sem permissão própria): authorities que o liberam e se este perfil
+     * já tem cada uma (`null` = não pertence a este sistema, então não se concede aqui).
+     */
+    derivedFrom?: Array<{authority: string; granted: boolean | null}> | null;
+    /** Outros menus que usam as mesmas permissões (marcar aqui também os libera). */
+    sharedWith?: string[];
 };
 
 export function ProfilePermissionPanel({
@@ -230,9 +253,43 @@ export function ProfilePermissionPanel({
     onToggle,
     loading,
     readOnly = false,
+    derivedFrom = null,
+    sharedWith = [],
 }: ProfilePermissionPanelProps) {
     if (loading) {
         return <div className="skeleton-shimmer m-2 h-24 flex-1 rounded"/>;
+    }
+
+    if (menuLabel && derivedFrom) {
+        return (
+            <>
+                <div className="shrink-0 border-b border-base-content/8 px-2 py-1">
+                    <h3 className="truncate text-xs font-semibold text-base-content">{menuLabel}</h3>
+                </div>
+                <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
+                    <p className="gesint-hint mt-0">
+                        Este menu não tem permissões próprias. Ele aparece para quem tiver qualquer uma destas
+                        permissões, concedidas nos menus de origem:
+                    </p>
+                    <ul className="flex flex-col gap-1">
+                        {derivedFrom.map(({authority, granted}) => (
+                            <li key={authority}>
+                                <InputCheckbox
+                                    variant="option"
+                                    size="xs"
+                                    checked={granted === true}
+                                    readOnly
+                                    label={authorityLabel(authority)}
+                                    description={granted === null ? "Concedida em outro sistema" : undefined}
+                                    className="w-full"
+                                    labelClassName="truncate"
+                                />
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </>
+        );
     }
 
     if (!menuLabel) {
@@ -259,7 +316,12 @@ export function ProfilePermissionPanel({
             <div className="shrink-0 border-b border-base-content/8 px-2 py-1">
                 <h3 className="truncate text-xs font-semibold text-base-content">{menuLabel}</h3>
             </div>
-            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-1 pt-2">
+            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-2">
+                {sharedWith.length > 0 ? (
+                    <p className="gesint-hint mt-0">
+                        Estas ações valem também para: {sharedWith.join(", ")}.
+                    </p>
+                ) : null}
                 {commonPermissions.length > 0 ? (
                     <PermissionSection
                         title="Comum"

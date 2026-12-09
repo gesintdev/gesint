@@ -523,14 +523,14 @@ public class AttendanceRecordService
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('attendance:read')")
+    @PreAuthorize("hasAuthority('attendancerequest:read')")
     public List<AttendanceRequestResponseDto> listRequests() {
         return mapToRequestResponses(requestRepository.findByStatusNotOrderBySubmittedAtDesc(StatusEnum.DELETED));
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('attendance:read')")
+    @PreAuthorize("hasAuthority('attendancerequest:read')")
     public List<AttendanceRequestResponseDto> pendingRequests() {
         return mapToRequestResponses(
             requestRepository.findByRequestStatusAndStatusNotOrderBySubmittedAtDesc(REQUEST_PENDING, StatusEnum.DELETED));
@@ -538,7 +538,7 @@ public class AttendanceRecordService
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('attendance:write')")
+    @PreAuthorize("hasAuthority('attendancerequest:write')")
     public AttendanceRequestResponseDto review(UUID id, AttendanceReviewRequestDto request) {
         AttendanceRequest entity = findRequestEntity(id);
         if (!REQUEST_PENDING.equals(entity.getRequestStatus())) {
@@ -575,14 +575,14 @@ public class AttendanceRecordService
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('attendance:read')")
+    @PreAuthorize("hasAnyAuthority('attendancesettings:read','attendance:read','timesheet:read')")
     public AttendanceSettingsResponseDto getSettings() {
         return getSettingsInternal();
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('attendance:write')")
+    @PreAuthorize("hasAuthority('attendancesettings:write')")
     public AttendanceSettingsResponseDto updateSettings(AttendanceSettingsRequestDto request) {
         TimeTrackingSettings current = settingsService.current();
         TimeTrackingSettings next = current.toBuilder()

@@ -3,6 +3,9 @@ import type { LucideIcon } from "lucide-react";
 import type { SystemEnum } from "@/modules/root/enum/SystemEnum";
 import type { WorkspaceEntityKey } from "@/shared/workspace/workspace-tab-id";
 
+/** Grupo de abas da trilha: um sistema do rail ou o CFG (Configurações, que não é `SystemEnum`). */
+export type WorkspaceTabGroupKey = SystemEnum | "cfg";
+
 export type WorkspaceTab = {
     id: string;
     routeId: string;
@@ -16,9 +19,9 @@ export type WorkspaceTab = {
     pinned?: boolean;
     /**
      * Sistema (DP, RH, GP...) em que a aba foi aberta: agrupa as abas na trilha. Rota compartilhada
-     * (ex.: Admissão em DP e RH) fica com o sistema do rail na hora de abrir.
+     * (ex.: Admissão em DP e RH) fica com o sistema do rail na hora de abrir; rota do menu CFG fica com "cfg".
      */
-    system?: SystemEnum;
+    system?: WorkspaceTabGroupKey;
 };
 
 export type OpenWorkspaceTabInput = {

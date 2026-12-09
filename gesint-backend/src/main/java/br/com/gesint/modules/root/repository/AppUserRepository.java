@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -105,4 +106,17 @@ public interface AppUserRepository extends IBaseRepository<AppUser> {
               AND p.authority IN ('admission:write', 'jobvacancyapplication:write')
             """)
     List<AppUser> findRecruitingNotificationRecipients(@Param("deleted") StatusEnum deleted);
+
+    @Query("""
+            SELECT u FROM AppUser u
+            WHERE u.status <> :deleted
+              AND (
+                   LOWER(FUNCTION('unaccent', u.name)) LIKE LOWER(FUNCTION('unaccent', :pattern))
+                OR LOWER(FUNCTION('unaccent', u.username)) LIKE LOWER(FUNCTION('unaccent', :pattern))
+                OR LOWER(u.email) LIKE LOWER(:pattern)
+              )
+            ORDER BY u.name ASC
+            """)
+    List<AppUser> searchForGlobal(
+            @Param("deleted") StatusEnum deleted, @Param("pattern") String pattern, Pageable pageable);
 }

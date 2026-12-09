@@ -36,7 +36,7 @@ public class AbsenceCalendarService implements IAbsenceCalendarService {
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('attendance:read')")
+    @PreAuthorize("hasAuthority('absencecalendar:read')")
     public AbsenceCalendarResponseDto calendar(LocalDate from, LocalDate to) {
         LocalDate today = evaluationService.today();
         LocalDate start = from != null ? from : today.withDayOfMonth(1);

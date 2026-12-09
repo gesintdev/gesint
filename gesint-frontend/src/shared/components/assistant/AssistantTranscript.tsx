@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import {Trash2} from "lucide-react";
+import {Copy, RefreshCw, Trash2} from "lucide-react";
 import {type Ref, useEffect} from "react";
 
 import {useAssistantChat} from "@/shared/components/assistant/assistant-chat";
@@ -36,6 +36,8 @@ export function AssistantTranscript({listRef, inputRef, onOpenLink}: AssistantTr
         toggleMessageSelected,
         toggleSelectAllMessages,
         deleteSelectedMessages,
+        regenerateMessage,
+        copyMessage,
     } = useAssistantChat();
 
     useEffect(() => {
@@ -75,8 +77,9 @@ export function AssistantTranscript({listRef, inputRef, onOpenLink}: AssistantTr
             ) : null}
 
             <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-4 sm:px-4">
-                {messages.map((message) => {
+                {messages.map((message, index) => {
                     const selected = selectedIds.has(message.id);
+                    const hasPriorUser = messages.slice(0, index).some((item) => item.role === "user");
                     const isUser = message.role === "user";
                     return (
                         <div
@@ -132,6 +135,35 @@ export function AssistantTranscript({listRef, inputRef, onOpenLink}: AssistantTr
                                                         {link.label}
                                                     </button>
                                                 ))}
+                                            </div>
+                                        ) : null}
+                                        {!selectionMode && !message.hidden ? (
+                                            <div className="mt-2 flex flex-wrap gap-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={(event) => {
+                                                        event.stopPropagation();
+                                                        void copyMessage(message.id);
+                                                    }}
+                                                    className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] text-base-content/55 transition-colors hover:bg-base-content/5 hover:text-base-content"
+                                                >
+                                                    <Copy className="size-3" strokeWidth={2}/>
+                                                    Copiar
+                                                </button>
+                                                {hasPriorUser ? (
+                                                    <button
+                                                        type="button"
+                                                        disabled={sending}
+                                                        onClick={(event) => {
+                                                            event.stopPropagation();
+                                                            void regenerateMessage(message.id);
+                                                        }}
+                                                        className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] text-base-content/55 transition-colors hover:bg-base-content/5 hover:text-base-content disabled:opacity-40"
+                                                    >
+                                                        <RefreshCw className="size-3" strokeWidth={2}/>
+                                                        {message.failed ? "Tentar novamente" : "Gerar de novo"}
+                                                    </button>
+                                                ) : null}
                                             </div>
                                         ) : null}
                                     </>

@@ -38,7 +38,7 @@ export const timeManagementRoutes: AppRoute[] = [
         href: "/attendance/requests",
         label: "Solicitações de ajuste",
         icon: ClipboardCheck,
-        permission: "attendance:read",
+        permission: "attendancerequest:read",
         load: () => import("@/modules/gp/attendance/components/AttendanceRequestsPage"),
     }),
     customWorkspaceRoute({
@@ -62,7 +62,7 @@ export const timeManagementRoutes: AppRoute[] = [
         href: "/attendance/calendar",
         label: "Agenda de ausências",
         icon: CalendarDays,
-        permission: "attendance:read",
+        permission: "absencecalendar:read",
         load: () => import("@/modules/gp/calendar/components/AbsenceCalendarPage"),
     }),
 ];

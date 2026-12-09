@@ -188,19 +188,19 @@ export function AdmissionProcessKanbanColumnFormClient() {
                     label="Cor"
                     value={form.color ?? ""}
                     onValueChange={(v) => update("color", v)}
-                    wrapperClassName="sm:col-span-4"
+                    wrapperClassName="sm:col-span-6 lg:col-span-4"
                 />
                 {isSystemColumn ? (
-                    <p className="sm:col-span-8 self-end pb-2 text-sm text-base-content/55">
+                    <p className="sm:col-span-6 self-end pb-2 text-sm text-base-content/55 lg:col-span-8">
                         Colunas do sistema (como Encerrados) não monitoram prazo na etapa nem usam scorecard.
                     </p>
                 ) : (
-                    <div className="sm:col-span-8 flex flex-wrap items-start gap-2.5">
+                    <>
                         <InputFieldChrome
                             label="Monitorar prazo"
                             id={slaEnabledFieldId}
                             labelFor={false}
-                            wrapperClassName="w-max shrink-0"
+                            wrapperClassName="min-w-0 sm:col-span-6 lg:col-span-4"
                         >
                             <InputCheckbox
                                 size="xs"
@@ -208,14 +208,13 @@ export function AdmissionProcessKanbanColumnFormClient() {
                                 onCheckedChange={(checked) => update("slaEnabled", checked)}
                                 label="Ativo na etapa"
                                 className={clsx(
-                                    "min-h-9 w-max rounded-lg border px-3 py-2 transition-colors",
-                                    slaEnabled
-                                        ? "border-primary/35 bg-primary/8 text-primary"
-                                        : "border-base-300/50 bg-base-200/20 text-base-content/85 hover:bg-base-200/40",
+                                    "gesint-choice-option gesint-choice-option--outlined w-full",
+                                    slaEnabled && "gesint-choice-option--active text-primary",
+                                    !slaEnabled && "text-base-content/85",
                                 )}
                                 labelClassName={clsx(
-                                    "text-sm whitespace-nowrap",
-                                    slaEnabled ? "font-medium text-primary" : "text-base-content/75",
+                                    "gesint-choice-option__label whitespace-nowrap",
+                                    slaEnabled ? "text-primary" : "text-base-content/75",
                                 )}
                             />
                         </InputFieldChrome>
@@ -223,7 +222,7 @@ export function AdmissionProcessKanbanColumnFormClient() {
                             label="Prazo máximo parado"
                             value={form.slaBusinessDays ?? null}
                             onValueChange={(v) => update("slaBusinessDays", v ?? undefined)}
-                            wrapperClassName="w-full min-w-0 sm:w-[12rem] sm:shrink-0"
+                            wrapperClassName="min-w-0 sm:col-span-6 lg:col-span-4"
                             integer
                             decimalPlaces={0}
                             thousandSeparator={false}
@@ -235,7 +234,7 @@ export function AdmissionProcessKanbanColumnFormClient() {
                             label="Coluna de entrevista"
                             id={interviewColumnFieldId}
                             labelFor={false}
-                            wrapperClassName="w-max shrink-0"
+                            wrapperClassName="min-w-0 sm:col-span-6 lg:col-span-4"
                             hint="Exibe a aba Avaliação no card desta etapa."
                         >
                             <InputCheckbox
@@ -244,14 +243,13 @@ export function AdmissionProcessKanbanColumnFormClient() {
                                 onCheckedChange={(checked) => update("interviewColumn", checked)}
                                 label="Usar scorecard"
                                 className={clsx(
-                                    "min-h-9 w-max rounded-lg border px-3 py-2 transition-colors",
-                                    interviewColumn
-                                        ? "border-primary/35 bg-primary/8 text-primary"
-                                        : "border-base-300/50 bg-base-200/20 text-base-content/85 hover:bg-base-200/40",
+                                    "gesint-choice-option gesint-choice-option--outlined w-full",
+                                    interviewColumn && "gesint-choice-option--active text-primary",
+                                    !interviewColumn && "text-base-content/85",
                                 )}
                                 labelClassName={clsx(
-                                    "text-sm whitespace-nowrap",
-                                    interviewColumn ? "font-medium text-primary" : "text-base-content/75",
+                                    "gesint-choice-option__label whitespace-nowrap",
+                                    interviewColumn ? "text-primary" : "text-base-content/75",
                                 )}
                             />
                         </InputFieldChrome>
@@ -262,10 +260,10 @@ export function AdmissionProcessKanbanColumnFormClient() {
                             onValueChange={(v) =>
                                 update("columnAction", (v || "NONE") as "NONE" | "CREATE_ADMISSION")
                             }
-                            wrapperClassName="w-full min-w-0 flex-1 sm:min-w-[16rem]"
+                            wrapperClassName="min-w-0 sm:col-span-12 lg:col-span-8"
                             hint="Como no Pipeline: dispara um fluxo ao soltar o card nesta etapa."
                         />
-                    </div>
+                    </>
                 )}
             </FormSection>
             {error ? <p className="text-sm font-medium text-error">{error}</p> : null}

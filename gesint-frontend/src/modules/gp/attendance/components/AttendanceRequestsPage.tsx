@@ -68,7 +68,7 @@ function proposedTimes(request: AttendanceRequest): string {
 /** Fila de solicitações de ajuste com desfecho (pendente, aprovada, reprovada). */
 export function AttendanceRequestsPage() {
     const queryClient = useQueryClient();
-    const canReview = useHasPermission("attendance:write");
+    const canReview = useHasPermission("attendancerequest:write");
     const [tab, setTab] = useState<AttendanceRequestStatus>("PENDING");
     const [selected, setSelected] = useState<AttendanceRequest | null>(null);
     const listKey = useBranchScopedQueryKey([...attendancerecordKeys.all, "requests"]);

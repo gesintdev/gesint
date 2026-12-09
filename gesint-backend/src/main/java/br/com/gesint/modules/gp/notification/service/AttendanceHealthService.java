@@ -156,7 +156,7 @@ public class AttendanceHealthService {
 
     /** Disparo manual pelo RH (Preferencias de ponto): roda o resumo do dia informado agora. */
     @Transactional
-    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('attendance:write')")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('attendancesettings:write')")
     public int runNow(LocalDate day) {
         return processDailyHealth(day != null ? day : evaluationService.today().minusDays(1));
     }

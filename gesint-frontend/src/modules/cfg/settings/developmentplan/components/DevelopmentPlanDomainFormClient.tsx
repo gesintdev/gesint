@@ -152,15 +152,25 @@ function renderField(field: DomainFieldConfig, value: unknown, update: (_field: 
                             placeholder="Selecione" wrapperClassName={wrapperClassName}/>;
     }
     if (field.type === "checkbox") {
+        const checked = Boolean(value);
         return (
-            <InputCheckbox
-                key={field.name}
-                size="sm"
-                checked={Boolean(value)}
-                onCheckedChange={(next) => update(field.name, next)}
-                label={field.label}
-                className="pt-7 sm:col-span-4"
-            />
+            <div key={field.name} className="flex min-w-0 items-end sm:col-span-6 xl:col-span-4">
+                <InputCheckbox
+                    size="xs"
+                    checked={checked}
+                    onCheckedChange={(next) => update(field.name, next)}
+                    label={field.label}
+                    className={clsx(
+                        "gesint-choice-option gesint-choice-option--outlined w-full min-w-0",
+                        checked && "gesint-choice-option--active text-primary",
+                        !checked && "text-base-content/85",
+                    )}
+                    labelClassName={clsx(
+                        "gesint-choice-option__label min-w-0",
+                        checked ? "text-primary" : "text-base-content/75",
+                    )}
+                />
+            </div>
         );
     }
     if (field.type === "textarea") {

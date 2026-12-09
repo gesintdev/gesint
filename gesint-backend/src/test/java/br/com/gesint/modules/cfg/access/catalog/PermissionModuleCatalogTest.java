@@ -39,6 +39,36 @@ class PermissionModuleCatalogTest {
                 .contains("role");
     }
 
+    /** Importacao Excel e um menu proprio do CFG: nao herda o acesso de admission/department/jobposition. */
+    @Test
+    void dataImportHasOwnCfgModule() {
+        assertThat(PermissionModuleCatalog.modulesFor(SystemScopeEnum.CFG)).contains("dataimport");
+        assertThat(PermissionModuleCatalog.systemForModule("dataimport")).isEqualTo(SystemScopeEnum.CFG);
+    }
+
+    /** Cada menu da Gestao de Ponto tem modulo proprio: marcar um no perfil nao marca os outros. */
+    @Test
+    void timeTrackingMenusHaveOwnModules() {
+        for (String module : new String[] {"attendancerequest", "absencecalendar", "attendancestatus", "attendancesettings"}) {
+            assertThat(PermissionModuleCatalog.modulesFor(SystemScopeEnum.PONTO)).contains(module);
+            assertThat(PermissionModuleCatalog.systemForModule(module)).isEqualTo(SystemScopeEnum.PONTO);
+        }
+    }
+
+    /** PDI settings, clinics, physicians and reports are separate menus, each with its own module. */
+    @Test
+    void sharedMenuModulesWereSplit() {
+        assertThat(PermissionModuleCatalog.modulesFor(SystemScopeEnum.CFG))
+                .contains("competency", "proficiencylevel", "developmenttrack", "developmentactiontemplate",
+                        "evidencetype", "developmentplanorigin")
+                .doesNotContain("developmentplanconfig");
+        assertThat(PermissionModuleCatalog.modulesFor(SystemScopeEnum.DP))
+                .contains("medicalclinic", "occupationalphysician", "dpreport");
+        assertThat(PermissionModuleCatalog.modulesFor(SystemScopeEnum.RH)).contains("rhreport");
+        assertThat(PermissionModuleCatalog.systemForModule("medicalclinic")).isEqualTo(SystemScopeEnum.DP);
+        assertThat(PermissionModuleCatalog.systemForModule("competency")).isEqualTo(SystemScopeEnum.CFG);
+    }
+
     /** Todo modulo exposto por um sistema precisa ser alcancavel por allModules(). */
     @Test
     void todosOsModulosDeCadaSistemaEstaoEmAllModules() {

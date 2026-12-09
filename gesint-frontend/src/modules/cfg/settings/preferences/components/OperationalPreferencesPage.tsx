@@ -1,33 +1,78 @@
 "use client";
 
-import { NotificationSettingsCard } from "@/modules/cfg/settings/notification/components/NotificationSettingsCard";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Save } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { NotificationSettingsSection } from "@/modules/cfg/settings/notification/components/NotificationSettingsSection";
+import { notificationKeys } from "@/modules/cfg/settings/notification/notification.query";
+import { notificationSettingsService } from "@/modules/cfg/settings/notification/services/notification.service";
 import { useHasPermission } from "@/shared/auth/permissions";
+import { SettingsPage } from "@/shared/components/layout/SettingsPage";
+import { Button } from "@/shared/components/ui/Button";
+import { ExceptionCapture } from "@/shared/exceptions";
+
+const DEFAULT_VACATION_DUE_NOTICE_DAYS = 30;
 
 /**
  * Preferências operacionais do CFG (notificações do sistema). As preferências de ponto foram para
  * Gestão de Ponto › Configurações › Preferências de ponto.
  */
 export function OperationalPreferencesPage() {
-    const canConfigureNotification = useHasPermission("notification:write");
+    const queryClient = useQueryClient();
+    const canWrite = useHasPermission("notification:write");
+    const [vacationDueNoticeDays, setVacationDueNoticeDays] = useState<number | null>(
+        DEFAULT_VACATION_DUE_NOTICE_DAYS,
+    );
+    const query = useQuery({
+        queryKey: notificationKeys.settings,
+        queryFn: () => notificationSettingsService.getSettings(),
+    });
+
+    useEffect(() => {
+        if (query.data) setVacationDueNoticeDays(query.data.vacationDueNoticeDays);
+    }, [query.data]);
+
+    const save = useMutation({
+        mutationFn: () =>
+            notificationSettingsService.updateSettings({
+                vacationDueNoticeDays: vacationDueNoticeDays ?? DEFAULT_VACATION_DUE_NOTICE_DAYS,
+            }),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: notificationKeys.settings });
+            await queryClient.invalidateQueries({ queryKey: notificationKeys.summary });
+            toast.success("Preferências salvas");
+        },
+        onError: (error: unknown) =>
+            ExceptionCapture.handle(error, { fallbackMessage: "Não foi possível salvar as preferências." }),
+    });
+
+    const disabled = !canWrite || query.isLoading;
 
     return (
-        <div className="flex min-h-0 flex-1 flex-col overflow-auto p-4 md:p-6">
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-                <div>
-                    <h1 className="text-lg font-semibold tracking-tight text-base-content">Preferências</h1>
-                    <p className="mt-1 text-sm text-base-content/55">
-                        Notificações do sistema. As regras de ponto ficam em Gestão de Ponto › Preferências de ponto.
-                    </p>
-                </div>
-                {canConfigureNotification ? (
-                    <NotificationSettingsCard />
-                ) : (
-                    <p className="text-sm text-base-content/55">
-                        Você não tem permissão para visualizar estas preferências.
-                    </p>
-                )}
-            </div>
-        </div>
+        <SettingsPage
+            description="Notificações do sistema. As regras de ponto ficam em Gestão de Ponto › Preferências de ponto."
+            actions={
+                canWrite ? (
+                    <Button
+                        variant="primary"
+                        leftIcon={<Save className="size-4" />}
+                        loading={save.isPending}
+                        disabled={query.isLoading}
+                        onClick={() => save.mutate()}
+                    >
+                        Salvar
+                    </Button>
+                ) : null
+            }
+        >
+            <NotificationSettingsSection
+                vacationDueNoticeDays={vacationDueNoticeDays}
+                onVacationDueNoticeDaysChange={setVacationDueNoticeDays}
+                disabled={disabled}
+            />
+        </SettingsPage>
     );
 }
 

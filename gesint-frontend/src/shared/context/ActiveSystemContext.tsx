@@ -212,7 +212,7 @@ export function ActiveSystemProvider({
             if (unrestrictedPlatformAdmin) {
                 return SETTINGS_NAV_SECTIONS;
             }
-            // Flat: Importação Excel e afins usam permissões de DP/RH (department/jobposition/admission),
+            // Flat: menus de CFG que usam permissões de DP/RH (ex.: Processo de Admissão → admission)
             // que não entram no escopo CFG puro e sumiriam do menu / gerariam navegação inconsistente.
             return filterSectionsByPermissions(SETTINGS_NAV_SECTIONS, permissions);
         }

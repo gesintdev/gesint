@@ -27,6 +27,8 @@ export type ChatMessage = {
     links?: AssistantDeepLink[];
     /** Pergunta de abertura do menu: vai para o assistente e não aparece no balão. */
     hidden?: boolean;
+    /** A resposta não chegou. O balão oferece tentar de novo. */
+    failed?: boolean;
 };
 
 export type ConversationMenuFocus = {
@@ -61,6 +63,15 @@ function createConversation(): Conversation {
         updatedAt: now,
         messages: [{...WELCOME, id: `welcome-${now}`}],
     };
+}
+
+function isAbortError(error: unknown): boolean {
+    return error instanceof DOMException
+        ? error.name === "AbortError"
+        : typeof error === "object"
+          && error !== null
+          && "name" in error
+          && (error as {name?: string}).name === "AbortError";
 }
 
 function titleFromMessages(messages: ChatMessage[]): string {
@@ -181,6 +192,9 @@ type AssistantChatContextValue = {
     deleteSelectedMessages: () => void;
     clearSelection: () => void;
     sendMessage: (override?: string) => Promise<void>;
+    stopReply: () => void;
+    regenerateMessage: (messageId: string) => Promise<void>;
+    copyMessage: (messageId: string) => Promise<void>;
 };
 
 const AssistantChatContext = createContext<AssistantChatContextValue | null>(null);
@@ -200,6 +214,7 @@ export function AssistantChatProvider({children}: {children: ReactNode}) {
     const conversationsRef = useRef(conversations);
     const activeIdRef = useRef(activeId);
     const sendingRef = useRef(false);
+    const abortRef = useRef<AbortController | null>(null);
 
     useEffect(() => {
         conversationsRef.current = conversations;
@@ -383,7 +398,7 @@ export function AssistantChatProvider({children}: {children: ReactNode}) {
             conversationId: string,
             priorMessages: ChatMessage[],
             text: string,
-            options?: {hideUser?: boolean; opening?: boolean},
+            options?: {hideUser?: boolean; opening?: boolean; reuseUser?: boolean},
         ) => {
             if (!text || sendingRef.current) return;
 
@@ -396,8 +411,9 @@ export function AssistantChatProvider({children}: {children: ReactNode}) {
             const historyForApi = [
                 ...priorMessages
                     .filter((message) => message.role === "user" || message.role === "assistant")
+                    .filter((message) => !message.failed)
                     .map((message) => ({role: message.role, content: message.content})),
-                {role: "user" as const, content: text},
+                ...(options?.reuseUser ? [] : [{role: "user" as const, content: text}]),
             ];
             const focus = conversationsRef.current.find((conversation) => conversation.id === conversationId)
                 ?.menuFocus;
@@ -410,14 +426,23 @@ export function AssistantChatProvider({children}: {children: ReactNode}) {
                   }
                 : undefined;
 
+            const controller = new AbortController();
+            abortRef.current = controller;
             sendingRef.current = true;
             setDraft("");
             setActivity("Pensando...");
             setSending(true);
-            appendConversationMessage(conversationId, userMessage, !options?.hideUser);
+            if (!options?.reuseUser) {
+                appendConversationMessage(conversationId, userMessage, !options?.hideUser);
+            }
 
             try {
-                const response = await assistantService.chatStream(historyForApi, menuFocus, setActivity);
+                const response = await assistantService.chatStream(
+                    historyForApi,
+                    menuFocus,
+                    setActivity,
+                    controller.signal,
+                );
                 const links = (response.links ?? []).filter(
                     (link): link is AssistantDeepLink =>
                         Boolean(link?.href?.trim()) && Boolean(link?.label?.trim()),
@@ -433,16 +458,17 @@ export function AssistantChatProvider({children}: {children: ReactNode}) {
                 }
                 appendConversationMessage(conversationId, assistantMessage, false);
             } catch (error) {
-                const fallback = ExceptionCapture.displayMessage(
-                    error,
-                    "Não foi possível falar com o assistente agora.",
-                );
+                const aborted = controller.signal.aborted || isAbortError(error);
                 appendConversationMessage(conversationId, {
                     id: `assistant-error-${Date.now()}`,
                     role: "assistant",
-                    content: fallback,
+                    content: aborted
+                        ? "Interrompi a resposta."
+                        : ExceptionCapture.displayMessage(error, "Não foi possível falar com o assistente agora."),
+                    failed: aborted ? undefined : true,
                 }, false);
             } finally {
+                if (abortRef.current === controller) abortRef.current = null;
                 sendingRef.current = false;
                 setActivity(null);
                 setSending(false);
@@ -462,6 +488,43 @@ export function AssistantChatProvider({children}: {children: ReactNode}) {
         },
         [deliverMessage, draft],
     );
+
+    const stopReply = useCallback(() => {
+        abortRef.current?.abort();
+    }, []);
+
+    const regenerateMessage = useCallback(
+        async (messageId: string) => {
+            if (sendingRef.current) return;
+            const conversationId = activeIdRef.current;
+            const conversation = conversationsRef.current.find((item) => item.id === conversationId);
+            if (!conversationId || !conversation) return;
+            const index = conversation.messages.findIndex((message) => message.id === messageId);
+            if (index < 0) return;
+            const kept = conversation.messages.slice(0, index);
+            const user = [...kept].reverse().find((message) => message.role === "user");
+            if (!user?.content.trim()) return;
+            setConversations((prev) => {
+                const next = prev.map((item) =>
+                    item.id === conversationId ? {...item, messages: kept, updatedAt: Date.now()} : item,
+                );
+                conversationsRef.current = next;
+                return next;
+            });
+            await deliverMessage(conversationId, kept, user.content, {
+                reuseUser: true,
+                hideUser: user.hidden,
+            });
+        },
+        [deliverMessage],
+    );
+
+    const copyMessage = useCallback(async (messageId: string) => {
+        const conversation = conversationsRef.current.find((item) => item.id === activeIdRef.current);
+        const message = conversation?.messages.find((item) => item.id === messageId);
+        if (!message?.content) return;
+        await navigator.clipboard.writeText(message.content);
+    }, []);
 
     const startMenuConversation = useCallback(
         (focus: ConversationMenuFocus) => {
@@ -525,6 +588,9 @@ export function AssistantChatProvider({children}: {children: ReactNode}) {
             deleteSelectedMessages,
             clearSelection,
             sendMessage,
+            stopReply,
+            regenerateMessage,
+            copyMessage,
         }),
         [
             activeConversation,
@@ -547,6 +613,9 @@ export function AssistantChatProvider({children}: {children: ReactNode}) {
             selectedIds,
             selectionMode,
             sendMessage,
+            stopReply,
+            regenerateMessage,
+            copyMessage,
             sending,
             startMenuConversation,
             startNewConversation,

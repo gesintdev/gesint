@@ -10,7 +10,7 @@ export const timeReportRoutes: AppRoute[] = [
         href: "/attendance/status",
         label: "Status dos colaboradores",
         icon: Activity,
-        permission: "attendance:read",
+        permission: "attendancestatus:read",
         load: () => import("@/modules/gp/report/components/TimeStatusReportPage"),
     }),
 ];

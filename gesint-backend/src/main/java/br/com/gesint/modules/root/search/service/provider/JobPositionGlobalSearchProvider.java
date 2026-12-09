@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import br.com.gesint.core.entity.StatusEnum;
 import br.com.gesint.core.util.TextSearchUtils;
+import br.com.gesint.modules.cfg.access.entity.SystemScopeEnum;
 import br.com.gesint.modules.dp.organization.jobposition.entity.JobPosition;
 import br.com.gesint.modules.dp.organization.jobposition.repository.JobPositionRepository;
 import br.com.gesint.modules.root.search.document.SearchDocumentType;
@@ -37,6 +38,11 @@ public class JobPositionGlobalSearchProvider implements GlobalSearchProvider {
     @Override
     public String requiredAuthority() {
         return "jobposition:read";
+    }
+
+    @Override
+    public SystemScopeEnum requiredSystem() {
+        return SystemScopeEnum.DP;
     }
 
     @Override

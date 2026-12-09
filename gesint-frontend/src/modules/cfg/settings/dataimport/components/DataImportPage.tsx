@@ -7,9 +7,11 @@ import {useHasPermission} from "@/shared/auth/permissions";
 import {WorkspaceHeroArt, WorkspaceHeroPage} from "@/shared/components/layout/WorkspaceHeroPage";
 
 export function DataImportPage() {
-    const canDepartment = useHasPermission("department:write");
-    const canJobPosition = useHasPermission("jobposition:write");
-    const canAdmission = useHasPermission("admission:write");
+    // Importar exige a permissão da tela (dataimport:write) e poder gravar o cadastro de destino.
+    const canImport = useHasPermission("dataimport:write");
+    const canDepartment = useHasPermission("department:write") && canImport;
+    const canJobPosition = useHasPermission("jobposition:write") && canImport;
+    const canAdmission = useHasPermission("admission:write") && canImport;
     const hasAny = canDepartment || canJobPosition || canAdmission;
 
     return (

@@ -192,7 +192,7 @@ export function TimeStatusReportPage() {
                         columns={columns}
                         rowKey="id"
                         exportFileName={`status-${info.label.toLowerCase().replace(/\s+/g, "-")}`}
-                        exportPermission="attendance:export"
+                        exportPermission="attendancestatus:export"
                         emptyMessage={
                             view === "TODAY" ? "Ninguém nesta situação agora." : "Nenhuma ocorrência no período."
                         }

@@ -17,6 +17,7 @@ import {SystemRail} from "@/shared/components/layout/SystemRail";
 import {useAppBootstrap} from "@/shared/components/providers/AppBootstrapProvider";
 import {FieldClearButton} from "@/shared/components/ui/input/FieldClearButton";
 import {useActiveSystem, useActiveSystemRoutes} from "@/shared/context/ActiveSystemContext";
+import {routeMatchesSearch} from "@/shared/routing/route-search-keywords";
 import {SIDEBAR_REVEAL_ROUTE_EVENT, type SidebarRevealRouteDetail} from "@/shared/workspace/sidebar-reveal";
 import {useWorkspaceNavigation} from "@/shared/workspace/useWorkspaceNavigation";
 import {findRouteByHref} from "@/shared/workspace/workspace-routes";
@@ -316,7 +317,7 @@ export function Sidebar({collapsed, onCollapsedToggle, mobileOpen = false, onMob
     const filteredSections = useMemo(() => {
         if (!isSearching) return navSections;
         const q = query.toLowerCase();
-        const matches = flat.filter((r) => r.searchLabel.toLowerCase().includes(q));
+        const matches = flat.filter((r) => routeMatchesSearch(r, q) || r.label.toLowerCase().includes(q));
         const ids = new Set(matches.map((m) => m.id));
         return navSections
             .map((section) => ({

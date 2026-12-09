@@ -50,7 +50,7 @@ export function AuditTrailPage() {
 
     return (
         <WorkspacePage>
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
                 <div className="grid shrink-0 grid-cols-1 gap-3 border-b border-(--gesint-border-subtle) px-4 py-3 sm:grid-cols-3">
                     <InputSelect
                         label="Período"
@@ -75,7 +75,7 @@ export function AuditTrailPage() {
                         leftIcon={<Search className="size-4"/>}
                     />
                 </div>
-                <div className="min-h-0 flex-1 overflow-y-auto">
+                <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                     <QueryPagedTablePanel<AuditTrailRow>
                         queryKey={auditTrailKeys.all}
                         baseFilters={baseFilters}

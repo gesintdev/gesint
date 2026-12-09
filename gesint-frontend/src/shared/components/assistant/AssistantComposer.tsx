@@ -1,6 +1,6 @@
 "use client";
 
-import {SendHorizontal} from "lucide-react";
+import {SendHorizontal, Square} from "lucide-react";
 import {type Ref, useEffect} from "react";
 
 import {buildUsageFooter, useAssistantChat} from "@/shared/components/assistant/assistant-chat";
@@ -18,7 +18,7 @@ type AssistantComposerProps = {
 };
 
 export function AssistantComposer({inputRef, autoFocus = false}: AssistantComposerProps) {
-    const {draft, setDraft, sending, selectionMode, usage, sendMessage} = useAssistantChat();
+    const {draft, setDraft, sending, selectionMode, usage, sendMessage, stopReply} = useAssistantChat();
 
     useEffect(() => {
         const field = typeof inputRef === "object" && inputRef ? inputRef.current : null;
@@ -45,18 +45,29 @@ export function AssistantComposer({inputRef, autoFocus = false}: AssistantCompos
                         }
                     }}
                 />
-                <button
-                    type="button"
-                    aria-label="Enviar"
-                    disabled={!draft.trim() || sending || selectionMode}
-                    onClick={() => void sendMessage()}
-                    className="gesint-btn gesint-btn--primary gesint-btn--icon-only shrink-0 self-start disabled:opacity-40"
-                >
-                    <SendHorizontal className="size-4" strokeWidth={2}/>
-                </button>
+                {sending ? (
+                    <button
+                        type="button"
+                        aria-label="Parar"
+                        onClick={stopReply}
+                        className="gesint-btn gesint-btn--primary gesint-btn--icon-only shrink-0 self-start"
+                    >
+                        <Square className="size-3.5" strokeWidth={2} fill="currentColor"/>
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        aria-label="Enviar"
+                        disabled={!draft.trim() || selectionMode}
+                        onClick={() => void sendMessage()}
+                        className="gesint-btn gesint-btn--primary gesint-btn--icon-only shrink-0 self-start disabled:opacity-40"
+                    >
+                        <SendHorizontal className="size-4" strokeWidth={2}/>
+                    </button>
+                )}
             </div>
             <p className="mt-2 text-center text-[10px] text-base-content/35">
-                Posso orientar fluxos e abrir telas. Ações complexas devem ser feitas no módulo.
+                Enter envia. Shift+Enter quebra a linha. Posso orientar fluxos e abrir telas.
             </p>
             {process.env.NODE_ENV === "development" ? (
                 <p

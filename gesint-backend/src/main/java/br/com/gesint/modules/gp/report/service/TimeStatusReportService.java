@@ -33,7 +33,7 @@ public class TimeStatusReportService implements ITimeStatusReportService {
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('attendance:read')")
+    @PreAuthorize("hasAuthority('attendancestatus:read')")
     public TimeStatusReportResponseDto report(TimeStatusMetricEnum metric, LocalDate from, LocalDate to) {
         LocalDate today = evaluationService.today();
         LocalDate start;

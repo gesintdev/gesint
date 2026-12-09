@@ -56,8 +56,7 @@ public class DataImportService implements IDataImportService {
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize(
-            "hasAnyAuthority('department:write','jobposition:write','admission:write','department:read','jobposition:read','admission:read')")
+    @PreAuthorize("hasAuthority('dataimport:write')")
     public ResponseEntity<Resource> downloadTemplate(DataImportEntityType entityType, DataImportMode mode) {
         assertCanWrite(entityType);
         byte[] bytes = templateBuilder.build(entityType, mode);
@@ -77,7 +76,7 @@ public class DataImportService implements IDataImportService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAnyAuthority('department:write','jobposition:write','admission:write')")
+    @PreAuthorize("hasAuthority('dataimport:write')")
     public DataImportJobResponseDto upload(DataImportEntityType entityType, DataImportMode mode, MultipartFile file) {
         assertCanWrite(entityType);
         if (file == null || file.isEmpty()) {
@@ -119,8 +118,7 @@ public class DataImportService implements IDataImportService {
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize(
-            "hasAnyAuthority('department:write','jobposition:write','admission:write','department:read','jobposition:read','admission:read')")
+    @PreAuthorize("hasAuthority('dataimport:read')")
     public DataImportJobResponseDto findById(UUID jobId) {
         DataImportJob job = repository
                 .findByIdAndStatusNot(jobId, StatusEnum.DELETED)
@@ -131,8 +129,7 @@ public class DataImportService implements IDataImportService {
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize(
-            "hasAnyAuthority('department:write','jobposition:write','admission:write','department:read','jobposition:read','admission:read')")
+    @PreAuthorize("hasAuthority('dataimport:read')")
     public List<DataImportJobResponseDto> findActive() {
         return repository.findAllByJobStatusInAndStatusNotOrderByCreatedAtDesc(ACTIVE_STATUSES, StatusEnum.DELETED)
                 .stream()
@@ -143,8 +140,7 @@ public class DataImportService implements IDataImportService {
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize(
-            "hasAnyAuthority('department:write','jobposition:write','admission:write','department:read','jobposition:read','admission:read')")
+    @PreAuthorize("hasAuthority('dataimport:read')")
     public List<DataImportActiveLockDto> findActiveLocks() {
         return repository.findAllByJobStatusInAndStatusNotOrderByCreatedAtDesc(ACTIVE_STATUSES, StatusEnum.DELETED)
                 .stream()
@@ -159,6 +155,7 @@ public class DataImportService implements IDataImportService {
                 .toList();
     }
 
+    /** Alem de dataimport:*, importar exige poder gravar o cadastro de destino (anti-escalada). */
     private void assertCanWrite(DataImportEntityType entityType) {
         if (!hasAuthority(writeAuthority(entityType))) {
             throw DataImportException.forbidden();

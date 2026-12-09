@@ -2,7 +2,6 @@ import clsx from "clsx";
 import { ChevronDown, X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
-import { SystemEnumHelper } from "@/modules/root/enum/SystemEnum";
 import { WorkspaceTabIcon } from "@/shared/components/workspace/WorkspaceTabIcon";
 import { WorkspaceTabSystemBadge } from "@/shared/components/workspace/WorkspaceTabSystemBadge";
 import { confirmDiscardUnsavedChanges } from "@/shared/workspace/dirty-tab-guard";
@@ -11,7 +10,11 @@ import { useWorkspaceStore } from "@/shared/workspace/workspace.store";
 import type { WorkspaceTab } from "@/shared/workspace/workspace.types";
 import { formatWorkspaceTabTitle } from "@/shared/workspace/workspace.types";
 import { findRouteGroupShortLabel } from "@/shared/workspace/workspace-routes";
-import { computeWorkspaceTabGroups, WORKSPACE_TAB_GROUP_TONE } from "@/shared/workspace/workspace-tab-groups";
+import {
+    computeWorkspaceTabGroups,
+    WORKSPACE_TAB_GROUP_TONE,
+    workspaceTabGroupInfo,
+} from "@/shared/workspace/workspace-tab-groups";
 
 type WorkspaceTabOverflowMenuProps = {
     dashboardTab: WorkspaceTab;
@@ -119,7 +122,7 @@ export function WorkspaceTabOverflowMenu({
                             const active = tab.id === activeTabId;
                             const group = tabGroups.info.get(tab.id);
                             const system = group?.system ?? null;
-                            const systemInfo = system ? SystemEnumHelper.getById(system) : null;
+                            const systemInfo = system ? workspaceTabGroupInfo(system) : null;
                             return (
                                 <Fragment key={tab.id}>
                                 {group?.start && systemInfo ? (

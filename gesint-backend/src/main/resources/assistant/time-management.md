@@ -1,33 +1,9 @@
+<!-- auth: * -->
 # Gestão de Ponto (GP)
 
-Sistema do rail com a sigla **GP** (ícone de impressão digital). Acompanha a jornada dos colaboradores. Ele lê o
-cadastro que já existe e não o edita:
+Registrar o próprio ponto é pelo relógio do cabeçalho, pelo aplicativo Gesint Tick ou pela página pública da empresa.
 
-- Colaboradores, cargo, departamento e filial vêm do DP/RH. Entra no ponto quem tem admissão concluída, está ativo e
-  não foi desligado. O colaborador ligado ao usuário administrador do sistema fica de fora desse quadro.
-- A escala vem de **Configurações › Escalas** (CFG). Ela define a jornada prevista e os horários de entrada e saída.
-- Férias e afastamentos aprovados vêm do RH/DP.
-- Feriados nacionais já vêm no sistema.
-
-Hoje o ponto não fica mais no DP. Tudo está no sistema GP.
-
-## Telas
-
-| Menu | Tela | Para que serve | Permissão |
-|---|---|---|---|
-| — | Painel (aba fixa ao abrir o GP) | Situação de agora, limites da CLT do período, ajustes pendentes e banco de horas da equipe | ver ponto |
-| Gestão de ponto | Controle de ponto | Resumo do período por colaborador e o Histórico de ponto de cada um, onde a marcação é lançada e corrigida | ver ponto (lançar e corrigir: editar ponto) |
-| Gestão de ponto | Solicitações de ajuste | Pedidos dos colaboradores, nas abas Pendentes, Aprovadas e Reprovadas | ver ponto (decidir: editar ponto) |
-| Gestão de ponto | Banco de horas | Saldo anterior, créditos, débitos, saldo do período e banco acumulado; extrato dia a dia | ver banco de horas |
-| Gestão de ponto | Espelho de ponto | Documento do período por colaborador: abrir, fechar, reabrir e gerar PDF | ver espelho (fechar/reabrir: editar espelho; PDF: exportar espelho) |
-| Gestão de ponto | Agenda de ausências | Calendário do mês com férias, afastamentos, faltas e feriados | ver ponto |
-| Relatórios | Status dos colaboradores | A lista de quem está por trás de cada número do Painel, nas visões Hoje e Período | ver ponto |
-| Configurações | Preferências de ponto | Foto, localização, tolerância, banco de horas, hora extra e avisos | ver ponto (salvar: editar ponto) |
-
-Perfil pronto: **Administrador Gestão de Ponto** cobre ponto, banco de horas, espelho, notificações e agenda.
-Registrar o próprio ponto exige estar logado com usuário vinculado a um colaborador que entra no quadro. O vínculo do
-administrador do sistema não aparece nas telas nem nas consultas do ponto.
-
+<!-- auth: attendance:read -->
 ### Painel
 
 - Cartões de agora: Trabalhando agora, Atrasados (já passou o horário da escala mais a tolerância e não há entrada),
@@ -54,6 +30,7 @@ administrador do sistema não aparece nas telas nem nas consultas do ponto.
   o selo "Ajuste pendente" na listagem.
 - Espelho de ponto e Banco de horas levam ao Histórico pelo botão "Ir para o Histórico de ponto".
 
+<!-- auth: attendancerequest:read -->
 ### Solicitações de ajuste
 
 - Tipos: Ajuste de horário, Abono do dia, Atestado, Afastamento, Banco de horas, Ponto fora da escala, Outro.
@@ -66,6 +43,7 @@ administrador do sistema não aparece nas telas nem nas consultas do ponto.
   motivo (Esquecimento de registro, Erro no horário registrado, Sem conexão no momento, Registro em equipamento
   incorreto, Orientação do gestor ou Outro).
 
+<!-- auth: hourbank:read -->
 ### Banco de horas
 
 - Colunas: Escala, Saldo anterior (acumulado antes do período), Créditos, Débitos, Saldo do período e Banco de horas
@@ -74,6 +52,7 @@ administrador do sistema não aparece nas telas nem nas consultas do ponto.
 - Não existe lançamento manual no banco. Para mudar o saldo, corrige-se o ponto do dia.
 - Se a empresa desligou o banco de horas em Preferências, a tela mostra que ela não usa banco.
 
+<!-- auth: timesheet:read -->
 ### Espelho de ponto
 
 - Colunas: Escala, Trabalhado, Horas extras (se paga), Banco no período, Pendências e Situação (Aberto ou Fechado).
@@ -85,11 +64,13 @@ administrador do sistema não aparece nas telas nem nas consultas do ponto.
 - O PDF traz empregador e CNPJ, situação, identificação, totais, tabela diária com situação e alertas, banco de horas
   (saldo anterior, gerado e final), limites da CLT, a regra de tolerância e campos de assinatura.
 
+<!-- auth: absencecalendar:read -->
 ### Agenda de ausências
 
 Calendário do mês com Férias, Afastamentos e Faltas (filtro por tipo) e os feriados. Clicar no evento leva à tela de
 origem (Férias ou Afastamento). A agenda só mostra; o lançamento é feito no RH.
 
+<!-- auth: attendancestatus:read -->
 ### Status dos colaboradores
 
 - Visão **Hoje**: Trabalhando, Em intervalo, Atrasados, Em hora extra, Saída antecipada, Ausentes hoje.
@@ -98,6 +79,7 @@ origem (Férias ou Afastamento). A agenda só mostra; o lançamento é feito no 
   Marcações incompletas.
 - Exportar a lista exige a permissão de exportar ponto.
 
+<!-- auth: attendancesettings:read -->
 ### Preferências de ponto
 
 - Registro de ponto: Exigir foto (selfie no Gesint Tick e na página pública) e Exigir localização (o Tick só registra
@@ -109,6 +91,7 @@ origem (Férias ou Afastamento). A agenda só mostra; o lançamento é feito no 
   de ontem agora". Sem servidor de e-mail configurado pela Gesint, os avisos ficam só no sino.
 - As escalas não ficam aqui. Ficam em Configurações › Escalas.
 
+<!-- auth: * -->
 ## Registro do próprio ponto
 
 - **Relógio do cabeçalho** (Registro de ponto): abre a câmera e registra a próxima marcação do dia.
@@ -122,6 +105,7 @@ origem (Férias ou Afastamento). A agenda só mostra; o lançamento é feito no 
   escala". O RH decide se vira banco de horas ou hora extra.
 - Sem usuário vinculado a colaborador, o registro não é possível.
 
+<!-- auth: attendance:read -->
 ## Como o dia é calculado
 
 Todas as telas (Painel, Controle de ponto, Banco de horas, Espelho, Status e avisos) usam o mesmo cálculo.
@@ -160,6 +144,7 @@ Todas as telas (Painel, Controle de ponto, Banco de horas, Espelho, Status e avi
 **Pendência** = dia Incompleto, Sem registro ou com ajuste aguardando decisão. É o número da coluna Pendências e o que
 impede fechar o espelho.
 
+<!-- auth: attendancestatus:read -->
 ### Alertas do dia (limites da CLT)
 
 | Alerta | Regra |
@@ -176,18 +161,21 @@ impede fechar o espelho.
 
 Alerta não muda o saldo. Ele avisa que um limite foi passado.
 
+<!-- auth: hourbank:read -->
 ### Banco de horas
 
 Saldo acumulado = soma dos saldos de banco de cada dia desde o **início da apuração** até a data consultada. Antes do
 início, nada entra. Formato: `+08h23` (crédito, verde) e `-08h23` (débito, vermelho). Saldo anterior é o acumulado
 antes do período escolhido; saldo final = saldo anterior + créditos − débitos do período.
 
+<!-- auth: attendancestatus:read -->
 ### Absenteísmo
 
 Percentual = horas de falta ÷ horas previstas dos dias que contam × 100. Contam os dias com jornada prevista, exceto o
 dia em andamento e o que ainda não começou. Faltas são os dias Sem registro e Falta. Férias e afastamentos aprovados
 não são falta.
 
+<!-- auth: attendance:read -->
 ## Exemplos de cálculo
 
 - Escala 08:00–12:00 e 13:00–17:00 (prevista 8h), tolerância 10. Marcações 08:05, 12:00, 13:00, 17:20: trabalhadas 8h15,
@@ -202,6 +190,7 @@ não são falta.
 - Dia útil sem nenhuma marcação nem afastamento → Sem registro, −08h00.
 - Atestado aprovado no dia → Afastamento, jornada cumprida, 00h00.
 
+<!-- auth: attendancesettings:read -->
 ## Avisos
 
 | Aviso | Quando | Para quem |
@@ -214,25 +203,19 @@ não são falta.
 
 Cada aviso é atualizado em vez de duplicado. O RH pode enviar o resumo de ontem na hora em Preferências de ponto.
 
+<!-- auth: attendance:read -->
 ## Dúvidas frequentes
 
 - **Por que o banco está negativo?** Dias Sem registro, Falta, atrasos e saídas antecipadas acima da tolerância geram
   débito. Corrija o ponto ou lance o afastamento/abono do dia.
-- **Por que o dia não gerou saldo?** A diferença ficou dentro da tolerância, o dia está Incompleto, Em andamento,
-  abonado (férias/afastamento) ou é anterior ao início da apuração do banco.
-- **Por que não aparece hora extra?** Com banco de horas ligado, o excedente vai para o banco. Só vira hora extra o que o
-  RH aprovar como Hora extra num ponto fora da escala, e a coluna só aparece com "Horas extras pagas em folha" ligado.
-  Se essa opção estiver desligada, mesmo o ponto aprovado como Hora extra continua como crédito no banco.
-- **Por que não consigo fechar o espelho?** O período ainda não terminou ou há pendências (Incompleto, Sem registro ou
-  ajuste aguardando decisão).
-- **Por que não consigo alterar a marcação?** O espelho do período está fechado (reabra com motivo) ou falta a permissão
-  de editar ponto.
+- **Por que o dia não gerou saldo?** A diferença ficou dentro da tolerância, o dia está Incompleto, Em andamento
+  ou abonado (férias ou afastamento aprovados).
+- **Por que não consigo alterar a marcação?** O período está fechado ou falta a permissão de editar o ponto.
 - **Por que fulano não aparece no ponto?** Só entra quem tem admissão concluída, está ativo e não foi desligado. O
   usuário administrador do sistema também fica fora.
 - **Por que a pessoa aparece como atrasada?** Passou o horário de entrada da escala mais a tolerância e ainda não há
   entrada hoje.
 - **Por que o dia está como Sem registro se ela estava de férias?** As férias precisam estar aprovadas no RH para o dia
   ser abonado.
-- **Mudei a tolerância. Muda o passado?** Sim. As telas recalculam os dias com as preferências atuais. Por isso, mude
-  tolerância, banco de horas ou início da apuração antes de fechar os espelhos do período.
-- **Onde mudo o horário de trabalho?** Na escala, em Configurações › Escalas, vinculada na admissão do colaborador.
+- **Onde está o horário previsto?** Na escala vinculada à admissão do colaborador. Sem escala, o ponto usa a carga
+  horária da admissão nos dias úteis.

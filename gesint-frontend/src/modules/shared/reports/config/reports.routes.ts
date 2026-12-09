@@ -9,7 +9,7 @@ export const dpReportRoutes: AppRoute[] = [
         href: "/reports/dp",
         label: "Relatórios",
         icon: FileText,
-        permissionsAny: ["collaborator:export", "attendance:read", "leave:export", "occupationalexam:read"],
+        permission: "dpreport:read",
         load: async () => import("@/modules/dp/report/components/DpReportsWorkspacePage"),
     }),
 ];
@@ -20,7 +20,7 @@ export const rhReportRoutes: AppRoute[] = [
         href: "/reports/rh",
         label: "Relatórios",
         icon: FileText,
-        permissionsAny: ["admission:export", "developmentplan:read"],
+        permission: "rhreport:read",
         load: async () => import("@/modules/rh/report/components/RhReportsWorkspacePage"),
     }),
 ];

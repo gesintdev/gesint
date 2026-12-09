@@ -18,7 +18,7 @@ const ROUTE_MODULE_MAP: Record<string, string> = {
     offboarding: "offboarding",
     "exit-interview": "exitinterview",
     attendance: "attendance",
-    "attendance-requests": "attendance",
+    "attendance-requests": "attendancerequest",
     "hour-bank": "hourbank",
     timesheets: "timesheet",
     leave: "leave",
@@ -43,8 +43,8 @@ export function resolvePermissionModule(route: AppRoute): string | null {
 /** Módulos de permissão associados a uma rota (permission / permissionsAny / mapa legado). */
 export function resolvePermissionModules(route: AppRoute): string[] {
     if (route.permission) {
-        const module = route.permission.split(":")[0];
-        return module ? [module] : [];
+        const permissionModule = route.permission.split(":")[0];
+        return permissionModule ? [permissionModule] : [];
     }
     if (route.permissionsAny?.length) {
         return [
@@ -273,4 +273,29 @@ export function resolvePermissionModulesForRouteTree(route: AppRoute): string[] 
         ];
     }
     return resolvePermissionModules(route);
+}
+
+/**
+ * Menu sem permissão própria: aparece para quem tem qualquer uma de `permissionsAny`
+ * (ex.: Importação Excel, Relatórios). No cadastro de perfil ele não concede nada; o acesso
+ * vem das permissões dos outros menus.
+ */
+export function isDerivedAccessRoute(route: AppRoute): boolean {
+    return !route.children?.length && !route.permission && Boolean(route.permissionsAny?.length);
+}
+
+/** Authorities que liberam um menu de acesso derivado. */
+export function derivedAccessAuthorities(route: AppRoute): string[] {
+    return isDerivedAccessRoute(route) ? [...(route.permissionsAny ?? [])] : [];
+}
+
+/**
+ * Módulos que marcar o menu concede no cadastro de perfil (incluindo filhos). Menus de acesso
+ * derivado não concedem módulo nenhum: marcar Importação Excel não pode dar Admissão inteira.
+ */
+export function resolveGrantModulesForRouteTree(route: AppRoute): string[] {
+    if (route.children?.length) {
+        return [...new Set(route.children.flatMap((child) => resolveGrantModulesForRouteTree(child)))];
+    }
+    return isDerivedAccessRoute(route) ? [] : resolvePermissionModules(route);
 }

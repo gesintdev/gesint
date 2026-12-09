@@ -33,14 +33,14 @@ public class ProficiencyLevelService
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAnyAuthority('developmentplanconfig:read', 'jobposition:read')")
+    @PreAuthorize("hasAnyAuthority('proficiencylevel:read', 'developmentplan:read', 'jobposition:read')")
     public List<ProficiencyLevelResponseDto> findAll() {
         return findAll(StatusEnum.ACTIVE);
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAnyAuthority('developmentplanconfig:read', 'jobposition:read')")
+    @PreAuthorize("hasAnyAuthority('proficiencylevel:read', 'developmentplan:read', 'jobposition:read')")
     public List<ProficiencyLevelResponseDto> findAll(StatusEnum status) {
         StatusEnum resolved = status == StatusEnum.INACTIVE ? StatusEnum.INACTIVE : StatusEnum.ACTIVE;
         return repository.findAllByStatusNotOrderByLevelOrderAsc(StatusEnum.DELETED).stream()
@@ -51,28 +51,28 @@ public class ProficiencyLevelService
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAnyAuthority('developmentplanconfig:read', 'jobposition:read')")
+    @PreAuthorize("hasAnyAuthority('proficiencylevel:read', 'developmentplan:read', 'jobposition:read')")
     public ProficiencyLevelResponseDto findById(UUID id) {
         return super.findById(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAnyAuthority('developmentplanconfig:read', 'jobposition:read')")
+    @PreAuthorize("hasAnyAuthority('proficiencylevel:read', 'developmentplan:read', 'jobposition:read')")
     public PageableResponseDto<ProficiencyLevelResponseDto> findPage(int page, int size) {
         return super.findPage(page, size);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('proficiencylevel:write')")
     public ProficiencyLevelResponseDto create(ProficiencyLevelRequestDto request) {
         return super.create(request);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('proficiencylevel:write')")
     public ProficiencyLevelResponseDto update(UUID id, ProficiencyLevelRequestDto request) {
         return super.update(id, request);
     }
@@ -80,21 +80,21 @@ public class ProficiencyLevelService
     
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('proficiencylevel:write')")
     public void activate(UUID id) {
         super.activate(id);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('proficiencylevel:write')")
     public void deactivate(UUID id) {
         super.deactivate(id);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:delete')")
+    @PreAuthorize("hasAuthority('proficiencylevel:delete')")
     public void delete(UUID id) {
         super.delete(id);
     }

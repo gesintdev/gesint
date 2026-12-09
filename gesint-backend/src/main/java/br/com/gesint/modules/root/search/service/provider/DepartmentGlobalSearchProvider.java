@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import br.com.gesint.core.entity.StatusEnum;
 import br.com.gesint.core.util.TextSearchUtils;
+import br.com.gesint.modules.cfg.access.entity.SystemScopeEnum;
 import br.com.gesint.modules.dp.organization.department.entity.Department;
 import br.com.gesint.modules.dp.organization.department.repository.DepartmentRepository;
 import br.com.gesint.modules.root.search.document.SearchDocumentType;
@@ -37,6 +38,11 @@ public class DepartmentGlobalSearchProvider implements GlobalSearchProvider {
     @Override
     public String requiredAuthority() {
         return "department:read";
+    }
+
+    @Override
+    public SystemScopeEnum requiredSystem() {
+        return SystemScopeEnum.DP;
     }
 
     @Override

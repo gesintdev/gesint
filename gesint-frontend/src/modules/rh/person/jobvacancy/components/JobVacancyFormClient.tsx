@@ -383,31 +383,27 @@ export function JobVacancyFormClient() {
                     clearable
                     wrapperClassName="sm:col-span-4"
                 />
-                <label
-                    className={clsx(
-                        "flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition-colors sm:col-span-12",
-                        form.affirmativePcd
-                            ? "border-primary/40 bg-primary/5"
-                            : "border-base-300 bg-base-100 hover:border-base-content/20",
-                    )}
-                >
+                <div className="flex min-w-0 items-end sm:col-span-6 xl:col-span-4">
                     <InputCheckbox
-                        size="sm"
+                        size="xs"
+                        label="Vaga afirmativa / PCD"
                         checked={Boolean(form.affirmativePcd)}
                         onCheckedChange={(checked) => update("affirmativePcd", checked)}
-                        className="mt-0.5"
-                        aria-label="Vaga afirmativa / PCD"
+                        className={clsx(
+                            "gesint-choice-option gesint-choice-option--outlined w-full min-w-0",
+                            form.affirmativePcd && "gesint-choice-option--active text-primary",
+                            !form.affirmativePcd && "text-base-content/85",
+                        )}
+                        labelClassName={clsx(
+                            "gesint-choice-option__label min-w-0",
+                            form.affirmativePcd ? "text-primary" : "text-base-content/75",
+                        )}
                     />
-                    <span className="min-w-0">
-                        <span className="block text-sm font-semibold text-base-content">
-                            Vaga afirmativa / PCD
-                        </span>
-                        <span className="mt-0.5 block text-xs text-base-content/55">
-                            Ativa a autodeclaração opcional no portal do candidato (fluxo completo na T13). A
-                            flag da vaga já fica persistida.
-                        </span>
-                    </span>
-                </label>
+                </div>
+                <p className="gesint-hint sm:col-span-12">
+                    Ativa a autodeclaração opcional no portal do candidato (fluxo completo na T13). A flag da vaga
+                    já fica persistida.
+                </p>
             </FormSection>
 
             <FormSection id="detalhes" title="Detalhes">

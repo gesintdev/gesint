@@ -17,6 +17,7 @@ import br.com.gesint.core.llm.LlmTool;
 import br.com.gesint.modules.rh.person.collaborators.people.dto.CollaboratorPickerDiagnosis;
 import br.com.gesint.modules.rh.person.collaborators.people.service.ICollaboratorService;
 import br.com.gesint.modules.root.assistant.activity.AssistantActivity;
+import br.com.gesint.modules.root.assistant.security.AssistantAuthorities;
 import br.com.gesint.modules.root.assistant.dto.AssistantChatResponseDto;
 import br.com.gesint.modules.root.assistant.dto.AssistantDeepLinkDto;
 import br.com.gesint.modules.root.assistant.knowledge.AttendanceListingQuestion;
@@ -32,6 +33,11 @@ public class DiagnoseAttendanceListingSkill implements AssistantSkill {
     public DiagnoseAttendanceListingSkill(ICollaboratorService collaboratorService, ObjectMapper objectMapper) {
         this.collaboratorService = collaboratorService;
         this.objectMapper = objectMapper;
+    }
+
+    @Override
+    public List<String> requiredAnyAuthority() {
+        return List.of("attendance:read");
     }
 
     @Override
@@ -59,6 +65,10 @@ public class DiagnoseAttendanceListingSkill implements AssistantSkill {
     }
 
     public AssistantChatResponseDto tryDirect(String message, String menuLabel) {
+        // Sem acesso à tela, a pergunta segue para a recusa de assunto fora do perfil.
+        if (!AssistantAuthorities.holds("attendance:read")) {
+            return null;
+        }
         if (!AttendanceListingQuestion.matches(message, menuLabel)) {
             return null;
         }

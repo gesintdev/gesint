@@ -34,14 +34,14 @@ public class DevelopmentPlanOriginService
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('developmentplanorigin:read', 'developmentplan:read')")
     public List<DevelopmentPlanOriginResponseDto> findAll() {
         return findAll(StatusEnum.ACTIVE);
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('developmentplanorigin:read', 'developmentplan:read')")
     public List<DevelopmentPlanOriginResponseDto> findAll(StatusEnum status) {
         StatusEnum resolved = status == StatusEnum.INACTIVE ? StatusEnum.INACTIVE : StatusEnum.ACTIVE;
         return repository.findAllByStatusNotOrderByNameAsc(StatusEnum.DELETED).stream()
@@ -52,28 +52,28 @@ public class DevelopmentPlanOriginService
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('developmentplanorigin:read', 'developmentplan:read')")
     public DevelopmentPlanOriginResponseDto findById(UUID id) {
         return super.findById(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('developmentplanconfig:read')")
+    @PreAuthorize("hasAnyAuthority('developmentplanorigin:read', 'developmentplan:read')")
     public PageableResponseDto<DevelopmentPlanOriginResponseDto> findPage(int page, int size) {
         return super.findPage(page, size);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('developmentplanorigin:write')")
     public DevelopmentPlanOriginResponseDto create(DevelopmentPlanOriginRequestDto request) {
         return super.create(request);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('developmentplanorigin:write')")
     public DevelopmentPlanOriginResponseDto update(UUID id, DevelopmentPlanOriginRequestDto request) {
         return super.update(id, request);
     }
@@ -81,21 +81,21 @@ public class DevelopmentPlanOriginService
     
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('developmentplanorigin:write')")
     public void activate(UUID id) {
         super.activate(id);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:write')")
+    @PreAuthorize("hasAuthority('developmentplanorigin:write')")
     public void deactivate(UUID id) {
         super.deactivate(id);
     }
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('developmentplanconfig:delete')")
+    @PreAuthorize("hasAuthority('developmentplanorigin:delete')")
     public void delete(UUID id) {
         super.delete(id);
     }

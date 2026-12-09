@@ -8,6 +8,7 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 import br.com.gesint.core.llm.LlmTool;
+import br.com.gesint.modules.root.assistant.security.AssistantAuthorities;
 
 @Component
 public class AssistantSkillRegistry {
@@ -27,12 +28,19 @@ public class AssistantSkillRegistry {
     public List<LlmTool> toolDefinitions() {
         List<LlmTool> tools = new ArrayList<>();
         for (AssistantSkill skill : byName.values()) {
-            tools.add(skill.toolDefinition());
+            if (isAvailable(skill)) {
+                tools.add(skill.toolDefinition());
+            }
         }
         return tools;
     }
 
     public AssistantSkill get(String name) {
-        return name == null ? null : byName.get(name);
+        AssistantSkill skill = name == null ? null : byName.get(name);
+        return skill != null && isAvailable(skill) ? skill : null;
+    }
+
+    private static boolean isAvailable(AssistantSkill skill) {
+        return AssistantAuthorities.holdsAny(skill.requiredAnyAuthority());
     }
 }

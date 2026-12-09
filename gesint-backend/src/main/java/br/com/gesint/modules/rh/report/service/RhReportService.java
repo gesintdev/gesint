@@ -26,13 +26,13 @@ public class RhReportService implements IRhReportService {
     }
 
     @Override
-    @PreAuthorize("hasAuthority('admission:export')")
+    @PreAuthorize("hasAuthority('rhreport:read') and hasAuthority('admission:export')")
     public GeneratedReport generateAdmissions(PeriodReportFilterDto filter) {
         return reportExporter.export(admissions, filter);
     }
 
     @Override
-    @PreAuthorize("hasAuthority('leave:export')")
+    @PreAuthorize("hasAuthority('rhreport:read') and hasAuthority('leave:export')")
     public GeneratedReport generateLeaves(PeriodReportFilterDto filter) {
         return reportExporter.export(leaves, filter);
     }

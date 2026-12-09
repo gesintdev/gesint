@@ -26,6 +26,7 @@ import br.com.gesint.modules.gp.dashboard.service.ITimeDashboardService;
 import br.com.gesint.modules.gp.report.dto.TimeStatusMetricEnum;
 import br.com.gesint.modules.gp.report.dto.TimeStatusReportResponseDto;
 import br.com.gesint.modules.gp.report.service.ITimeStatusReportService;
+import br.com.gesint.modules.root.assistant.security.AssistantAuthorities;
 import br.com.gesint.modules.root.assistant.activity.AssistantActivity;
 import br.com.gesint.modules.root.assistant.dto.AssistantDeepLinkDto;
 
@@ -53,6 +54,11 @@ public class ConsultAttendanceStatusSkill implements AssistantSkill {
         this.dashboardService = dashboardService;
         this.statusReportService = statusReportService;
         this.objectMapper = objectMapper;
+    }
+
+    @Override
+    public List<String> requiredAnyAuthority() {
+        return List.of("attendance:read", "attendancestatus:read");
     }
 
     @Override
@@ -101,6 +107,14 @@ public class ConsultAttendanceStatusSkill implements AssistantSkill {
         String metric = text(args, "metric").toUpperCase(Locale.ROOT);
         LocalDate from = date(args, "from");
         LocalDate to = date(args, "to");
+        TimeStatusMetricEnum requested = metric.isEmpty() || PANORAMA.equals(metric) ? null : parseMetric(metric);
+        // Painel = Painel do ponto (attendance:read); status por métrica = Status dos colaboradores.
+        if (requested == null && !AssistantAuthorities.holds("attendance:read")) {
+            return denied();
+        }
+        if (requested != null && !AssistantAuthorities.holds("attendancestatus:read")) {
+            return denied();
+        }
         try {
             if (metric.isEmpty() || PANORAMA.equals(metric)) {
                 AssistantActivity.report("Consultando o painel do ponto...");

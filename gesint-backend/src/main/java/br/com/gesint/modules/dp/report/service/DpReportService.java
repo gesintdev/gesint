@@ -19,7 +19,7 @@ public class DpReportService implements IDpReportService {
     }
 
     @Override
-    @PreAuthorize("hasAuthority('collaborator:export')")
+    @PreAuthorize("hasAuthority('dpreport:read') and hasAuthority('collaborator:export')")
     public GeneratedReport generateEmployeeRoster() {
         return reportExporter.export(employeeRoster, null);
     }

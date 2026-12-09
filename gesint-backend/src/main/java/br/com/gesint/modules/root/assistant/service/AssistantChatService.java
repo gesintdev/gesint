@@ -36,6 +36,7 @@ import br.com.gesint.modules.cfg.access.entity.SystemScopeEnum;
 import br.com.gesint.modules.cfg.access.security.AccessScopePolicy;
 import br.com.gesint.modules.gp.attendance.service.AttendanceEvaluationService;
 import br.com.gesint.modules.root.assistant.activity.AssistantActivity;
+import br.com.gesint.modules.root.assistant.security.AssistantAuthorities;
 import br.com.gesint.modules.root.assistant.dto.AssistantChatMessageDto;
 import br.com.gesint.modules.root.assistant.dto.AssistantChatRequestDto;
 import br.com.gesint.modules.root.assistant.dto.AssistantChatResponseDto;
@@ -47,6 +48,7 @@ import br.com.gesint.modules.root.assistant.guard.AssistantJailbreakDetector;
 import br.com.gesint.modules.root.assistant.knowledge.AssistantCatalogComplexity;
 import br.com.gesint.modules.root.assistant.knowledge.AssistantCatalogItem;
 import br.com.gesint.modules.root.assistant.knowledge.AssistantContextSelector;
+import br.com.gesint.modules.root.assistant.knowledge.ClockAccessCodeQuestion;
 import br.com.gesint.modules.root.assistant.knowledge.AssistantKnowledgeCatalogLoader;
 import br.com.gesint.modules.root.assistant.knowledge.AssistantKnowledgeLoader;
 import br.com.gesint.modules.root.assistant.log.AssistantErrorLogWriter;
@@ -84,6 +86,7 @@ public class AssistantChatService implements IAssistantChatService {
     private final DiagnoseVacationListingSkill diagnoseVacationListingSkill;
     private final DiagnoseAttendanceListingSkill diagnoseAttendanceListingSkill;
     private final AccessScopePolicy accessScopePolicy;
+    private final ClockAccessCodeAssistant clockAccessCodeAssistant;
 
     public AssistantChatService(
             LlmClient llmClient,
@@ -100,7 +103,8 @@ public class AssistantChatService implements IAssistantChatService {
             AdmissionDeadlineAssistant admissionDeadlineAssistant,
             DiagnoseVacationListingSkill diagnoseVacationListingSkill,
             DiagnoseAttendanceListingSkill diagnoseAttendanceListingSkill,
-            AccessScopePolicy accessScopePolicy) {
+            AccessScopePolicy accessScopePolicy,
+            ClockAccessCodeAssistant clockAccessCodeAssistant) {
         this.llmClient = llmClient;
         this.knowledgeLoader = knowledgeLoader;
         this.catalogLoader = catalogLoader;
@@ -116,6 +120,7 @@ public class AssistantChatService implements IAssistantChatService {
         this.diagnoseVacationListingSkill = diagnoseVacationListingSkill;
         this.diagnoseAttendanceListingSkill = diagnoseAttendanceListingSkill;
         this.accessScopePolicy = accessScopePolicy;
+        this.clockAccessCodeAssistant = clockAccessCodeAssistant;
     }
 
     @Override
@@ -157,9 +162,19 @@ public class AssistantChatService implements IAssistantChatService {
         boolean specificAdmissionCase = contextSelector.isAdmissionDeadlineQuestion(latestUser)
                 && contextSelector.mentionsAdmissionPerson(latestUser);
 
+        // Código de uma pessoa: devolve o código, não o passo a passo genérico da página de ponto.
+        // Sem permissão para ver o cadastro, não informa o código nem orienta a tela.
+        String menuLabel = request.getMenuFocus() != null ? request.getMenuFocus().getLabel() : null;
+        if (ClockAccessCodeQuestion.matches(latestUser)) {
+            if (!ClockAccessCodeQuestion.isSelf(latestUser)
+                    && !AssistantAuthorities.holdsAny(ClockAccessCodeQuestion.VIEW_AUTHORITIES)) {
+                return outOfProfileReply();
+            }
+            return clockAccessCodeAssistant.reply(latestUser);
+        }
+
         // Registrar o próprio ponto vale para todo cliente (relógio do cabeçalho ou página).
         // O Gestão de Ponto é o gerenciamento e continua no filtro de contrato.
-        String menuLabel = request.getMenuFocus() != null ? request.getMenuFocus().getLabel() : null;
         AssistantCatalogItem openAccess = catalogLoader.leadingOpenAccessItem(latestUser);
         if (openAccess != null && "gp-clock-in".equals(openAccess.getId())) {
             return clockInReply();
@@ -169,6 +184,11 @@ public class AssistantChatService implements IAssistantChatService {
         AssistantChatResponseDto uncontracted = replyForUncontractedSystem(userContents(messages));
         if (uncontracted != null) {
             return uncontracted;
+        }
+
+        // Sistema contratado, mas a tela da pergunta está fora do perfil: não orienta sobre ela.
+        if (catalogLoader.leadingHiddenItem(latestUser) != null) {
+            return outOfProfileReply();
         }
 
         // "Por que fulano não aparece?" consulta a regra da tela em que a conversa está.
@@ -387,6 +407,17 @@ public class AssistantChatService implements IAssistantChatService {
                 .build();
     }
 
+    /**
+     * Pergunta sobre uma tela que o perfil do usuário não acessa. Não diz como a tela funciona nem
+     * onde ela fica: só que o assunto está fora do perfil e quem pode liberar.
+     */
+    private static AssistantChatResponseDto outOfProfileReply() {
+        String reply = "Esse assunto fica numa área do Gesint que o seu perfil não acessa, então não consigo "
+                + "orientar sobre ele.\n\n"
+                + "Se você precisa desse acesso, fale com o administrador do Gesint na sua empresa.";
+        return AssistantChatResponseDto.builder().reply(reply).links(List.of()).build();
+    }
+
     /** Placar de cada fala recente, da mais antiga para a atual. A fala atual vem por último. */
     private List<Map<String, Integer>> subjectScores(List<String> userMessages) {
         if (userMessages == null || userMessages.isEmpty()) {
@@ -450,7 +481,7 @@ public class AssistantChatService implements IAssistantChatService {
                     .append(" (")
                     .append(today.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.forLanguageTag("pt-BR")))
                     .append("). Use esta data para converter ontem, esta semana, mês passado etc. em datas AAAA-MM-DD.\n\n")
-                    .append(knowledgeLoader.timeManagementGuide())
+                    .append(knowledgeLoader.timeManagementGuideFor(AssistantAuthorities.current()))
                     .append("\n\nA URL da página pública de registro de ponto desta empresa é ")
                     .append(clientPublicUrl.pontoPage())
                     .append(". Quando pedirem o link, a URL ou o endereço dessa página, responda com ela por extenso. ")

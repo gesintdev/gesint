@@ -1,18 +1,43 @@
 import { systemModuleGroups } from "@/config/routes";
+import { settingsRoutes } from "@/modules/cfg/settings/config/settings.routes";
+import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
 import { SystemEnum, SystemEnumHelper } from "@/modules/root/enum/SystemEnum";
-import type { WorkspaceTab } from "@/shared/workspace/workspace.types";
+import type { WorkspaceTab, WorkspaceTabGroupKey } from "@/shared/workspace/workspace.types";
 
-/**
- * Sistema dono da rota. Rota de um sistema só fica com ele; rota compartilhada (Admissão,
- * Pessoas...) fica com o sistema do rail (`preferred`, ou o gravado no navegador).
- */
-export function resolveWorkspaceTabSystem(href: string, preferred?: SystemEnum | null): SystemEnum | undefined {
-    const fallback = preferred ?? SystemEnumHelper.readStoredSystem();
-    return SystemEnumHelper.getSystemForHref(href, systemModuleGroups, fallback) ?? undefined;
+/** Grupo das abas abertas pelo menu CFG (Configurações). */
+export const CFG_TAB_GROUP = "cfg" satisfies WorkspaceTabGroupKey;
+
+const CFG_TAB_GROUP_INFO = { acronym: "CFG", name: "Configurações" } as const;
+
+/** Sigla e nome do grupo (chip, menu de ações e dropdown de abas). */
+export function workspaceTabGroupInfo(group: WorkspaceTabGroupKey): { acronym: string; name: string } {
+    return group === CFG_TAB_GROUP ? CFG_TAB_GROUP_INFO : SystemEnumHelper.getById(group);
 }
 
-/** Sistema da aba: o gravado ao abrir; abas antigas (sem o campo) resolvem pela rota. */
-export function workspaceTabSystem(tab: WorkspaceTab): SystemEnum | undefined {
+function isSettingsHref(href: string): boolean {
+    const pathname = href.split("?")[0].replace(/\/$/, "") || "/";
+    const walk = (routes: AppRoute[]): boolean =>
+        routes.some((route) => route.href === pathname || (route.children ? walk(route.children) : false));
+    return walk(settingsRoutes);
+}
+
+/**
+ * Grupo dono da rota. Rota de um sistema só fica com ele; rota compartilhada (Admissão,
+ * Pessoas...) fica com o sistema do rail (`preferred`, ou o gravado no navegador); rota que só
+ * existe no menu CFG fica no grupo CFG.
+ */
+export function resolveWorkspaceTabSystem(
+    href: string,
+    preferred?: SystemEnum | null,
+): WorkspaceTabGroupKey | undefined {
+    const fallback = preferred ?? SystemEnumHelper.readStoredSystem();
+    const system = SystemEnumHelper.getSystemForHref(href, systemModuleGroups, fallback);
+    if (system) return system;
+    return isSettingsHref(href) ? CFG_TAB_GROUP : undefined;
+}
+
+/** Grupo da aba: o gravado ao abrir; abas antigas (sem o campo) resolvem pela rota. */
+export function workspaceTabSystem(tab: WorkspaceTab): WorkspaceTabGroupKey | undefined {
     return tab.system ?? resolveWorkspaceTabSystem(tab.href);
 }
 
@@ -38,8 +63,8 @@ export function arrangeWorkspaceTabs(tabs: WorkspaceTab[]): WorkspaceTab[] {
 }
 
 export type WorkspaceTabGroupInfo = {
-    /** Sistema do grupo; `null` para aba fixada ou trilha sem agrupamento. */
-    system: SystemEnum | null;
+    /** Sistema (ou CFG) do grupo; `null` para aba fixada ou trilha sem agrupamento. */
+    system: WorkspaceTabGroupKey | null;
     start: boolean;
     end: boolean;
 };
@@ -50,12 +75,12 @@ export type WorkspaceTabGroupInfo = {
  */
 export function computeWorkspaceTabGroups(tabs: WorkspaceTab[]): {
     info: Map<string, WorkspaceTabGroupInfo>;
-    counts: Map<SystemEnum, number>;
+    counts: Map<WorkspaceTabGroupKey, number>;
 } {
     const groupingEnabled = tabs.length > 1;
     const systems = tabs.map((tab) => (groupingEnabled && !tab.pinned ? (workspaceTabSystem(tab) ?? null) : null));
     const info = new Map<string, WorkspaceTabGroupInfo>();
-    const counts = new Map<SystemEnum, number>();
+    const counts = new Map<WorkspaceTabGroupKey, number>();
     tabs.forEach((tab, index) => {
         const system = systems[index];
         if (system) counts.set(system, (counts.get(system) ?? 0) + 1);
@@ -69,9 +94,10 @@ export function computeWorkspaceTabGroups(tabs: WorkspaceTab[]): {
 }
 
 /** Tom da sigla do grupo por sistema (`data-tone` de `.workspace-tab-group-chip` em `globals.css`). */
-export const WORKSPACE_TAB_GROUP_TONE: Record<SystemEnum, string> = {
+export const WORKSPACE_TAB_GROUP_TONE: Record<WorkspaceTabGroupKey, string> = {
     [SystemEnum.DP]: "dp",
     [SystemEnum.RH]: "rh",
     [SystemEnum.CONTABILIDADE]: "ctb",
     [SystemEnum.PONTO]: "gp",
+    [CFG_TAB_GROUP]: "cfg",
 };

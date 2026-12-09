@@ -2,16 +2,17 @@
 
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useSession} from "next-auth/react";
-import {type SubmitEvent, useCallback, useEffect, useMemo, useRef, useState} from "react";
+import {type SubmitEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {toast} from "sonner";
 
 import {
     collectPermissionLeafRoutes,
     collectPermissionLeafRoutesFromSections,
+    derivedAccessAuthorities,
     findFirstPermissionRoute,
     getPermissionNavSections,
-    resolvePermissionModules,
-    resolvePermissionModulesForRouteTree,
+    isDerivedAccessRoute,
+    resolveGrantModulesForRouteTree,
 } from "@/modules/cfg/settings/lib/access-menu-catalog";
 import {ProfilePermissionAssignmentPanel} from "@/modules/cfg/settings/profile/components/ProfilePermissionAssignmentPanel";
 import {isSensitivePermissionAuthority} from "@/modules/cfg/settings/profile/components/ProfilePermissionPanel";
@@ -30,10 +31,11 @@ import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useCrudFormDirty} from "@/shared/components/crud/useCrudFormDirty";
 import {useFormDirtyByComparison} from "@/shared/components/crud/useFormDirtyByComparison";
 import {FormSection} from "@/shared/components/ui/FormSection";
-import {type CheckboxState, resolveCheckboxState} from "@/shared/components/ui/input/index";
+import {type CheckboxState} from "@/shared/components/ui/input/index";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import {ExceptionCapture} from "@/shared/exceptions";
 import {useBranchScopedQueryKey} from "@/shared/hooks/useBranchScopedQueryKey";
+import {SystemAlert} from "@/shared/system-alert";
 
 function findRouteById(sections: NavSection[], routeId?: string | null): AppRoute | null {
     if (!routeId) return null;
@@ -70,6 +72,16 @@ function permissionIdsForModules(
     return groups
         .filter((group) => moduleSet.has(group.module))
         .flatMap((group) => group.permissions.map((permission) => permission.id));
+}
+
+/**
+ * Estado do checkbox de um menu. Só as ações comuns decidem se está "cheio": as sensíveis exigem
+ * justificativa, são marcadas uma a uma e nunca entram na marcação em massa.
+ */
+function grantAccessState(all: string[], common: string[], selected: ReadonlySet<string>): CheckboxState {
+    if (!all.some((id) => selected.has(id))) return "unchecked";
+    const base = common.length > 0 ? common : all;
+    return base.every((id) => selected.has(id)) ? "checked" : "indeterminate";
 }
 
 function draftHasContent(draft: ProfileDraftItem): boolean {
@@ -112,7 +124,8 @@ export function ProfileFormClient() {
     const [activeSystem, setActiveSystem] = useState<SystemScope>("CFG");
     const [drafts, setDrafts] = useState<ProfileDraftItem[]>([]);
     const [activeClientId, setActiveClientId] = useState<string | null>(null);
-    const [error, setError] = useState<string | null>(null);
+    /** Erro do campo Nome por rascunho (clientId), exibido no próprio input. */
+    const [nameErrors, setNameErrors] = useState<Record<string, string>>({});
     const [hydratedDetailId, setHydratedDetailId] = useState<string | null>(null);
     const [draftBootstrapped, setDraftBootstrapped] = useState(false);
     const [profileBaseline, setProfileBaseline] = useState<ProfileDirtySnapshot | null>(null);
@@ -144,17 +157,7 @@ export function ProfileFormClient() {
         if (!activeDraft?.selectedRouteId) return null;
         return findRouteById(navSections, activeDraft.selectedRouteId);
     }, [activeDraft, navSections]);
-    const selectedPermissionModules = useMemo(
-        () => (selectedRoute ? resolvePermissionModules(selectedRoute) : []),
-        [selectedRoute],
-    );
-
     const detailQueryKey = useBranchScopedQueryKey(profileKeys.detail(editingId ?? ""));
-    const modulePermissionsQueryKey = useBranchScopedQueryKey([
-        "permission-catalog",
-        activeSystem,
-        selectedPermissionModules.join("|"),
-    ]);
     const systemCatalogQueryKey = useBranchScopedQueryKey(["permission-catalog", activeSystem, "all"]);
 
     const detailQuery = useQuery({
@@ -162,28 +165,47 @@ export function ProfileFormClient() {
         queryFn: () => profileService.getById(editingId!),
         enabled: isEditing && Boolean(editingId),
     });
-    const modulePermissionsQuery = useQuery({
-        queryKey: modulePermissionsQueryKey,
-        queryFn: async () => {
-            const groups = await Promise.all(
-                selectedPermissionModules.map((module) =>
-                    permissionCatalogService.getBySystem(activeSystem, module),
-                ),
-            );
-            return groups.flat();
-        },
-        enabled: selectedPermissionModules.length > 0,
-    });
+    // Um catálogo por sistema alimenta a árvore e o painel de ações (sem requisição por menu).
     const systemCatalogQuery = useQuery({
         queryKey: systemCatalogQueryKey,
         queryFn: () => permissionCatalogService.getBySystem(activeSystem),
     });
+    const catalogGroups = systemCatalogQuery.data;
 
     const isSystemAdminProfile = isEditing && detailQuery.data?.roleType === "ADMIN";
 
-    const allCatalogPermissionIds = useMemo(
-        () => collectCatalogPermissionIds(systemCatalogQuery.data),
-        [systemCatalogQuery.data],
+    const allCatalogPermissionIds = useMemo(() => collectCatalogPermissionIds(catalogGroups), [catalogGroups]);
+
+    const catalogPermissionById = useMemo(() => {
+        const map = new Map<string, {id: string; authority: string}>();
+        for (const group of catalogGroups ?? []) {
+            for (const permission of group.permissions) {
+                map.set(permission.id, permission);
+            }
+        }
+        return map;
+    }, [catalogGroups]);
+    const catalogAuthorities = useMemo(
+        () => new Set([...catalogPermissionById.values()].map((permission) => permission.authority)),
+        [catalogPermissionById],
+    );
+    const sensitivePermissionIds = useMemo(
+        () =>
+            new Set(
+                [...catalogPermissionById.values()]
+                    .filter((permission) => isSensitivePermissionAuthority(permission.authority))
+                    .map((permission) => permission.id),
+            ),
+        [catalogPermissionById],
+    );
+
+    /** Permissões que marcar o menu concede: todas e só as comuns (as sensíveis vão uma a uma). */
+    const grantIdsFor = useCallback(
+        (route: AppRoute) => {
+            const all = permissionIdsForModules(resolveGrantModulesForRouteTree(route), catalogGroups);
+            return {all, common: all.filter((id) => !sensitivePermissionIds.has(id))};
+        },
+        [catalogGroups, sensitivePermissionIds],
     );
 
     const selectedPermissionIds = useMemo(() => {
@@ -194,17 +216,39 @@ export function ProfileFormClient() {
         return new Set(activeDraft?.permissionIds ?? []);
     }, [activeDraft?.permissionIds, allCatalogPermissionIds, isSystemAdminProfile]);
 
+    const grantedAuthorities = useMemo(() => {
+        const set = new Set<string>();
+        for (const id of selectedPermissionIds) {
+            const authority = catalogPermissionById.get(id)?.authority;
+            if (authority) set.add(authority);
+        }
+        return set;
+    }, [catalogPermissionById, selectedPermissionIds]);
+
+    const derivedAccessRouteIds = useMemo(
+        () =>
+            new Set(
+                collectPermissionLeafRoutesFromSections(navSections)
+                    .filter(isDerivedAccessRoute)
+                    .map((route) => route.id),
+            ),
+        [navSections],
+    );
+
     const routeAccessStateById = useMemo(() => {
         const map = new Map<string, CheckboxState>();
-        const groups = systemCatalogQuery.data;
         const walk = (routes: AppRoute[]) => {
             for (const route of routes) {
-                const catalogIds = permissionIdsForModules(
-                    resolvePermissionModulesForRouteTree(route),
-                    groups,
-                );
-                const selectedCount = catalogIds.filter((id) => selectedPermissionIds.has(id)).length;
-                map.set(route.id, resolveCheckboxState(selectedCount, catalogIds.length));
+                if (isDerivedAccessRoute(route)) {
+                    // Liberado se o perfil tem qualquer uma das permissões que abrem o menu.
+                    const unlocked = derivedAccessAuthorities(route).some((authority) =>
+                        grantedAuthorities.has(authority),
+                    );
+                    map.set(route.id, unlocked ? "checked" : "unchecked");
+                } else {
+                    const {all, common} = grantIdsFor(route);
+                    map.set(route.id, grantAccessState(all, common, selectedPermissionIds));
+                }
                 if (route.children?.length) {
                     walk(route.children);
                 }
@@ -214,17 +258,49 @@ export function ProfileFormClient() {
             walk(section.routes);
         }
         return map;
-    }, [navSections, selectedPermissionIds, systemCatalogQuery.data]);
+    }, [grantIdsFor, grantedAuthorities, navSections, selectedPermissionIds]);
 
-    const allMenusAccessState = useMemo(() => {
-        const selectedCount = allCatalogPermissionIds.filter((id) => selectedPermissionIds.has(id)).length;
-        return resolveCheckboxState(selectedCount, allCatalogPermissionIds.length);
-    }, [allCatalogPermissionIds, selectedPermissionIds]);
+    /** Permissões dos menus visíveis (o que "Adicionar todos" e "Remover todos" alcançam). */
+    const visibleGrantIds = useMemo(() => {
+        const modules = [
+            ...new Set(navSections.flatMap((section) => section.routes.flatMap(resolveGrantModulesForRouteTree))),
+        ];
+        const all = permissionIdsForModules(modules, catalogGroups);
+        return {all, common: all.filter((id) => !sensitivePermissionIds.has(id))};
+    }, [catalogGroups, navSections, sensitivePermissionIds]);
+    const canAddAllMenus = visibleGrantIds.common.some((id) => !selectedPermissionIds.has(id));
+    const canRemoveAllMenus = visibleGrantIds.all.some((id) => selectedPermissionIds.has(id));
+
+    const selectedRouteIsDerived = selectedRoute ? isDerivedAccessRoute(selectedRoute) : false;
 
     const modulePermissions = useMemo(() => {
-        const groups = modulePermissionsQuery.data ?? [];
-        return groups.flatMap((group) => group.permissions);
-    }, [modulePermissionsQuery.data]);
+        if (!selectedRoute || selectedRouteIsDerived) return [];
+        const modules = new Set(resolveGrantModulesForRouteTree(selectedRoute));
+        return (catalogGroups ?? [])
+            .filter((group) => modules.has(group.module))
+            .flatMap((group) => group.permissions);
+    }, [catalogGroups, selectedRoute, selectedRouteIsDerived]);
+
+    const derivedFrom = useMemo(() => {
+        if (!selectedRoute || !selectedRouteIsDerived) return null;
+        return derivedAccessAuthorities(selectedRoute).map((authority) => ({
+            authority,
+            granted: catalogAuthorities.has(authority) ? grantedAuthorities.has(authority) : null,
+        }));
+    }, [catalogAuthorities, grantedAuthorities, selectedRoute, selectedRouteIsDerived]);
+
+    /** Menus que usam os mesmos módulos do selecionado: marcar um libera os outros. */
+    const sharedWith = useMemo(() => {
+        if (!selectedRoute || selectedRouteIsDerived) return [];
+        const modules = new Set(resolveGrantModulesForRouteTree(selectedRoute));
+        return collectPermissionLeafRoutesFromSections(navSections)
+            .filter(
+                (route) =>
+                    route.id !== selectedRoute.id &&
+                    resolveGrantModulesForRouteTree(route).some((module) => modules.has(module)),
+            )
+            .map((route) => route.label);
+    }, [navSections, selectedRoute, selectedRouteIsDerived]);
     const systemProfileCountByScope = useMemo(() => {
         const map: Partial<Record<SystemScope, number>> = {};
         for (const draft of drafts) {
@@ -252,7 +328,7 @@ export function ProfileFormClient() {
         setDraftBootstrapped(false);
         setProfileBaseline(null);
         setHydratedDetailId(null);
-        setError(null);
+        setNameErrors({});
 
         if (isEditing) return;
 
@@ -336,7 +412,7 @@ export function ProfileFormClient() {
         setProfileBaseline(toProfileDirtySnapshot(nextDrafts));
         setHydratedDetailId(detailQuery.data.id);
         setDraftBootstrapped(true);
-        setError(null);
+        setNameErrors({});
     }, [detailQuery.data, hydratedDetailId, isEditing, permissionSectionsFor, tenantSlug, username]);
 
     useEffect(() => {
@@ -369,14 +445,19 @@ export function ProfileFormClient() {
         username,
     ]);
 
+    /** Rascunhos já gravados na tentativa atual (criação em lote para no primeiro erro). */
+    const createdClientIdsRef = useRef<string[]>([]);
+
     const saveMutation = useMutation({
-        mutationFn: async (items: ProfileCreateDto[]) => {
+        mutationFn: async (items: Array<{clientId: string; dto: ProfileCreateDto}>) => {
             if (isEditing && editingId) {
-                return profileService.update(editingId, items[0]!);
+                return profileService.update(editingId, items[0]!.dto);
             }
+            createdClientIdsRef.current = [];
             const created = [];
             for (const item of items) {
-                created.push(await profileService.create(item));
+                created.push(await profileService.create(item.dto));
+                createdClientIdsRef.current.push(item.clientId);
             }
             return created;
         },
@@ -399,8 +480,28 @@ export function ProfileFormClient() {
             if (saved) void showSavedRecord(saved.id, saved);
         },
         onError: (err: unknown) => {
-            const ex = ExceptionCapture.handle(err, {fallbackMessage: "Não foi possível salvar o perfil."});
-            setError(ex.displayMessage);
+            const saved = createdClientIdsRef.current;
+            createdClientIdsRef.current = [];
+            const ex = ExceptionCapture.handle(err, {
+                fallbackMessage: "Não foi possível salvar o perfil.",
+                toast: saved.length === 0,
+            });
+            if (saved.length > 0) {
+                // Os que já foram gravados saem do rascunho: salvar de novo não pode duplicá-los.
+                const savedSet = new Set(saved);
+                const remaining = drafts.filter((draft) => !savedSet.has(draft.clientId));
+                setDrafts(remaining);
+                if (activeClientId && savedSet.has(activeClientId)) {
+                    setActiveClientId(remaining.find((draft) => draft.system === activeSystem)?.clientId ?? null);
+                }
+                void queryClient.invalidateQueries({queryKey: profileKeys.all});
+                void SystemAlert.warning.alert({
+                    title: "Alguns perfis não foram salvos",
+                    message:
+                        `${saved.length === 1 ? "1 perfil foi salvo" : `${saved.length} perfis foram salvos`} e saiu ` +
+                        `do cadastro. Os demais continuam aqui para corrigir: ${ex.displayMessage}`,
+                });
+            }
         },
     });
 
@@ -414,30 +515,26 @@ export function ProfileFormClient() {
         [activeClientId],
     );
 
-    const routeAccessCtxRef = useRef({
-        activeClientId,
-        permissionIds: activeDraft?.permissionIds ?? ([] as string[]),
-        routeAccessStateById,
-        catalog: systemCatalogQuery.data,
-    });
-    routeAccessCtxRef.current = {
-        activeClientId,
-        permissionIds: activeDraft?.permissionIds ?? [],
-        routeAccessStateById,
-        catalog: systemCatalogQuery.data,
-    };
+    // Estado lido nos callbacks estáveis da árvore (memo) sem recriá-los a cada marcação.
+    const routeAccessCtxRef = useRef({activeClientId, routeAccessStateById, grantIdsFor});
+    useLayoutEffect(() => {
+        routeAccessCtxRef.current = {activeClientId, routeAccessStateById, grantIdsFor};
+    }, [activeClientId, grantIdsFor, routeAccessStateById]);
 
-    const handleRouteSelect = useCallback((route: AppRoute) => {
-        const clientId = routeAccessCtxRef.current.activeClientId;
-        if (!clientId) return;
+    const selectRoute = useCallback((clientId: string, routeId: string) => {
         setDrafts((prev) =>
-            prev.map((draft) => {
-                if (draft.clientId !== clientId) return draft;
-                const nextId = draft.selectedRouteId === route.id ? null : route.id;
-                return {...draft, selectedRouteId: nextId};
-            }),
+            prev.map((draft) => (draft.clientId === clientId ? {...draft, selectedRouteId: routeId} : draft)),
         );
     }, []);
+
+    /** Clicar no nome do menu só mostra as ações dele (clicar de novo não esvazia o painel). */
+    const handleRouteSelect = useCallback(
+        (route: AppRoute) => {
+            const clientId = routeAccessCtxRef.current.activeClientId;
+            if (clientId) selectRoute(clientId, route.id);
+        },
+        [selectRoute],
+    );
 
     const handleSystemChange = (nextSystem: SystemScope) => {
         if (isEditing) return;
@@ -469,24 +566,23 @@ export function ProfileFormClient() {
 
     const handleRemoveDraft = (clientId: string) => {
         if (isEditing) return;
-        setDrafts((prev) => {
-            const target = prev.find((draft) => draft.clientId === clientId);
-            if (!target) return prev;
-            const next = prev.filter((draft) => draft.clientId !== clientId);
-            const remainingInSystem = next.filter((draft) => draft.system === target.system);
-            if (remainingInSystem.length === 0) {
-                const replacement = createEmptyProfileDraft(
-                    target.system,
-                    findFirstPermissionRoute(permissionSectionsFor(target.system))?.id ?? null,
-                );
-                setActiveClientId(replacement.clientId);
-                return [...next, replacement];
-            }
-            if (activeClientId === clientId) {
-                setActiveClientId(remainingInSystem[0]!.clientId);
-            }
-            return next;
-        });
+        const target = drafts.find((draft) => draft.clientId === clientId);
+        if (!target) return;
+        const next = drafts.filter((draft) => draft.clientId !== clientId);
+        const remainingInSystem = next.filter((draft) => draft.system === target.system);
+        if (remainingInSystem.length === 0) {
+            const replacement = createEmptyProfileDraft(
+                target.system,
+                findFirstPermissionRoute(permissionSectionsFor(target.system))?.id ?? null,
+            );
+            setDrafts([...next, replacement]);
+            setActiveClientId(replacement.clientId);
+            return;
+        }
+        setDrafts(next);
+        if (activeClientId === clientId) {
+            setActiveClientId(remainingInSystem[0]!.clientId);
+        }
     };
 
     const applyPermissionToggle = (permissionId: string, checked: boolean, justification?: string) => {
@@ -524,99 +620,66 @@ export function ProfileFormClient() {
         setPendingSensitivePermissionId(null);
     };
 
-    const catalogPermissionById = useMemo(() => {
-        const map = new Map<string, {id: string; authority: string}>();
-        for (const group of systemCatalogQuery.data ?? []) {
-            for (const permission of group.permissions) {
-                map.set(permission.id, permission);
-            }
-        }
-        return map;
-    }, [systemCatalogQuery.data]);
-
-    const handleRouteAccessToggle = useCallback((route: AppRoute) => {
-        const ctx = routeAccessCtxRef.current;
-        if (!ctx.activeClientId) return;
-        const modules = resolvePermissionModulesForRouteTree(route);
-        const catalogIds = permissionIdsForModules(modules, ctx.catalog);
-        if (catalogIds.length === 0) {
-            setDrafts((prev) =>
-                prev.map((draft) =>
-                    draft.clientId === ctx.activeClientId
-                        ? {...draft, selectedRouteId: route.id}
-                        : draft,
-                ),
-            );
-            return;
-        }
-        const accessState = ctx.routeAccessStateById.get(route.id) ?? "unchecked";
-        const current = new Set(ctx.permissionIds);
-        let skippedSensitive = 0;
-        // unchecked → marca tudo (exceto sensíveis novas); checked/indeterminate → limpa.
-        if (accessState === "unchecked") {
-            for (const id of catalogIds) {
-                if (current.has(id)) continue;
-                const authority = catalogPermissionById.get(id)?.authority;
-                if (authority && isSensitivePermissionAuthority(authority)) {
-                    skippedSensitive += 1;
-                    continue;
-                }
-                current.add(id);
-            }
-        } else {
-            for (const id of catalogIds) current.delete(id);
-        }
-        const leaf = collectPermissionLeafRoutes([route])[0];
+    /** Retira as permissões \`ids\` do rascunho ativo, com as justificativas delas. */
+    const revokeFromActiveDraft = useCallback((ids: readonly string[]) => {
+        const clientId = routeAccessCtxRef.current.activeClientId;
+        if (!clientId) return;
+        const revoke = new Set(ids);
         setDrafts((prev) =>
             prev.map((draft) => {
-                if (draft.clientId !== ctx.activeClientId) return draft;
+                if (draft.clientId !== clientId) return draft;
                 const justifications = {...(draft.sensitiveJustifications ?? {})};
-                if (accessState !== "unchecked") {
-                    for (const id of catalogIds) delete justifications[id];
-                }
+                for (const id of revoke) delete justifications[id];
                 return {
                     ...draft,
-                    permissionIds: Array.from(current),
+                    permissionIds: draft.permissionIds.filter((id) => !revoke.has(id)),
                     sensitiveJustifications: justifications,
-                    selectedRouteId: leaf?.id ?? route.id,
                 };
             }),
         );
-        if (skippedSensitive > 0) {
-            toast.message(
-                "Permissões sensíveis precisam de justificativa — marque-as individualmente na coluna Sensível.",
-            );
-        }
-    }, [catalogPermissionById]);
+    }, []);
 
-    const handleSelectAllMenus = () => {
-        if (!activeDraft) return;
-        if (allMenusAccessState === "checked") {
-            updateActiveDraft({permissionIds: [], sensitiveJustifications: {}});
-            return;
-        }
-        const firstLeaf = collectPermissionLeafRoutesFromSections(navSections)[0];
-        const current = new Set(activeDraft.permissionIds);
-        let skippedSensitive = 0;
-        for (const id of allCatalogPermissionIds) {
-            if (current.has(id)) continue;
-            const authority = catalogPermissionById.get(id)?.authority;
-            if (authority && isSensitivePermissionAuthority(authority)) {
-                skippedSensitive += 1;
-                continue;
+    /** Concede as permissões \`ids\` (só comuns: as sensíveis exigem justificativa uma a uma). */
+    const grantToActiveDraft = useCallback((ids: readonly string[]) => {
+        const clientId = routeAccessCtxRef.current.activeClientId;
+        if (!clientId) return;
+        setDrafts((prev) =>
+            prev.map((draft) =>
+                draft.clientId === clientId
+                    ? {...draft, permissionIds: [...new Set([...draft.permissionIds, ...ids])]}
+                    : draft,
+            ),
+        );
+    }, []);
+
+    /**
+     * Checkbox do menu: vazio ou parcial → libera as ações comuns; cheio → retira tudo (inclusive as
+     * sensíveis). Menu de acesso derivado não tem o que conceder: só mostra a explicação.
+     */
+    const handleRouteAccessToggle = useCallback(
+        (route: AppRoute) => {
+            const ctx = routeAccessCtxRef.current;
+            if (!ctx.activeClientId) return;
+            const leaf = collectPermissionLeafRoutes([route])[0];
+            selectRoute(ctx.activeClientId, leaf?.id ?? route.id);
+            if (isDerivedAccessRoute(route)) return;
+            const {all, common} = ctx.grantIdsFor(route);
+            if (all.length === 0) return;
+            if ((ctx.routeAccessStateById.get(route.id) ?? "unchecked") === "checked") {
+                revokeFromActiveDraft(all);
+                return;
             }
-            current.add(id);
-        }
-        updateActiveDraft({
-            permissionIds: Array.from(current),
-            selectedRouteId: firstLeaf?.id ?? activeDraft.selectedRouteId,
-        });
-        if (skippedSensitive > 0) {
-            toast.message(
-                "Permissões sensíveis precisam de justificativa — marque-as individualmente na coluna Sensível.",
-            );
-        }
-    };
+            if (common.length === 0) {
+                toast.message("Este menu só tem ações sensíveis: marque-as uma a uma, com justificativa.");
+                return;
+            }
+            grantToActiveDraft(common);
+        },
+        [grantToActiveDraft, revokeFromActiveDraft, selectRoute],
+    );
+
+    const handleAddAllMenus = () => grantToActiveDraft(visibleGrantIds.common);
+    const handleRemoveAllMenus = () => revokeFromActiveDraft(visibleGrantIds.all);
 
     const handleCancel = () => {
         clearProfileFormDraft(tenantSlug, username, draftMode, editingId);
@@ -633,7 +696,7 @@ export function ProfileFormClient() {
         setActiveSystem(defaultSystem);
         setActiveClientId(first.clientId);
         setProfileBaseline(toProfileDirtySnapshot(nextDrafts));
-        setError(null);
+        setNameErrors({});
         setHydratedDetailId(null);
         setDraftBootstrapped(true);
         shownProfileDraftRestoreToasts.delete(`create:${tenantSlug}:${username}`);
@@ -649,40 +712,56 @@ export function ProfileFormClient() {
         resetToEmptyCreate();
     };
 
+    /** Marca o campo Nome dos rascunhos e leva a tela para o primeiro deles. */
+    const showNameErrors = (targets: ProfileDraftItem[], message: string) => {
+        const first = targets[0];
+        if (!first) return;
+        setNameErrors(Object.fromEntries(targets.map((draft) => [draft.clientId, message])));
+        setActiveSystem(first.system);
+        setActiveClientId(first.clientId);
+    };
+
     const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setError(null);
+        setNameErrors({});
 
-        const toSave = (isEditing ? drafts : drafts.filter(draftHasContent))
-            .map((draft) => {
-                const justifications: Record<string, string> = {};
-                for (const [permissionId, reason] of Object.entries(draft.sensitiveJustifications ?? {})) {
-                    if (draft.permissionIds.includes(permissionId) && reason.trim()) {
-                        justifications[permissionId] = reason.trim();
-                    }
+        const candidates = isEditing ? drafts : drafts.filter(draftHasContent);
+
+        // Perfil com menus marcados mas sem nome era descartado em silêncio: agora o campo aponta.
+        const unnamed = candidates.filter((draft) => !draft.name.trim());
+        if (unnamed.length > 0) {
+            showNameErrors(unnamed, "Informe o nome do perfil.");
+            return;
+        }
+
+        const toSave = candidates.map((draft) => {
+            const justifications: Record<string, string> = {};
+            for (const [permissionId, reason] of Object.entries(draft.sensitiveJustifications ?? {})) {
+                if (draft.permissionIds.includes(permissionId) && reason.trim()) {
+                    justifications[permissionId] = reason.trim();
                 }
-                return {
-                    name: draft.name.trim(),
-                    description: draft.description.trim() || undefined,
-                    system: draft.system,
-                    permissionIds: draft.permissionIds,
-                    ...(Object.keys(justifications).length > 0
-                        ? {sensitivePermissionJustifications: justifications}
-                        : {}),
-                };
-            })
-            .filter((draft) => draft.name.length > 0);
+            }
+            const dto: ProfileCreateDto = {
+                name: draft.name.trim(),
+                description: draft.description.trim() || undefined,
+                system: draft.system,
+                permissionIds: draft.permissionIds,
+                ...(Object.keys(justifications).length > 0 ? {sensitivePermissionJustifications: justifications} : {}),
+            };
+            return {clientId: draft.clientId, dto};
+        });
 
         if (toSave.length === 0) {
-            setError("Informe o nome de pelo menos um perfil.");
+            if (activeDraft) showNameErrors([activeDraft], "Informe o nome do perfil.");
             return;
         }
 
         const seen = new Set<string>();
-        for (const item of toSave) {
-            const key = `${item.system}::${item.name.toLowerCase()}`;
+        for (const {clientId, dto} of toSave) {
+            const key = `${dto.system}::${dto.name.toLowerCase()}`;
             if (seen.has(key)) {
-                setError(`Há nomes duplicados no sistema ${item.system}.`);
+                const duplicate = drafts.find((draft) => draft.clientId === clientId);
+                if (duplicate) showNameErrors([duplicate], "Já existe outro perfil com este nome neste sistema.");
                 return;
             }
             seen.add(key);
@@ -743,24 +822,34 @@ export function ProfileFormClient() {
                     allowMultipleDrafts={!isEditing}
                     name={activeDraft?.name ?? ""}
                     description={activeDraft?.description ?? ""}
-                    onNameChange={(value) => updateActiveDraft({name: value})}
+                    nameError={activeDraft ? nameErrors[activeDraft.clientId] : undefined}
+                    onNameChange={(value) => {
+                        updateActiveDraft({name: value});
+                        if (activeDraft && nameErrors[activeDraft.clientId]) {
+                            setNameErrors(({[activeDraft.clientId]: _cleared, ...rest}) => rest);
+                        }
+                    }}
                     onDescriptionChange={(value) => updateActiveDraft({description: value})}
                     navSections={navSections}
                     selectedRoute={selectedRoute}
                     markedRouteIds={undefined}
                     routeAccessStateById={routeAccessStateById}
                     onRouteAccessToggle={handleRouteAccessToggle}
-                    onSelectAllMenus={handleSelectAllMenus}
-                    allMenusAccessState={allMenusAccessState}
+                    derivedAccessRouteIds={derivedAccessRouteIds}
+                    onAddAllMenus={handleAddAllMenus}
+                    onRemoveAllMenus={handleRemoveAllMenus}
+                    canAddAllMenus={canAddAllMenus}
+                    canRemoveAllMenus={canRemoveAllMenus}
                     onRouteSelect={handleRouteSelect}
                     permissions={modulePermissions}
                     selectedPermissionIds={selectedPermissionIds}
                     onTogglePermission={togglePermission}
-                    permissionsLoading={modulePermissionsQuery.isLoading}
+                    permissionsLoading={systemCatalogQuery.isLoading}
+                    derivedFrom={derivedFrom}
+                    sharedWith={sharedWith}
                     readOnly={isSystemAdminProfile}
                 />
             </FormSection>
-            {error ? <p className="shrink-0 px-5 py-3 text-sm font-medium text-error">{error}</p> : null}
         </CrudFormShell>
             <SensitivePermissionJustificationDialog
                 open={pendingSensitivePermissionId != null}

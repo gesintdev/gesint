@@ -17,6 +17,7 @@ import br.com.gesint.core.llm.LlmTool;
 import br.com.gesint.modules.rh.person.leave.dto.VacationListingDiagnosis;
 import br.com.gesint.modules.rh.person.leave.service.ILeaveRequestService;
 import br.com.gesint.modules.root.assistant.activity.AssistantActivity;
+import br.com.gesint.modules.root.assistant.security.AssistantAuthorities;
 import br.com.gesint.modules.root.assistant.dto.AssistantChatResponseDto;
 import br.com.gesint.modules.root.assistant.dto.AssistantDeepLinkDto;
 import br.com.gesint.modules.root.assistant.knowledge.VacationListingQuestion;
@@ -32,6 +33,11 @@ public class DiagnoseVacationListingSkill implements AssistantSkill {
     public DiagnoseVacationListingSkill(ILeaveRequestService leaveRequestService, ObjectMapper objectMapper) {
         this.leaveRequestService = leaveRequestService;
         this.objectMapper = objectMapper;
+    }
+
+    @Override
+    public List<String> requiredAnyAuthority() {
+        return List.of("leave:read");
     }
 
     @Override
@@ -67,6 +73,10 @@ public class DiagnoseVacationListingSkill implements AssistantSkill {
      * Nulo se a mensagem for de outro assunto.
      */
     public AssistantChatResponseDto tryDirect(String message, String menuLabel) {
+        // Sem acesso à tela, a pergunta segue para a recusa de assunto fora do perfil.
+        if (!AssistantAuthorities.holds("leave:read")) {
+            return null;
+        }
         if (!VacationListingQuestion.matches(message, menuLabel)) {
             return null;
         }

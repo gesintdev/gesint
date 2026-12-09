@@ -10,7 +10,7 @@ export const timeSettingsRoutes: AppRoute[] = [
         href: "/attendance/settings",
         label: "Preferências de ponto",
         icon: SlidersHorizontal,
-        permission: "attendance:read",
+        permission: "attendancesettings:read",
         load: () => import("@/modules/gp/settings/components/TimeSettingsPage"),
     }),
 ];

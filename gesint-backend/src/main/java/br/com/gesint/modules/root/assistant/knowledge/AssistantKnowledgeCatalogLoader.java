@@ -32,6 +32,9 @@ public class AssistantKnowledgeCatalogLoader {
 
     private static final String CATALOG_PATH = "assistant/knowledge-catalog.json";
 
+    /** Folga do item fora do perfil sobre o melhor item visível (mesma do sistema não contratado). */
+    private static final int HIDDEN_LEAD = 10;
+
     private final ObjectMapper objectMapper;
     private volatile List<AssistantCatalogItem> items = List.of();
 
@@ -66,9 +69,7 @@ public class AssistantKnowledgeCatalogLoader {
 
     /** Itens visíveis para o usuário autenticado (sem permissão = público autenticado). */
     public List<AssistantCatalogItem> visibleForCurrentUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        Collection<? extends GrantedAuthority> authorities =
-                authentication != null ? authentication.getAuthorities() : List.of();
+        Collection<? extends GrantedAuthority> authorities = currentAuthorities();
         return items.stream().filter(item -> isAllowed(item, authorities)).toList();
     }
 
@@ -129,6 +130,40 @@ public class AssistantKnowledgeCatalogLoader {
         return bestOpen;
     }
 
+    /**
+     * Tela da pergunta quando ela fica fora do perfil: a frase casa com um item cuja authority o
+     * usuário não tem, com folga sobre tudo o que ele pode ver. Nulo quando a pergunta é de algo
+     * visível, ambígua ou geral. Quem não tem acesso não recebe orientação sobre a tela.
+     */
+    public AssistantCatalogItem leadingHiddenItem(String query) {
+        String normalized = normalize(query);
+        if (!StringUtils.hasText(normalized)) {
+            return null;
+        }
+        Collection<? extends GrantedAuthority> authorities = currentAuthorities();
+        AssistantCatalogItem bestHidden = null;
+        int hiddenScore = 0;
+        int visibleScore = 0;
+        for (AssistantCatalogItem item : items) {
+            int score = score(item, normalized);
+            if (score <= 0) {
+                continue;
+            }
+            if (isAllowed(item, authorities) || item.isAvailableWithoutContract()) {
+                visibleScore = Math.max(visibleScore, score);
+            } else if (score > hiddenScore) {
+                hiddenScore = score;
+                bestHidden = item;
+            }
+        }
+        if (bestHidden == null
+                || hiddenScore < UncontractedSystemQuestion.keywordHit()
+                || hiddenScore < visibleScore + HIDDEN_LEAD) {
+            return null;
+        }
+        return bestHidden;
+    }
+
     public List<AssistantCatalogItem> search(String query, int limit) {
         String normalized = normalize(query);
         List<AssistantCatalogItem> visible = visibleForCurrentUser();
@@ -183,6 +218,11 @@ public class AssistantKnowledgeCatalogLoader {
                 .filter(item -> id.equals(item.getId()))
                 .findFirst()
                 .orElse(null);
+    }
+
+    private static Collection<? extends GrantedAuthority> currentAuthorities() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null ? authentication.getAuthorities() : List.of();
     }
 
     private boolean isAllowed(AssistantCatalogItem item, Collection<? extends GrantedAuthority> authorities) {

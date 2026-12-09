@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import clsx from "clsx";
 import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -204,15 +205,25 @@ export function DigitalCertificateFormClient() {
                     label="CNPJ/CPF do titular"
                     value={form.ownerDocument ?? ""}
                     onValueChange={(v) => update("ownerDocument", digitsOnly(v).slice(0, 14))}
-                    wrapperClassName="sm:col-span-4"
+                    wrapperClassName="sm:col-span-6 xl:col-span-4"
                     hint="Preenchido automaticamente pelo certificado quando possivel."
                 />
-                <InputInfo label="Tipo" value="A1 (.pfx / .p12)" wrapperClassName="sm:col-span-4" />
-                <div className="sm:col-span-4 flex items-end pb-2">
+                <InputInfo label="Tipo" value="A1 (.pfx / .p12)" wrapperClassName="sm:col-span-6 xl:col-span-4" />
+                <div className="flex min-w-0 items-end sm:col-span-12 xl:col-span-4">
                     <InputCheckbox
+                        size="xs"
                         label="Usar como padrao deste tenant"
                         checked={Boolean(form.isDefault)}
                         onCheckedChange={(checked) => update("isDefault", checked)}
+                        className={clsx(
+                            "gesint-choice-option gesint-choice-option--outlined w-full min-w-0",
+                            form.isDefault && "gesint-choice-option--active text-primary",
+                            !form.isDefault && "text-base-content/85",
+                        )}
+                        labelClassName={clsx(
+                            "gesint-choice-option__label min-w-0",
+                            form.isDefault ? "text-primary" : "text-base-content/75",
+                        )}
                     />
                 </div>
                 {isEditing && detailQuery.data ? (

@@ -55,11 +55,12 @@ class AssistantService {
         messages: AssistantChatMessage[],
         menuFocus: AssistantMenuFocus | undefined,
         onStatus: (_text: string) => void,
+        signal?: AbortSignal,
     ): Promise<AssistantChatResponse> {
         const body = menuFocus ? {messages, menuFocus} : {messages};
         let response: Response;
         try {
-            response = await apiFetchStream(`${this.basePath}/chat/stream`, body);
+            response = await apiFetchStream(`${this.basePath}/chat/stream`, body, signal);
         } catch (error) {
             if (error instanceof AppException && error.status === 404) {
                 return this.chat(messages, menuFocus);
