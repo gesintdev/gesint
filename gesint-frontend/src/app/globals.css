@@ -8020,12 +8020,18 @@ html:has(.login-page) body {
     width: 1.125rem;
     height: 1.125rem;
     margin: 0;
+    flex-shrink: 0;
 }
 
+/*
+ * Conteúdo no topo, com respiro que centra a 1ª linha do título (≈19px) no medalhão (32px):
+ * com ou sem descrição, ícone e título ficam na mesma linha.
+ */
 .gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-content] {
     gap: 0.125rem;
-    align-self: center;
+    align-self: flex-start;
     min-width: 0;
+    padding-top: calc((2rem - 0.875rem * 1.35) / 2);
 }
 
 .gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-title] {

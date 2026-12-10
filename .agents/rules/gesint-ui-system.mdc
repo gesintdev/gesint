@@ -128,7 +128,7 @@ Modal de conteúdo: só `Modal` (`shared/components/ui/Modal.tsx`). Ele define c
 
 Alerta do sistema (`SystemAlertHost`, `.gesint-alert-dialog`): cartão limpo em `--gesint-surface-elevated` (cinza no escuro), **sem faixa colorida nem rodapé**. Ícone de 20px no tom do status (`--alert-tone`) alinhado ao título (15px/600), descrição 14px `content-muted`, X no canto e ações à direita no próprio cartão (`LineContainer`; Cancelar = `outline`). Foco inicial no cartão.
 
-Toast (Sonner, `AppToaster`): cartão em `--gesint-surface-elevated` com degradê leve do tom do status (`--toast-tone`) no canto, ícone em medalhão redondo de 32px com sombra do tom, título 14px/600 e descrição opcional 13px `content-muted`, X discreto no canto superior direito. Sem `richColors`.
+Toast (Sonner, `AppToaster`): cartão em `--gesint-surface-elevated` com degradê leve do tom do status (`--toast-tone`) no canto, ícone do sistema (`TOAST_ICONS`, Hugeicons) em medalhão redondo de 32px com sombra do tom, alinhado à 1ª linha do título; título 14px/600 e descrição opcional 13px `content-muted`, X discreto no canto superior direito. Sem `richColors`.
 
 Tailwind mapeado: `rounded-sm` = 7 · `rounded-md`/`rounded-lg` = 8 · `rounded-xl` = 12 · `rounded-2xl` = 16.
 Elemento dentro de outro com respiro usa raio concêntrico (`calc(raio externo - respiro)`), ex.: segmento ativo, botão xs, ação de tabela. `rounded-full` só para círculos/pílulas.
