@@ -5230,39 +5230,6 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
     background: color-mix(in srgb, var(--gesint-error) 8%, var(--color-base-100));
 }
 
-/* Ícone do alerta: medalhão claro com halo do tom (modelo de alertas em cartão). */
-.gesint-alert-icon {
-    display: flex;
-    width: 2.5rem;
-    height: 2.5rem;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 9999px;
-    border: 1px solid var(--gesint-border-subtle);
-    box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 8%, transparent);
-}
-
-.gesint-alert-icon--warning {
-    background: color-mix(in srgb, var(--gesint-warning) 15%, transparent);
-    color: var(--gesint-warning);
-}
-
-.gesint-alert-icon--success {
-    background: color-mix(in srgb, var(--gesint-success) 15%, transparent);
-    color: var(--gesint-success);
-}
-
-.gesint-alert-icon--info {
-    background: color-mix(in srgb, var(--gesint-info) 15%, transparent);
-    color: var(--gesint-info);
-}
-
-.gesint-alert-icon--error {
-    background: color-mix(in srgb, var(--gesint-error) 15%, transparent);
-    color: var(--gesint-error);
-}
-
 /*
  * Diálogo de alerta (SystemAlert): cartão limpo, sem faixa colorida. Ícone pequeno no tom
  * alinhado ao título, descrição secundária, X no canto e ações à direita no próprio cartão.
@@ -5326,6 +5293,25 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
     color: var(--gesint-content-muted);
 }
 
+/* Conteúdo extra do alerta (ex.: token), na coluna do texto. */
+.gesint-alert-dialog__extra {
+    margin-top: 0.875rem;
+}
+
+/* Token de acesso: bloco monoespaçado rebaixado, quebra em qualquer ponto. */
+.gesint-alert-dialog__token {
+    display: block;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--gesint-border);
+    border-radius: var(--gesint-control-radius);
+    background: color-mix(in srgb, var(--color-base-content) 5%, var(--gesint-surface-elevated));
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 1.0625rem;
+    letter-spacing: 0.12em;
+    word-break: break-all;
+    color: var(--color-base-content);
+}
+
 .gesint-alert-dialog__close {
     position: absolute;
     top: 0.875rem;
@@ -5336,16 +5322,6 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
     display: flex;
     justify-content: flex-end;
     padding: 1.25rem;
-}
-
-.gesint-modal-footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--gesint-space);
-    border-top: 1px solid var(--gesint-border-subtle);
-    padding: 0.875rem 1.25rem;
-    background: var(--gesint-surface-muted);
 }
 
 /* Breadcrumb (sem DaisyUI) */

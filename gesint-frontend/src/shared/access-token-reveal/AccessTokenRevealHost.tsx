@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import {
     useAccessTokenRevealStore,
 } from "@/shared/access-token-reveal/access-token-reveal.store";
-import { Copy, KeyRound, X } from "@/shared/components/icons";
+import { Copy, KeyRound } from "@/shared/components/icons";
+import { AlertDialogPanel } from "@/shared/components/ui/AlertDialogPanel";
 import { Button } from "@/shared/components/ui/Button";
 
 const CLOSE_AFTER_COPY_MS = 900;
@@ -55,6 +56,7 @@ export function AccessTokenRevealHost() {
             ref={dialogRef}
             className="system-alert-modal"
             aria-labelledby={current ? "access-token-reveal-title" : undefined}
+            aria-describedby={current ? "access-token-reveal-message" : undefined}
             onCancel={(e) => {
                 e.preventDefault();
                 if (!copying) handleClose();
@@ -67,51 +69,35 @@ export function AccessTokenRevealHost() {
             }}
         >
             {current ? (
-                <div className="gesint-modal-panel">
-                    <div className="gesint-alert-banner relative gesint-alert-banner--info">
-                        <span className="gesint-alert-icon gesint-alert-icon--info">
-                            <KeyRound className="size-5" strokeWidth={2} />
-                        </span>
-                        <div className="min-w-0 flex-1 pe-8">
-                            <h3 id="access-token-reveal-title" className="font-semibold text-base-content">
-                                {title}
-                            </h3>
-                            <p className="mt-1 text-sm text-base-content/75">
-                                Copie o token e compartilhe com o usuário. Ele não será exibido novamente. Se
-                                perder, use Gerar novo token.
-                            </p>
-                        </div>
-                        <button
-                            type="button"
-                            className="gesint-btn gesint-btn--ghost gesint-btn--icon-only gesint-btn--sm absolute top-3 right-3"
-                            aria-label="Fechar"
-                            disabled={copying}
-                            onClick={() => handleClose()}
-                        >
-                            <X className="size-4" />
-                        </button>
-                    </div>
-                    <div className="px-5 py-4">
-                        <label className="gesint-field__label mb-1.5 block">Token de acesso</label>
-                        <code className="block break-all rounded-lg border border-base-300 bg-base-200/60 px-3 py-2.5 font-mono text-lg tracking-widest text-base-content">
-                            {current.token}
-                        </code>
-                    </div>
-                    <div className="gesint-modal-footer">
-                        <Button variant="ghost" size="sm" disabled={copying} onClick={() => handleClose()}>
-                            Fechar
-                        </Button>
-                        <Button
-                            variant="primary"
-                            size="sm"
-                            leftIcon={<Copy className="size-4" />}
-                            loading={copying}
-                            onClick={() => void handleCopy()}
-                        >
-                            Copiar token
-                        </Button>
-                    </div>
-                </div>
+                <AlertDialogPanel
+                    tone="info"
+                    icon={KeyRound}
+                    title={title}
+                    titleId="access-token-reveal-title"
+                    message="Copie o token e compartilhe com o usuário. Ele não será exibido novamente. Se perder, use Gerar novo token."
+                    messageId="access-token-reveal-message"
+                    onClose={handleClose}
+                    closeDisabled={copying}
+                    actions={
+                        <>
+                            <Button variant="outline" size="sm" disabled={copying} onClick={() => handleClose()}>
+                                Fechar
+                            </Button>
+                            <Button
+                                variant="primary"
+                                size="sm"
+                                leftIcon={<Copy className="size-4" />}
+                                loading={copying}
+                                onClick={() => void handleCopy()}
+                            >
+                                Copiar token
+                            </Button>
+                        </>
+                    }
+                >
+                    <span className="gesint-label">Token de acesso</span>
+                    <code className="gesint-alert-dialog__token">{current.token}</code>
+                </AlertDialogPanel>
             ) : null}
         </dialog>
     );
