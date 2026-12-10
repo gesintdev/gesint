@@ -19,10 +19,10 @@ export function deriveDeletePermission(readPermission?: string): string | undefi
 
 export function deriveExportPermission(readPermission?: string): string | undefined {
     if (!readPermission) return undefined;
-    const module = readPermission.includes(":")
+    const moduleKey = readPermission.includes(":")
         ? readPermission.slice(0, readPermission.indexOf(":"))
         : readPermission;
-    return module ? `${module}:export` : undefined;
+    return moduleKey ? `${moduleKey}:export` : undefined;
 }
 
 export function hasPermission(granted: readonly string[] | null | undefined, permission?: string): boolean {

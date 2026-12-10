@@ -2,7 +2,7 @@
 
 import {type QueryKey, useQuery, type UseQueryResult} from "@tanstack/react-query";
 import {usePathname} from "next/navigation";
-import {type ReactNode, useEffect, useMemo, useRef, useState} from "react";
+import {type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {toast} from "sonner";
 
 import {deriveExportPermission, hasPermission, useSessionPermissions} from "@/shared/auth/permissions";
@@ -116,7 +116,9 @@ function TablePanelShell({children, footer}: {children: ReactNode; footer?: Reac
 
 function useQueryPanelRefresh(query: Pick<UseQueryResult, "refetch" | "isFetching">) {
     const refetchRef = useRef(query.refetch);
-    refetchRef.current = query.refetch;
+    useLayoutEffect(() => {
+        refetchRef.current = query.refetch;
+    });
     const refreshState = useMemo(
         () => ({
             refetch: () => {

@@ -2,7 +2,16 @@
 
 import { usePathname } from "next/navigation";
 import { getSession, useSession } from "next-auth/react";
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+    createContext,
+    type ReactNode,
+    useCallback,
+    useContext,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from "react";
 import { toast } from "sonner";
 
 import { isPublicAppPath } from "@/shared/auth/public-app-path";
@@ -59,34 +68,38 @@ export function SessionGate({ children }: { children: ReactNode }) {
     const scheduleRefreshRef = useRef<(nextSession: Awaited<ReturnType<typeof getSession>>) => void>(() => {});
     const syncSessionSilentlyRef = useRef<() => Promise<void>>(async () => {});
 
-    syncSessionSilentlyRef.current = async () => {
-        if (signingOutRef.current || !validatedRef.current || isPublicAppPath(window.location.pathname)) {
-            return;
-        }
-        const latest = await getSession({ broadcast: false });
-        if (signingOutRef.current) {
-            return;
-        }
-        if (!isSessionUsable(latest)) {
-            signOutExpired();
-            return;
-        }
-        if (latest?.accessToken) {
-            setAuthToken(latest.accessToken);
-        }
-        scheduleRefreshRef.current(latest);
-    };
+    // As duas funções leem estado atual; são reatribuídas após cada commit (antes dos efeitos
+    // e timers que as chamam), sem escrever ref durante a renderização.
+    useLayoutEffect(() => {
+        syncSessionSilentlyRef.current = async () => {
+            if (signingOutRef.current || !validatedRef.current || isPublicAppPath(window.location.pathname)) {
+                return;
+            }
+            const latest = await getSession({ broadcast: false });
+            if (signingOutRef.current) {
+                return;
+            }
+            if (!isSessionUsable(latest)) {
+                signOutExpired();
+                return;
+            }
+            if (latest?.accessToken) {
+                setAuthToken(latest.accessToken);
+            }
+            scheduleRefreshRef.current(latest);
+        };
 
-    scheduleRefreshRef.current = (nextSession) => {
-        clearRefreshTimer();
-        const ms = msUntilProactiveRefresh(nextSession);
-        if (ms == null) {
-            return;
-        }
-        refreshTimerRef.current = window.setTimeout(() => {
-            void syncSessionSilentlyRef.current();
-        }, ms);
-    };
+        scheduleRefreshRef.current = (nextSession) => {
+            clearRefreshTimer();
+            const ms = msUntilProactiveRefresh(nextSession);
+            if (ms == null) {
+                return;
+            }
+            refreshTimerRef.current = window.setTimeout(() => {
+                void syncSessionSilentlyRef.current();
+            }, ms);
+        };
+    });
 
     // Gate inicial — roda só até a primeira validação bem-sucedida.
     useEffect(() => {
