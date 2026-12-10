@@ -345,7 +345,7 @@
     --gesint-tracking-caps: 0.04em;
     --gesint-control-font-size: var(--gesint-control-font-size-base);
     --gesint-font-menu: 0.875rem; /* 14px */
-    --sidebar-nav-font-size: 0.9375rem; /* 15px — menu lateral, como o modelo de referência */
+    --sidebar-nav-font-size: 0.875rem; /* 14px — menu lateral */
     --gesint-font-tab: 0.875rem; /* 14px */
     --gesint-font-subtab: 0.75rem; /* 12px — abas de visualização */
     --gesint-font-label: 0.75rem; /* 12px — rótulo de campo, medium */
@@ -1661,8 +1661,16 @@ aside[data-collapsed="true"] .sidebar-copy,
     display: none;
 }
 
+/*
+ * Recolhido: o item vira uma caixa da largura útil da coluna estreita (62 − 2×8 = 46px),
+ * com o ícone no centro. Sem isso o item mantém a largura do menu aberto e o cartão
+ * ativo aparece cortado na borda direita.
+ */
 .sidebar-routes-panel--collapsed .nav-item {
     position: relative;
+    max-width: calc(var(--sidebar-collapsed) - 2 * var(--sidebar-nav-outer-x));
+    padding-right: 0;
+    overflow: hidden;
 }
 
 .sidebar-routes-panel--collapsed .nav-item-group-cue {

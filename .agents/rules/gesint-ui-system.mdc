@@ -97,7 +97,7 @@ Ordem: `--color-primary`, `--color-warning`, `--color-success`, `--color-error`,
 | Título de página (dashboard) | `22px` / 600, tracking tight (`--gesint-font-page-title`) |
 | Título de painel do dashboard | `15px` / 600 |
 | Título de seção do formulário | `14px` / 600 (`--gesint-font-section`) |
-| Menu lateral (pai e filhos) | `15px` / 500 (`--sidebar-nav-font-size`), item 36px (`--sidebar-nav-item-h`), ícone 20px, texto `--sidebar-nav-fg`; ativo em tinta cheia |
+| Menu lateral (pai e filhos) | `14px` / 500 (`--sidebar-nav-font-size`), item 36px (`--sidebar-nav-item-h`), ícone 20px, texto `--sidebar-nav-fg`; ativo em tinta cheia |
 | Rótulo de seção da sidebar | `11px` / 500, **caixa alta**, tracking caps, `content-subtle` |
 | Abas do workspace | `13px` / 500 |
 | Abas internas (Listagem/Cadastro) | `12px` / 500 (ativa: tinta cheia + sublinhado neutro) |

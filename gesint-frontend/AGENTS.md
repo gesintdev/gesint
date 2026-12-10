@@ -22,7 +22,7 @@ Resumo do que não pode ser quebrado (detalhes no `gesint-ui-system.mdc`):
 - Escala fixa (`gesint-ui-system.mdc` §13.1): fonte Inter variável, controles 30px, texto do input 13px, label 12px/500, subabas 32px, toolbar da listagem e do cadastro com botões 30px, linha de tabela 36px. Sem `zoom`/`transform: scale`.
 - Peso de fonte via `font-weight` (400 texto · 500 botão/menu/destaque · 600 título/número); nunca `font-variation-settings: "wght"`. `body` com `line-height: 1.5`.
 - Raios: badge 6px · aba interna 7px · botão/input 8px · card 12px · painel 14px · modal 16px.
-- Casca em moldura + tela: rail, sidebar e topbar no `--gesint-chrome`; abas e conteúdo na tela recortada (`.gesint-shell-canvas`). Cápsula do rail grafite escura com caixas de 40px só de ícone (20px); menu lateral com itens de 36px, fonte 15px e ícones 20px.
+- Casca em moldura + tela: rail, sidebar e topbar no `--gesint-chrome`; abas e conteúdo na tela recortada (`.gesint-shell-canvas`). Cápsula do rail grafite escura com caixas de 40px só de ícone (20px); menu lateral com itens de 36px, fonte 14px e ícones 20px.
 - Ícones só de `@/shared/components/icons` (Hugeicons free). Botão primário sólido com relevo discreto, sem glow. Item ativo (menu, aba, segmento): cartão neutro em relevo, marca só no ícone.
 - Carregamento: `AppLoadingScreen` (tela/Suspense) ou skeleton (conteúdo). Nunca "Carregando..." solto.
 - Menu da conta na topbar (`HeaderUserMenu`), não na sidebar.
