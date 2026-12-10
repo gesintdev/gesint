@@ -1857,53 +1857,79 @@ aside[data-collapsed="true"] .sidebar-group-actions {
         color 0.15s ease;
 }
 
-/* Ícone e sigla ocupam a mesma célula e trocam com fade + leve escala. */
+/*
+ * Ícone e sigla ocupam a mesma célula. Troca em "fumaça": quem sai desfoca, cresce de leve
+ * e some; quem entra nasce desfocado e entra em foco. Só opacity/filter/transform (GPU),
+ * sem mudar tamanho de nada — por isso não há salto.
+ */
+.system-rail-item {
+    --rail-swap-duration: 0.36s;
+    --rail-swap-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --rail-swap-blur: 5px;
+}
+
 .system-rail-item > .system-rail-item__icon,
 .system-rail-item > .system-rail-item__acronym {
     grid-area: 1 / 1;
     transition:
-        opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        opacity var(--rail-swap-duration) var(--rail-swap-ease),
+        filter var(--rail-swap-duration) var(--rail-swap-ease),
+        transform var(--rail-swap-duration) var(--rail-swap-ease);
+    will-change: opacity, filter, transform;
+    backface-visibility: hidden;
 }
 
 .system-rail-item > .system-rail-item__icon {
     width: var(--system-rail-icon-size);
     height: var(--system-rail-icon-size);
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
 }
 
 /*
  * Sigla: tamanho fixo (não escala com o texto), cabe até 3 caracteres na caixa de 40px
- * sem quebrar — 2 e 3 letras usam a mesma fonte.
+ * sem quebrar — 2 e 3 letras usam a mesma fonte. Sem letter-spacing (ele deixa sobra à
+ * direita e tira do centro) e com a caixa do texto aparada nas maiúsculas, para centrar
+ * também na vertical.
  */
 .system-rail-item__acronym {
+    display: block;
     max-width: calc(var(--system-rail-item-size) - 0.25rem);
     overflow: hidden;
     font-size: 0.6875rem; /* 11px */
     font-weight: var(--gesint-font-weight-strong);
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
     line-height: 1;
+    text-align: center;
+    text-box: trim-both cap alphabetic;
     text-transform: uppercase;
     white-space: nowrap;
     opacity: 0;
-    transform: scale(0.85);
+    filter: blur(var(--rail-swap-blur));
+    transform: scale(0.82);
     pointer-events: none;
 }
 
 .system-rail-item:hover > .system-rail-item__icon,
 .system-rail-item:focus-visible > .system-rail-item__icon {
     opacity: 0;
-    transform: scale(0.7);
+    filter: blur(var(--rail-swap-blur));
+    transform: scale(1.18);
 }
 
 .system-rail-item:hover > .system-rail-item__acronym,
 .system-rail-item:focus-visible > .system-rail-item__acronym {
     opacity: 1;
+    filter: blur(0);
     transform: scale(1);
+    transition-delay: 0.04s;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .system-rail-item > .system-rail-item__icon,
     .system-rail-item > .system-rail-item__acronym {
+        filter: none !important;
         transform: none !important;
     }
 }
