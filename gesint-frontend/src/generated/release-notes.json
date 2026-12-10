@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.111.25",
+      "hash": "2b805fbe",
+      "date": "2026-12-10T10:27:50-03:00",
+      "type": null,
+      "scope": null,
+      "breaking": false,
+      "title": "Vincula o perfil de atuação à filial e alinha os formulários ao padrão visual do sistema.",
+      "body": "",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.24",
       "hash": "6b95dddf",
       "date": "2026-12-09T17:01:53-03:00",
