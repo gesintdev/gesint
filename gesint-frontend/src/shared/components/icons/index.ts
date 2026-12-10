@@ -13,6 +13,7 @@ import {
     ArrowDataTransferHorizontalIcon as HugeArrowDataTransferHorizontalIcon,
     ArrowDown01Icon as HugeArrowDown01Icon,
     ArrowDown02Icon as HugeArrowDown02Icon,
+    ArrowHorizontalIcon as HugeArrowHorizontalIcon,
     ArrowLeft01Icon as HugeArrowLeft01Icon,
     ArrowLeft02Icon as HugeArrowLeft02Icon,
     ArrowLeftDoubleIcon as HugeArrowLeftDoubleIcon,
@@ -47,9 +48,6 @@ import {
     CheckmarkCircle02Icon as HugeCheckmarkCircle02Icon,
     CheckmarkSquare02Icon as HugeCheckmarkSquare02Icon,
     CircleIcon as HugeCircleIcon,
-    ClipboardCheckIcon as HugeClipboardCheckIcon,
-    ClipboardListIcon as HugeClipboardListIcon,
-    ClipboardPlusIcon as HugeClipboardPlusIcon,
     Clock01Icon as HugeClock01Icon,
     Clock03Icon as HugeClock03Icon,
     Coffee02Icon as HugeCoffee02Icon,
@@ -145,13 +143,15 @@ import {
     StickyNote02Icon as HugeStickyNote02Icon,
     Sun03Icon as HugeSun03Icon,
     Target02Icon as HugeTarget02Icon,
+    Task01Icon as HugeTask01Icon,
+    TaskAdd01Icon as HugeTaskAdd01Icon,
+    TaskDone01Icon as HugeTaskDone01Icon,
     TextAlignLeftIcon as HugeTextAlignLeftIcon,
     TextBoldIcon as HugeTextBoldIcon,
     TextItalicIcon as HugeTextItalicIcon,
     Tick02Icon as HugeTick02Icon,
     TickDouble02Icon as HugeTickDouble02Icon,
     Timer02Icon as HugeTimer02Icon,
-    UnfoldHorizontalIcon as HugeUnfoldHorizontalIcon,
     Upload04Icon as HugeUpload04Icon,
     UserAdd01Icon as HugeUserAdd01Icon,
     UserAdd02Icon as HugeUserAdd02Icon,
@@ -216,9 +216,9 @@ export const Circle = createAppIcon(HugeCircleIcon, "Circle");
 export const CircleAlert = createAppIcon(HugeAlertCircleIcon, "CircleAlert");
 export const CircleCheck = createAppIcon(HugeCheckmarkCircle02Icon, "CircleCheck");
 export const CircleHelp = createAppIcon(HugeHelpCircleIcon, "CircleHelp");
-export const ClipboardCheck = createAppIcon(HugeClipboardCheckIcon, "ClipboardCheck");
-export const ClipboardList = createAppIcon(HugeClipboardListIcon, "ClipboardList");
-export const ClipboardPlus = createAppIcon(HugeClipboardPlusIcon, "ClipboardPlus");
+export const ClipboardCheck = createAppIcon(HugeTaskDone01Icon, "ClipboardCheck");
+export const ClipboardList = createAppIcon(HugeTask01Icon, "ClipboardList");
+export const ClipboardPlus = createAppIcon(HugeTaskAdd01Icon, "ClipboardPlus");
 export const Clock = createAppIcon(HugeClock01Icon, "Clock");
 export const Clock3 = createAppIcon(HugeClock03Icon, "Clock3");
 export const Code2 = createAppIcon(HugeSourceCodeIcon, "Code2");
@@ -331,7 +331,7 @@ export const Trash2 = createAppIcon(HugeDelete02Icon, "Trash2");
 export const TreePalm = createAppIcon(HugeBeachIcon, "TreePalm");
 export const TrendingUp = createAppIcon(HugeChartIncreaseIcon, "TrendingUp");
 export const TriangleAlert = createAppIcon(HugeAlert02Icon, "TriangleAlert");
-export const UnfoldHorizontal = createAppIcon(HugeUnfoldHorizontalIcon, "UnfoldHorizontal");
+export const UnfoldHorizontal = createAppIcon(HugeArrowHorizontalIcon, "UnfoldHorizontal");
 export const Upload = createAppIcon(HugeUpload04Icon, "Upload");
 export const User = createAppIcon(HugeUserIcon, "User");
 export const UserCheck = createAppIcon(HugeUserCheck01Icon, "UserCheck");

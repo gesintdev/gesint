@@ -6947,17 +6947,14 @@ html:has(.login-page) body {
     position: sticky;
     top: 0;
     z-index: 2;
-    /* Mesmo fundo do `.gesint-table th` / DataTable */
-    background: color-mix(in srgb, var(--color-base-content) 2.5%, var(--color-base-100));
-    vertical-align: middle;
+    /* Mesmo cabeçalho do `.gesint-table th` / DataTable: faixa leve e título no topo
+       (colunas sem filtro alinham com as que têm filtro abaixo do título). */
+    background: var(--gesint-surface-muted);
+    vertical-align: top;
     white-space: nowrap;
     padding-block: var(--gesint-table-header-py);
     text-align: left;
-    border-bottom: 1px solid var(--gesint-border-subtle);
-}
-
-[data-theme="dark"] .attendance-sheet thead th {
-    background: color-mix(in srgb, var(--color-base-content) 4%, var(--color-base-100));
+    border-bottom: 1px solid var(--gesint-border);
 }
 
 .attendance-sheet tbody tr:hover:not(.attendance-sheet__expand, .attendance-sheet__week) td {
