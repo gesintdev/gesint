@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { admissionProcessKanbanColumnKeys } from "@/modules/cfg/settings/admissionprocesskanban/admission-process-kanban-column.query";
 import { ADMISSION_PROCESS_KANBAN_COLUMN_TABLE_COLUMNS } from "@/modules/cfg/settings/admissionprocesskanban/config/admission-process-kanban-column.table-columns";
 import type { AdmissionProcessKanbanColumn } from "@/modules/cfg/settings/admissionprocesskanban/dto/admission-process-kanban-column.dto";
-
 import { admissionProcessKanbanColumnService } from "@/modules/cfg/settings/admissionprocesskanban/services/admission-process-kanban-column.service";
 
 type AdmissionProcessKanbanColumnRow = AdmissionProcessKanbanColumn & {

@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 
 import {
+    type CandidateSession,
     clearCandidateSession,
     readCandidateSession,
-    type CandidateSession,
 } from "@/modules/careers/portal/lib/candidate-session";
 
 export function useCandidateSession() {

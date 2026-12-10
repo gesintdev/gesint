@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import type { Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
 import { type ReactNode, useState } from "react";
+
 import { AccessTokenRevealHost } from "@/shared/access-token-reveal";
 import { AppBootstrapProvider } from "@/shared/components/providers/AppBootstrapProvider";
 import { AppToaster } from "@/shared/components/providers/AppToaster";

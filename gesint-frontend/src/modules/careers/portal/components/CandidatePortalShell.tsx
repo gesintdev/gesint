@@ -4,9 +4,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { useCandidateSession } from "@/modules/careers/portal/hooks/useCandidateSession";
+import { SystemLogo } from "@/shared/components/brand/SystemLogo";
 import { ThemeToggle } from "@/shared/components/layout/ThemeToggle";
 import { Button } from "@/shared/components/ui/Button";
-import { SystemLogo } from "@/shared/components/brand/SystemLogo";
 
 export function CandidatePortalShell({
     title,

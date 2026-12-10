@@ -1,5 +1,6 @@
 "use client";
 
+import { useSession } from "next-auth/react";
 import {
     createContext,
     type ReactNode,
@@ -9,8 +10,6 @@ import {
     useMemo,
     useSyncExternalStore,
 } from "react";
-
-import { useSession } from "next-auth/react";
 
 import { getNavSectionsForSystem, SETTINGS_NAV_SECTIONS } from "@/config/routes";
 import type { AppRoute, NavSection } from "@/modules/root/enum/ModuleEnum";

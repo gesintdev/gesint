@@ -1,8 +1,8 @@
+import type { MatchScoreBreakdown, MatchScoreCriterion } from "@/modules/rh/person/jobvacancy/lib/mock-match-score-breakdown";
 import type {
     ApplicationAiAnalysis,
     JobVacancyApplication,
 } from "@/modules/rh/person/jobvacancyapplication/dto/job-vacancy-application.dto";
-import type { MatchScoreBreakdown, MatchScoreCriterion } from "@/modules/rh/person/jobvacancy/lib/mock-match-score-breakdown";
 
 export function applicationAiScore(application?: Pick<JobVacancyApplication, "aiScore" | "aiStatus"> | null): number | null {
     if (!application) return null;
