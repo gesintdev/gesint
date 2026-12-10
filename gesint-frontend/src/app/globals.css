@@ -597,6 +597,27 @@ body {
     background: var(--gesint-chrome);
 }
 
+/*
+ * Busca global do header: a caixa animada recorta a largura (overflow) e por isso
+ * recortava a sombra e o anel de foco do campo em retângulo, deixando quina.
+ * A caixa leva o raio do campo e desenha ela mesma sombra e anel (fora do recorte).
+ */
+.gesint-global-search-float {
+    overflow: hidden;
+    border-radius: var(--gesint-control-radius);
+    box-shadow: var(--gesint-shadow-md);
+    transition: box-shadow 0.15s ease;
+}
+
+.gesint-global-search-float:focus-within {
+    box-shadow: var(--gesint-shadow-md), var(--gesint-focus-ring);
+}
+
+.gesint-global-search-float__field.gesint-field,
+.gesint-global-search-float__field.gesint-field:focus-within {
+    box-shadow: none;
+}
+
 /* Raiz da casca: tudo o que fica atrás da tela recortada é moldura (inclusive os cantos arredondados). */
 .gesint-shell {
     background: var(--gesint-chrome);
@@ -2733,7 +2754,7 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
     /* separate: com collapse o background do th pinta por cima da borda do container */
     border-collapse: separate;
     border-spacing: 0;
-    font-size: 0.8125rem; /* 13px — células densas no Inter */
+    font-size: 0.75rem; /* 12px — células densas no Inter */
     line-height: 1.2;
 }
 
@@ -2882,7 +2903,7 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
 
 .gesint-table-avatar-profile__name {
     overflow: hidden;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: var(--gesint-font-weight-medium);
     color: var(--color-base-content);
     text-overflow: ellipsis;

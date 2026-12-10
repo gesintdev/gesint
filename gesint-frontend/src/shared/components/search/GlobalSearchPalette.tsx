@@ -264,9 +264,9 @@ export function GlobalSearchPalette() {
                         exit={{ opacity: 0, width: 36, y: "-50%" }}
                         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                         style={{ maxWidth: FLOATING_MAX_WIDTH }}
-                        className="absolute right-0 top-1/2 z-10 overflow-hidden"
+                        className="gesint-global-search-float absolute right-0 top-1/2 z-10"
                     >
-                        <label className="gesint-field cursor-text shadow-[var(--gesint-shadow-md)]">
+                        <label className="gesint-field gesint-global-search-float__field cursor-text">
                             <input
                                 ref={inputRef}
                                 type="search"

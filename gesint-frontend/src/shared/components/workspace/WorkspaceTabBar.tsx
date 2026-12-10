@@ -439,12 +439,22 @@ export function WorkspaceTabBar({
         updateTabScrollState();
         const onScroll = () => updateTabScrollState();
         el.addEventListener("scroll", onScroll, { passive: true });
+        // Roda do mouse (vertical) rola a trilha de abas na horizontal quando há abas fora da vista.
+        const onWheel = (event: WheelEvent) => {
+            if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+            if (el.scrollWidth <= el.clientWidth) return;
+            event.preventDefault();
+            const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientWidth : 1;
+            el.scrollLeft += event.deltaY * unit;
+        };
+        el.addEventListener("wheel", onWheel, { passive: false });
         const ro = new ResizeObserver(() => updateTabScrollState());
         ro.observe(el);
         const inner = el.firstElementChild;
         if (inner) ro.observe(inner);
         return () => {
             el.removeEventListener("scroll", onScroll);
+            el.removeEventListener("wheel", onWheel);
             ro.disconnect();
         };
     }, [moduleTabs.length, updateTabScrollState]);
