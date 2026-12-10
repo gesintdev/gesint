@@ -1,8 +1,7 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
-import { Eye, FileDown, MoreVertical } from "lucide-react";
-
+import type { AppIcon } from "@/shared/components/icons";
+import { Eye, FileDown, MoreVertical } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 
 export type ReportCatalogItem = {
@@ -10,7 +9,7 @@ export type ReportCatalogItem = {
     title: string;
     description: string;
     category: string;
-    icon: LucideIcon;
+    icon: AppIcon;
     development?: boolean;
 };
 

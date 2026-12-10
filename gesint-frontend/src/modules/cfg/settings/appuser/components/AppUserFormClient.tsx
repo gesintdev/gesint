@@ -1,7 +1,6 @@
 "use client";
 
-import {useMutation, useQueries, useQuery, useQueryClient} from "@tanstack/react-query";
-import {KeyRound} from "lucide-react";
+import {useMutation, useQueries, useQueryClient} from "@tanstack/react-query";
 import {type SubmitEvent, useCallback, useEffect, useMemo, useState} from "react";
 import {toast} from "sonner";
 
@@ -27,16 +26,20 @@ import {profileService} from "@/modules/cfg/settings/profile/services/profile.se
 import {collaboratorService} from "@/modules/rh/person/collaborators/people/services/collaborator.service";
 import {showAccessTokenReveal} from "@/shared/access-token-reveal";
 import {CollaboratorPickerField} from "@/shared/components/crud/CollaboratorPickerField";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useCrudFormDirty} from "@/shared/components/crud/useCrudFormDirty";
 import {useFormDirtyByComparison} from "@/shared/components/crud/useFormDirtyByComparison";
+import {KeyRound} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 import {FormSection} from "@/shared/components/ui/FormSection";
 import {InputString} from "@/shared/components/ui/input/index";
 import {SkeletonStack} from "@/shared/components/ui/SkeletonStack";
 import {useActiveBranch} from "@/shared/context/ActiveBranchContext";
 import {ExceptionCapture} from "@/shared/exceptions";
+import {useBranchScopedDetailQuery} from "@/shared/hooks/useBranchScopedDetailQuery";
+import {useBranchScopedQueryKey} from "@/shared/hooks/useBranchScopedQueryKey";
 import {SystemAlert} from "@/shared/system-alert";
 
 function emptyRoleIdsBySystem(): Partial<Record<SystemScope, string[]>> {
@@ -96,25 +99,27 @@ function roleIdsFromProfilesByBranch(
 const DELETED_USER_CONFLICT_CODE = "APP_USER_DELETED_EXISTS";
 
 export function AppUserFormClient() {
-    const {editingId, isEditing, showSavedRecord} = useCrudScreen();
+    const {editingId, isEditing, showSavedRecord, goToList} = useCrudScreen();
     const {branches} = useActiveBranch();
     const queryClient = useQueryClient();
     const [form, setForm] = useState<AppUserCreateDto>(emptyForm());
     const [error, setError] = useState<string | null>(null);
-    const detailQuery = useQuery({
-        queryKey: appUserKeys.detail(editingId ?? ""),
-        queryFn: () => appUserService.getById(editingId!),
-        enabled: isEditing && Boolean(editingId),
-    });
+    const detailQuery = useBranchScopedDetailQuery(
+        appUserKeys.detail(editingId ?? ""),
+        () => appUserService.getById(editingId!),
+        {enabled: isEditing && Boolean(editingId)},
+    );
+    // Os perfis listados dependem da filial ativa (sistemas a que o usuario logado tem acesso nela).
+    const branchScope = useBranchScopedQueryKey([]);
     const profileQueries = useQueries({
         queries: ASSIGNABLE_SYSTEM_SCOPES.map((scope) => ({
-            queryKey: profileKeys.list(scope),
+            queryKey: [...profileKeys.list(scope), ...branchScope],
             queryFn: () => profileService.getAll(scope),
         })),
     });
     const actingProfileQueries = useQueries({
         queries: ASSIGNABLE_SYSTEM_SCOPES.map((scope) => ({
-            queryKey: actingProfileKeys.list(scope),
+            queryKey: [...actingProfileKeys.list(scope), ...branchScope],
             queryFn: () => actingProfileService.getAll(scope),
         })),
     });
@@ -315,6 +320,13 @@ export function AppUserFormClient() {
 
     const saving = saveMutation.isPending || reactivateMutation.isPending;
 
+    // Usuario de outra filial (ou o proprio logado) nao e devolvido pela API.
+    if (isEditing && detailQuery.isError && !saving) {
+        return (
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(detailQuery.error, APP_USER_CLIENT_MESSAGES.APP_USER_LOAD_FAILED)} onBack={goToList} />
+        );
+    }
+
     if (isEditing && detailQuery.isLoading) {
         return (
             <SkeletonStack count={4} padded />
@@ -351,7 +363,7 @@ export function AppUserFormClient() {
                     required
                     wrapperClassName="sm:col-span-3"
                 />
-                <div className="flex items-end min-w-0 gap-1.5 sm:col-span-3">
+                <div className="flex items-end min-w-0 gap-gesint sm:col-span-3">
                     <Button
                         type="button"
                         className="w-full justify-center"
@@ -368,7 +380,9 @@ export function AppUserFormClient() {
             <FormSection
                 id="perfis"
                 title={branches.length > 1 ? "Perfis por filial e sistema" : "Perfis por sistema"}
-                bodyClassName="!p-0 !gap-0"
+                // Ocupa a altura que sobra na tela; abaixo do mínimo, o formulário rola.
+                className="flex min-h-[28rem] flex-1 flex-col"
+                bodyClassName="!flex !min-h-0 !flex-1 !flex-col !p-0 !gap-0"
             >
                 <AppUserProfileAssignmentPanel
                     profilesBySystem={profilesBySystem}
@@ -403,7 +417,7 @@ export function AppUserFormClient() {
                     }
                 />
             </FormSection>
-            {error ? <p className="px-4 pb-3 text-sm font-medium text-error">{error}</p> : null}
+            {error ? <p className="px-gesint pb-gesint text-sm font-medium text-error">{error}</p> : null}
         </CrudFormShell>
     );
 }

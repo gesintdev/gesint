@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import {AppWindow, CheckSquare, History, MessageSquarePlus, PanelTop, Sparkles, X} from "lucide-react";
 import {useEffect, useRef, useState} from "react";
 
 import {useAssistantChat} from "@/shared/components/assistant/assistant-chat";
@@ -9,6 +8,7 @@ import {AssistantChatModal} from "@/shared/components/assistant/AssistantChatMod
 import {AssistantEmptyState} from "@/shared/components/assistant/AssistantEmptyState";
 import {AssistantHistoryList} from "@/shared/components/assistant/AssistantHistoryList";
 import {AssistantTranscript} from "@/shared/components/assistant/AssistantTranscript";
+import {AppWindow, CheckSquare, History, MessageSquarePlus, PanelTop, Sparkles, X} from "@/shared/components/icons";
 
 type AiAssistantPanelProps = {
     sideOpen: boolean;

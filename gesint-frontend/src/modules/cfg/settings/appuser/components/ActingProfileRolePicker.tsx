@@ -1,13 +1,13 @@
 "use client";
 
 import clsx from "clsx";
-import { Eye, Pencil, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import type { ActingProfile, SystemScope } from "@/modules/cfg/settings/actingprofile/dto/acting-profile.dto";
 import { DATA_SCOPE_OPTIONS } from "@/modules/cfg/settings/actingprofile/services/acting-profile.service";
 import { ActingProfileDetailModal } from "@/modules/cfg/settings/appuser/components/ActingProfileDetailModal";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
+import { Eye, Pencil, Search } from "@/shared/components/icons";
 import { FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import { InputCheckbox } from "@/shared/components/ui/input/index";
 import { useWorkspaceNavigation } from "@/shared/workspace/useWorkspaceNavigation";
@@ -81,7 +81,7 @@ export function ActingProfileRolePicker({
     return (
         <>
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                <label className="gesint-field mb-2 w-full shrink-0 text-sm!">
+                <label className="gesint-field mb-gesint w-full shrink-0 text-sm!">
                     <Search className="size-3.5 shrink-0 text-base-content/40" strokeWidth={2} />
                     <input
                         type="search"
@@ -94,7 +94,7 @@ export function ActingProfileRolePicker({
                 </label>
                 <ul
                     className={clsx(
-                        "flex min-h-9 flex-col gap-1.5 overflow-y-auto rounded-lg border border-base-content/8 p-1.5",
+                        "flex min-h-9 flex-col gap-gesint overflow-y-auto rounded-lg border border-base-content/8 p-gesint",
                         fillHeight ? "min-h-0 flex-1" : "max-h-48",
                     )}
                 >

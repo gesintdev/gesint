@@ -1,16 +1,15 @@
 import {
-    Briefcase,
-    CalendarDays,
-    Network,
-    UserMinus,
-} from "lucide-react";
-
-import {
     medicalClinicCrudRoute,
     occupationalPhysicianCrudRoute,
 } from "@/modules/dp/occupational-exam/config/occupational-exam.routes";
 import { collaboratorSharedRouteGroup } from "@/modules/rh/person/collaborators/config/collaborator.shared-routes";
 import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
+import {
+    Briefcase,
+    CalendarDays,
+    Network,
+    UserMinus,
+} from "@/shared/components/icons";
 import { lazyNamed, routeGroup, tabbedCrudRoute } from "@/shared/routing";
 
 export const organizationRoutes: AppRoute[] = [

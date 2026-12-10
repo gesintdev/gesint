@@ -1,7 +1,9 @@
 "use client";
 
 import clsx from "clsx";
-import {Sparkles} from "lucide-react";
+
+import {Sparkles} from "@/shared/components/icons";
+import {Button} from "@/shared/components/ui/Button";
 
 type HeaderAiAssistantProps = {
     open?: boolean;
@@ -9,24 +11,22 @@ type HeaderAiAssistantProps = {
 };
 
 /**
- * Ação do assistente na trilha de ícones da topbar — mesmo peso visual
- * dos demais botões 24×24 (ClickUp); o rótulo fica no `title`/`aria-label`.
+ * Ação do assistente na topbar: ícone + rótulo "Assistente", na mesma altura (24px)
+ * da trilha de ícones, para ser encontrado sem depender do `title`.
  */
 export function HeaderAiAssistant({open = false, onClick}: HeaderAiAssistantProps) {
     return (
-        <button
-            type="button"
+        <Button
+            variant="ghost"
             aria-label="Assistente IA"
             title="Assistente IA"
             aria-expanded={open}
             aria-controls="ai-assistant-panel"
             onClick={onClick}
-            className={clsx(
-                "gesint-btn gesint-btn--ghost gesint-btn--icon-only",
-                open ? "bg-primary/12 text-primary" : "text-base-content/55",
-            )}
+            className={clsx("header-ai-assistant", open && "header-ai-assistant--open")}
+            leftIcon={<Sparkles className="size-4" strokeWidth={2} />}
         >
-            <Sparkles className={clsx("size-4", open ? "text-primary" : "text-primary/90")} strokeWidth={2} />
-        </button>
+            Assistente
+        </Button>
     );
 }

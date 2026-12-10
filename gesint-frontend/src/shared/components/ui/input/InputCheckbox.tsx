@@ -3,6 +3,8 @@
 import clsx from "clsx";
 import {type ReactNode, useEffect, useRef} from "react";
 
+import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
+
 export type CheckboxState = "unchecked" | "indeterminate" | "checked";
 
 export type InputCheckboxProps = {
@@ -51,12 +53,13 @@ export function InputCheckbox({
     description,
     labelClassName,
     variant = "plain",
-    disabled = false,
+    disabled: disabledProp = false,
     readOnly = false,
     className,
     size = "sm",
     "aria-label": ariaLabel,
 }: InputCheckboxProps) {
+    const disabled = useFieldDisabled(disabledProp);
     const inputRef = useRef<HTMLInputElement>(null);
     const resolvedState: CheckboxState = state ?? (checked ? "checked" : "unchecked");
     const interactive = !disabled && !readOnly;

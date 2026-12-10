@@ -1,5 +1,12 @@
+import type {
+    CareersBlock,
+    CareersBlockContent,
+    CareersBlockType,
+    CareersCustomBlockType,
+} from "@/modules/careers/shared/dto/careers.dto";
 import {
     AlignLeft,
+    type AppIcon,
     BarChart3,
     Briefcase,
     Camera,
@@ -8,23 +15,15 @@ import {
     Heart,
     Image as ImageIcon,
     LayoutTemplate,
-    type LucideIcon,
     Megaphone,
     PlayCircle,
     Users,
-} from "lucide-react";
-
-import type {
-    CareersBlock,
-    CareersBlockContent,
-    CareersBlockType,
-    CareersCustomBlockType,
-} from "@/modules/careers/shared/dto/careers.dto";
+} from "@/shared/components/icons";
 
 type CareersBlockMeta = {
     label: string;
     description: string;
-    icon: LucideIcon;
+    icon: AppIcon;
 };
 
 export const CAREERS_BLOCK_META: Record<CareersBlockType, CareersBlockMeta> = {

@@ -1,10 +1,10 @@
 "use client";
 
 import clsx from "clsx";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { ChevronLeft, ChevronRight } from "@/shared/components/icons";
 import { useAnchoredPanelPosition } from "@/shared/components/ui/input/popover-placement";
 import { usePopoverPortalRoot } from "@/shared/components/ui/input/popover-portal";
 import { normalizeMonthIso } from "@/shared/lib/input/date";

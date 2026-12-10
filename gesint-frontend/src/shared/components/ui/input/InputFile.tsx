@@ -1,9 +1,10 @@
 "use client";
 
 import clsx from "clsx";
-import { FileUp } from "lucide-react";
 import { useId, useRef } from "react";
 
+import { FileUp } from "@/shared/components/icons";
+import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import type { InputFieldChromeProps } from "@/shared/components/ui/input/input-field.types";
 import { fieldClass, InputFieldChrome } from "@/shared/components/ui/input/InputFieldChrome";
@@ -23,7 +24,7 @@ export function InputFile({
     hint,
     error,
     required,
-    disabled,
+    disabled: disabledProp,
     id: idProp,
     wrapperClassName,
     sensitive,
@@ -34,6 +35,7 @@ export function InputFile({
     placeholder = "Nenhum arquivo escolhido",
     className,
 }: InputFileProps) {
+    const disabled = useFieldDisabled(disabledProp);
     const autoId = useId();
     const id = idProp ?? (label ? label.toLowerCase().replace(/\s+/g, "-") : autoId);
     const inputRef = useRef<HTMLInputElement>(null);

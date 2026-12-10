@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import { Copy } from "lucide-react";
 import { type KeyboardEvent, type MouseEvent } from "react";
 import { toast } from "sonner";
 
@@ -11,8 +10,8 @@ import type {
     AdmissionPipelineStep,
 } from "@/modules/rh/person/collaborators/admission/dto/admission-pipeline.dto";
 import {
-    type PipelineTone,
     approveConfirmMessage,
+    type PipelineTone,
     rowMessage,
     rowSubtitle,
     signalLabel,
@@ -21,6 +20,7 @@ import {
     stepTone,
 } from "@/modules/rh/person/collaborators/admission/lib/admission-pipeline.labels";
 import { TablePagination } from "@/shared/components/data/TablePagination";
+import { Copy } from "@/shared/components/icons";
 import { Card } from "@/shared/components/ui/Card";
 import { ProfileAvatar } from "@/shared/components/ui/ProfileAvatar";
 import { ExceptionCapture } from "@/shared/exceptions";

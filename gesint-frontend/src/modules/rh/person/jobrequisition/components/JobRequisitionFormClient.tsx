@@ -41,10 +41,10 @@ import type { JobVacancyContractType } from "@/modules/rh/person/jobvacancy/dto/
 import { JOB_VACANCY_CONTRACT_TYPE_ITEMS } from "@/modules/rh/person/jobvacancy/lib/job-vacancy.options";
 import { VacationReviewReasonDialog } from "@/modules/rh/person/leave/components/VacationReviewReasonDialog";
 import { useHasPermission } from "@/shared/auth/permissions";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
-import { Button } from "@/shared/components/ui/Button";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import {
     InputCurrency,
@@ -363,17 +363,10 @@ export function JobRequisitionFormClient() {
 
     if (isEditing && detailQuery.isError) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(
                         detailQuery.error,
                         JOB_REQUISITION_CLIENT_MESSAGES.JOB_REQUISITION_LOAD_FAILED,
-                    )}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+                    )} onBack={goToList} />
         );
     }
 

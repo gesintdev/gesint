@@ -1,8 +1,8 @@
 import clsx from "clsx";
-import { Camera, Loader2, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { Camera, Loader2, Trash2 } from "@/shared/components/icons";
 import { Modal } from "@/shared/components/ui/Modal";
 import { ProfileAvatar } from "@/shared/components/ui/ProfileAvatar";
 import { ExceptionCapture } from "@/shared/exceptions";

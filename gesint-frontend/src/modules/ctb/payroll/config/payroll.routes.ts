@@ -1,6 +1,5 @@
-import { FileText, Gift, ListOrdered, Receipt, Scale, UserCheck } from "lucide-react";
-
 import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
+import { FileText, Gift, ListOrdered, Receipt, Scale, UserCheck } from "@/shared/components/icons";
 import { lazyNamed, routeGroup, tabbedCrudRoute } from "@/shared/routing";
 
 export const payrollRoutes: AppRoute[] = [

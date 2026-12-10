@@ -16,9 +16,10 @@ import { examRequirementService } from "@/modules/dp/occupational-exam/exam-requ
 import { OCCUPATIONAL_EXAM_CLIENT_MESSAGES } from "@/modules/dp/occupational-exam/exceptions/occupational-exam.messages";
 import { useFormDirtyByComparison } from "@/shared/components/crud/useFormDirtyByComparison";
 import { Button } from "@/shared/components/ui/Button";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import { Modal } from "@/shared/components/ui/Modal";
 import { ExceptionCapture } from "@/shared/exceptions";
-import { SystemAlert } from "@/shared/system-alert";
+import {confirmDiscardChanges} from "@/shared/workspace/dirty-tab-guard";
 
 type ExamRequirementFormModalProps = {
     open: boolean;
@@ -106,16 +107,7 @@ export function ExamRequirementFormModal({
     );
 
     const requestClose = async () => {
-        if (isDirty) {
-            const confirmed = await SystemAlert.confirm({
-                title: "Alterações não salvas",
-                message: "Os dados não salvos serão perdidos. Deseja continuar?",
-                confirmLabel: "Continuar",
-                cancelLabel: "Cancelar",
-                variant: "warning",
-            });
-            if (!confirmed) return;
-        }
+        if (isDirty && !(await confirmDiscardChanges())) return;
         onClose();
     };
 
@@ -149,14 +141,14 @@ export function ExamRequirementFormModal({
             subtitle="Cargo herdado do cadastro selecionado."
             size="screen"
             footer={
-                <div className="flex items-center justify-end gap-2">
+                <LineContainer>
                     <Button type="button" variant="ghost" onClick={() => void requestClose()}>
                         Cancelar
                     </Button>
                     <Button type="submit" form={formId} loading={saveMutation.isPending}>
                         {isEditing ? "Criar nova versao" : "Cadastrar"}
                     </Button>
-                </div>
+                </LineContainer>
             }
         >
             <form id={formId} onSubmit={handleSubmit}>

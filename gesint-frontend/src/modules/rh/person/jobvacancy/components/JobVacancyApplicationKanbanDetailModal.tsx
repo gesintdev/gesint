@@ -2,7 +2,6 @@
 
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import clsx from "clsx";
-import {ChevronDown, Gauge, Trash2, UserRound} from "lucide-react";
 import {useEffect, useMemo, useState} from "react";
 import {toast} from "sonner";
 
@@ -28,9 +27,11 @@ import {
     jobVacancyApplicationService
 } from "@/modules/rh/person/jobvacancyapplication/services/job-vacancy-application.service";
 import {TableActionButton} from "@/shared/components/crud/TableActionButton";
+import {ChevronDown, Gauge, Trash2, UserRound} from "@/shared/components/icons";
 import {resolveKanbanColumnColor} from "@/shared/components/kanban";
 import {Button} from "@/shared/components/ui/Button";
 import {fieldClass} from "@/shared/components/ui/input/InputFieldChrome";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import {Modal} from "@/shared/components/ui/Modal";
 import {ExceptionCapture} from "@/shared/exceptions";
 import {formatCellValue} from "@/shared/lib/table/format-cell-value";
@@ -452,7 +453,7 @@ export function JobVacancyApplicationKanbanDetailModal({
             subtitle={`${application?.candidateFullName ?? "Candidato"}${currentColumnName ? ` · ${currentColumnName}` : ""}`}
             size="3xl"
             footer={
-                <div className="flex flex-wrap justify-end gap-2">
+                <LineContainer>
                     <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
                         Fechar
                     </Button>
@@ -489,7 +490,7 @@ export function JobVacancyApplicationKanbanDetailModal({
                             Criar Admissão
                         </Button>
                     ) : null}
-                </div>
+                </LineContainer>
             }
         >
                     {application ? (

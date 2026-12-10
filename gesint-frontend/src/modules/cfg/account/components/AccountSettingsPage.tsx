@@ -6,6 +6,7 @@ import { AccountPasswordSection } from "@/modules/cfg/account/components/Account
 import { AccountPdfPreferenceSection } from "@/modules/cfg/account/components/AccountPdfPreferenceSection";
 import { AccountProfileSection } from "@/modules/cfg/account/components/AccountProfileSection";
 import { AccountThemeSection } from "@/modules/cfg/account/components/AccountThemeSection";
+import { CrudFormDirtyProvider } from "@/shared/components/crud/CrudFormDirtyContext";
 import { SettingsPage } from "@/shared/components/layout/SettingsPage";
 import { useAppBootstrap } from "@/shared/components/providers/AppBootstrapProvider";
 
@@ -14,14 +15,17 @@ export function AccountSettingsPage() {
     const { assistantEnabled } = useAppBootstrap();
 
     return (
-        <SettingsPage description="Preferências da sua conta, senha e aparência do sistema. As escolhas valem só para você e são salvas no clique.">
-            <AccountProfileSection />
-            <AccountMobileAccessSection />
-            <AccountThemeSection />
-            {assistantEnabled ? <AccountAssistantPreferenceSection /> : null}
-            <AccountPdfPreferenceSection />
-            <AccountPasswordSection />
-        </SettingsPage>
+        // A senha digitada e nao salva avisa antes de fechar a aba.
+        <CrudFormDirtyProvider>
+            <SettingsPage description="Preferências da sua conta, senha e aparência do sistema. As escolhas valem só para você e são salvas no clique.">
+                <AccountProfileSection />
+                <AccountMobileAccessSection />
+                <AccountThemeSection />
+                {assistantEnabled ? <AccountAssistantPreferenceSection /> : null}
+                <AccountPdfPreferenceSection />
+                <AccountPasswordSection />
+            </SettingsPage>
+        </CrudFormDirtyProvider>
     );
 }
 

@@ -2,8 +2,8 @@
 
 import {useMemo} from "react";
 
-import {useActiveBranch} from "@/shared/context/ActiveBranchContext";
 import {InputSelect} from "@/shared/components/ui/input/index";
+import {useActiveBranch} from "@/shared/context/ActiveBranchContext";
 
 /** Valor sentinela do select para cadastro disponível em todas as filiais ({@code company_id} nulo). */
 export const BRANCH_CATALOG_TOTAL_VALUE = "__TOTAL__";

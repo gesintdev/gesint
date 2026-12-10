@@ -8,6 +8,7 @@ import type {
 } from "@/modules/gp/attendance/dto/attendance-record.dto";
 import {Button} from "@/shared/components/ui/Button";
 import {InputSelect} from "@/shared/components/ui/input/InputSelect";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import {Modal} from "@/shared/components/ui/Modal";
 
 const REQUEST_TYPE_LABEL: Record<string, string> = {
@@ -129,7 +130,7 @@ export function AttendanceRequestDetailModal({
             }
             size="2xl"
             footer={
-                <div className="flex flex-wrap items-center justify-end gap-2">
+                <LineContainer>
                     <Button type="button" variant="ghost" onClick={onClose}>
                         Fechar
                     </Button>
@@ -175,7 +176,7 @@ export function AttendanceRequestDetailModal({
                             </Button>
                         </>
                     ) : null}
-                </div>
+                </LineContainer>
             }
         >
             <div className="overflow-hidden rounded-xl border border-base-300">

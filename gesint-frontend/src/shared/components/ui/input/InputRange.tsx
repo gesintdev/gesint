@@ -12,6 +12,8 @@ import {
     useRef,
 } from "react";
 
+import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
+
 export type InputRangeProps = {
     value: number;
     /** Chamado ao soltar o arraste e a cada tecla (não a cada pixel do mouse). */
@@ -70,9 +72,10 @@ export const InputRange = memo(function InputRange({
     max = 100,
     step = 1,
     formatValue = defaultFormatValue,
-    disabled = false,
+    disabled: disabledProp = false,
     className,
 }: InputRangeProps) {
+    const disabled = useFieldDisabled(disabledProp);
     const labelId = useId();
     const rootRef = useRef<HTMLDivElement>(null);
     const trackRef = useRef<HTMLDivElement>(null);

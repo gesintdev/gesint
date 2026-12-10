@@ -37,7 +37,7 @@ export function FormInput({
                 <input id={inputId} aria-invalid={Boolean(error)} {...props} />
                 {rightSlot}
             </div>
-            {error && <p className="mt-1.5 text-[11px] font-medium text-error">{error}</p>}
+            {error && <p className="gesint-error-text">{error}</p>}
             {!error && hint && <p className="mt-1.5 text-[11px] text-base-content/45">{hint}</p>}
         </div>
     );

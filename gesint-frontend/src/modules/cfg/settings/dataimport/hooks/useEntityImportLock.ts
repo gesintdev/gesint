@@ -10,8 +10,8 @@ import {departmentKeys} from "@/modules/dp/organization/department/department.qu
 import {jobpositionKeys} from "@/modules/dp/organization/jobposition/jobposition.query";
 import {admissionprocessKeys} from "@/modules/rh/person/collaborators/admission/admission.query";
 import {CRUD_TAB_LIST, useCrudScreen} from "@/shared/components/crud/CrudScreen";
-import {useWorkspaceTabOptional} from "@/shared/workspace/WorkspaceTabContext";
 import {useWorkspaceStore} from "@/shared/workspace/workspace.store";
+import {useWorkspaceTabOptional} from "@/shared/workspace/WorkspaceTabContext";
 
 /** Sem importação, uma consulta por minuto basta para perceber a trava de outro usuário. */
 const IDLE_LOCK_POLL_MS = 60_000;

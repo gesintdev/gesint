@@ -8,8 +8,8 @@ import { addMonthsToIsoDate } from "@/modules/dp/occupational-exam/exam-requirem
 import { OCCUPATIONAL_EXAM_TYPE_ITEMS } from "@/modules/dp/occupational-exam/lib/occupational-exam.options";
 import { esocialTable27ProcedureService } from "@/modules/dp/occupational-exam/procedure/services/esocial-table27-procedure.service";
 import { FormSection } from "@/shared/components/ui/FormSection";
-import { MultiSelectDuoList } from "@/shared/components/ui/MultiSelectDuoList";
 import { InputDate, InputNumber, InputSelect, InputString } from "@/shared/components/ui/input/index";
+import { MultiSelectDuoList } from "@/shared/components/ui/MultiSelectDuoList";
 
 const EMPTY_CODES: string[] = [];
 

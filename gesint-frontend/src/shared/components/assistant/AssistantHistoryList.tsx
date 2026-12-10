@@ -1,10 +1,10 @@
 "use client";
 
 import clsx from "clsx";
-import {MessageSquarePlus, Search, Trash2, X} from "lucide-react";
 import {type Ref, useEffect, useRef} from "react";
 
 import {formatConversationDate, useAssistantChat} from "@/shared/components/assistant/assistant-chat";
+import {MessageSquarePlus, Search, Trash2, X} from "@/shared/components/icons";
 
 type AssistantHistoryListProps = {
     searchRef?: Ref<HTMLInputElement>;

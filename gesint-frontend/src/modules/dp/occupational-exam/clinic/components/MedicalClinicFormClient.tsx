@@ -13,11 +13,11 @@ import {
 import { medicalClinicKeys } from "@/modules/dp/occupational-exam/clinic/medical-clinic.query";
 import { medicalClinicService } from "@/modules/dp/occupational-exam/clinic/services/medical-clinic.service";
 import { OCCUPATIONAL_EXAM_CLIENT_MESSAGES } from "@/modules/dp/occupational-exam/exceptions/occupational-exam.messages";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
 import { AddressFormSection } from "@/shared/components/form/AddressFormSection";
-import { Button } from "@/shared/components/ui/Button";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import { InputCNPJ, InputDate, InputPhone, InputString } from "@/shared/components/ui/input/index";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
@@ -109,17 +109,10 @@ export function MedicalClinicFormClient() {
 
     if (isEditing && detailQuery.isError) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(
                         detailQuery.error,
                         OCCUPATIONAL_EXAM_CLIENT_MESSAGES.CLINIC_LOAD_FAILED,
-                    )}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+                    )} onBack={goToList} />
         );
     }
 

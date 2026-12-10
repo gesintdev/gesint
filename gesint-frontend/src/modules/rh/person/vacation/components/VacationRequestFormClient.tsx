@@ -31,6 +31,7 @@ import {
 } from "@/modules/rh/person/vacation/schemas/vacation-request.schema";
 import type { VacationPeriodContext } from "@/modules/rh/person/vacation/types/vacation.types";
 import { CollaboratorPickerField } from "@/shared/components/crud/CollaboratorPickerField";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useCrudFormDirty } from "@/shared/components/crud/useCrudFormDirty";
@@ -66,7 +67,6 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
         ...emptyVacationForm(),
         approved: !isRh,
     }));
-    const [error, setError] = useState<string | null>(null);
     const [fieldErrors, setFieldErrors] = useState<Partial<Record<FormField, string>>>({});
     const [periodContext, setPeriodContext] = useState<VacationPeriodContext | null>(null);
     const [periodLoading, setPeriodLoading] = useState(false);
@@ -108,7 +108,6 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
         if (!isEditing) {
             setForm(emptyVacationForm());
             setAcquisitionOverride(null);
-            setError(null);
             setFieldErrors({});
             setPeriodContext(null);
             return;
@@ -118,7 +117,6 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
             const next = leaveToVacationForm(detailQuery.data);
             setForm(next);
             setAcquisitionOverride(next.acquisitionPeriodStart?.trim() || null);
-            setError(null);
             setFieldErrors({});
         }
     }, [detailQuery.data, isEditing, isRh]);
@@ -247,8 +245,8 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
             }
         },
         onError: (err: unknown) => {
-            const ex = ExceptionCapture.handle(err, { fallbackMessage: LEAVE_CLIENT_MESSAGES.LEAVE_SAVE_FAILED });
-            setError(ex.displayMessage);
+            // ExceptionCapture já exibe o toast com a mensagem amigável.
+            ExceptionCapture.handle(err, { fallbackMessage: LEAVE_CLIENT_MESSAGES.LEAVE_SAVE_FAILED });
         },
     });
     const update = <K extends keyof VacationFormState>(field: K, value: VacationFormState[K]) => {
@@ -272,11 +270,10 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
     };
     const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setError(null);
         const parsed = vacationRequestFormSchema.safeParse(form);
         if (!parsed.success) {
             setFieldErrors(mapZodFieldErrors<FormField>(parsed.error));
-            setError("Verifique os campos destacados.");
+            toast.error("Verifique os campos destacados.");
             return;
         }
         if (periodContext?.contractType === "PJ") {
@@ -312,14 +309,7 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
 
     if (!isRh && isEditing && detailQuery.isError) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(detailQuery.error, LEAVE_CLIENT_MESSAGES.LEAVE_LOAD_FAILED)}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(detailQuery.error, LEAVE_CLIENT_MESSAGES.LEAVE_LOAD_FAILED)} onBack={goToList} />
         );
     }
 
@@ -465,7 +455,7 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
                         </p>
                     </>
                 ) : (
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                    <div className="flex flex-col gap-(--gesint-space) sm:flex-row sm:items-end">
                         <InputSelect
                             label="Situação"
                             items={APPROVAL_ITEMS}
@@ -496,7 +486,6 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
                     ) : null}
                 </div>
             ) : null}
-            {error ? <p className="text-sm font-medium text-error">{error}</p> : null}
         </CrudFormShell>
     );
 }

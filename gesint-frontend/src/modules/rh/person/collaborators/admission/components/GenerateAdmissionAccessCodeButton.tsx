@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createLucideIcon } from "lucide-react";
 import type { MouseEvent } from "react";
 import { toast } from "sonner";
 
@@ -10,17 +9,9 @@ import { ADMISSION_CLIENT_MESSAGES } from "@/modules/rh/person/collaborators/adm
 import { admissionprocessService } from "@/modules/rh/person/collaborators/admission/services/admission-process.service";
 import { useHasPermission } from "@/shared/auth/permissions";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
+import { PinCode as Numbers } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { ExceptionCapture } from "@/shared/exceptions";
-
-/**
- * Glifo `numbers` do Lucide (desde a 1.64). O lucide-react fixado no projeto ainda não exporta esse ícone.
- */
-const Numbers = createLucideIcon("numbers", [
-    ["path", { d: "m10 4 2.6-1.95a.25.25 0 0 1 .4.2V10" }],
-    ["path", { d: "M16 14.535A4 4 0 0 1 18 14a2 2 0 0 1 0 4 2 2 0 0 1 0 4 4 4 0 0 1-2-.535" }],
-    ["path", { d: "M8 22H4.5a.5.5 0 0 1-.5-.5c0-2.68 4-2.932 4-5.5a2 2 0 0 0-2-2 2.5 2.5 0 0 0-2 1" }],
-]);
 
 type GenerateAdmissionAccessCodeButtonProps = {
     admissionId: string;

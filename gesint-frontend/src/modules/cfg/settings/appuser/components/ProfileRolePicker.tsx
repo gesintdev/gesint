@@ -1,11 +1,11 @@
 import clsx from "clsx";
-import {Eye, Pencil, Search} from "lucide-react";
 import {useMemo, useState} from "react";
 
 import {ProfileDetailModal} from "@/modules/cfg/settings/appuser/components/ProfileDetailModal";
 import {filterProfilesBySearch} from "@/modules/cfg/settings/appuser/lib/profile-role-filter";
 import type {Profile, SystemScope} from "@/modules/cfg/settings/profile/dto/profile.dto";
 import {TableActionButton} from "@/shared/components/crud/TableActionButton";
+import {Eye, Pencil, Search} from "@/shared/components/icons";
 import {FieldClearButton} from "@/shared/components/ui/input/FieldClearButton";
 import {InputCheckbox} from "@/shared/components/ui/input/index";
 import {useWorkspaceNavigation} from "@/shared/workspace/useWorkspaceNavigation";
@@ -60,7 +60,7 @@ export function ProfileRolePicker({
     if (loading) {
         return (
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                {label ? <p className="gesint-field__label mb-1.5">{label}</p> : null}
+                {label ? <p className="gesint-field__label mb-gesint">{label}</p> : null}
                 <div className="skeleton-shimmer h-30 w-full rounded-lg"/>
             </div>
         );
@@ -71,8 +71,8 @@ export function ProfileRolePicker({
     return (
         <>
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                {label ? <p className="gesint-field__label mb-1.5 shrink-0">{label}</p> : null}
-                <label className="gesint-field mb-2 w-full shrink-0 text-sm!">
+                {label ? <p className="gesint-field__label mb-gesint shrink-0">{label}</p> : null}
+                <label className="gesint-field mb-gesint w-full shrink-0 text-sm!">
                     <Search className="size-3.5 shrink-0 text-base-content/40" strokeWidth={2}/>
                     <input
                         type="search"
@@ -85,7 +85,7 @@ export function ProfileRolePicker({
                 </label>
                 <ul
                     className={clsx(
-                        "flex min-h-9 flex-col gap-1.5 overflow-y-auto rounded-lg border border-base-content/8 p-1.5",
+                        "flex min-h-9 flex-col gap-gesint overflow-y-auto rounded-lg border border-base-content/8 p-gesint",
                         fillHeight ? "min-h-0 flex-1" : "max-h-48",
                     )}
                 >

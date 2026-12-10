@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileDown, Lock, LockOpen } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -19,9 +18,11 @@ import { timeManagementService, timesheetPdfFilename } from "@/modules/gp/shared
 import { timeManagementKeys } from "@/modules/gp/shared/time-management.query";
 import { useHasPermission } from "@/shared/auth/permissions";
 import { DashboardStats } from "@/shared/components/dashboard/DashboardStats";
+import { FileDown, Lock, LockOpen } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { DataTable } from "@/shared/components/ui/DataTable";
 import { InputString } from "@/shared/components/ui/input";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import { Modal } from "@/shared/components/ui/Modal";
 import { ExceptionCapture } from "@/shared/exceptions";
 import { useBranchScopedQueryKey } from "@/shared/hooks/useBranchScopedQueryKey";
@@ -196,7 +197,7 @@ export function TimesheetDetailModal({
                                       ? `Resolva ${detail.pendingCount} ${detail.pendingCount === 1 ? "pendência" : "pendências"} antes de fechar.`
                                       : "Sem pendências: o espelho pode ser fechado."}
                             </p>
-                            <div className="flex flex-wrap gap-2">
+                            <LineContainer>
                                 {canExport ? (
                                     <Button
                                         variant="outline"
@@ -223,7 +224,7 @@ export function TimesheetDetailModal({
                                         Fechar espelho
                                     </Button>
                                 ) : null}
-                            </div>
+                            </LineContainer>
                         </div>
                     ) : undefined
                 }

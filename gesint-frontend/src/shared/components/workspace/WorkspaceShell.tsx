@@ -211,6 +211,26 @@ export function WorkspaceShell() {
         setHistoryCommit({ key: currentKey, epoch: 1 });
     }, [focusTabById, hasHydrated, openFromHref, openRouteCreate, openRouteRecord, pathname, searchParams]);
 
+    /*
+     * A URL é sempre a da aba ativa. Quem foca uma aba já grava a URL; isto cobre qualquer caminho
+     * que troque a aba ativa sem passar por ali (fechar aba, store direto), para a barra de
+     * endereço nunca ficar presa numa tela que não está aberta. Mesmo caminho com ?edit/?new de
+     * uma listagem é estado da própria aba e fica como está.
+     */
+    useEffect(() => {
+        if (!hasHydrated || !didInitRef.current || !activeTabId) return;
+        const browserKey = readBrowserLocationKey();
+        if (!browserKey) return;
+        const browserPath = new URL(browserKey, "http://local").pathname;
+        if (isDashboardTabId(activeTabId)) {
+            if (browserPath !== DASHBOARD_HREF) replaceUrlIfNeeded(DASHBOARD_HREF);
+            return;
+        }
+        const active = useWorkspaceStore.getState().tabs.find((tab) => tab.id === activeTabId);
+        if (!active || browserPath === active.href) return;
+        replaceUrlIfNeeded(workspaceUrlForTab(active.href, active.id));
+    }, [activeTabId, hasHydrated]);
+
     return (
         <WorkspaceHistoryCommitProvider value={historyCommit}>
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">

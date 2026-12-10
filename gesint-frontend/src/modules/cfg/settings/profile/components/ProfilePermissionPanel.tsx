@@ -153,7 +153,7 @@ function PermissionCheckboxList({
     disabled?: boolean;
 }) {
     return (
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-gesint">
             {permissions.map((permission) => {
                 const hint = withHints ? sensitiveHint(permission) : null;
                 const label = actionLabel(permission);
@@ -200,13 +200,13 @@ function PermissionSection({
     const showModuleHeaders = groups.length > 1;
 
     return (
-        <section className="flex flex-col gap-1.5">
+        <section className="flex flex-col gap-gesint">
             <h4 className={clsx("px-2 text-[10px] font-semibold tracking-wide uppercase", titleClassName)}>
                 {title}
             </h4>
             {showModuleHeaders
                 ? groups.map((group) => (
-                      <div key={group.module} className="flex flex-col gap-1">
+                      <div key={group.module} className="flex flex-col gap-gesint">
                           <h5 className="px-2 text-[10px] font-medium text-base-content/45">{group.label}</h5>
                           <PermissionCheckboxList
                               permissions={group.permissions}
@@ -263,15 +263,15 @@ export function ProfilePermissionPanel({
     if (menuLabel && derivedFrom) {
         return (
             <>
-                <div className="shrink-0 border-b border-base-content/8 px-2 py-1">
+                <div className="shrink-0 border-b border-base-content/8 p-gesint">
                     <h3 className="truncate text-xs font-semibold text-base-content">{menuLabel}</h3>
                 </div>
-                <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
+                <div className="flex min-h-0 flex-1 flex-col gap-gesint overflow-y-auto p-gesint">
                     <p className="gesint-hint mt-0">
                         Este menu não tem permissões próprias. Ele aparece para quem tiver qualquer uma destas
                         permissões, concedidas nos menus de origem:
                     </p>
-                    <ul className="flex flex-col gap-1">
+                    <ul className="flex flex-col gap-gesint">
                         {derivedFrom.map(({authority, granted}) => (
                             <li key={authority}>
                                 <InputCheckbox
@@ -294,7 +294,7 @@ export function ProfilePermissionPanel({
 
     if (!menuLabel) {
         return (
-            <p className="flex flex-1 items-center justify-center px-3 text-center text-xs text-base-content/45">
+            <p className="flex flex-1 items-center justify-center px-gesint text-center text-xs text-base-content/45">
                 Selecione um menu.
             </p>
         );
@@ -302,7 +302,7 @@ export function ProfilePermissionPanel({
 
     if (permissions.length === 0) {
         return (
-            <p className="flex flex-1 items-center justify-center px-3 text-center text-xs text-base-content/45">
+            <p className="flex flex-1 items-center justify-center px-gesint text-center text-xs text-base-content/45">
                 Nenhuma permissão para &quot;{menuLabel}&quot;.
             </p>
         );
@@ -313,10 +313,10 @@ export function ProfilePermissionPanel({
 
     return (
         <>
-            <div className="shrink-0 border-b border-base-content/8 px-2 py-1">
+            <div className="shrink-0 border-b border-base-content/8 p-gesint">
                 <h3 className="truncate text-xs font-semibold text-base-content">{menuLabel}</h3>
             </div>
-            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-2">
+            <div className="flex min-h-0 flex-1 flex-col gap-gesint overflow-y-auto p-gesint">
                 {sharedWith.length > 0 ? (
                     <p className="gesint-hint mt-0">
                         Estas ações valem também para: {sharedWith.join(", ")}.

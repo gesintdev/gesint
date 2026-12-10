@@ -1,9 +1,10 @@
 "use client";
 
 import clsx from "clsx";
-import { X } from "lucide-react";
 import { type ClipboardEvent, type KeyboardEvent, useId, useRef, useState } from "react";
 
+import { X } from "@/shared/components/icons";
+import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import type { InputFieldChromeProps } from "@/shared/components/ui/input/input-field.types";
 import { fieldClass, InputFieldChrome } from "@/shared/components/ui/input/InputFieldChrome";
@@ -39,7 +40,7 @@ export function InputMultiValue({
     hint,
     error,
     required,
-    disabled,
+    disabled: disabledProp,
     readOnly,
     wrapperClassName,
     sensitive,
@@ -51,6 +52,7 @@ export function InputMultiValue({
     separator = "; ",
     className,
 }: InputMultiValueProps) {
+    const disabled = useFieldDisabled(disabledProp);
     const autoId = useId();
     const id = idProp ?? (label ? `multi-${label.toLowerCase().replace(/\s+/g, "-")}` : autoId);
     const inputRef = useRef<HTMLInputElement>(null);

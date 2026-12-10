@@ -12,10 +12,10 @@ import { LEAVE_TYPE_ITEMS } from "@/modules/rh/person/leave/lib/leave-types";
 import { leaveRequestFormSchema } from "@/modules/rh/person/leave/schemas/leave-request.schema";
 import { leaverequestService } from "@/modules/rh/person/leave/services/leave-request.service";
 import { CollaboratorPickerField } from "@/shared/components/crud/CollaboratorPickerField";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
-import { Button } from "@/shared/components/ui/Button";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import { InputDate, InputSelect } from "@/shared/components/ui/input/index";
 import type { SelectItem } from "@/shared/components/ui/input/select-item.types";
@@ -34,7 +34,6 @@ export function LeaveRequestFormClient() {
     const { editingId, isEditing, goToList, showSavedRecord } = useCrudScreen();
     const queryClient = useQueryClient();
     const [form, setForm] = useState<LeaveRequestCreateDto>(emptyLeaveRequestForm);
-    const [error, setError] = useState<string | null>(null);
     const [fieldErrors, setFieldErrors] = useState<Partial<Record<LeaveFormField, string>>>({});
     const detailQuery = useQuery({
         queryKey: leaverequestKeys.detail(editingId ?? ""),
@@ -45,14 +44,12 @@ export function LeaveRequestFormClient() {
     useEffect(() => {
         if (!isEditing) {
             setForm(emptyLeaveRequestForm());
-            setError(null);
             setFieldErrors({});
             return;
         }
 
         if (detailQuery.data) {
             setForm(leaverequestToFormDto(detailQuery.data));
-            setError(null);
             setFieldErrors({});
         }
     }, [isEditing, detailQuery.data]);
@@ -76,8 +73,8 @@ export function LeaveRequestFormClient() {
             void showSavedRecord(saved.id, saved);
         },
         onError: (err: unknown) => {
-            const ex = ExceptionCapture.handle(err, { fallbackMessage: LEAVE_CLIENT_MESSAGES.LEAVE_SAVE_FAILED });
-            setError(ex.displayMessage);
+            // ExceptionCapture já exibe o toast com a mensagem amigável.
+            ExceptionCapture.handle(err, { fallbackMessage: LEAVE_CLIENT_MESSAGES.LEAVE_SAVE_FAILED });
         },
     });
     const update = <K extends LeaveFormField>(field: K, value: LeaveRequestCreateDto[K]) => {
@@ -91,11 +88,10 @@ export function LeaveRequestFormClient() {
     };
     const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setError(null);
         const parsed = leaveRequestFormSchema.safeParse(form);
         if (!parsed.success) {
             setFieldErrors(mapZodFieldErrors<LeaveFormField>(parsed.error));
-            setError("Verifique os campos destacados.");
+            toast.error("Verifique os campos destacados.");
             return;
         }
         setFieldErrors({});
@@ -110,14 +106,7 @@ export function LeaveRequestFormClient() {
 
     if (isEditing && detailQuery.isError) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(detailQuery.error, LEAVE_CLIENT_MESSAGES.LEAVE_LOAD_FAILED)}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(detailQuery.error, LEAVE_CLIENT_MESSAGES.LEAVE_LOAD_FAILED)} onBack={goToList} />
         );
     }
 
@@ -177,7 +166,6 @@ export function LeaveRequestFormClient() {
                     wrapperClassName="sm:col-span-6"
                 />
             </FormSection>
-            {error ? <p className="text-sm font-medium text-error">{error}</p> : null}
         </CrudFormShell>
     );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import { Calendar } from "lucide-react";
 import {
     type ChangeEvent,
     type KeyboardEvent,
@@ -11,8 +10,10 @@ import {
     useRef,
 } from "react";
 
-import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
+import { Calendar } from "@/shared/components/icons";
+import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { DatePickerPanel } from "@/shared/components/ui/input/DatePickerPanel";
+import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import type { InputFieldChromeProps } from "@/shared/components/ui/input/input-field.types";
 import { fieldClass, InputFieldChrome } from "@/shared/components/ui/input/InputFieldChrome";
 import { useClickOutside } from "@/shared/components/ui/input/use-listbox-keyboard";
@@ -43,7 +44,7 @@ export function InputDate({
     hint,
     error,
     required,
-    disabled,
+    disabled: disabledProp,
     readOnly,
     id: idProp,
     wrapperClassName,
@@ -55,6 +56,7 @@ export function InputDate({
     onKeyDown,
     "aria-label": ariaLabel,
 }: InputDateProps) {
+    const disabled = useFieldDisabled(disabledProp);
     const autoId = useId();
     const id = idProp ?? (label ? label.toLowerCase().replace(/\s+/g, "-") : autoId);
     const rootRef = useRef<HTMLDivElement>(null);

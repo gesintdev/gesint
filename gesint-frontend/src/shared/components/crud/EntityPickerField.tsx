@@ -1,8 +1,9 @@
 import clsx from "clsx";
-import { PanelRightOpen } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import { PanelRightOpen } from "@/shared/components/icons";
 import { EntitySearchModal } from "@/shared/components/picker/EntitySearchModal";
+import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { InputAutocomplete } from "@/shared/components/ui/input/index";
 import type { SelectItem, SelectSearchFn } from "@/shared/components/ui/input/select-item.types";
 import type { EntityPickerAdvancedSearch } from "@/shared/types/entity-picker.types";
@@ -42,12 +43,13 @@ export function EntityPickerField<T extends object = object>({
     placeholder = "Digite para buscar…",
     required,
     error,
-    disabled,
+    disabled: disabledProp,
     wrapperClassName,
     advancedSearch,
     advancedFixedFilters,
     allowCustomValue = false,
 }: EntityPickerFieldProps<T>) {
+    const disabled = useFieldDisabled(disabledProp);
     const [selectedLabel, setSelectedLabel] = useState("");
     const [modalOpen, setModalOpen] = useState(false);
 

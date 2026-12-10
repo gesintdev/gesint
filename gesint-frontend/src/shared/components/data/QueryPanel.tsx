@@ -5,9 +5,10 @@ import {usePathname} from "next/navigation";
 import {type ReactNode, useEffect, useMemo, useRef, useState} from "react";
 import {toast} from "sonner";
 
+import {deriveExportPermission, hasPermission, useSessionPermissions} from "@/shared/auth/permissions";
+import {findRouteByPathname} from "@/shared/auth/route-permissions";
 import {ColumnFilterControl} from "@/shared/components/data/ColumnFilterControl";
 import {useRegisterQueryRefresh} from "@/shared/components/data/QueryRefreshContext";
-import {useBranchScopedQueryKey} from "@/shared/hooks/useBranchScopedQueryKey";
 import {TableGridToolbar} from "@/shared/components/data/TableGridToolbar";
 import {TablePagination} from "@/shared/components/data/TablePagination";
 import {Button} from "@/shared/components/ui/Button";
@@ -15,12 +16,11 @@ import {DataTable, type DataTableRowActivateOn} from "@/shared/components/ui/Dat
 import {SkeletonStack} from "@/shared/components/ui/SkeletonStack";
 import type {PageableResponseDto} from "@/shared/dto/pageable.dto";
 import {ExceptionCapture} from "@/shared/exceptions";
+import {useBranchScopedQueryKey} from "@/shared/hooks/useBranchScopedQueryKey";
 import {apiFetch} from "@/shared/lib/api.client";
 import {exportTableToExcel} from "@/shared/lib/table/export-table-excel";
 import {sortRowsByCreatedAtDesc} from "@/shared/lib/table/sort-rows-by-created-at";
 import {isColumnFilterable, type TableColumnConfig} from "@/shared/types/table.types";
-import {deriveExportPermission, hasPermission, useSessionPermissions} from "@/shared/auth/permissions";
-import {findRouteByPathname} from "@/shared/auth/route-permissions";
 
 const EMPTY_FILTERS: Record<string, string[]> = {};
 

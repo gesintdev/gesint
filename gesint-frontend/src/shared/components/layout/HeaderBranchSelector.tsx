@@ -4,8 +4,7 @@ import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
-import { Building2, Check, ChevronDown } from "lucide-react";
-
+import { Building2, Check, ChevronDown } from "@/shared/components/icons";
 import { useActiveBranch } from "@/shared/context/ActiveBranchContext";
 import type { Branch } from "@/shared/lib/branch";
 import { formatCnpj } from "@/shared/lib/table/format-cell-value";

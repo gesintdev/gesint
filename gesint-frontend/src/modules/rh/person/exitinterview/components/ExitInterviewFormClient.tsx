@@ -2,7 +2,6 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { UserRoundCheck } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -43,9 +42,11 @@ import {
 } from "@/modules/rh/person/exitinterview/lib/exit-interview.options";
 import { exitinterviewService } from "@/modules/rh/person/exitinterview/services/exit-interview.service";
 import { CollaboratorPickerField } from "@/shared/components/crud/CollaboratorPickerField";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
+import { UserRoundCheck } from "@/shared/components/icons";
 import {
     EntityAttachments,
     flushPendingAttachments,
@@ -565,17 +566,10 @@ export function ExitInterviewFormClient() {
 
     if (isEditing && detailQuery.isError) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(
                         detailQuery.error,
                         EXITINTERVIEW_CLIENT_MESSAGES.EXITINTERVIEW_LOAD_FAILED,
-                    )}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+                    )} onBack={goToList} />
         );
     }
 

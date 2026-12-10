@@ -1,9 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Copy } from "lucide-react";
 import { toast } from "sonner";
 
+import { Copy } from "@/shared/components/icons";
 import { useOptionalAppBootstrap } from "@/shared/components/providers/AppBootstrapProvider";
 import { Button } from "@/shared/components/ui/Button";
 import { FormSection } from "@/shared/components/ui/FormSection";

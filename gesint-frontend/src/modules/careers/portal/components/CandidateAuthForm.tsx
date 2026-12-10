@@ -1,9 +1,9 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useCallback, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 
 import { GoogleSignInButton } from "@/modules/careers/portal/components/GoogleSignInButton";
 import {

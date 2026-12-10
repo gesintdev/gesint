@@ -1,9 +1,8 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
-
 import type { AdmissionDependent } from "@/modules/rh/person/collaborators/admission/dto/admission-process.dto";
 import { EMERGENCY_CONTACT_RELATIONSHIP_ITEMS } from "@/modules/rh/person/collaborators/admission/lib/admission-form.constants";
+import { Plus, Trash2 } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { InputCPF, InputDate, InputSelect, InputString } from "@/shared/components/ui/input/index";
 
@@ -39,7 +38,7 @@ export function AdmissionDependentsField({ dependents, onChange }: AdmissionDepe
                 const showLabels = index === 0;
                 const isLast = index === rows.length - 1;
                 return (
-                    <div key={`dependent-${index}`} className="flex flex-col gap-2 lg:flex-row lg:items-end">
+                    <div key={`dependent-${index}`} className="flex flex-col gap-(--gesint-space) lg:flex-row lg:items-end">
                         <InputString
                             label={showLabels ? "Nome" : undefined}
                             placeholder={showLabels ? undefined : "Nome"}

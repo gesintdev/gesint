@@ -5,6 +5,17 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Toaster } from "sonner";
 
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, Loader2 } from "@/shared/components/icons";
+
+/** Ícones do sistema (mesma família e grade de 24px) no medalhão do toast, no lugar dos do Sonner. */
+const TOAST_ICONS = {
+    success: <CheckCircle2 strokeWidth={2} />,
+    info: <Info strokeWidth={2} />,
+    warning: <AlertTriangle strokeWidth={2} />,
+    error: <AlertCircle strokeWidth={2} />,
+    loading: <Loader2 className="animate-spin" strokeWidth={2} />,
+};
+
 /**
  * Toasts acima de `<dialog showModal()>`: precisam estar na top layer.
  * `showModal()` no host do toast deixava a página inert (bloqueava cliques).
@@ -86,7 +97,7 @@ export function AppToaster() {
             aria-label="Notificações"
         >
             <Toaster
-                richColors
+                icons={TOAST_ICONS}
                 position="top-center"
                 closeButton
                 theme={resolvedTheme === "dark" ? "dark" : "light"}

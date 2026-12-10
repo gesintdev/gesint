@@ -1,7 +1,7 @@
 "use client";
 
-import { getSession, useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
+import { getSession, useSession } from "next-auth/react";
 import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 

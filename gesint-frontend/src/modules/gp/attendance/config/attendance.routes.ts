@@ -1,6 +1,5 @@
-import { CalendarDays, ClipboardCheck, Clock, FileClock, Hourglass } from "lucide-react";
-
 import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
+import { CalendarDays, ClipboardCheck, Clock, FileClock, Hourglass } from "@/shared/components/icons";
 import { customWorkspaceRoute, lazyNamed, tabbedCrudRoute } from "@/shared/routing";
 
 /** Gestão de Ponto › Gestão de ponto. Lê colaboradores (DP/RH) e escalas (CFG); não os edita. */

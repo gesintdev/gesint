@@ -1,10 +1,9 @@
 "use client";
 
-import type {LucideIcon} from "lucide-react";
-import {RefreshCw, UserPlus} from "lucide-react";
-
 import {DataImportModePanel} from "@/modules/cfg/settings/dataimport/components/DataImportModePanel";
 import type {DataImportEntityType} from "@/modules/cfg/settings/dataimport/dto/data-import.dto";
+import type {AppIcon} from "@/shared/components/icons";
+import {RefreshCw, UserPlus} from "@/shared/components/icons";
 
 type DataImportEntityCardProps = {
     entityType: DataImportEntityType;
@@ -12,7 +11,7 @@ type DataImportEntityCardProps = {
     systemLabel: string;
     insertHint: string;
     updateHint: string;
-    icon: LucideIcon;
+    icon: AppIcon;
 };
 
 export function DataImportEntityCard({

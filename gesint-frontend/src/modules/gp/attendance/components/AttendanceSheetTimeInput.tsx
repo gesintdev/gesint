@@ -1,6 +1,5 @@
 "use client";
 
-import {Clock} from "lucide-react";
 import {
     type ChangeEvent,
     type ForwardedRef,
@@ -13,6 +12,7 @@ import {
     useRef,
 } from "react";
 
+import {Clock} from "@/shared/components/icons";
 import {maskTimeInputWithCaret} from "@/shared/lib/input/time";
 
 type AttendanceSheetTimeInputProps = {

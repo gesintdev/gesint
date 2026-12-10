@@ -447,7 +447,7 @@ export function OffboardingFormClient() {
                                     : ""}
                             </p>
                         ) : !readOnly && demissional.waived ? (
-                            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                            <div className="flex flex-col gap-(--gesint-space) sm:flex-row sm:items-end">
                                 <InputString
                                     label="Evidência da dispensa"
                                     value={waiverNotes}

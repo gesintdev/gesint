@@ -1,7 +1,6 @@
 "use client";
 
-import { UserPlus } from "lucide-react";
-
+import { UserPlus } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { useWorkspaceNavigation } from "@/shared/workspace/useWorkspaceNavigation";
 import { findRouteById } from "@/shared/workspace/workspace-routes";

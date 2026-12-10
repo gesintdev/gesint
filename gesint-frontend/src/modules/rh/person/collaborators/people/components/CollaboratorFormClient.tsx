@@ -14,10 +14,10 @@ import {
     emptyCollaboratorForm,
 } from "@/modules/rh/person/collaborators/people/lib/collaborator.mapper";
 import {collaboratorService} from "@/modules/rh/person/collaborators/people/services/collaborator.service";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
-import {Button} from "@/shared/components/ui/Button";
 import {FormSection} from "@/shared/components/ui/FormSection";
 import {InputCPF, InputDate, InputSelect, InputString, RgIdentityFields} from "@/shared/components/ui/input/index";
 import type {SelectItem} from "@/shared/components/ui/input/select-item.types";
@@ -133,17 +133,10 @@ export function CollaboratorFormClient() {
 
     if (detailQuery.isError) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(
                         detailQuery.error,
                         COLLABORATOR_CLIENT_MESSAGES.COLLABORATOR_LOAD_FAILED,
-                    )}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+                    )} onBack={goToList} />
         );
     }
 

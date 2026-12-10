@@ -1,9 +1,8 @@
 "use client";
 
-import {Briefcase, Building2, FileSpreadsheet, Upload, Users} from "lucide-react";
-
 import {DataImportEntityCard} from "@/modules/cfg/settings/dataimport/components/DataImportEntityCard";
 import {useHasPermission} from "@/shared/auth/permissions";
+import {Briefcase, Building2, FileSpreadsheet, Upload, Users} from "@/shared/components/icons";
 import {WorkspaceHeroArt, WorkspaceHeroPage} from "@/shared/components/layout/WorkspaceHeroPage";
 
 export function DataImportPage() {

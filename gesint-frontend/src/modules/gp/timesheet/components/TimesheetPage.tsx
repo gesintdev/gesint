@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, Lock } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -26,6 +25,7 @@ import { TableActionButton } from "@/shared/components/crud/TableActionButton";
 import { QueryPagedTablePanel } from "@/shared/components/data/DataPanel";
 import { QueryRefreshButton } from "@/shared/components/data/QueryRefreshButton";
 import { QueryRefreshHostProvider } from "@/shared/components/data/QueryRefreshContext";
+import { Eye, Lock } from "@/shared/components/icons";
 import { WorkspacePage } from "@/shared/components/layout/WorkspacePage";
 import { Button } from "@/shared/components/ui/Button";
 import { ExceptionCapture } from "@/shared/exceptions";

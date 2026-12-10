@@ -1,6 +1,5 @@
-import { Wallet } from "lucide-react";
-
 import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
+import { Wallet } from "@/shared/components/icons";
 import { lazyNamed, tabbedCrudRoute } from "@/shared/routing";
 
 export const paymentRoutes: AppRoute[] = [

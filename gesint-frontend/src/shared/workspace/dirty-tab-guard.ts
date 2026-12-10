@@ -65,9 +65,8 @@ export function hasDirtyTabs(tabIds?: string | readonly string[]): boolean {
     return listDirtyTabIds(tabIds).length > 0;
 }
 
-/** Confirma descarte de alterações não salvas (fechar aba, trocar filial, cancelar, etc.). */
-export async function confirmDiscardUnsavedChanges(tabIds?: string | readonly string[]): Promise<boolean> {
-    if (!hasDirtyTabs(tabIds)) return true;
+/** Pergunta se descarta as alterações não salvas. Use em modal e tela fora de aba do workspace. */
+export async function confirmDiscardChanges(): Promise<boolean> {
     return SystemAlert.confirm({
         title: "Alterações não salvas",
         message: "Os dados não salvos serão perdidos. Deseja continuar?",
@@ -75,6 +74,12 @@ export async function confirmDiscardUnsavedChanges(tabIds?: string | readonly st
         cancelLabel: "Cancelar",
         variant: "warning",
     });
+}
+
+/** Confirma descarte de alterações não salvas (fechar aba, trocar filial, cancelar, etc.). */
+export async function confirmDiscardUnsavedChanges(tabIds?: string | readonly string[]): Promise<boolean> {
+    if (!hasDirtyTabs(tabIds)) return true;
+    return confirmDiscardChanges();
 }
 
 /** Confirma fechamento quando há alterações não salvas. */

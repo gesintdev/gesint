@@ -1,6 +1,5 @@
 "use client";
 
-import {ChevronLeft, ChevronRight, Plus} from "lucide-react";
 import {useMemo} from "react";
 
 import {
@@ -12,6 +11,7 @@ import {
     visibleWeekHighlightDays,
     weekdayShortLabels,
 } from "@/modules/cfg/settings/agenda/lib/agenda-calendar.util";
+import {ChevronLeft, ChevronRight, Plus} from "@/shared/components/icons";
 import {InputCheckbox} from "@/shared/components/ui/input/index";
 
 type AgendaSidebarProps = {

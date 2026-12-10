@@ -1,7 +1,6 @@
 ﻿"use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, Send, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { DEVELOPMENT_PLAN_TABLE_COLUMNS } from "@/modules/rh/person/developmentplan/config/development-plan.table-columns";
@@ -12,8 +11,9 @@ import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { CrudTableActions } from "@/shared/components/crud/CrudTableActions";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
 import { QueryPagedTablePanel } from "@/shared/components/data/DataPanel";
-import { paginateCatalogRows } from "@/shared/lib/table/paginate-catalog-rows";
+import { Check, Send, X } from "@/shared/components/icons";
 import { ExceptionCapture } from "@/shared/exceptions";
+import { paginateCatalogRows } from "@/shared/lib/table/paginate-catalog-rows";
 import { SystemAlert } from "@/shared/system-alert";
 
 export function DevelopmentPlanListClient() {

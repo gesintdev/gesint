@@ -8,8 +8,8 @@ import { toast } from "sonner";
 import { DevelopmentPlanDomainService } from "@/modules/cfg/settings/developmentplan/services/development-plan-domain.service";
 import type {
     InterviewRecommendation,
-    InterviewScoreItem,
     InterviewScorecard,
+    InterviewScoreItem,
 } from "@/modules/rh/person/jobvacancyapplication/dto/interview-scorecard.dto";
 import { INTERVIEW_RECOMMENDATION_ITEMS } from "@/modules/rh/person/jobvacancyapplication/dto/interview-scorecard.dto";
 import { jobVacancyApplicationKeys } from "@/modules/rh/person/jobvacancyapplication/job-vacancy-application.query";

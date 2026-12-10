@@ -1,8 +1,7 @@
-import { Hospital, UserRound } from "lucide-react";
-
 import { MEDICAL_CLINIC_CRUD_LABELS } from "@/modules/dp/occupational-exam/clinic/config/medical-clinic.route-labels";
 import { OCCUPATIONAL_PHYSICIAN_CRUD_LABELS } from "@/modules/dp/occupational-exam/physician/config/occupational-physician.route-labels";
 import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
+import { Hospital, UserRound } from "@/shared/components/icons";
 import { lazyNamed, tabbedCrudRoute } from "@/shared/routing";
 
 /** Cadastros de clinica/medico — registrados em Organizacao (abaixo de Cargos). */

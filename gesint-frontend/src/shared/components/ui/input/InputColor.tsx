@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
+import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { ColorPickerPanel } from "@/shared/components/ui/input/ColorPickerPanel";
 import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import type { InputFieldChromeProps } from "@/shared/components/ui/input/input-field.types";
@@ -38,13 +39,14 @@ export function InputColor({
     fallbackColor = GESINT_SECONDARY_COLOR,
     allowClear = true,
     className,
-    disabled,
+    disabled: disabledProp,
     readOnly,
     required,
     error,
     id: idProp,
     ...chrome
 }: InputColorProps) {
+    const disabled = useFieldDisabled(disabledProp);
     const autoId = useId();
     const id = idProp ?? autoId;
     const normalized = normalizeHex(value);

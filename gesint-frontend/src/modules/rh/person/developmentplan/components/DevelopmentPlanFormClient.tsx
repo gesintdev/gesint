@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
 import { type SubmitEvent, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -35,6 +34,7 @@ import { CollaboratorPickerField } from "@/shared/components/crud/CollaboratorPi
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
+import { Plus, Trash2 } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import { InputAutocomplete, InputCheckbox, InputDate, InputNumber, InputSelect, InputString } from "@/shared/components/ui/input/index";
@@ -259,7 +259,7 @@ export function DevelopmentPlanFormClient() {
     };
 
     if (isEditing && detailQuery.isLoading) {
-        return <div className="p-5"><div className="skeleton-shimmer h-12 w-full" /></div>;
+        return <div className="p-gesint"><div className="skeleton-shimmer h-12 w-full" /></div>;
     }
 
     return (

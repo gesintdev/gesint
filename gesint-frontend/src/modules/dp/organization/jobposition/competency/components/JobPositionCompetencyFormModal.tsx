@@ -35,9 +35,10 @@ import {
     InputSelect,
 } from "@/shared/components/ui/input/index";
 import type { SelectItem } from "@/shared/components/ui/input/select-item.types";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import { Modal } from "@/shared/components/ui/Modal";
 import { ExceptionCapture } from "@/shared/exceptions";
-import { SystemAlert } from "@/shared/system-alert";
+import {confirmDiscardChanges} from "@/shared/workspace/dirty-tab-guard";
 
 const COMPETENCY_OPTIONS = {
     endpoint: "/api/v1/development/competencies",
@@ -200,16 +201,7 @@ export function JobPositionCompetencyFormModal({
     }, []);
 
     const requestClose = async () => {
-        if (isDirty) {
-            const confirmed = await SystemAlert.confirm({
-                title: "Alterações não salvas",
-                message: "Os dados não salvos serão perdidos. Deseja continuar?",
-                confirmLabel: "Continuar",
-                cancelLabel: "Cancelar",
-                variant: "warning",
-            });
-            if (!confirmed) return;
-        }
+        if (isDirty && !(await confirmDiscardChanges())) return;
         onClose();
     };
 
@@ -259,14 +251,14 @@ export function JobPositionCompetencyFormModal({
             }
             layoutClassName="max-h-[90vh] w-[min(48rem,92vw)] max-w-[min(48rem,92vw)]"
             footer={
-                <div className="flex items-center justify-end gap-2">
+                <LineContainer>
                     <Button type="button" variant="ghost" onClick={() => void requestClose()}>
                         Cancelar
                     </Button>
                     <Button type="submit" form={formId} loading={saveMutation.isPending}>
                         {isEditing ? "Criar nova versão" : localDraft ? "Atualizar" : "Cadastrar"}
                     </Button>
-                </div>
+                </LineContainer>
             }
         >
             <form id={formId} onSubmit={handleSubmit}>

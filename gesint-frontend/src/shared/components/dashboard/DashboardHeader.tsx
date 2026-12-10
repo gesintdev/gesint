@@ -2,10 +2,10 @@
 
 import clsx from "clsx";
 import { motion } from "framer-motion";
-import { RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { DASHBOARD_EASE_OUT } from "@/shared/components/dashboard/dashboard-motion";
+import { RefreshCw } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 
 const timeFormatter = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });

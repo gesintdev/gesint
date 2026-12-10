@@ -1,5 +1,5 @@
 import type { DashboardSummary } from "@/modules/rh/dashboard/dto/dashboard.dto";
-/** Valores alinhados a SystemEnum, sem importar o enum (evita lucide no middleware). */
+/** Valores alinhados a SystemEnum, sem importar o enum (evita ícones no middleware). */
 export type DashboardSystemId = "dp" | "rh" | "contabilidade" | "ponto";
 
 const RH_METRIC_KEYS = new Set(["collaborators", "contracts", "leave"]);

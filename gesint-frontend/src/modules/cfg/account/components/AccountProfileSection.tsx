@@ -1,22 +1,26 @@
 "use client";
 
-import { Briefcase, Building2, Mail, UserRound } from "lucide-react";
 import { useSession } from "next-auth/react";
 
+import { Briefcase, Building2, Mail } from "@/shared/components/icons";
 import { useOptionalAppBootstrap } from "@/shared/components/providers/AppBootstrapProvider";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import { ProfileAvatar } from "@/shared/components/ui/ProfileAvatar";
 
-function InfoChip({ icon: Icon, label, value }: { icon: typeof Mail; label: string; value?: string | null }) {
+function AccountFact({ icon: Icon, label, value }: { icon: typeof Mail; label: string; value?: string | null }) {
+    const text = value?.trim();
     return (
-        <div className="min-w-0 rounded-xl border border-(--gesint-border-subtle) bg-base-content/2 px-3.5 py-3">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-base-content/45">
+        <div className="gesint-account-fact">
+            <dt className="gesint-account-fact__label">
                 <Icon className="size-3.5 shrink-0" strokeWidth={2} />
                 {label}
-            </div>
-            <p className="mt-1 truncate text-sm font-semibold text-base-content" title={value?.trim() || undefined}>
-                {value?.trim() || "—"}
-            </p>
+            </dt>
+            <dd
+                className={text ? "gesint-account-fact__value" : "gesint-account-fact__value gesint-account-fact__value--empty"}
+                title={text || undefined}
+            >
+                {text || "Não informado"}
+            </dd>
         </div>
     );
 }
@@ -26,26 +30,29 @@ export function AccountProfileSection() {
     const bootstrap = useOptionalAppBootstrap()?.bootstrap;
     const user = session?.user;
     const name = bootstrap?.name?.trim() || user?.name?.trim() || user?.username || "Usuário";
-    const username = bootstrap?.username?.trim() || user?.username?.trim() || "—";
+    const username = bootstrap?.username?.trim() || user?.username?.trim() || null;
     const email = bootstrap?.email?.trim() || user?.email?.trim() || null;
     const photoObjectId = bootstrap?.photoObjectId || user?.photoObjectId;
+    const role = [bootstrap?.jobPositionName?.trim(), bootstrap?.departmentName?.trim()].filter(Boolean).join(" · ");
 
     return (
         <FormSection title="Sua conta">
             <div className="@container min-w-0 sm:col-span-12">
-                <div className="flex flex-col gap-4 @md:flex-row @md:items-start">
+                <div className="gesint-account-identity">
                     <ProfileAvatar name={name} photoObjectId={photoObjectId} size="lg" shape="circle" />
                     <div className="min-w-0 flex-1">
-                        <h2 className="truncate text-base font-semibold tracking-tight text-base-content">{name}</h2>
-                        <p className="mt-0.5 truncate text-sm text-base-content/50">@{username}</p>
-                        <div className="mt-3 grid gap-2 @xl:grid-cols-2">
-                            <InfoChip icon={Mail} label="E-mail" value={email} />
-                            <InfoChip icon={UserRound} label="Usuário" value={username} />
-                            <InfoChip icon={Building2} label="Departamento" value={bootstrap?.departmentName} />
-                            <InfoChip icon={Briefcase} label="Cargo" value={bootstrap?.jobPositionName} />
-                        </div>
+                        <h2 className="gesint-account-identity__name" title={name}>
+                            {name}
+                        </h2>
+                        {username ? <p className="gesint-account-identity__meta">@{username}</p> : null}
+                        {role ? <p className="gesint-account-identity__meta">{role}</p> : null}
                     </div>
                 </div>
+                <dl className="gesint-account-facts">
+                    <AccountFact icon={Mail} label="E-mail" value={email} />
+                    <AccountFact icon={Building2} label="Departamento" value={bootstrap?.departmentName} />
+                    <AccountFact icon={Briefcase} label="Cargo" value={bootstrap?.jobPositionName} />
+                </dl>
             </div>
         </FormSection>
     );

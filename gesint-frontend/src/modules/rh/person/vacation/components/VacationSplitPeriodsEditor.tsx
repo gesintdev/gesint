@@ -1,5 +1,4 @@
 import clsx from "clsx";
-import { Plus, Trash2 } from "lucide-react";
 
 import {
     isRestrictedVacationStart,
@@ -10,6 +9,7 @@ import {
     validateSplitPeriods,
 } from "@/modules/rh/person/vacation/lib/vacation-rules";
 import type { VacationSplitPeriod } from "@/modules/rh/person/vacation/types/vacation.types";
+import { Plus, Trash2 } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { InputDate, InputNumber } from "@/shared/components/ui/input/index";
 
@@ -81,7 +81,7 @@ export function VacationSplitPeriodsEditor({
                     const showSplitHints = !isContractRecess && activePeriods.length > 1;
                     return (
                         <div key={index} className="grid gap-1">
-                            <div className="flex flex-col gap-2 lg:flex-row lg:items-end">
+                            <div className="flex flex-col gap-(--gesint-space) lg:flex-row lg:items-end">
                                 <div className="flex w-full shrink-0 flex-col justify-end lg:w-10">
                                     {showLabels ? <FieldLabelSpacer /> : null}
                                     <span
@@ -168,7 +168,7 @@ export function VacationSplitPeriodsEditor({
                 })}
             </div>
             {splitCheck && !splitCheck.valid ? <p className="text-xs text-warning">{splitCheck.message}</p> : null}
-            {fieldError ? <p className="text-sm font-medium text-error">{fieldError}</p> : null}
+            {fieldError ? <p className="gesint-error-text">{fieldError}</p> : null}
         </div>
     );
 }

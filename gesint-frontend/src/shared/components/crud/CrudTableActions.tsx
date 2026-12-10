@@ -1,7 +1,5 @@
 "use client";
 
-import {Check, PauseCircle, Pencil, Trash2} from "lucide-react";
-
 import {
     deriveDeletePermission,
     deriveWritePermission,
@@ -9,7 +7,9 @@ import {
     useSessionPermissions,
 } from "@/shared/auth/permissions";
 import {canWriteRoute} from "@/shared/auth/route-access";
+import {useCrudScreenOptional} from "@/shared/components/crud/CrudScreen";
 import {TableActionButton} from "@/shared/components/crud/TableActionButton";
+import {Check, Eye, PauseCircle, Pencil, Trash2} from "@/shared/components/icons";
 import {OpenInWorkspaceTabButton} from "@/shared/components/workspace/OpenInWorkspaceTabButton";
 import {findRouteById} from "@/shared/workspace/workspace-routes";
 import {useWorkspaceTabOptional} from "@/shared/workspace/WorkspaceTabContext";
@@ -53,8 +53,13 @@ export function CrudTableActions<T extends { id: string; status?: CrudStatus }>(
     const permissions = useSessionPermissions();
     const wsTab = useWorkspaceTabOptional();
     const route = wsTab ? findRouteById(wsTab.tab.routeId) : undefined;
-    const canEdit = canWriteRoute(route, permissions, writePermission ?? deriveWritePermission(route?.permission));
+    // Dentro de um CrudScreen vale a mesma regra do formulario (permissoes do sistema do rail).
+    const crudReadOnly = useCrudScreenOptional()?.readOnly ?? false;
+    const canEdit =
+        !crudReadOnly &&
+        canWriteRoute(route, permissions, writePermission ?? deriveWritePermission(route?.permission));
     const canDelete =
+        !crudReadOnly &&
         canWriteRoute(route, permissions) &&
         hasPermission(permissions, deletePermission ?? deriveDeletePermission(route?.permission));
 
@@ -71,7 +76,19 @@ export function CrudTableActions<T extends { id: string; status?: CrudStatus }>(
                         onEdit(row);
                     }}
                 />
-            ) : null}
+            ) : (
+                // So consulta: abre o mesmo cadastro, com tudo desativado.
+                <TableActionButton
+                    actionVariant="open"
+                    aria-label="Visualizar"
+                    title="Visualizar"
+                    leftIcon={<Eye className="size-3.5"/>}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onEdit(row);
+                    }}
+                />
+            )}
             {canEdit && row.status === "INACTIVE" && onActivate ? (
                 <TableActionButton
                     actionVariant="open"

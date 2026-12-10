@@ -1,8 +1,7 @@
 "use client";
 
-import {ChevronLeft, ChevronRight} from "lucide-react";
-
 import {shiftPeriodMonth} from "@/modules/gp/attendance/lib/attendance-period.util";
+import {ChevronLeft, ChevronRight} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 import {InputDate} from "@/shared/components/ui/input/InputDate";
 

@@ -1,11 +1,12 @@
 "use client";
 
 import clsx from "clsx";
-import { ChevronsLeft, ChevronsRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { memo, useMemo, useState, type ReactNode } from "react";
+import { memo, type ReactNode,useMemo, useState } from "react";
 
+import { ChevronLeft, ChevronRight,ChevronsLeft, ChevronsRight } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { InputString } from "@/shared/components/ui/input/index";
+import { preventMultiClickSelection } from "@/shared/lib/dom/prevent-multi-click-selection";
 
 export type MultiSelectDuoListItem = {
     value: string;
@@ -263,6 +264,7 @@ function DuoColumn({
                                             event.preventDefault();
                                             if (!disabled) onActivate(item.value);
                                         }}
+                                        onMouseDown={preventMultiClickSelection}
                                     >
                                         <input
                                             type="checkbox"

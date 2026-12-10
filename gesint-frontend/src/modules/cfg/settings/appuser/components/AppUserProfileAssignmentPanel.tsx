@@ -1,13 +1,12 @@
 "use client";
 
 import clsx from "clsx";
-import {Building2} from "lucide-react";
 import {useEffect, useMemo, useState} from "react";
 
+import type {ActingProfile} from "@/modules/cfg/settings/actingprofile/dto/acting-profile.dto";
 import {ActingProfileRolePicker} from "@/modules/cfg/settings/appuser/components/ActingProfileRolePicker";
 import {ProfileRolePicker} from "@/modules/cfg/settings/appuser/components/ProfileRolePicker";
 import type {RoleIdsByBranch} from "@/modules/cfg/settings/appuser/dto/appuser.dto";
-import type {ActingProfile} from "@/modules/cfg/settings/actingprofile/dto/acting-profile.dto";
 import {
     ASSIGNABLE_SYSTEM_SCOPES,
     type SystemScope,
@@ -17,44 +16,20 @@ import {
 } from "@/modules/cfg/settings/lib/access-menu-catalog";
 import type {Profile} from "@/modules/cfg/settings/profile/dto/profile.dto";
 import {useProfileScopeAccess} from "@/modules/cfg/settings/profile/hooks/useProfileScopeAccess";
+import {Building2} from "@/shared/components/icons";
+import {PanelColumn, PanelColumnBody, PanelColumnList} from "@/shared/components/ui/panel-column/PanelColumn";
+import {SelectableCard, SelectableCardCount} from "@/shared/components/ui/panel-column/SelectableCard";
 import {useActiveBranch} from "@/shared/context/ActiveBranchContext";
 
 /** Mesma chave do backend: cliente sem filial grava o vínculo sem company. */
 const UNSCOPED_BRANCH_ID = "00000000-0000-0000-0000-000000000000";
 
-const MASTER_ITEM_CLASS =
-    "group flex w-full items-center gap-3 rounded-xl border px-3.5 py-3.5 text-left transition-all duration-200";
-const MASTER_ITEM_ACTIVE_CLASS =
-    "border-primary/35 bg-primary/8 shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-primary)_18%,transparent)]";
-const MASTER_ITEM_IDLE_CLASS =
-    "border-base-content/10 bg-base-100 hover:border-base-content/18 hover:bg-base-100 hover:shadow-sm";
+/** Divisória entre colunas (empilhadas no mobile, lado a lado a partir de lg). */
+const COLUMN_BORDER_CLASS = "border-b border-base-content/8 lg:border-r lg:border-b-0";
 
 function profileCountLabel(count: number): string {
     if (count === 0) return "Nenhum perfil";
     return count === 1 ? "1 perfil" : `${count} perfis`;
-}
-
-function CountIndicator({count, active}: {count: number; active: boolean}) {
-    if (count > 0) {
-        return (
-            <span
-                className={clsx(
-                    "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums",
-                    active ? "bg-primary text-primary-content" : "bg-base-200 text-base-content/70",
-                )}
-            >
-                {count}
-            </span>
-        );
-    }
-    return (
-        <span
-            className={clsx(
-                "size-2 shrink-0 rounded-full transition-colors",
-                active ? "bg-primary" : "bg-transparent group-hover:bg-base-content/20",
-            )}
-        />
-    );
 }
 
 type AppUserProfileAssignmentPanelProps = {
@@ -107,6 +82,14 @@ export function AppUserProfileAssignmentPanel({
     const unscoped = branches.length === 0;
     const effectiveBranchId = selectedBranchId ?? (unscoped ? UNSCOPED_BRANCH_ID : null);
 
+    // Perfil de atuacao de uma filial so aparece nela; os gerais (sem filial) aparecem em todas.
+    const actingProfilesForBranch = useMemo(() => {
+        if (!effectiveBranchId) return [];
+        return (actingProfilesBySystem[selectedSystem] ?? []).filter(
+            (profile) => !profile.companyId || profile.companyId === effectiveBranchId,
+        );
+    }, [actingProfilesBySystem, effectiveBranchId, selectedSystem]);
+
     const selectedIdsBySystem = useMemo(
         () => (effectiveBranchId ? (selectedIdsByBranch[effectiveBranchId] ?? {}) : {}),
         [effectiveBranchId, selectedIdsByBranch],
@@ -146,148 +129,89 @@ export function AppUserProfileAssignmentPanel({
     return (
         <div
             className={clsx(
-                "grid min-h-[28rem] w-full grid-cols-1 overflow-hidden sm:col-span-12",
+                "grid min-h-0 w-full flex-1 grid-cols-1 overflow-hidden sm:col-span-12",
                 showBranchColumn
                     ? "lg:grid-cols-[minmax(15rem,18rem)_minmax(12rem,14rem)_minmax(0,1fr)_minmax(0,1fr)]"
                     : "lg:grid-cols-[minmax(15rem,18rem)_minmax(0,1fr)_minmax(0,1fr)]",
             )}
         >
             {showBranchColumn ? (
-                <div className="flex min-h-0 min-w-0 flex-col border-b border-base-content/8 bg-base-200/25 lg:border-r lg:border-b-0">
-                    <div className="shrink-0 px-4 pt-3 pb-2">
-                        <h3 className="text-xs font-semibold tracking-wide text-base-content/70 uppercase">
-                            Filiais
-                        </h3>
-                        <p className="mt-0.5 text-[11px] text-base-content/45">
-                            Selecione uma filial para vincular perfis
-                        </p>
-                    </div>
-                    <ul className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3 pb-3">
+                <PanelColumn
+                    muted
+                    title="Filiais"
+                    description="Selecione uma filial para vincular perfis"
+                    className={COLUMN_BORDER_CLASS}
+                >
+                    <PanelColumnList>
                         {branches.map((branch) => {
                             const active = branch.id === selectedBranchId;
                             const selectedCount = selectedCountByBranch[branch.id] ?? 0;
                             return (
                                 <li key={branch.id}>
-                                    <button
-                                        type="button"
+                                    <SelectableCard
+                                        icon={Building2}
+                                        hint={branch.name}
                                         title={branch.name}
-                                        onClick={() => setSelectedBranchId(branch.id)}
-                                        className={clsx(
-                                            MASTER_ITEM_CLASS,
-                                            active ? MASTER_ITEM_ACTIVE_CLASS : MASTER_ITEM_IDLE_CLASS,
-                                        )}
-                                    >
-                                        <span
-                                            className={clsx(
-                                                "flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors",
-                                                active
-                                                    ? "bg-primary text-primary-content shadow-sm"
-                                                    : "bg-base-200 text-base-content/65 group-hover:bg-primary/10 group-hover:text-primary",
-                                            )}
-                                        >
-                                            <Building2 className="size-5" strokeWidth={2}/>
-                                        </span>
-                                        <span className="min-w-0 flex-1">
-                                            <span
-                                                className={clsx(
-                                                    "block truncate text-sm font-semibold",
-                                                    active ? "text-primary" : "text-base-content",
-                                                )}
-                                            >
-                                                {branch.name}
-                                            </span>
-                                            <span className="mt-0.5 flex items-center gap-2 text-[11px] text-base-content/50">
+                                        meta={
+                                            <>
                                                 {branch.headquarters ? (
                                                     <>
-                                                        <span className="font-medium tracking-wide uppercase">
-                                                            Matriz
-                                                        </span>
+                                                        <span className="font-medium tracking-wide uppercase">Matriz</span>
                                                         <span className="text-base-content/25">·</span>
                                                     </>
                                                 ) : null}
                                                 <span>{profileCountLabel(selectedCount)}</span>
-                                            </span>
-                                        </span>
-                                        <CountIndicator count={selectedCount} active={active}/>
-                                    </button>
+                                            </>
+                                        }
+                                        trailing={<SelectableCardCount count={selectedCount} active={active} />}
+                                        active={active}
+                                        onSelect={() => setSelectedBranchId(branch.id)}
+                                    />
                                 </li>
                             );
                         })}
-                    </ul>
-                </div>
+                    </PanelColumnList>
+                </PanelColumn>
             ) : null}
-            <div className="flex min-h-0 min-w-0 flex-col border-b border-base-content/8 bg-base-200/25 lg:border-r lg:border-b-0">
-                <div className="shrink-0 px-4 pt-3 pb-2">
-                    <h3 className="truncate text-xs font-semibold tracking-wide text-base-content/70 uppercase">
-                        Sistemas
-                    </h3>
-                    <p className="mt-0.5 text-[11px] text-base-content/45">
-                        Vincular perfis
-                    </p>
-                </div>
-                <ul className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3 pb-3">
+            <PanelColumn muted title="Sistemas" description="Vincular perfis" className={COLUMN_BORDER_CLASS}>
+                <PanelColumnList>
                     {availableSystems.map((scope) => {
-                        const infos = systemScopeInfos(scope);
-                        const Icon = infos.icon;
                         const active = scope === selectedSystem;
                         const selectedCount = selectedCountBySystem[scope] ?? 0;
                         return (
                             <li key={scope}>
-                                <button
-                                    type="button"
-                                    title={systemScopeLabel(scope)}
-                                    onClick={() => setSelectedSystem(scope)}
-                                    className={clsx(
-                                        MASTER_ITEM_CLASS,
-                                        active ? MASTER_ITEM_ACTIVE_CLASS : MASTER_ITEM_IDLE_CLASS,
-                                    )}
-                                >
-                                    <span
-                                        className={clsx(
-                                            "flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors",
-                                            active
-                                                ? "bg-primary text-primary-content shadow-sm"
-                                                : "bg-base-200 text-base-content/65 group-hover:bg-primary/10 group-hover:text-primary",
-                                        )}
-                                    >
-                                        <Icon className="size-5" strokeWidth={2}/>
-                                    </span>
-                                    <span className="min-w-0 flex-1">
-                                        <span
-                                            className={clsx(
-                                                "block truncate text-sm font-semibold",
-                                                active ? "text-primary" : "text-base-content",
-                                            )}
-                                        >
-                                            {systemScopeShortLabel(scope)}
-                                        </span>
-                                        <span className="mt-0.5 block text-[11px] text-base-content/50">
-                                            {profileCountLabel(selectedCount)}
-                                        </span>
-                                    </span>
-                                    <CountIndicator count={selectedCount} active={active}/>
-                                </button>
+                                <SelectableCard
+                                    icon={systemScopeInfos(scope).icon}
+                                    hint={systemScopeLabel(scope)}
+                                    title={systemScopeShortLabel(scope)}
+                                    meta={profileCountLabel(selectedCount)}
+                                    trailing={<SelectableCardCount count={selectedCount} active={active} />}
+                                    active={active}
+                                    onSelect={() => setSelectedSystem(scope)}
+                                />
                             </li>
                         );
                     })}
-                </ul>
-            </div>
+                </PanelColumnList>
+            </PanelColumn>
 
-            <div className="flex min-h-0 min-w-0 flex-col border-b border-base-content/8 lg:border-r lg:border-b-0">
-                <div className="shrink-0 px-4 pt-3 pb-2">
-                    <h3 className="truncate text-xs font-semibold tracking-wide text-base-content/70 uppercase">
+            <PanelColumn
+                title={
+                    <>
                         Menus e Ações — {systemScopeLabel(selectedSystem)}
                         {showBranchColumn && selectedBranch ? ` · ${selectedBranch.name}` : ""}
-                    </h3>
-                    <p className="mt-0.5 text-[11px] text-base-content/45">
-                        {unscoped
-                            ? "Sem filial cadastrada, o perfil vale para o cliente inteiro"
-                            : selectedBranch
-                              ? "Marque os perfis de menus e ações neste sistema, nesta filial"
-                              : "Cadastre uma filial para vincular perfis a este usuário"}
-                    </p>
-                </div>
-                <div className="flex min-h-0 flex-1 flex-col px-3 pb-3">
+                    </>
+                }
+                description={
+                    unscoped
+                        ? "Sem filial cadastrada, o perfil vale para o cliente inteiro"
+                        : selectedBranch
+                          ? "Marque os perfis de menus e ações neste sistema, nesta filial"
+                          : "Cadastre uma filial para vincular perfis a este usuário"
+                }
+                className={COLUMN_BORDER_CLASS}
+            >
+                <PanelColumnBody>
                     <ProfileRolePicker
                         key={`menus:${pickerKey}`}
                         system={selectedSystem}
@@ -300,28 +224,29 @@ export function AppUserProfileAssignmentPanel({
                         loading={loadingBySystem[selectedSystem]}
                         fillHeight
                     />
-                </div>
-            </div>
+                </PanelColumnBody>
+            </PanelColumn>
 
-            <div className="flex min-h-0 min-w-0 flex-col">
-                <div className="shrink-0 px-4 pt-3 pb-2">
-                    <h3 className="truncate text-xs font-semibold tracking-wide text-base-content/70 uppercase">
+            <PanelColumn
+                title={
+                    <>
                         Atuações — {systemScopeLabel(selectedSystem)}
                         {showBranchColumn && selectedBranch ? ` · ${selectedBranch.name}` : ""}
-                    </h3>
-                    <p className="mt-0.5 text-[11px] text-base-content/45">
-                        {unscoped
-                            ? "Sem filial cadastrada, a atuação vale para o cliente inteiro"
-                            : selectedBranch
-                              ? "Marque os perfis de atuação neste sistema, nesta filial"
-                              : "Cadastre uma filial para vincular atuações a este usuário"}
-                    </p>
-                </div>
-                <div className="flex min-h-0 flex-1 flex-col px-3 pb-3">
+                    </>
+                }
+                description={
+                    unscoped
+                        ? "Sem filial cadastrada, a atuação vale para o cliente inteiro"
+                        : selectedBranch
+                          ? "Marque os perfis de atuação neste sistema, nesta filial"
+                          : "Cadastre uma filial para vincular atuações a este usuário"
+                }
+            >
+                <PanelColumnBody>
                     <ActingProfileRolePicker
                         key={`acting:${pickerKey}`}
                         system={selectedSystem}
-                        profiles={effectiveBranchId ? (actingProfilesBySystem[selectedSystem] ?? []) : []}
+                        profiles={actingProfilesForBranch}
                         selectedIds={selectedActingIdsBySystem[selectedSystem] ?? []}
                         onChange={(ids) => {
                             if (!effectiveBranchId) return;
@@ -331,8 +256,8 @@ export function AppUserProfileAssignmentPanel({
                         fillHeight
                         branchName={selectedBranch?.name}
                     />
-                </div>
-            </div>
+                </PanelColumnBody>
+            </PanelColumn>
         </div>
     );
 }

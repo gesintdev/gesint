@@ -1,7 +1,6 @@
 "use client";
 
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import clsx from "clsx";
 import {type FormEvent, useEffect, useState} from "react";
 import {toast} from "sonner";
 
@@ -23,13 +22,16 @@ import {
     systemScopeShortLabel,
 } from "@/modules/cfg/settings/lib/access-menu-catalog";
 import {useProfileScopeAccess} from "@/modules/cfg/settings/profile/hooks/useProfileScopeAccess";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
-import {Button} from "@/shared/components/ui/Button";
-import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import {FormSection} from "@/shared/components/ui/FormSection";
 import {InputString} from "@/shared/components/ui/input/index";
+import {PanelColumn, PanelColumnEmpty, PanelColumnList} from "@/shared/components/ui/panel-column/PanelColumn";
+import {SelectableCard, SelectableCardCount} from "@/shared/components/ui/panel-column/SelectableCard";
+import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
+import {useActiveBranch} from "@/shared/context/ActiveBranchContext";
 import {ExceptionCapture} from "@/shared/exceptions";
 
 export function ActingProfileFormClient() {
@@ -40,6 +42,7 @@ export function ActingProfileFormClient() {
         emptyActingProfileForm(availableSystems[0] ?? "RH"),
     );
     const [error, setError] = useState<string | null>(null);
+    const {branches, activeBranch, hasBranches} = useActiveBranch();
 
     const detailQuery = useQuery({
         queryKey: actingProfileKeys.detail(editingId ?? ""),
@@ -58,6 +61,15 @@ export function ActingProfileFormClient() {
             setError(null);
         }
     }, [isEditing, detailQuery.data, availableSystems]);
+
+    // Cadastro novo nasce na filial do header; na edicao, mostra a filial gravada no perfil.
+    const branchLabel = (() => {
+        if (!hasBranches) return null;
+        if (!isEditing) return activeBranch ? `Filial: ${activeBranch.name}` : null;
+        const companyId = detailQuery.data?.companyId;
+        if (!companyId) return "Todas as filiais";
+        return `Filial: ${branches.find((branch) => branch.id === companyId)?.name ?? "—"}`;
+    })();
 
     useTrackedCrudFormDirty({
         form,
@@ -121,120 +133,73 @@ export function ActingProfileFormClient() {
 
     if (isEditing && detailQuery.isError) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(
                         detailQuery.error,
                         "Não foi possível carregar o perfil de atuação.",
-                    )}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+                    )} onBack={goToList} />
         );
     }
 
     return (
         <CrudFormShell
             onSubmit={handleSubmit}
-            bodyClassName="!flex !min-h-0 !flex-1 !flex-col !overflow-hidden !p-0"
+            bodyClassName="!flex !min-h-0 !flex-1 !flex-col !overflow-hidden"
             submitting={saveMutation.isPending}
         >
             <FormSection
                 id="atuacao"
                 title="Perfil de atuação"
-                className="flex min-h-0 flex-1 flex-col overflow-hidden !rounded-none !border-0 !shadow-none"
+                className="flex min-h-0 flex-1 flex-col overflow-hidden"
                 bodyClassName="!flex !min-h-0 !flex-1 !flex-col !overflow-hidden !p-0 !gap-0"
             >
                 <div className="grid h-full min-h-0 w-full grid-cols-1 overflow-hidden sm:col-span-12 lg:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)]">
-                    <div className="flex min-h-0 min-w-0 flex-col border-b border-base-content/8 bg-base-200/25 lg:border-r lg:border-b-0">
-                        <div className="shrink-0 px-4 pt-3 pb-2">
-                            <h3 className="text-xs font-semibold tracking-wide text-base-content/70 uppercase">
-                                Sistemas
-                            </h3>
-                            <p className="mt-0.5 text-[11px] text-base-content/45">
-                                Selecione o sistema do perfil de atuação
-                            </p>
-                        </div>
-                        <ul className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3 pb-3">
+                    <PanelColumn
+                        muted
+                        title="Sistemas"
+                        description="Selecione o sistema do perfil de atuação"
+                        className="border-b border-base-content/8 lg:border-r lg:border-b-0"
+                    >
+                        <PanelColumnList>
                             {availableSystems.length === 0 ? (
-                                <li className="rounded-xl border border-dashed border-base-content/15 px-3 py-4 text-center text-xs text-base-content/50">
-                                    Nenhum sistema disponível para o seu acesso.
-                                </li>
+                                <PanelColumnEmpty>Nenhum sistema disponível para o seu acesso.</PanelColumnEmpty>
                             ) : null}
                             {availableSystems.map((scope) => {
                                 const infos = systemScopeInfos(scope);
-                                const Icon = infos.icon;
                                 const active = form.system === scope;
-                                const disabled = systemsLocked && !active;
                                 return (
                                     <li key={scope}>
-                                        <button
-                                            type="button"
-                                            title={systemScopeLabel(scope)}
-                                            disabled={disabled}
-                                            onClick={() => update("system", scope as SystemScope)}
-                                            className={clsx(
-                                                "group flex w-full items-center gap-3 rounded-xl border px-3 py-3.5 text-left transition-all duration-200",
-                                                active
-                                                    ? "border-primary/35 bg-primary/8 shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-primary)_18%,transparent)]"
-                                                    : "border-base-content/10 bg-base-100 hover:border-base-content/18 hover:bg-base-100 hover:shadow-sm",
-                                                disabled &&
-                                                    "cursor-not-allowed opacity-45 hover:border-base-content/10 hover:shadow-none",
-                                            )}
-                                        >
-                                            <span
-                                                className={clsx(
-                                                    "flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors",
-                                                    active
-                                                        ? "bg-primary text-primary-content shadow-sm"
-                                                        : "bg-base-200 text-base-content/65 group-hover:bg-primary/10 group-hover:text-primary",
-                                                )}
-                                            >
-                                                <Icon className="size-5" strokeWidth={2} />
-                                            </span>
-                                            <span className="min-w-0 flex-1">
-                                                <span
-                                                    className={clsx(
-                                                        "block truncate text-sm font-semibold",
-                                                        active ? "text-primary" : "text-base-content",
-                                                    )}
-                                                >
-                                                    {infos.name}
+                                        <SelectableCard
+                                            icon={infos.icon}
+                                            hint={systemScopeLabel(scope)}
+                                            title={infos.name}
+                                            meta={
+                                                <span className="font-medium tracking-wide uppercase">
+                                                    {systemScopeShortLabel(scope)}
                                                 </span>
-                                                <span className="mt-0.5 flex items-center gap-2 text-[11px] text-base-content/50">
-                                                    <span className="font-medium tracking-wide uppercase">
-                                                        {systemScopeShortLabel(scope)}
-                                                    </span>
-                                                </span>
-                                            </span>
-                                            <span
-                                                className={clsx(
-                                                    "size-2 shrink-0 rounded-full transition-colors",
-                                                    active
-                                                        ? "bg-primary"
-                                                        : "bg-transparent group-hover:bg-base-content/20",
-                                                )}
-                                            />
-                                        </button>
+                                            }
+                                            trailing={<SelectableCardCount count={0} active={active} />}
+                                            active={active}
+                                            disabled={systemsLocked && !active}
+                                            onSelect={() => update("system", scope as SystemScope)}
+                                        />
                                     </li>
                                 );
                             })}
-                        </ul>
-                    </div>
+                        </PanelColumnList>
+                    </PanelColumn>
 
                     <div className="flex min-h-0 min-w-0 flex-col overflow-hidden">
-                        <div className="shrink-0 space-y-3 border-b border-base-content/8 px-4 pt-3 pb-3">
+                        <div className="flex shrink-0 flex-col gap-gesint border-b border-base-content/8 p-gesint">
                             <div>
                                 <h3 className="text-xs font-semibold tracking-wide text-base-content/70 uppercase">
                                     Identificação — {systemScopeLabel(form.system)}
                                 </h3>
                                 <p className="mt-0.5 text-[11px] text-base-content/45">
                                     Nome e descrição do perfil de atuação
+                                    {branchLabel ? ` · ${branchLabel}` : ""}
                                 </p>
                             </div>
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-gesint sm:grid-cols-2">
                                 <InputString
                                     label="Nome do perfil"
                                     required
@@ -250,7 +215,7 @@ export function ActingProfileFormClient() {
                                 />
                             </div>
                         </div>
-                        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+                        <div className="min-h-0 flex-1 overflow-y-auto p-gesint">
                             <ActingProfileScopeFields
                                 dataScope={form.dataScope}
                                 scopeRef={form.scopeRef}
@@ -262,7 +227,7 @@ export function ActingProfileFormClient() {
                     </div>
                 </div>
             </FormSection>
-            {error ? <p className="shrink-0 px-5 py-3 text-sm font-medium text-error">{error}</p> : null}
+            {error ? <p className="shrink-0 p-gesint text-sm font-medium text-error">{error}</p> : null}
         </CrudFormShell>
     );
 }

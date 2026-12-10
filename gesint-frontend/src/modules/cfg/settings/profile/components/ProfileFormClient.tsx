@@ -780,7 +780,7 @@ export function ProfileFormClient() {
         <>
         <CrudFormShell
             onSubmit={handleSubmit}
-            bodyClassName="!flex !min-h-0 !flex-1 !flex-col !overflow-hidden !p-0"
+            bodyClassName="!flex !min-h-0 !flex-1 !flex-col !overflow-hidden"
             submitting={saveMutation.isPending}
             crudActions={
                 isSystemAdminProfile
@@ -805,7 +805,7 @@ export function ProfileFormClient() {
             <FormSection
                 id="permissoes"
                 title="Perfis por sistema"
-                className="flex min-h-0 flex-1 flex-col overflow-hidden !rounded-none !border-0 !shadow-none"
+                className="flex min-h-0 flex-1 flex-col overflow-hidden"
                 bodyClassName="!flex !min-h-0 !flex-1 !flex-col !overflow-hidden !p-0 !gap-0"
             >
                 <ProfilePermissionAssignmentPanel

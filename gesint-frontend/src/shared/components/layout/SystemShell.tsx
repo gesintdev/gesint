@@ -1,6 +1,5 @@
 "use client";
 
-import {CalendarDays, Clock, Menu} from "lucide-react";
 import {useSession} from "next-auth/react";
 import {type ReactNode, Suspense, useCallback, useEffect, useState} from "react";
 
@@ -14,6 +13,7 @@ import {
     AssistantOverflowMenu,
     AssistantSurfaceHost,
 } from "@/shared/components/assistant/assistant-launch";
+import {CalendarDays, Clock, Menu} from "@/shared/components/icons";
 import {AppLoadingScreen} from "@/shared/components/layout/AppLoadingScreen";
 import {GesintLogo} from "@/shared/components/layout/GesintLogo";
 import {HeaderBranchSelector} from "@/shared/components/layout/HeaderBranchSelector";
@@ -73,7 +73,7 @@ export function SystemShell({
     }
 
     return (
-        <div className="flex h-dvh flex-col overflow-hidden">
+        <div className="gesint-shell flex h-dvh flex-col overflow-hidden">
             {/*
               ActiveSystemProvider e WorkspaceNavigationProvider hidratam no mesmo Suspense
               que a Sidebar/header (useSearchParams + preferencias de sistema).
@@ -87,10 +87,7 @@ export function SystemShell({
                         initialStoredSystem={initialStoredSystem}
                         initialSettingsMode={initialSettingsMode}
                     >
-                        <div
-                            className="relative z-30 flex h-(--header-height) shrink-0 border-b"
-                            style={{borderColor: "var(--sidebar-border)"}}
-                        >
+                        <div className="gesint-shell-topbar relative z-30 flex h-(--header-height) shrink-0">
                             <div
                                 className="hidden shrink-0 items-center border-r transition-[width] duration-(--sidebar-transition-duration) ease-[cubic-bezier(0.22,1,0.36,1)] lg:flex"
                                 style={{
@@ -162,7 +159,7 @@ export function SystemShell({
                                 className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden transition-[margin] duration-(--sidebar-transition-duration) ease-[cubic-bezier(0.22,1,0.36,1)] lg:ms-(--layout-offset,var(--sidebar-width))">
                                 <main
                                     id="main-content"
-                                    className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
+                                    className="gesint-shell-canvas relative flex min-h-0 flex-1 flex-col overflow-hidden"
                                 >
                                     {children}
                                 </main>

@@ -13,22 +13,25 @@ import lombok.experimental.SuperBuilder;
 
 import java.util.UUID;
 
+import org.hibernate.annotations.Filter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.envers.Audited;
 import org.hibernate.type.SqlTypes;
 
-import br.com.gesint.core.entity.AuditEntity;
+import br.com.gesint.core.branch.BranchCatalogEntity;
 import br.com.gesint.modules.cfg.access.entity.SystemScopeEnum;
 
 @Entity
 @Audited
 @Table(name = "acting_profile")
+// company_id nulo: vale em todas as filiais. Preenchido: so na filial em que foi cadastrado.
+@Filter(name = BranchCatalogEntity.FILTER_NAME, condition = BranchCatalogEntity.FILTER_CONDITION)
 @Getter
 @Setter
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ActingProfile extends AuditEntity {
+public class ActingProfile extends BranchCatalogEntity {
 
     @Column(nullable = false, length = 80)
     private String name;

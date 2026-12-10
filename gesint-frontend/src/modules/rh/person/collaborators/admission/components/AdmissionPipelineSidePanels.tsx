@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import { AlertTriangle } from "lucide-react";
 
 import type {
     AdmissionPipelineBlock,
@@ -15,6 +14,7 @@ import {
     deadlineWhenLabel,
     shortDateBr,
 } from "@/modules/rh/person/collaborators/admission/lib/admission-pipeline.labels";
+import { AlertTriangle } from "@/shared/components/icons";
 import { Card } from "@/shared/components/ui/Card";
 
 /**

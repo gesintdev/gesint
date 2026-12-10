@@ -2,9 +2,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { ChevronRight } from "@/shared/components/icons";
 import { loadReleaseNotes, releaseNotesKeys } from "@/shared/components/release-notes/release-notes.query";
 import { type ReleaseNote, releaseTypeMeta } from "@/shared/components/release-notes/release-notes.types";
 import { MarkdownContent } from "@/shared/components/ui/MarkdownContent";

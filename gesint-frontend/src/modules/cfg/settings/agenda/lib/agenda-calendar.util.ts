@@ -181,4 +181,4 @@ export function weekdayShortLabels() {
     return ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"] as const;
 }
 
-export {WEEKDAY_SHORT, addDays, startOfDay};
+export {addDays, startOfDay,WEEKDAY_SHORT};

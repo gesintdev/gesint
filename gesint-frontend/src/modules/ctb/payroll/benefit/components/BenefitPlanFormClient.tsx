@@ -9,10 +9,10 @@ import type { BenefitPlanCreateDto } from "@/modules/ctb/payroll/benefit/dto/ben
 import { BENEFIT_CLIENT_MESSAGES } from "@/modules/ctb/payroll/benefit/exceptions/benefit-plan.messages";
 import { benefitplanToFormDto, emptyBenefitPlanForm } from "@/modules/ctb/payroll/benefit/lib/benefit-plan.mapper";
 import { benefitplanService } from "@/modules/ctb/payroll/benefit/services/benefit-plan.service";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
-import { Button } from "@/shared/components/ui/Button";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import { InputCurrency, InputDate, InputString } from "@/shared/components/ui/input/index";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
@@ -87,14 +87,7 @@ export function BenefitPlanFormClient() {
 
     if (isEditing && detailQuery.isError) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(detailQuery.error, BENEFIT_CLIENT_MESSAGES.BENEFIT_LOAD_FAILED)}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(detailQuery.error, BENEFIT_CLIENT_MESSAGES.BENEFIT_LOAD_FAILED)} onBack={goToList} />
         );
     }
 

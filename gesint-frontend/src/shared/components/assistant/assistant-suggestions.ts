@@ -1,21 +1,20 @@
+import {SystemEnum} from "@/modules/root/enum/SystemEnum";
+import {hasPermission} from "@/shared/auth/permissions";
 import {
+    type AppIcon,
     Briefcase,
     CalendarClock,
     CalendarDays,
     Clock,
     FileText,
     HelpCircle,
-    type LucideIcon,
     Map,
     Search,
     ShieldCheck,
     Stethoscope,
     UserMinus,
     Users,
-} from "lucide-react";
-
-import {SystemEnum} from "@/modules/root/enum/SystemEnum";
-import {hasPermission} from "@/shared/auth/permissions";
+} from "@/shared/components/icons";
 
 /**
  * Atalho da tela inicial do assistente. `send` manda a pergunta pronta; `fill` só escreve o começo
@@ -25,7 +24,7 @@ import {hasPermission} from "@/shared/auth/permissions";
 export type AssistantSuggestion = {
     id: string;
     label: string;
-    icon: LucideIcon;
+    icon: AppIcon;
     system?: SystemEnum;
     permission?: string;
 } & ({send: string} | {fill: string});

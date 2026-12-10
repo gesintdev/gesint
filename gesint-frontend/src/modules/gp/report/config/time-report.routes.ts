@@ -1,6 +1,5 @@
-import { Activity } from "lucide-react";
-
 import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
+import { Activity } from "@/shared/components/icons";
 import { customWorkspaceRoute } from "@/shared/routing";
 
 /** Gestão de Ponto › Relatórios. */

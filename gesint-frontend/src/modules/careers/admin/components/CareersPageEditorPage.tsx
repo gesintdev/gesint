@@ -2,7 +2,6 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ExternalLink } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -20,6 +19,7 @@ import {
 } from "@/modules/careers/admin/lib/careers-editor";
 import { careersPageKeys, careersPageService } from "@/modules/careers/admin/services/careers-page.service";
 import { useHasPermission } from "@/shared/auth/permissions";
+import { ExternalLink } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { ExceptionCapture } from "@/shared/exceptions";
 

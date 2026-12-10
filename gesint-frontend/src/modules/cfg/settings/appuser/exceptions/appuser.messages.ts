@@ -13,5 +13,6 @@ export const APP_USER_MESSAGES = {
 
 export const APP_USER_CLIENT_MESSAGES = {
     APP_USER_SAVE_FAILED: "Não foi possível salvar o usuário.",
+    APP_USER_LOAD_FAILED: "Não foi possível carregar o usuário.",
     APP_USER_REACTIVATE_FAILED: "Não foi possível reativar o usuário.",
 } as const;

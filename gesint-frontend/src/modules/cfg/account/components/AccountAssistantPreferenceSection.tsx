@@ -1,10 +1,9 @@
 "use client";
 
-import { AppWindow, PanelRight, PanelTop } from "lucide-react";
-
 import { useAccountPreferences } from "@/modules/cfg/account/hooks/useAccountPreferences";
 import { useUpdateAccountPreference } from "@/modules/cfg/account/hooks/useUpdateAccountPreference";
 import { type AssistantOpenMode, DEFAULT_ASSISTANT_OPEN_MODE } from "@/modules/cfg/account/services/account.service";
+import { AppWindow, PanelRight, PanelTop } from "@/shared/components/icons";
 import { ChoiceCardGroup, type ChoiceCardOption } from "@/shared/components/ui/ChoiceCardGroup";
 import { FormSection } from "@/shared/components/ui/FormSection";
 

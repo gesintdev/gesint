@@ -1,12 +1,11 @@
-import type {LucideIcon} from "lucide-react";
-
 import {ALL_NAV_SECTIONS, APP_ROUTES} from "@/config/routes";
 import type {AppRoute} from "@/modules/root/enum/ModuleEnum";
+import type {AppIcon} from "@/shared/components/icons";
 
 export type BreadcrumbItem = {
     label: string;
     href?: string;
-    icon?: LucideIcon;
+    icon?: AppIcon;
     isActive: boolean;
 };
 

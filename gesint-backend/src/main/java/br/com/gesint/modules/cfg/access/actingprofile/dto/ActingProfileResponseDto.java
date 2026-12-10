@@ -27,6 +27,8 @@ public class ActingProfileResponseDto {
     private SystemScopeEnum system;
     private DataScopeEnum dataScope;
     private UUID scopeRef;
+    /** Filial do perfil; nulo quando vale para todas as filiais. */
+    private UUID companyId;
     private StatusEnum status;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;

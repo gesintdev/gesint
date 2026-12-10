@@ -1,14 +1,13 @@
-import type { LucideIcon } from "lucide-react";
-
 import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
 import type { RoutePublicAccess } from "@/shared/auth/route-access";
+import type { AppIcon } from "@/shared/components/icons";
 import type { WorkspacePageLoader } from "@/shared/workspace/workspace-page.types";
 
 export type CustomWorkspaceRouteConfig = {
     id: string;
     href: string;
     label: string;
-    icon: LucideIcon;
+    icon: AppIcon;
     permission?: string;
     permissionsAny?: string[];
     publicAccess?: RoutePublicAccess;

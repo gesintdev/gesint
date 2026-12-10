@@ -18,6 +18,7 @@ import {
 } from "@/modules/cfg/settings/workschedule/lib/work-schedule.mapper";
 import {workScheduleService} from "@/modules/cfg/settings/workschedule/services/work-schedule.service";
 import {workScheduleKeys} from "@/modules/cfg/settings/workschedule/workschedule.query";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -136,14 +137,7 @@ export function WorkScheduleFormClient() {
 
     if (isEditing && detailQuery.isError) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(detailQuery.error, "Não foi possível carregar a escala.")}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(detailQuery.error, "Não foi possível carregar a escala.")} onBack={goToList} />
         );
     }
 

@@ -1,15 +1,19 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { KeyRound } from "lucide-react";
 import { type SubmitEvent, useState } from "react";
 import { toast } from "sonner";
 
 import { accountService } from "@/modules/cfg/account/services/account.service";
+import { useCrudFormDirty } from "@/shared/components/crud/useCrudFormDirty";
+import { useFormDirtyByComparison } from "@/shared/components/crud/useFormDirtyByComparison";
+import { KeyRound } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import { InputPassword } from "@/shared/components/ui/input";
 import { ExceptionCapture } from "@/shared/exceptions";
+
+const EMPTY_PASSWORD_FORM = { currentPassword: "", newPassword: "", newPasswordConfirmation: "" };
 
 /** Troca de senha: formulário próprio, separado das preferências (que salvam no clique). */
 export function AccountPasswordSection() {
@@ -17,6 +21,9 @@ export function AccountPasswordSection() {
     const [newPassword, setNewPassword] = useState("");
     const [newPasswordConfirmation, setNewPasswordConfirmation] = useState("");
     const [error, setError] = useState<string | null>(null);
+    useCrudFormDirty(
+        useFormDirtyByComparison({ currentPassword, newPassword, newPasswordConfirmation }, EMPTY_PASSWORD_FORM),
+    );
 
     const mutation = useMutation({
         mutationFn: () => accountService.changePassword({ currentPassword, newPassword, newPasswordConfirmation }),

@@ -1,5 +1,5 @@
-import type { LucideIcon } from "lucide-react";
-import { Inbox } from "lucide-react";
+import type { AppIcon } from "@/shared/components/icons";
+import { Inbox } from "@/shared/components/icons";
 
 /**
  * Estado vazio do dashboard. `tone="success"` comunica "está em dia" (nada a fazer), diferente de
@@ -10,7 +10,7 @@ export function DashboardEmptyState({
     message,
     tone,
 }: {
-    icon?: LucideIcon;
+    icon?: AppIcon;
     message: string;
     tone?: "success" | "error";
 }) {

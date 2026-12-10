@@ -3,6 +3,8 @@
 import clsx from "clsx";
 import type {ReactNode} from "react";
 
+import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
+
 export type InputRadioProps = {
     name: string;
     label?: ReactNode;
@@ -18,12 +20,13 @@ export function InputRadio({
                                name,
                                label,
                                checked,
-                               disabled,
+                               disabled: disabledProp,
                                isActive,
                                isUnavailable,
                                labelUnvailable,
                                onChange,
                            }: InputRadioProps) {
+    const disabled = useFieldDisabled(disabledProp);
     return (
         <label
             className={clsx(

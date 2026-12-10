@@ -2,18 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { motion, MotionConfig } from "framer-motion";
-import {
-    AlarmClock,
-    BarChart3,
-    CalendarOff,
-    CircleCheck,
-    Clock,
-    Coffee,
-    ListChecks,
-    Timer,
-    TriangleAlert,
-    UserRound,
-} from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { AttendancePeriodDateFilters } from "@/modules/gp/attendance/components/AttendancePeriodDateFilters";
@@ -31,6 +19,18 @@ import { DashboardHeader } from "@/shared/components/dashboard/DashboardHeader";
 import { DashboardKpiCard } from "@/shared/components/dashboard/DashboardKpiCard";
 import { DashboardPanel } from "@/shared/components/dashboard/DashboardPanel";
 import { DashboardStats } from "@/shared/components/dashboard/DashboardStats";
+import {
+    AlarmClock,
+    BarChart3,
+    CalendarOff,
+    CircleCheck,
+    Clock,
+    Coffee,
+    ListChecks,
+    Timer,
+    TriangleAlert,
+    UserRound,
+} from "@/shared/components/icons";
 import { CrudPageCard, CrudPageLayout } from "@/shared/components/layout/CrudPageLayout";
 import { Button } from "@/shared/components/ui/Button";
 import { ExceptionCapture } from "@/shared/exceptions";
@@ -60,7 +60,7 @@ function DashboardSkeleton() {
                     </div>
                 ))}
             </div>
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid gap-(--gesint-space) lg:grid-cols-3">
                 {Array.from({ length: 3 }).map((_, index) => (
                     <div key={index} className="gesint-dash-panel p-5">
                         <div className="skeleton-stack !gap-4">
@@ -288,7 +288,7 @@ function DashboardBody({
                 />
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+            <div className="grid gap-(--gesint-space) lg:grid-cols-2 2xl:grid-cols-3">
                 <DashboardPanel
                     index={0}
                     title="Horas extras"
@@ -328,7 +328,7 @@ function DashboardBody({
                 </DashboardPanel>
             </div>
 
-            <div className="grid gap-4 xl:grid-cols-12">
+            <div className="grid gap-(--gesint-space) xl:grid-cols-12">
                 <DashboardPanel
                     index={3}
                     className="xl:col-span-8"
@@ -405,7 +405,7 @@ function DashboardBody({
                 </DashboardPanel>
             </div>
 
-            <div className="grid gap-4 xl:grid-cols-12">
+            <div className="grid gap-(--gesint-space) xl:grid-cols-12">
                 <DashboardPanel
                     index={5}
                     className="xl:col-span-8"

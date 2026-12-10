@@ -1,16 +1,14 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import clsx from "clsx";
-import { Eye } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { EntityImportLockNotice } from "@/modules/cfg/settings/dataimport/components/EntityImportLockNotice";
 import { useEntityImportLock } from "@/modules/cfg/settings/dataimport/hooks/useEntityImportLock";
 import { admissionprocessKeys } from "@/modules/rh/person/collaborators/admission/admission.query";
-import { GenerateAdmissionAccessCodeButton } from "@/modules/rh/person/collaborators/admission/components/GenerateAdmissionAccessCodeButton";
 import { AdmissionDetailModal } from "@/modules/rh/person/collaborators/admission/components/AdmissionDetailModal";
+import { GenerateAdmissionAccessCodeButton } from "@/modules/rh/person/collaborators/admission/components/GenerateAdmissionAccessCodeButton";
 import { ADMISSION_TABLE_COLUMNS } from "@/modules/rh/person/collaborators/admission/config/admission-process.table-columns";
 import type { AdmissionProcess } from "@/modules/rh/person/collaborators/admission/dto/admission-process.dto";
 import { ADMISSION_CLIENT_MESSAGES } from "@/modules/rh/person/collaborators/admission/exceptions/admission-process.messages";
@@ -19,6 +17,8 @@ import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { CrudTableActions } from "@/shared/components/crud/CrudTableActions";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
 import { QueryPagedTablePanel } from "@/shared/components/data/DataPanel";
+import { CalendarOff, Eye, TreePalm, UserCheck, Users, UserX } from "@/shared/components/icons";
+import { SegmentedControl, type SegmentedControlOption } from "@/shared/components/ui/SegmentedControl";
 import { ExceptionCapture } from "@/shared/exceptions";
 import { useBranchScopedQueryKey } from "@/shared/hooks/useBranchScopedQueryKey";
 import { SystemAlert } from "@/shared/system-alert";
@@ -29,12 +29,12 @@ type AdmissionProfileTag = string;
 
 type AdmissionListingRow = AdmissionProcess & { admissionTags: AdmissionProfileTag[] };
 
-const PROFILE_FILTERS: Array<{ value: AdmissionProfileFilter; label: string }> = [
-    { value: "ACTIVE", label: "Ativos" },
-    { value: "IN_VACATION", label: "Férias" },
-    { value: "ON_LEAVE", label: "Afastamento" },
-    { value: "DISMISSED", label: "Desligado" },
-    { value: "ALL", label: "Todos" },
+const PROFILE_FILTERS: SegmentedControlOption<AdmissionProfileFilter>[] = [
+    { value: "ACTIVE", label: "Ativos", icon: UserCheck },
+    { value: "IN_VACATION", label: "Férias", icon: TreePalm },
+    { value: "ON_LEAVE", label: "Afastamento", icon: CalendarOff },
+    { value: "DISMISSED", label: "Desligado", icon: UserX },
+    { value: "ALL", label: "Todos", icon: Users },
 ];
 
 function admissionTags(row: AdmissionProcess): AdmissionProfileTag[] {
@@ -93,29 +93,14 @@ export function AdmissionProcessListClient() {
 
     return (
         <>
-            <div className="grid min-h-0 min-w-0 w-full flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-2">
-                <div
-                    className="flex flex-wrap items-center gap-2 px-1 pt-3"
-                    role="radiogroup"
-                    aria-label="Filtrar admissões"
-                >
-                    {PROFILE_FILTERS.map((filter) => (
-                        <button
-                            key={filter.value}
-                            type="button"
-                            role="radio"
-                            aria-checked={profileFilter === filter.value}
-                            onClick={() => setProfileFilter(filter.value)}
-                            className={clsx(
-                                "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
-                                profileFilter === filter.value
-                                    ? "bg-primary/12 text-primary"
-                                    : "bg-base-content/5 text-base-content/60 hover:bg-base-content/8",
-                            )}
-                        >
-                            {filter.label}
-                        </button>
-                    ))}
+            <div className="grid min-h-0 min-w-0 w-full flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)]">
+                <div className="px-1.5 pt-1.5">
+                    <SegmentedControl
+                        label="Filtrar admissões"
+                        options={PROFILE_FILTERS}
+                        value={profileFilter}
+                        onChange={setProfileFilter}
+                    />
                 </div>
                 <QueryPagedTablePanel<AdmissionListingRow>
                     queryKey={listQueryKey}

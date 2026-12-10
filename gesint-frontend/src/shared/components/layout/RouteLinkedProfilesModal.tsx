@@ -12,10 +12,12 @@ import { profileService } from "@/modules/cfg/settings/profile/services/profile.
 import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
 import { menuDependsOnProfile, profileGrantsMenu } from "@/shared/auth/profile-route-access";
 import { Button } from "@/shared/components/ui/Button";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import { Modal } from "@/shared/components/ui/Modal";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { useActiveSystem } from "@/shared/context/ActiveSystemContext";
 import { ExceptionCapture } from "@/shared/exceptions";
+import { useBranchScopedQueryKey } from "@/shared/hooks/useBranchScopedQueryKey";
 
 type RouteLinkedProfilesModalProps = {
     route: AppRoute | null;
@@ -28,8 +30,9 @@ export function RouteLinkedProfilesModal({ route, onClose }: RouteLinkedProfiles
     const open = route != null;
     const dependsOnProfile = route ? menuDependsOnProfile(route) : false;
 
+    const profilesQueryKey = useBranchScopedQueryKey(profileKeys.list(system));
     const profilesQuery = useQuery({
-        queryKey: profileKeys.list(system),
+        queryKey: profilesQueryKey,
         queryFn: () => profileService.getAll(system),
         enabled: open && dependsOnProfile,
     });
@@ -51,9 +54,11 @@ export function RouteLinkedProfilesModal({ route, onClose }: RouteLinkedProfiles
             subtitle={route ? `${route.label} · ${systemScopeLabel(system)}` : undefined}
             size="md"
             footer={
-                <Button type="button" variant="ghost" className="w-full" onClick={onClose}>
-                    Fechar
-                </Button>
+                <LineContainer>
+                    <Button type="button" variant="ghost" onClick={onClose}>
+                        Fechar
+                    </Button>
+                </LineContainer>
             }
         >
             {!route || !dependsOnProfile ? (

@@ -1,6 +1,5 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import {Check, Download, Eye, Lock, Pencil, Trash2, Upload, X} from "lucide-react";
-import {useMemo, useRef, useState, type ReactNode} from "react";
+import {type ReactNode,useMemo, useRef, useState} from "react";
 import {toast} from "sonner";
 
 import {
@@ -13,6 +12,7 @@ import {invalidUploadFileMessage} from "@/modules/storage/lib/storage-limits";
 import {storageService} from "@/modules/storage/services/storage.service";
 import {hasPermission, useSessionPermissions} from "@/shared/auth/permissions";
 import {TableActionButton} from "@/shared/components/crud/TableActionButton";
+import {Check, Download, Eye, Lock, Pencil, Trash2, Upload, X} from "@/shared/components/icons";
 import {StoragePdfPreviewModal} from "@/shared/components/storage/StoragePdfPreviewModal";
 import {Button} from "@/shared/components/ui/Button";
 import {DataTable} from "@/shared/components/ui/DataTable";
