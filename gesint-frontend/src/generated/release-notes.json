@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.111.29",
+      "hash": "3802ce5e",
+      "date": "2026-12-10T18:28:44-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (zera erros do eslint)",
+      "body": "**Commits incluídos**\n\n- fix: zera os erros do eslint (refs na renderização, memoização, variável module e ícone de aba).",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.28",
       "hash": "0d18cbfe",
       "date": "2026-12-10T17:39:24-03:00",
