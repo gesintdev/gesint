@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.111.27",
+      "hash": "943d9fbd",
+      "date": "2026-12-10T11:57:05-03:00",
+      "type": null,
+      "scope": null,
+      "breaking": false,
+      "title": "Permite gravar a data de nascimento do dependente na admissão.",
+      "body": "",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.26",
       "hash": "f6ade80f",
       "date": "2026-12-10T11:30:26-03:00",
