@@ -1837,9 +1837,10 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     flex-direction: column;
 }
 
-/* Rail de domínios — caixa quadrada só com ícone (a sigla vai para o título/tooltip). */
+/* Rail de domínios — caixa quadrada com ícone; no hover/foco o ícone dá lugar à sigla. */
 .system-rail-item {
-    display: flex;
+    display: grid;
+    place-items: center;
     width: var(--system-rail-item-size);
     height: var(--system-rail-item-size);
     flex-shrink: 0;
@@ -1856,9 +1857,55 @@ aside[data-collapsed="true"] .sidebar-group-actions {
         color 0.15s ease;
 }
 
-.system-rail-item > svg {
+/* Ícone e sigla ocupam a mesma célula e trocam com fade + leve escala. */
+.system-rail-item > .system-rail-item__icon,
+.system-rail-item > .system-rail-item__acronym {
+    grid-area: 1 / 1;
+    transition:
+        opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.system-rail-item > .system-rail-item__icon {
     width: var(--system-rail-icon-size);
     height: var(--system-rail-icon-size);
+}
+
+/*
+ * Sigla: tamanho fixo (não escala com o texto), cabe até 3 caracteres na caixa de 40px
+ * sem quebrar — 2 e 3 letras usam a mesma fonte.
+ */
+.system-rail-item__acronym {
+    max-width: calc(var(--system-rail-item-size) - 0.25rem);
+    overflow: hidden;
+    font-size: 0.6875rem; /* 11px */
+    font-weight: var(--gesint-font-weight-strong);
+    letter-spacing: 0.02em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    transform: scale(0.85);
+    pointer-events: none;
+}
+
+.system-rail-item:hover > .system-rail-item__icon,
+.system-rail-item:focus-visible > .system-rail-item__icon {
+    opacity: 0;
+    transform: scale(0.7);
+}
+
+.system-rail-item:hover > .system-rail-item__acronym,
+.system-rail-item:focus-visible > .system-rail-item__acronym {
+    opacity: 1;
+    transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .system-rail-item > .system-rail-item__icon,
+    .system-rail-item > .system-rail-item__acronym {
+        transform: none !important;
+    }
 }
 
 .system-rail-item:hover {

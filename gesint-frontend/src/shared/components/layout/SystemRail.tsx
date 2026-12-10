@@ -19,7 +19,7 @@ function canAccessAnySettingsRoute(permissions: readonly string[]): boolean {
 
 /**
  * Rail de domínios na ordem do registry de SystemEnum. CFG fica sempre por último.
- * Cápsula grafite escura com caixas quadradas só de ícone; sigla e nome ficam no tooltip.
+ * Cápsula grafite escura com caixas quadradas de ícone; no hover o ícone dá lugar à sigla.
  */
 export function SystemRail() {
     const [mounted, setMounted] = useState(false);
@@ -62,7 +62,10 @@ export function SystemRail() {
                                 selected && "system-rail-item--active",
                             )}
                         >
-                            <Icon className="shrink-0" strokeWidth={selected ? 2.25 : 2} />
+                            <Icon className="system-rail-item__icon shrink-0" strokeWidth={selected ? 2.25 : 2} />
+                            <span className="system-rail-item__acronym" aria-hidden>
+                                {system.acronym}
+                            </span>
                         </button>
                     );
                 })}
@@ -84,7 +87,10 @@ export function SystemRail() {
                                 settingsSelected && "system-rail-item--active",
                             )}
                         >
-                            <Settings className="shrink-0" strokeWidth={settingsSelected ? 2.25 : 2} />
+                            <Settings className="system-rail-item__icon shrink-0" strokeWidth={settingsSelected ? 2.25 : 2} />
+                            <span className="system-rail-item__acronym" aria-hidden>
+                                CFG
+                            </span>
                         </button>
                     </>
                 ) : null}
