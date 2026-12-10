@@ -121,7 +121,8 @@
     --gesint-border: var(--gesint-gray-200);
     --gesint-border-subtle: var(--gesint-gray-150);
     --gesint-border-strong: var(--gesint-gray-300);
-    --gesint-border-focus: var(--gesint-primary);
+    /* Foco de campo: só a borda, em grafite (tinta 55% sobre a superfície) — sem halo azul. */
+    --gesint-border-focus: color-mix(in srgb, var(--color-base-content) 55%, var(--color-base-100));
 
     /* Sombras super suaves (tinta grafite) */
     --gesint-shadow-ink: #101318;
@@ -609,10 +610,6 @@ body {
     transition: box-shadow 0.15s ease;
 }
 
-.gesint-global-search-float:focus-within {
-    box-shadow: var(--gesint-shadow-md), var(--gesint-focus-ring);
-}
-
 .gesint-global-search-float__field.gesint-field,
 .gesint-global-search-float__field.gesint-field:focus-within {
     box-shadow: none;
@@ -870,7 +867,7 @@ textarea.gesint-field.gesint-textarea {
 .gesint-control:focus-visible {
     outline: none;
     border-color: var(--gesint-border-focus);
-    box-shadow: var(--gesint-focus-ring);
+    box-shadow: var(--gesint-shadow-xs);
 }
 
 /* Error state */
@@ -879,7 +876,7 @@ textarea.gesint-field.gesint-textarea {
 }
 
 .gesint-field--error:focus-within {
-    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--color-error) 18%, transparent) !important;
+    box-shadow: var(--gesint-shadow-xs) !important;
 }
 
 /* Dado sensível restrito (RN-02 · SEG-02) — listras + cadeado */
@@ -980,7 +977,7 @@ textarea.gesint-control::placeholder {
 }
 
 .gesint-field:focus-within .gesint-field__icon {
-    color: var(--color-primary);
+    color: var(--color-base-content);
 }
 
 .gesint-field__clear {
@@ -5893,8 +5890,8 @@ html:has(.login-page) body {
 }
 
 .gesint-field--login:focus-within {
-    border-color: var(--gesint-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gesint-primary) 14%, transparent);
+    border-color: var(--gesint-border-focus);
+    box-shadow: var(--gesint-shadow-xs);
 }
 
 .gesint-field--login input {
@@ -7058,7 +7055,7 @@ html:has(.login-page) body {
     border: 1px solid var(--gesint-border-focus);
     border-radius: var(--gesint-control-radius, var(--gesint-tab-radius, 5px));
     background: var(--color-base-100);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gesint-primary) 14%, transparent);
+    box-shadow: none;
 }
 
 .attendance-sheet__cell--date .attendance-sheet__input-date {
@@ -7143,7 +7140,7 @@ html:has(.login-page) body {
 
 .attendance-sheet__cell--active .attendance-sheet__time-input {
     border-color: var(--gesint-border-focus);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gesint-primary) 14%, transparent);
+    box-shadow: none;
 }
 
 /* Modal seletor de horário (Histórico de ponto) — 24h */

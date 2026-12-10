@@ -75,7 +75,7 @@ Bordas: `--gesint-border` (padrão), `--gesint-border-subtle` (divisores), `--ge
 Sombras: `--gesint-shadow-xs|sm|md|lg`, mais duas de relevo:
 - `--gesint-shadow-control`: contorno + sombra curta + filete interno inferior. Botão outline, aba ativa, segmento ativo, item ativo da sidebar/rail, ícone em destaque.
 - `--gesint-shadow-solid`: brilho interno no topo dos botões sólidos (primário, secundário, semânticos). Não é glow.
-Foco: `--gesint-focus-ring` (3px, primário translúcido). Véu de modal: `--gesint-backdrop`. Proibido sombra colorida/glow.
+Foco de campo: **só a borda** `--gesint-border-focus` (grafite, tinta 55% sobre a superfície), sem halo. `--gesint-focus-ring` (3px, primário translúcido) fica só no foco de teclado de botões. Véu de modal: `--gesint-backdrop`. Proibido sombra colorida/glow.
 
 ### Paleta categórica (gráficos/distribuições)
 
@@ -187,7 +187,7 @@ Altura `--gesint-control-h` (**30px**, mesma do `.nav-item`/aba; padding 0 10px)
 
 ## 6. Inputs e formulários
 
-- Altura 30px (`--gesint-control-h`, igual ao menu), texto 13/400 (`--gesint-field-font-size`), placeholder `content-subtle`, padding horizontal 10px, raio 8px (`--gesint-control-radius`), borda `--gesint-border` + `shadow-xs`, foco: `border primary` + `--gesint-focus-ring`. Ícone à esquerda dentro do campo: `.gesint-field__icon` (sutil, primário no foco). Sem outline nativo. **Todos** os `.gesint-field` (texto, select, data, autocomplete, etc.) herdam esse token — não force `h-7`/`h-[28px]` no JSX. Texto multilinha: `textarea.gesint-field.gesint-textarea` com `rows={5}` (altura de 5 linhas, `line-height` 1.5, a trava de 30px não se aplica).
+- Altura 30px (`--gesint-control-h`, igual ao menu), texto 13/400 (`--gesint-field-font-size`), placeholder `content-subtle`, padding horizontal 10px, raio 8px (`--gesint-control-radius`), borda `--gesint-border` + `shadow-xs`, foco: só a borda `--gesint-border-focus` (grafite), sem halo azul. Ícone à esquerda dentro do campo: `.gesint-field__icon` (sutil, tinta cheia no foco). Sem outline nativo. **Todos** os `.gesint-field` (texto, select, data, autocomplete, etc.) herdam esse token — não force `h-7`/`h-[28px]` no JSX. Texto multilinha: `textarea.gesint-field.gesint-textarea` com `rows={5}` (altura de 5 linhas, `line-height` 1.5, a trava de 30px não se aplica).
 - Labels `.gesint-label`: 12px/500 (`--gesint-font-label`), `margin-bottom` 5px; hint via `--gesint-font-helper`; erro `.gesint-error-text`.
 - Selects/autocomplete: só `InputSelect`, `InputSelectAutocomplete`, `InputAutocomplete`.
 - Checkbox: só `InputCheckbox`. Em lista de opções (ex.: ações de um perfil) use `variant="option"`: caixa `.gesint-choice-option` (mesmo visual do `InputRadio`), realçada quando marcada, com `description` opcional embaixo do rótulo. Não remontar esse visual com `className` na tela.
