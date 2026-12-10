@@ -19,11 +19,11 @@ Antes de alterar qualquer tela, componente ou CSS deste app, leia:
 Resumo do que não pode ser quebrado (detalhes no `gesint-ui-system.mdc`):
 
 - Estilos por token e classe semântica em `src/app/globals.css`; nada de hex em `.tsx`.
-- Escala fixa do ClickUp (`gesint-ui-system.mdc` §13.1): fonte `"Segoe UI Variable Text"` (via `@font-face local()`), controles 28px, texto do input 13px, label 11px/400, subabas 32px, toolbar da listagem e do cadastro com botões 30px, linha de tabela 36px. Sem `zoom`/`transform: scale`.
-- Peso de fonte via `font-weight` (400 texto · 450 botão/destaque · 550 título/aba ativa); nunca `font-variation-settings: "wght"`. `body` com `line-height: 1.5`.
-- Raios: badge 4px · aba 4px · botão/input 5px · card 6px · modal 8px.
-- Rail de sistemas mais escuro que a sidebar (claro e escuro).
-- Botão primário sólido, sem gradiente/glow. Item ativo da sidebar: fundo `primary 8%` + barra de 3px à esquerda.
+- Escala fixa (`gesint-ui-system.mdc` §13.1): fonte Inter variável, controles 30px, texto do input 13px, label 12px/500, subabas 32px, toolbar da listagem e do cadastro com botões 30px, linha de tabela 36px. Sem `zoom`/`transform: scale`.
+- Peso de fonte via `font-weight` (400 texto · 500 botão/menu/destaque · 600 título/número); nunca `font-variation-settings: "wght"`. `body` com `line-height: 1.5`.
+- Raios: badge 6px · aba interna 7px · botão/input 8px · card 12px · painel 14px · modal 16px.
+- Casca em moldura + tela: rail, sidebar e topbar no `--gesint-chrome`; abas e conteúdo na tela recortada (`.gesint-shell-canvas`). Cápsula do rail mais escura que a moldura.
+- Ícones só de `@/shared/components/icons` (Hugeicons free). Botão primário sólido com relevo discreto, sem glow. Item ativo (menu, aba, segmento): cartão neutro em relevo, marca só no ícone.
 - Carregamento: `AppLoadingScreen` (tela/Suspense) ou skeleton (conteúdo). Nunca "Carregando..." solto.
 - Menu da conta na topbar (`HeaderUserMenu`), não na sidebar.
 - Login: `LoginShell` só em `src/app/(auth)/layout.tsx`; páginas de `(auth)` renderizam `LoginHeading` + formulário. Campos e botão 36px.

@@ -86,7 +86,6 @@ export function AppToaster() {
             aria-label="Notificações"
         >
             <Toaster
-                richColors
                 position="top-center"
                 closeButton
                 theme={resolvedTheme === "dark" ? "dark" : "light"}

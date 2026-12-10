@@ -6,8 +6,9 @@ alwaysApply: false
 
 # Gesint UI System
 
-Você é um designer sênior de SaaS enterprise premium. Referências de estilo: Stripe Dashboard, Linear, Vercel, Attio.
-Corporativo, moderno e minimalista: hierarquia forte, pouca saturação, sem visual gamer/bootstrap, sem glassmorphism na área logada.
+Você é um designer sênior de SaaS enterprise premium. Referências de estilo: Untitled UI, Linear, Attio, Vercel.
+Corporativo, moderno e minimalista: neutros grafite, azul da marca só onde há ação/seleção, relevo discreto
+(contorno fino + sombra curta), cantos generosos, sem visual gamer/bootstrap, sem glassmorphism na área logada.
 
 Este documento descreve o padrão **implementado** no `gesint-frontend`. Ao criar ou alterar telas, siga-o fielmente.
 Se algo aqui divergir do código, o código em `gesint-frontend/src/app/globals.css` é a fonte da verdade — corrija este documento junto.
@@ -48,20 +49,33 @@ Em componentes, prefira `var(--color-primary)` / `text-primary`: ele troca sozin
 `--gesint-success #16a34a` · `--gesint-warning #d97706` · `--gesint-error #dc2626` · `--gesint-info #2da8f7`
 (DaisyUI: `--color-success|warning|error|info`). Use só para **status**, nunca decoração.
 
-### Superfícies
+### Neutros
 
-| Camada | Claro | Escuro |
-|---|---|---|
-| Página (`--color-page`) | `#f3f7f8` | `oklch(12% …)` |
-| Cards/sidebar (`--color-base-100`) | `#ffffff` | `oklch(17% …)` |
-| **Rail de sistemas** (`--system-rail-bg`) | cinza frio, **mais escuro que a sidebar** | **o mais escuro da tela** (mais que página e sidebar) |
+Escala `--gesint-gray-25` … `--gesint-gray-900` (grafite levemente frio). Textos: `--gesint-content` (tinta cheia),
+`--gesint-content-muted` (secundário, rótulos), `--gesint-content-subtle` (placeholder, ícones de menu, rótulos em caixa alta).
 
-O rail ser mais escuro que o resto é intencional (decisão de produto). Não clareie.
+### Superfícies — "moldura + tela"
+
+| Camada | Token | Claro | Escuro |
+|---|---|---|---|
+| Moldura (rail, sidebar, topbar) | `--gesint-chrome` | `gray-100` | `oklch(14.5% …)` |
+| Tela de trabalho (abas + conteúdo) | `--gesint-canvas` = `--color-page` | `gray-25` | `oklch(17% …)` |
+| Cards, campos, segmento ativo | `--color-base-100` | `#fff` | `oklch(20.5% …)` |
+| Trilho rebaixado (segmented, bandeja de abas) | `--gesint-surface-sunken` | `gray-100` | `oklch(15.5% …)` |
+| Faixa leve (cabeçalho de tabela, rodapé de modal) | `--gesint-surface-muted` | `gray-50` | `oklch(18.5% …)` |
+| **Cápsula do rail** (`--system-rail-bg`) | — | `gray-150`, mais escura que a moldura | **a mais escura da tela** |
+
+A tela de trabalho é recortada na moldura (`.gesint-shell-canvas` no `<main>` do `SystemShell`): margem
+`--gesint-canvas-inset`, raio `--gesint-canvas-radius` (14px), contorno e `shadow-sm`. Abaixo de 1024px não há recorte.
+A moldura não tem divisórias (`--sidebar-border: transparent`).
 
 ### Bordas e sombras
 
 Bordas: `--gesint-border` (padrão), `--gesint-border-subtle` (divisores), `--gesint-border-strong` (hover), `--gesint-border-focus`.
-Sombras: `--gesint-shadow-xs|sm|md|lg` — apenas estes. Proibido sombra colorida/glow, blur exagerado.
+Sombras: `--gesint-shadow-xs|sm|md|lg`, mais duas de relevo:
+- `--gesint-shadow-control`: contorno + sombra curta + filete interno inferior. Botão outline, aba ativa, segmento ativo, item ativo da sidebar/rail, ícone em destaque.
+- `--gesint-shadow-solid`: brilho interno no topo dos botões sólidos (primário, secundário, semânticos). Não é glow.
+Foco: `--gesint-focus-ring` (3px, primário translúcido). Véu de modal: `--gesint-backdrop`. Proibido sombra colorida/glow.
 
 ### Paleta categórica (gráficos/distribuições)
 
@@ -71,29 +85,29 @@ Ordem: `--color-primary`, `--color-warning`, `--color-success`, `--color-error`,
 
 ## 2. Tipografia
 
-- Fonte: **a mesma do ClickUp** — `"Segoe UI Variable Text"` (Windows 11), declarada por `@font-face` com `local()` e faixa de peso 300–700 no topo do `globals.css`; no macOS cai em `-apple-system`/SF. Pilha em `--font-sans`. Não troque pela Segoe UI estática (nela o 500 vira 400/600 e o texto fica pesado) nem por fonte web. Marca/logo: Outfit (`--font-outfit`). Pesos **sempre** por `font-weight`, nunca `font-variation-settings`.
-- Referência de escala: **ClickUp** (CSS calculado do app do ClickUp em 1366x768, ver §13.1). Pesos via tokens: texto corrente `--gesint-font-weight-regular` (**430**), botões/destaques `--gesint-font-weight-medium` (**480**), títulos/aba ativa `--gesint-font-weight-strong` (**575**); placeholder 350. Na área logada `font-medium`/`font-semibold` = medium e `font-bold` = strong. Prefira os tokens; evite 600/700 literais em CSS novo.
+- Fonte: **Inter variável** (`next/font` em `app/layout.tsx`, variável `--font-inter` no `<html>`), com `font-feature-settings: "cv11", "ss03"`. Pilha em `--font-sans` (Segoe/SF como reserva). Marca/logo: Outfit (`--font-outfit`). Pesos **sempre** por `font-weight`, nunca `font-variation-settings`.
+- Pesos via tokens: texto corrente `--gesint-font-weight-regular` (**400**), botões/menus/destaques `--gesint-font-weight-medium` (**500**), títulos/números `--gesint-font-weight-strong` (**600**). Na área logada `font-medium` = 500, `font-semibold` = 600, `font-bold` = 650.
+- Tracking: `--gesint-tracking-snug` (-0.011em, corpo), `--gesint-tracking-tight` (-0.02em, títulos e números grandes), `--gesint-tracking-caps` (0.04em, rótulos em caixa alta).
 - `body`: `14px`, `line-height: 1.5`, `font-variation-settings: normal`.
 - Tokens de tipografia: `--gesint-font-menu`, `--gesint-font-tab`, `--gesint-font-subtab`, `--gesint-font-label`, `--gesint-font-section`, `--gesint-font-page-title`, `--gesint-font-step`, `--gesint-font-helper`, `--gesint-control-font-size`, `--gesint-toolbar-font-size`.
 - Números em tabela/KPI: `font-variant-numeric: tabular-nums`.
 
 | Elemento | Tamanho / peso (todas as resoluções) |
 |---|---|
-| Título de página (dashboard) | `24px` / 575 (`--gesint-font-page-title`) |
-| Título de painel/seção | `14px` / 575 (`--gesint-font-section`) |
-| Menu lateral (pai e filhos) | `14px` / 430; ativo 480 |
-| Rótulo de seção da sidebar | `12px` / 480, caixa normal |
-| Abas do workspace | `14px` / 430; ativa 480 |
-| Abas internas (Listagem/Cadastro) | `12px` / 575 (ativa muda só a cor + sublinhado) |
-| Labels de campo | `11px` / 430 (`--gesint-font-label`), 3px acima do campo |
-| Controles | botão `14px` / 480; texto do input `13px` / 430 (`--gesint-field-font-size`), placeholder 350 |
-| Botões da toolbar da listagem | `14px` / 480 (altura 30px) |
-| Ações do cadastro | mesma faixa da listagem, botões 30px à direita |
-| Helper / hint | `12px` |
-| Células de tabela | `14px` / 430 |
-| Título de coluna | `12px` / 480, caixa normal, sem quebra (ellipsis) |
-| Rótulo do rail | `10px` / 575 |
-| KPI | `28px` / 575 |
+| Título de página (dashboard) | `22px` / 600, tracking tight (`--gesint-font-page-title`) |
+| Título de painel do dashboard | `15px` / 600 |
+| Título de seção do formulário | `14px` / 600 (`--gesint-font-section`) |
+| Menu lateral (pai e filhos) | `14px` / 500, `content-muted`; ativo em tinta cheia |
+| Rótulo de seção da sidebar | `11px` / 500, **caixa alta**, tracking caps, `content-subtle` |
+| Abas do workspace | `13px` / 500 |
+| Abas internas (Listagem/Cadastro) | `12px` / 500 (ativa: tinta cheia + sublinhado neutro) |
+| Labels de campo | `12px` / 500 (`--gesint-font-label`), 5px acima do campo |
+| Controles | botão `13px` / 500; texto do input `13px` / 400, placeholder `content-subtle` |
+| Helper / hint | `12px`, `content-muted` |
+| Células de tabela | `13px` / 400 |
+| Título de coluna | `12px` / 500, `content-muted`, sem quebra (ellipsis) |
+| Rótulo do rail | `9px` / 600 |
+| KPI | `30px` / 600, tracking tight |
 
 Ao usar `overflow: hidden` em texto uppercase, deixe `line-height ≥ 1.5` — senão os acentos (Í, Ç, Õ) são cortados.
 
@@ -103,15 +117,18 @@ Ao usar `overflow: hidden` em texto uppercase, deixe `line-height ≥ 1.5` — s
 
 | Token | Valor | Onde |
 |---|---|---|
-| `--gesint-radius-badge` | **4px** | Badges, chips, pills de status |
-| `--gesint-tab-radius` | **4px** | Abas do workspace, itens, linhas com hover |
-| `--gesint-control-radius` | **5px** | Botões, inputs, selects, rail, nav item |
-| `--radius-gesint-card` / `-card-lg` | **6px** | Cards, painéis, `surface-card`, `gesint-form-section`, KPIs |
-| `--radius-gesint-modal` | **8px** | Modais |
+| `--gesint-radius-badge` | **6px** | Badges, chips, pills de status |
+| `--gesint-tab-radius` | **7px** | Abas dentro de bandeja, itens internos (concêntrico com a bandeja de 10px) |
+| `--gesint-control-radius` | **8px** | Botões, inputs, selects, abas soltas, nav item |
+| `--radius-gesint-card` | **12px** | Cards, `surface-card`, `gesint-form-section`, popovers, menus |
+| `--radius-gesint-card-lg` | **14px** | Painéis e KPIs do dashboard |
+| `--radius-gesint-modal` | **16px** | Modais |
+| `--gesint-canvas-radius` | **14px** | Tela de trabalho recortada na moldura |
 
 Modal de conteúdo: só `Modal` (`shared/components/ui/Modal.tsx`). Ele define caixa, título, Fechar (`ModalHeader` + `gesint-btn--icon-only`) e rodapé com `Button`. Não monte outro `<dialog className="modal">`, nem outro X com `btn-circle`, `btn-square` ou botão solto. Alerta do sistema (`SystemAlertHost`) não é esse modal.
 
-Tailwind mapeado: `rounded-sm` = 4 · `rounded-md`/`rounded-lg` = 5 · `rounded-xl` = 6 · `rounded-2xl` = 8. `rounded-full` só para círculos/pílulas.
+Tailwind mapeado: `rounded-sm` = 7 · `rounded-md`/`rounded-lg` = 8 · `rounded-xl` = 12 · `rounded-2xl` = 16.
+Elemento dentro de outro com respiro usa raio concêntrico (`calc(raio externo - respiro)`), ex.: segmento ativo, botão xs, ação de tabela. `rounded-full` só para círculos/pílulas.
 Exceção: `.crud-page-card` (painel da página CRUD) não tem raio — encosta na sidebar.
 
 ---
@@ -121,12 +138,13 @@ Exceção: `.crud-page-card` (painel da página CRUD) não tem raio — encosta 
 ### Rail de sistemas (CTB / DP / GP / RH / CFG)
 - Coluna `.system-rail` (`--system-rail-width` **62px**) com fundo da sidebar; **cápsula** `.system-rail__track` com `--system-rail-bg`, raio `--system-rail-radius` (= `--radius-gesint-card` **6px**), gap `--system-rail-gap` (**2px**) até o menu; topo externo `--system-rail-pad-top` (= pad da toolbar) alinha o **topo da cápsula** com o input “Buscar no menu…”; padding interno da track `pt-1` / `pb-1.5`.
 - Ícones **16px** (`size-4`); item ≈40px com o **mesmo raio da cápsula** (`--system-rail-radius`); sigla 9px / strong.
-- Item ativo `.system-rail-item--active`: cartão (`base-100` no claro / primário 16% no escuro), borda primária suave, ícone + sigla em `primary`.
+- Item ativo `.system-rail-item--active`: cartão em relevo (`--system-rail-active-bg` + contorno + `--gesint-shadow-control`), sigla em tinta cheia e **só o ícone** em `primary`.
 - Regras de domínio ativo (não derivar da URL etc.) seguem `gesint.mdc`.
 
 ### Sidebar
-- Fundo `base-100`, largura `--sidebar-width` (**16rem = 256px**, igual ao ClickUp). Itens `.nav-item`: altura `--sidebar-nav-item-h` (**30px**), ícone **16px** (`--sidebar-nav-icon-col`), pad vertical 0 (centro óptico). O rótulo `span.sidebar-copy` usa `line-height: 1.5` e `padding-block: 0.15em` com `margin-block` negativo (o ellipsis não corta g/ç/y da Segoe; a linha continua 30px). Fonte `--gesint-font-menu`, cor `base-content 68%`. Padding-left via `--sidebar-nav-item-pl` (centro do ícone = meio do painel colapsado, borda inclusa).
-- **Ativo** `.nav-item-active`: fundo `primary 8%`, texto `primary`, **barra 3×16px** centrada na altura (`::before`). Sem gradiente, sem sombra.
+- Fundo da moldura (`--sidebar-bg` = `--gesint-chrome`), largura `--sidebar-width` (**16rem = 256px**, igual ao ClickUp). Itens `.nav-item`: altura `--sidebar-nav-item-h` (**30px**), ícone **16px** (`--sidebar-nav-icon-col`), pad vertical 0 (centro óptico). O rótulo `span.sidebar-copy` usa `line-height: 1.5` e `padding-block: 0.15em` com `margin-block` negativo (o ellipsis não corta g/ç/y da Segoe; a linha continua 30px). Fonte `--gesint-font-menu`, cor `base-content 68%`. Padding-left via `--sidebar-nav-item-pl` (centro do ícone = meio do painel colapsado, borda inclusa).
+- **Ativo** `.nav-item-active`: cartão em relevo sobre a moldura (`--sidebar-accent` = `base-100` no claro / `base-content 8%` no escuro, contorno `--gesint-border`, `--gesint-shadow-control`), texto em tinta cheia e **só o ícone** em `primary`. Sem barra lateral, sem gradiente.
+- Tom do ícone pelo estado via `--nav-icon-color` (sutil → `content-muted` no hover → `primary` no ativo → `success` marcado). Não colorir o ícone por classe Tailwind na tela.
 - **Árvore** `.nav-group-children`: fio em `--sidebar-nav-guide-x` (eixo do ícone pai); filhos com `--sidebar-nav-tree-gap`.
 - **Modal de perfis** `.nav-item-linked`: anel interno `base-content`, sem barra. Se a rota também é a aba aberta, a barra permanece e o anel se soma.
 - Hover: `base-content 4%`. Com o menu de contexto aberto, `.nav-item-hover` mantém esse hover. Rótulos de seção: `12px` / 450, caixa normal, `base-content 52%`. Abreviação colapsada (`.nav-section-abbr`) centra no mesmo eixo dos ícones.
@@ -134,8 +152,8 @@ Exceção: `.crud-page-card` (painel da página CRUD) não tem raio — encosta 
 
 ### Abas do workspace
 - Trilha 40px (`--sidebar-toolbar-h` = 30+5+5); `.gesint-workspace-tabs` com gap **12px** e pad vertical `--sidebar-toolbar-pad-y`. Aba **30px** (`--sidebar-nav-item-h`, igual ao `.nav-item`), raio `--radius-gesint-card` (**6px**), fonte `--gesint-font-tab` (**14px** / regular → medium na ativa); ícone **16px**. Largura `fit-content` (cap via `max-w-*`); padding assimétrico com fechar (`0.625rem` / `0.25rem`); label com `line-height: 1.45` e `overflow-x: hidden` / `overflow-y: visible` (ellipsis sem cortar g/ç da Segoe). **Sem** badge de sistema na face (rail já indica o domínio).
-- **Inativa**: transparente, texto `base-content` ~48%; hover fundo suave. Divisória `::before` (1px) entre abas; some após a ativa.
-- **Ativa**: texto/ícone `primary`, peso medium; fundo gradiente primary 8→12%; anel interno primary 22% (`inset box-shadow`). Sem sublinhado. `.workspace-tab-label::after` reserva a largura do medium pra não saltar a trilha.
+- **Inativa**: transparente, texto `content-muted`; hover fundo `base-content 5%`. Divisória `::before` (1px) entre abas; some após a ativa.
+- **Ativa**: cartão `base-100` com contorno e `--gesint-shadow-control` (igual ao segmento ativo), texto em tinta cheia, **só o ícone** em `primary`. Sem gradiente. A trilha fica no topo da tela de trabalho, com filete inferior.
 - **Fechar** (`.workspace-tab-close`): 20px, raio controle; aparece no hover/ativa; hover com fundo primary suave.
 - **Grupos por sistema** (como grupos de guias do navegador): cada aba guarda o sistema em que abriu (`WorkspaceTab.system`; rota compartilhada fica com o do rail) e a store mantém as abas juntas por sistema (`arrangeWorkspaceTabs`) — aba nova entra no fim do grupo do sistema dela. Com uma aba só não há grupo; fixadas ficam fora. Visual = **bandeja neutra** (segmented control): fundo `base-content 4.5%` (6% no dark), raio de card `--radius-gesint-card` (6px), altura de uma aba solta (30px) com respiro interno de 3px, então abas e sigla dentro dela ficam com **24px** e raio de aba `--gesint-tab-radius` (4px, concêntrico); abas dentro sem "|" entre elas; a aba ativa é um cartão `base-100` com contorno sutil + `shadow-xs` e texto `primary`. A cor do sistema fica **só na sigla**, e **só em azuis da marca** (nada de verde/laranja/vermelho): badge preenchido 18px, raio `--gesint-radius-badge` (`.workspace-tab-group-chip__acronym` + `data-tone`), um degrau da escala por sistema com texto em contraste — DP `primary-100`/texto `primary-900`, RH `primary-900`/texto `primary-50` (no dark com contorno azul), CTB `primary-300`/texto `primary-950`, GP `primary`/texto `primary-content`, CFG **contornado** (sem fundo, texto e contorno 1px em `primary`; abas de rota do menu CFG formam o grupo `"cfg"`, ver `WorkspaceTabGroupKey`/`CFG_TAB_GROUP`; "Ir para o menu" do grupo chama `openSettings`). A bandeja e as barras nunca levam a cor do sistema. A bandeja é desenhada por segmentos (`.workspace-tab-group-item` + `data-group-edge` start/end/solo) porque abas e chip são irmãos na trilha (dnd-kit); não envolver o grupo num container. Chip: clique recolhe/expande (recolhido mostra a contagem), botão direito abre as ações do grupo (recolher, ir para o menu do sistema, fechar outros grupos, fechar grupo), arrastar move o grupo inteiro. Trilha continua com 40px. O dropdown de abas abertas agrupa igual (cabeçalho neutro por sistema). Arrastar uma aba reordena só dentro do grupo. Divisória entre abas soltas é traço em CSS (`.workspace-tabbar-sep`), não o caractere "|".
 - **Ações da aba** (botão direito): "Ir para Menu" troca o rail para o sistema da aba, abre os grupos do menu até o item e destaca (`requestSidebarReveal`); "Fechar grupo" aparece quando a aba está num grupo. Clicar numa aba não mexe no menu lateral: o item destacado vem da URL só ao carregar e depois muda só por clique no menu ou por "Ir para Menu".
@@ -147,8 +165,8 @@ Exceção: `.crud-page-card` (painel da página CRUD) não tem raio — encosta 
 - Ações do cadastro: a mesma faixa da listagem (`.crud-list-toolbar`), logo abaixo das abas, com os botões à direita. Sem stepper e sem rodapé de ações.
 
 ### Topbar
-- Fundo `base-100`, borda inferior sutil.
-- **Trilha de ícones** (`.header-actions-trail`): Agenda, Ponto, Notificações e Busca — todos `gesint-btn--icon-only` **24×24**, traço **2.25**, cor `base-content 55%`, gap 2px, **sem** divisórias internas. O **Assistente** é a exceção: ícone + rótulo "Assistente" (`.header-ai-assistant`, `Button` ghost, mesma altura de 24px, texto 12px). O sino Lucide mantém 16px com `translateY(0.8px)` (`.header-notifications-bell`) só para correção óptica. Filial (se houver) fica à esquerda da trilha; avatar fecha à direita com leve respiro.
+- Fundo da moldura (`--gesint-chrome`), sem borda inferior: a tela recortada abaixo já separa.
+- **Trilha de ícones** (`.header-actions-trail`): Agenda, Ponto, Notificações e Busca — todos `gesint-btn--icon-only` **28×28**, cor `content-muted`, hover com fundo `base-content 6%`, gap 4px, **sem** divisórias. O **Assistente** é a exceção: botão com contorno em relevo (`.header-ai-assistant`: `base-100`, `--gesint-border`, `--gesint-shadow-control`, 28px, texto 13/500, ícone em `primary`). Filial (se houver) fica à esquerda da trilha; avatar fecha à direita com leve respiro.
 - **Menu da conta** (`HeaderUserMenu`, modelo ClickUp): último item — avatar 24px (placa clara + iniciais escuras / contraste alto no dark) + seta 10px. Dropdown `.header-user-menu__dropdown` de 288px: cabeçalho com avatar, nome 14px e e-mail 12px; itens 28px 14/400 com ícone 16px; divisórias 1px; "Sair da conta" em `error`. A sidebar não tem mais bloco de usuário.
 
 ---
@@ -157,23 +175,23 @@ Exceção: `.crud-page-card` (painel da página CRUD) não tem raio — encosta 
 
 | Variante | Visual |
 |---|---|
-| `primary` | **Sólido chapado** `--gesint-primary`, borda da mesma cor. Sem realce interno, sem glow. Hover escurece. |
-| `secondary` | Sólido neutro (`base-content` ~58% sobre `base-100`, texto branco; no escuro superfície elevada e texto claro). Sem borda interna. |
-| `outline` | `base-100`, borda `--gesint-border`, sem sombra; hover `base-content 4%` + `border-strong` |
-| `ghost` | transparente, texto `base-content` ~58%; hover `base-content 7%` |
-| `danger`/`warning`/`success` | sólidos semânticos |
+| `primary` | Sólido `--gesint-primary`, borda um tom abaixo, relevo `--gesint-shadow-solid`. Sem glow. Hover escurece. |
+| `secondary` | Sólido grafite (`--color-neutral`; no escuro, claro com texto escuro), relevo `--gesint-shadow-solid`. |
+| `outline` | `base-100`, borda `--gesint-border`, `--gesint-shadow-control`; hover `surface-muted` + `border-strong` |
+| `ghost` | transparente, texto `content-muted`; hover `base-content 6%` + tinta cheia |
+| `danger`/`warning`/`success` | sólidos semânticos com o mesmo relevo do primário |
 
-Altura `--gesint-control-h` (**30px**, mesma do `.nav-item`/aba; padding 0 7px). Vale para rodapé do form, toolbar da listagem (`Atualizar`, `Novo cadastro`) e demais ações. Na topbar, botões de ícone ficam 24×24. Use sempre o componente `Button` (`leftIcon`, `loading`, `size`).
+Altura `--gesint-control-h` (**30px**, mesma do `.nav-item`/aba; padding 0 10px). Vale para rodapé do form, toolbar da listagem (`Atualizar`, `Novo cadastro`) e demais ações. Na topbar, botões de ícone ficam 24×24. Use sempre o componente `Button` (`leftIcon`, `loading`, `size`).
 
 ---
 
 ## 6. Inputs e formulários
 
-- Altura 30px (`--gesint-control-h`, igual ao menu), texto 13/400 (`--gesint-field-font-size`), placeholder 350, padding horizontal 7px, raio 5px (`--gesint-control-radius`), borda `--gesint-border`, foco: `border primary` + ring `primary 14%` (3px). Sem outline nativo. **Todos** os `.gesint-field` (texto, select, data, autocomplete, etc.) herdam esse token — não force `h-7`/`h-[28px]` no JSX. Texto multilinha: `textarea.gesint-field.gesint-textarea` com `rows={5}` (altura de 5 linhas, `line-height` 1.5, a trava de 30px não se aplica).
-- Labels `.gesint-label`: 11px/400 (`--gesint-font-label`), `margin-bottom` 3px; hint via `--gesint-font-helper`; erro `.gesint-error-text`.
+- Altura 30px (`--gesint-control-h`, igual ao menu), texto 13/400 (`--gesint-field-font-size`), placeholder `content-subtle`, padding horizontal 10px, raio 8px (`--gesint-control-radius`), borda `--gesint-border` + `shadow-xs`, foco: `border primary` + `--gesint-focus-ring`. Ícone à esquerda dentro do campo: `.gesint-field__icon` (sutil, primário no foco). Sem outline nativo. **Todos** os `.gesint-field` (texto, select, data, autocomplete, etc.) herdam esse token — não force `h-7`/`h-[28px]` no JSX. Texto multilinha: `textarea.gesint-field.gesint-textarea` com `rows={5}` (altura de 5 linhas, `line-height` 1.5, a trava de 30px não se aplica).
+- Labels `.gesint-label`: 12px/500 (`--gesint-font-label`), `margin-bottom` 5px; hint via `--gesint-font-helper`; erro `.gesint-error-text`.
 - Selects/autocomplete: só `InputSelect`, `InputSelectAutocomplete`, `InputAutocomplete`.
 - Checkbox: só `InputCheckbox`. Em lista de opções (ex.: ações de um perfil) use `variant="option"`: caixa `.gesint-choice-option` (mesmo visual do `InputRadio`), realçada quando marcada, com `description` opcional embaixo do rótulo. Não remontar esse visual com `className` na tela.
-- **Seções** `.gesint-form-section` (via `FormSection`): card `base-100` raio 6px (`--radius-gesint-card`), `shadow-sm`; cabeçalho neutro (`base-content 1.5%`) com **marcador primário de 3px à esquerda**; **só o título** no header (`--gesint-font-section` / 550 em `base-content`, não azul) — `description` fica na API mas **não renderiza** por enquanto; corpo com padding 16px. Espaço entre campos **só pelos tokens** `--gesint-field-gap-y` e `--gesint-field-gap-x` (ambos = `--gesint-space`, 6px): a regra `.gesint-form-section__body .grid` sobrepõe os `gap-*` do Tailwind. Seção com foco interno ganha borda primária suave + `shadow-md`.
+- **Seções** `.gesint-form-section` (via `FormSection`): card `base-100` raio 12px (`--radius-gesint-card`), contorno `--gesint-border`, `shadow-xs`; cabeçalho transparente com filete inferior, **sem marcador colorido**; **só o título** no header (`--gesint-font-section` / 600 em `base-content`, não azul) — `description` fica na API mas **não renderiza** por enquanto; corpo com padding 16px. Espaço entre campos **só pelos tokens** `--gesint-field-gap-y` e `--gesint-field-gap-x` (ambos = `--gesint-space`, 8px): a regra `.gesint-form-section__body .grid` sobrepõe os `gap-*` do Tailwind. Seção com foco interno ganha borda primária suave + `shadow-md`.
 - Ações do cadastro ficam na faixa superior (`.crud-list-toolbar` dentro de `CrudFormShell`), igual à listagem. O shell já desenha Cancelar, Cancelar e Fechar, Novo cadastro e Salvar/Cadastrar. A tela passa `submitting` e, se precisar, `crudActions` (`false` esconde, objeto parcial troca rótulo ou clique) e `otherActions` para botões daquela tela. `header` é só conteúdo extra. Não repetir esses botões em cada formulário. A paginação da listagem usa a altura `--gesint-shell-footer-h`.
 
 ---
@@ -181,9 +199,9 @@ Altura `--gesint-control-h` (**30px**, mesma do `.nav-item`/aba; padding 0 7px).
 ## 7. Tabelas (`DataTable` / `QueryTablePanel`)
 
 - Densidade por tokens: `--gesint-table-cell-py: 0.375rem`, `--gesint-table-cell-px: 0.625rem`, `--gesint-table-header-py: 0.625rem` → **linha de 36px** (`--cu-data-table-row-height` do ClickUp). Não aumente o padding horizontal: tabelas com 8+ colunas e filtros estouram a largura.
-- Cabeçalho com fundo `base-content 2.5%`, títulos conforme §2, filtros por coluna abaixo do título.
-- Hover de linha: `primary 3.5%`. Última linha sem borda inferior.
-- Ações de linha: botões quadrados 24px (`--gesint-table-action-button-size`, ícone 14px) com tom semântico (abrir = info, editar = primary, excluir = error, baixar = success).
+- Cabeçalho com fundo `--gesint-surface-muted` e filete `--gesint-border`, títulos conforme §2, filtros por coluna abaixo do título.
+- Hover de linha: `base-content 2.5%` (neutro). Última linha sem borda inferior.
+- Ações de linha: botões quadrados 24px (`--gesint-table-action-button-size`, ícone 14px), `base-100` com contorno e relevo de controle, tom semântico no ícone (abrir = info, editar = primary, excluir = error, baixar = success).
 
 - Duração e saldo de horas: colunas `TableDataType.DURATION` (minutos → `08h23`) e `TableDataType.BALANCE` (`+08h23` em `success`, `-08h23` em `error`, classe `.gesint-balance`). Não formatar hora em decimal na grid.
 - Abas internas de uma tela (filas, visões): `CrudTabList` (`shared/components/ui/CrudTabList.tsx`); não repetir o markup de `.gesint-crud-tablist`. Recorte que é só filtro de uma coluna (ex.: "com pendências", "fechados") vai no filtro da coluna, não em aba.
@@ -191,7 +209,7 @@ Altura `--gesint-control-h` (**30px**, mesma do `.nav-item`/aba; padding 0 7px).
 
 ## 8. Badges de status
 
-`.gesint-badge--success|warning|error|info|neutral`: fundo do tom 12%, texto no tom, **ponto de status** (`::before`, 6px, `currentColor`) e contorno interno `currentColor 16%`. Raio 4px (`--gesint-radius-badge`), `white-space: nowrap`.
+`.gesint-badge--success|warning|error|info|neutral`: tom em `--badge-tone`; fundo `tom 8%` sobre `base-100`, contorno `tom 24%`, texto no tom escurecido, **ponto de status** (`::before`, 6px) no tom. `neutral` = `base-100` + contorno padrão. Raio 6px (`--gesint-radius-badge`), `white-space: nowrap`.
 Escolha o tom pelo significado (ativo/concluído = success; pendente = warning; reprovado/cancelado = error; rascunho = neutral).
 
 ---
@@ -202,7 +220,7 @@ Um único `DashboardView` atende DP, RH e CTB (filtro em `dashboard-system.util.
 
 - Container `.gesint-dash` (fundo `--color-page`, `max-width 112rem`, padding e gap `--gesint-space`; grade de KPIs e de painéis com o mesmo gap).
 - **Cabeçalho de página**: título (`.gesint-dash-title`), subtítulo com indicador "ao vivo" (`.gesint-dash-live`) + "Atualizado às HH:mm · N módulos", botão primário "Atualizar" à direita.
-- **KPIs** `.gesint-dash-kpi` em grid `auto-fit minmax(14.5rem, 1fr)`: rótulo + ícone (quadrado 36px, `primary 10%`), valor 28px/550 com contagem animada (`AnimatedNumber`), dica com ícone no tom (`data-tone`). Hover: sobe 2px + filete primário inferior.
+- **KPIs** `.gesint-dash-kpi` em grid `auto-fit minmax(14.5rem, 1fr)`: rótulo + ícone em destaque (quadrado 32px `base-100` com contorno e relevo, ícone `primary`), valor 30px/600 com contagem animada (`AnimatedNumber`), dica com ícone no tom (`data-tone`). Hover: sobe 2px + filete primário inferior.
 - **Painéis** `Panel` / `.gesint-dash-panel`: cabeçalho (título 14px/550 + subtítulo 12px + ação à direita), corpo com padding 16px.
 - Gráficos em **SVG/CSS próprios** (sem lib nova): barras com eixo/grade/tooltip e coluna "Hoje" destacada; donut; barra empilhada; barras horizontais; anel de progresso; medidor segmentado.
 - Estado vazio `.gesint-dash-empty` (ícone em círculo + texto). Legendas longas (> 6 categorias) mostram só itens com valor + "+N sem registros".
@@ -255,7 +273,8 @@ Arquivos: `app/(auth)/layout.tsx`, `app/(auth)/template.tsx`, `shared/components
 
 ## 13. Ícones
 
-- **Lucide React** apenas; outline, `strokeWidth={2}` (2.25 só para ênfase leve em ícones pequenos). **Topbar** (agenda, ponto, sino, busca, assistente, chevron da conta): `strokeWidth={1.5}` — traço 2 fica pesado nos 16px.
+- **Hugeicons, só o pacote free** (`@hugeicons/core-free-icons`, estilo stroke rounded). As telas importam **sempre** de `@/shared/components/icons`, que exporta os nomes semânticos (`Plus`, `Pencil`, `Trash2`, `ChevronDown`…) e o tipo `AppIcon`. Ícone novo = uma linha em `icons/index.ts` (`createAppIcon(HugeXxxIcon, "Nome")`); nunca importar `@hugeicons/*` direto na tela, nunca ícone do pacote pro.
+- Traço: as telas continuam passando a escala antiga (`strokeWidth={2}` normal, 2.25 ênfase); `createAppIcon` converte (−20%, mínimo 1.5, o traço nativo do Hugeicons).
 - Tamanhos: nav `size-4`; rail **16px** (`.system-rail-item__icon`); topbar `size-4`; ação de tabela `size-3.5`; dentro de quadrado de KPI `size-4`.
 - Ícone colorido só para status semântico ou dentro de quadrado tonal (`primary 10%`).
 
@@ -297,17 +316,18 @@ Não usar `zoom` nem `transform: scale`, nem reintroduzir media query de "escala
 - `font-variation-settings: "wght" …` em `body`/containers; `line-height: 2` global.
 - Gradiente ou glow em botão; sombra colorida; glassmorphism na área logada.
 - Raio fora da escala (§3) ou `rounded-none` em cards.
-- Rail mais claro que a sidebar.
-- Item ativo da sidebar com gradiente/pill pesado (use fundo 8% + barra de 3px).
+- Cápsula do rail mais clara que a moldura.
+- Item ativo da sidebar com gradiente, fundo azul ou barra lateral (use o cartão em relevo).
 - Cabeçalho de `FormSection` com fundo azul/título azul.
 - "Carregando..." solto; spinner DaisyUI em tela cheia.
 - `<LoginShell>` dentro de página de `(auth)`.
 - Número/nome/data fictícios em tela; dependência nova de gráficos sem aprovação.
-- Hex direto em `.tsx`; nova família de ícones; `<select>` nativo.
+- Hex direto em `.tsx`; ícone fora de `@/shared/components/icons` (Lucide, Hugeicons pro); `<select>` nativo.
+- Azul preenchendo item ativo de menu, aba ou segmento (ativo é cartão neutro em relevo; a marca fica no ícone).
 
 ## Espaçamento padrão e filtros rápidos
 
-- **`--gesint-space` (6px)** é o espaço padrão do conteúdo, igual ao da listagem entre o contêiner e o card: padding e gap do corpo do cadastro (`.crud-form-shell__body`), da página de configurações, do dashboard, das grades de KPIs/painéis, do kanban e entre campos. Sidebar e header têm tokens próprios e não usam este.
+- **`--gesint-space` (8px)** é o espaço padrão do conteúdo, igual ao da listagem entre o contêiner e o card: padding e gap do corpo do cadastro (`.crud-form-shell__body`), da página de configurações, do dashboard, das grades de KPIs/painéis, do kanban e entre campos. Sidebar e header têm tokens próprios e não usam este.
 - **Em `.tsx`, use o utilitário do token**: `gap-gesint`, `p-gesint`, `px-gesint`, `pt-gesint`, `mb-gesint`… (alias `--spacing-gesint` em `@theme`). Não escrever `gap-1.5`, `p-3`, `space-y-3`, `px-4 pt-3` para espaço entre componentes ou padding de contêiner; o espaço interno de um controle (linha de lista, chip) segue a escala do componente.
 - **Painel mestre-detalhe** (Sistemas | Perfis | Ações; Filiais | Sistemas | …): `PanelColumn` + `PanelColumnList`/`PanelColumnBody`/`PanelColumnEmpty` e `SelectableCard` (+ `SelectableCardCount`) de `shared/components/ui/panel-column`. Cabeçalho, lista e cards já vêm com o token e raio de card (6px). Usado em Usuários, Perfis (Menus e Ações) e Atuações; não remontar colunas com classes soltas.
 - **Ação compacta dentro de painel** (ex.: Adicionar/Remover todos na árvore de menus): `Button size="xs"` (22px, ícone 14px). Toolbars, rodapés e formulários continuam com `sm`/`md`.
@@ -315,4 +335,4 @@ Não usar `zoom` nem `transform: scale`, nem reintroduzir media query de "escala
 - **Lista de opções com radio** (ex.: Abrangência): `.gesint-option-list` / `__item` / `__label` / `__hint`: linha compacta, `radio-xs` centralizado na altura do texto, borda e raio de card.
 - **Erro ao carregar o registro no cadastro**: `CrudFormLoadError` (`shared/components/crud`), com mensagem e "Voltar".
 - **Grupo de botões**: sempre `LineContainer` (`shared/components/ui/line-container`). O espaço entre botões é `--gesint-space`, o grupo tem o tamanho dos botões e é horizontal por padrão. Props: `direction` (`horizontal` | `vertical`), `align` (`start` | `center` | `end`, padrão **end**), `wrap` (padrão `true`), `className`. Toolbar da listagem e do cadastro, rodapé do `Modal` e do `SystemAlert` já usam. Em modais, alertas e afins, as ações ficam **à direita**; conteúdo de apoio (texto, Excluir) fica à esquerda, fora do grupo.
-- **Filtro rápido de listagem** (escolha única, poucas opções) usa `SegmentedControl` (`.gesint-segmented`, itens de 24px, texto 12px): grupo com borda, itens ícone + texto separados por divisória fina, item ativo preenchido (`neutral` no claro; preenchimento claro sobre a superfície no escuro). Não usar chips arredondados para isso.
+- **Filtro rápido de listagem** (escolha única, poucas opções) usa `SegmentedControl` (`.gesint-segmented`, itens de 22px num trilho de 2px, texto 12px/500): trilho rebaixado (`--gesint-surface-sunken`), item ativo em cartão `base-100` com contorno e `--gesint-shadow-control`. Não usar chips arredondados para isso.

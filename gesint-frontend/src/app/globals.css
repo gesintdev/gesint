@@ -2026,17 +2026,14 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     color: var(--color-base-content);
 }
 
-/*
- * Ícone dos itens de menu de contexto (botão direito): correção óptica. Na Segoe o miolo das
- * letras fica ~1px abaixo do centro da linha; sem isso o ícone parece alto em relação ao texto.
- */
+/* Ícone dos itens de menu de contexto (botão direito): centrado na linha, tom sutil. */
 .gesint-context-menu__icon {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
     line-height: 0;
-    transform: translateY(1px);
+    color: var(--gesint-content-subtle);
 }
 
 /* Trilha direita da topbar — ritmo igual ao ClickUp: ícones iguais + avatar no fim */
@@ -2739,7 +2736,7 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
     /* separate: com collapse o background do th pinta por cima da borda do container */
     border-collapse: separate;
     border-spacing: 0;
-    font-size: 0.875rem; /* 14px — células do ClickUp */
+    font-size: 0.8125rem; /* 13px — células densas no Inter */
     line-height: 1.2;
 }
 
@@ -2888,7 +2885,7 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
 
 .gesint-table-avatar-profile__name {
     overflow: hidden;
-    font-size: 0.875rem; /* 14px — célula ClickUp */
+    font-size: 0.8125rem;
     font-weight: var(--gesint-font-weight-medium);
     color: var(--color-base-content);
     text-overflow: ellipsis;
@@ -7791,6 +7788,53 @@ html:has(.login-page) body {
 
 .gesint-toast-top-layer [data-sonner-toast] {
     pointer-events: auto;
+}
+
+/*
+ * Toast: cartão neutro (base-100, contorno, sombra longa) com o ícone na cor do status,
+ * como os alertas em cartão dos modelos. Variáveis do Sonner apontadas para os tokens.
+ */
+.gesint-toast-top-layer [data-sonner-toaster] {
+    --normal-bg: var(--color-base-100);
+    --normal-border: var(--gesint-border);
+    --normal-text: var(--color-base-content);
+    --border-radius: var(--radius-gesint-card);
+    font-family: var(--font-sans);
+}
+
+.gesint-toast-top-layer [data-sonner-toast][data-styled="true"] {
+    gap: 0.625rem;
+    padding: 0.75rem 0.875rem;
+    box-shadow: var(--gesint-shadow-lg);
+    font-size: 0.8125rem;
+    font-weight: var(--gesint-font-weight-medium);
+}
+
+.gesint-toast-top-layer [data-sonner-toast] [data-description] {
+    font-weight: var(--gesint-font-weight-regular);
+    color: var(--gesint-content-muted);
+}
+
+.gesint-toast-top-layer [data-sonner-toast][data-type="success"] [data-icon] {
+    color: var(--color-success);
+}
+
+.gesint-toast-top-layer [data-sonner-toast][data-type="error"] [data-icon] {
+    color: var(--color-error);
+}
+
+.gesint-toast-top-layer [data-sonner-toast][data-type="warning"] [data-icon] {
+    color: var(--color-warning);
+}
+
+.gesint-toast-top-layer [data-sonner-toast][data-type="info"] [data-icon] {
+    color: var(--color-primary);
+}
+
+.gesint-toast-top-layer [data-sonner-toast] [data-close-button] {
+    border-color: var(--gesint-border);
+    background: var(--color-base-100);
+    color: var(--gesint-content-muted);
 }
 
 /* ──────────────────────────────────────────────
