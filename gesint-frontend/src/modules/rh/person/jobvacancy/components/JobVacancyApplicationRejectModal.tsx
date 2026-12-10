@@ -2,7 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { applicationAiScore } from "@/modules/rh/person/jobvacancy/lib/application-match-score";
@@ -15,6 +14,7 @@ import type {
 } from "@/modules/rh/person/jobvacancyapplication/dto/job-vacancy-application.dto";
 import { jobVacancyApplicationKeys } from "@/modules/rh/person/jobvacancyapplication/job-vacancy-application.query";
 import { jobVacancyApplicationService } from "@/modules/rh/person/jobvacancyapplication/services/job-vacancy-application.service";
+import { ShieldCheck } from "@/shared/components/icons";
 import { InputCheckbox, InputSelect, type SelectItem } from "@/shared/components/ui/input/index";
 import { fieldClass } from "@/shared/components/ui/input/InputFieldChrome";
 import { Modal } from "@/shared/components/ui/Modal";

@@ -1,13 +1,13 @@
 "use client";
 
 import clsx from "clsx";
-import { Eye, Pencil, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import type { ActingProfile, SystemScope } from "@/modules/cfg/settings/actingprofile/dto/acting-profile.dto";
 import { DATA_SCOPE_OPTIONS } from "@/modules/cfg/settings/actingprofile/services/acting-profile.service";
 import { ActingProfileDetailModal } from "@/modules/cfg/settings/appuser/components/ActingProfileDetailModal";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
+import { Eye, Pencil, Search } from "@/shared/components/icons";
 import { FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import { InputCheckbox } from "@/shared/components/ui/input/index";
 import { useWorkspaceNavigation } from "@/shared/workspace/useWorkspaceNavigation";

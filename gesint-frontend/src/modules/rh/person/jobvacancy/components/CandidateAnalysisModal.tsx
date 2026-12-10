@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Gauge } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { candidateKeys } from "@/modules/rh/person/candidate/candidate.query";
@@ -18,6 +17,7 @@ import {
 import { jobVacancyApplicationKeys } from "@/modules/rh/person/jobvacancyapplication/job-vacancy-application.query";
 import { jobVacancyApplicationService } from "@/modules/rh/person/jobvacancyapplication/services/job-vacancy-application.service";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
+import { Gauge } from "@/shared/components/icons";
 import { Modal } from "@/shared/components/ui/Modal";
 import { ExceptionCapture } from "@/shared/exceptions";
 

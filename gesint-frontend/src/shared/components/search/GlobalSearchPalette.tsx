@@ -2,7 +2,15 @@
 
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
+import { type ReactNode,useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { APP_ROUTES, type AppRoute,flattenRoutes } from "@/config/routes";
+import type { GlobalSearchGroup, GlobalSearchItem } from "@/modules/root/search/dto/global-search.dto";
+import { globalSearchService } from "@/modules/root/search/services/global-search.service";
+import { useSessionPermissions } from "@/shared/auth/permissions";
+import { canAccessRoute } from "@/shared/auth/route-access";
 import {
+    type AppIcon,
     Briefcase,
     Building2,
     FileText,
@@ -13,16 +21,8 @@ import {
     UserPlus,
     UserRound,
     Users,
-    type LucideIcon,
-} from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-
-import { APP_ROUTES, flattenRoutes, type AppRoute } from "@/config/routes";
-import type { GlobalSearchGroup, GlobalSearchItem } from "@/modules/root/search/dto/global-search.dto";
-import { globalSearchService } from "@/modules/root/search/services/global-search.service";
-import { useSessionPermissions } from "@/shared/auth/permissions";
+} from "@/shared/components/icons";
 import { FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
-import { canAccessRoute } from "@/shared/auth/route-access";
 import { routeMatchesSearch } from "@/shared/routing/route-search-keywords";
 import { useWorkspaceNavigation } from "@/shared/workspace/useWorkspaceNavigation";
 import { defaultShortLabel, findRouteByHref } from "@/shared/workspace/workspace-routes";
@@ -40,7 +40,7 @@ type PaletteEntry =
     | { kind: "nav"; key: string; route: FlatNavRoute }
     | { kind: "entity"; key: string; groupType: string; item: GlobalSearchItem };
 
-const TYPE_ICONS: Record<string, LucideIcon> = {
+const TYPE_ICONS: Record<string, AppIcon> = {
     PERSON: UserRound,
     ADMISSION: UserPlus,
     DEPARTMENT: Network,
@@ -396,7 +396,7 @@ function PaletteSection({
     children,
 }: {
     label: string;
-    icon: LucideIcon;
+    icon: AppIcon;
     children: ReactNode;
 }) {
     return (
@@ -419,7 +419,7 @@ function PaletteRow({
     onMouseEnter,
 }: {
     active: boolean;
-    icon: LucideIcon;
+    icon: AppIcon;
     title: string;
     subtitle?: string;
     onClick: () => void;

@@ -2,21 +2,11 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import {
-    ArrowLeft,
-    BriefcaseBusiness,
-    Check,
-    ChevronDown,
-    FileText,
-    Link2,
-    MessageCircle,
-    Plus,
-    Sparkles,
-    Upload,
-} from "lucide-react";
 import Link from "next/link";
 import { type ChangeEvent, type DragEvent, type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
+import { CandidateVacancyStatusPanel } from "@/modules/careers/portal/components/CandidateVacancyStatusPanel";
+import { useCandidateSession } from "@/modules/careers/portal/hooks/useCandidateSession";
 import {
     careersDisplayName,
     CareersSiteFooter,
@@ -35,8 +25,6 @@ import {
     CAREERS_SENIORITY_LABELS,
     CAREERS_WORK_MODALITY_LABELS,
 } from "@/modules/careers/shared/lib/careers-labels";
-import { CandidateVacancyStatusPanel } from "@/modules/careers/portal/components/CandidateVacancyStatusPanel";
-import { useCandidateSession } from "@/modules/careers/portal/hooks/useCandidateSession";
 import { CareersPrivacyNoticeModal } from "@/modules/careers/site/components/CareersPrivacyNoticeModal";
 import {
     CAREERS_MONTHS,
@@ -52,6 +40,18 @@ import {
     referralFromSearch,
 } from "@/modules/careers/site/lib/careers-application.form";
 import { careersSiteKeys, careersSiteService } from "@/modules/careers/site/services/careers-site.service";
+import {
+    ArrowLeft,
+    BriefcaseBusiness,
+    Check,
+    ChevronDown,
+    FileText,
+    Link2,
+    MessageCircle,
+    Plus,
+    Sparkles,
+    Upload,
+} from "@/shared/components/icons";
 import { ThemeToggle } from "@/shared/components/layout/ThemeToggle";
 import { Button } from "@/shared/components/ui/Button";
 import { InputCheckbox, InputCurrency, InputPhone, InputSelect, InputString } from "@/shared/components/ui/input/index";

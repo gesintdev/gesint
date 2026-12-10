@@ -1,9 +1,9 @@
 "use client";
 
 import clsx from "clsx";
-import {ChevronLeft, ChevronRight} from "lucide-react";
 import {type ReactNode, useMemo} from "react";
 
+import {ChevronLeft, ChevronRight} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 
 export type CalendarTone = "primary" | "info" | "success" | "warning" | "error" | "neutral";

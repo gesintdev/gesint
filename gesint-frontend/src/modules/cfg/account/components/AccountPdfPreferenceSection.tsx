@@ -1,10 +1,9 @@
 "use client";
 
-import { Download, ExternalLink } from "lucide-react";
-
 import { useAccountPreferences } from "@/modules/cfg/account/hooks/useAccountPreferences";
 import { useUpdateAccountPreference } from "@/modules/cfg/account/hooks/useUpdateAccountPreference";
 import { DEFAULT_PDF_DELIVERY_MODE, type PdfDeliveryMode } from "@/modules/cfg/account/services/account.service";
+import { Download, ExternalLink } from "@/shared/components/icons";
 import { ChoiceCardGroup, type ChoiceCardOption } from "@/shared/components/ui/ChoiceCardGroup";
 import { FormSection } from "@/shared/components/ui/FormSection";
 

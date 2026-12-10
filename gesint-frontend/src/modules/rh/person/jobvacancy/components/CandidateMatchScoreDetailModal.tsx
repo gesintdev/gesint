@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw } from "lucide-react";
 import { useMemo } from "react";
 import { toast } from "sonner";
 
@@ -23,6 +22,7 @@ import type { MatchScoreCriterion } from "@/modules/rh/person/jobvacancy/lib/moc
 import { jobVacancyService } from "@/modules/rh/person/jobvacancy/services/jobvacancy.service";
 import { jobVacancyApplicationKeys } from "@/modules/rh/person/jobvacancyapplication/job-vacancy-application.query";
 import { jobVacancyApplicationService } from "@/modules/rh/person/jobvacancyapplication/services/job-vacancy-application.service";
+import { RefreshCw } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { MarkdownContent } from "@/shared/components/ui/MarkdownContent";
 import { Modal } from "@/shared/components/ui/Modal";

@@ -1,6 +1,5 @@
-import type { LucideIcon } from "lucide-react";
-
 import type { SystemEnum } from "@/modules/root/enum/SystemEnum";
+import type { AppIcon } from "@/shared/components/icons";
 import type { WorkspaceEntityKey } from "@/shared/workspace/workspace-tab-id";
 
 /** Grupo de abas da trilha: um sistema do rail ou o CFG (Configurações, que não é `SystemEnum`). */
@@ -14,7 +13,7 @@ export type WorkspaceTab = {
     shortLabel: string;
     entityKey: WorkspaceEntityKey;
     titleSuffix?: string;
-    icon?: LucideIcon;
+    icon?: AppIcon;
     /** Abas fixadas ficam à esquerda e só reordenam entre si. */
     pinned?: boolean;
     /**
@@ -29,7 +28,7 @@ export type OpenWorkspaceTabInput = {
     href: string;
     routeLabel: string;
     shortLabel?: string;
-    icon?: LucideIcon;
+    icon?: AppIcon;
     titleSuffix?: string;
     entityKey?: string;
     /** Sistema da aba quando quem abre já sabe (ex.: Admissão aberta no DP a partir do GP, sem trocar o rail). */

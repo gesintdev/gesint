@@ -1,7 +1,6 @@
 "use client";
 
-import { FileText } from "lucide-react";
-
+import { FileText } from "@/shared/components/icons";
 import type { WorkspaceTab } from "@/shared/workspace/workspace.types";
 import { findRouteById } from "@/shared/workspace/workspace-routes";
 

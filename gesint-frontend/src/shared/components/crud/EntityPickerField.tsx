@@ -1,7 +1,7 @@
 import clsx from "clsx";
-import { PanelRightOpen } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import { PanelRightOpen } from "@/shared/components/icons";
 import { EntitySearchModal } from "@/shared/components/picker/EntitySearchModal";
 import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { InputAutocomplete } from "@/shared/components/ui/input/index";

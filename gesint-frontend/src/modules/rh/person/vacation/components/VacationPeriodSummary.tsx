@@ -1,5 +1,4 @@
 import clsx from "clsx";
-import { CalendarRange } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 
 import { VacationAcquisitionPeriodModal } from "@/modules/rh/person/vacation/components/VacationAcquisitionPeriodModal";
@@ -9,6 +8,7 @@ import {
 } from "@/modules/rh/person/vacation/lib/vacation-rules";
 import type { VacationPeriodContext, VacationPeriodStatus } from "@/modules/rh/person/vacation/types/vacation.types";
 import { CollaboratorPickerField } from "@/shared/components/crud/CollaboratorPickerField";
+import { CalendarRange } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 
 const STATUS_LABEL: Record<VacationPeriodStatus, string> = {

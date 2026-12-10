@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import {ListChecks, ListX, Plus, Trash2} from "lucide-react";
 
 import {
     type SystemScope,
@@ -13,6 +12,7 @@ import {ProfilePermissionPanel} from "@/modules/cfg/settings/profile/components/
 import type {PermissionSummary} from "@/modules/cfg/settings/profile/dto/profile.dto";
 import type {ProfileDraftItem} from "@/modules/cfg/settings/profile/lib/profile-form-draft";
 import type {AppRoute, NavSection} from "@/modules/root/enum/ModuleEnum";
+import {ListChecks, ListX, Plus, Trash2} from "@/shared/components/icons";
 import {NavRouteTree} from "@/shared/components/layout/NavRouteTree";
 import {Button} from "@/shared/components/ui/Button";
 import {type CheckboxState, InputString} from "@/shared/components/ui/input/index";

@@ -1,9 +1,9 @@
 "use client";
 
-import {SendHorizontal, Square} from "lucide-react";
 import {type Ref, useEffect} from "react";
 
 import {buildUsageFooter, useAssistantChat} from "@/shared/components/assistant/assistant-chat";
+import {SendHorizontal, Square} from "@/shared/components/icons";
 
 function resizeComposerField(field: HTMLTextAreaElement) {
     const maxHeight = 160;

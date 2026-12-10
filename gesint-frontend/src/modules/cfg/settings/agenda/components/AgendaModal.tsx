@@ -1,7 +1,6 @@
 "use client";
 
 import {useQuery} from "@tanstack/react-query";
-import {Calendar, ChevronLeft, ChevronRight} from "lucide-react";
 import {useEffect, useMemo, useState} from "react";
 
 import {agendaKeys} from "@/modules/cfg/settings/agenda/agenda.query";
@@ -17,6 +16,7 @@ import {
     workWeekRangeLabel,
 } from "@/modules/cfg/settings/agenda/lib/agenda-calendar.util";
 import {agendaEventService} from "@/modules/cfg/settings/agenda/services/agenda-event.service";
+import {Calendar, ChevronLeft, ChevronRight} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import {Modal} from "@/shared/components/ui/Modal";

@@ -2,7 +2,6 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Check, Eye, Mail, MessageCircle, Send, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -19,9 +18,10 @@ import { paymentBatchKeys } from "@/modules/dp/payment/payment.query";
 import { paymentBatchService } from "@/modules/dp/payment/services/payment-batch.service";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
 import { QueryPagedTablePanel } from "@/shared/components/data/DataPanel";
+import { Check, Eye, Mail, MessageCircle, Send, X } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
-import { paginateCatalogRows } from "@/shared/lib/table/paginate-catalog-rows";
 import { ExceptionCapture } from "@/shared/exceptions";
+import { paginateCatalogRows } from "@/shared/lib/table/paginate-catalog-rows";
 import { SystemAlert } from "@/shared/system-alert";
 
 type PaymentSlipRow = PaymentSlip & {

@@ -1,8 +1,7 @@
 "use client";
 
-import { Sparkles, Users } from "lucide-react";
-
 import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
+import { Sparkles, Users } from "@/shared/components/icons";
 import { ContextMenu } from "@/shared/components/ui/ContextMenu";
 
 export type NavRouteContextMenuState = {

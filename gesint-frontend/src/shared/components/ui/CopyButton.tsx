@@ -1,10 +1,10 @@
 "use client";
 
 import clsx from "clsx";
-import {Check, Copy} from "lucide-react";
 import {type MouseEvent, useEffect, useRef, useState} from "react";
 import {toast} from "sonner";
 
+import {Check, Copy} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 
 const COPIED_FEEDBACK_MS = 1500;

@@ -1,9 +1,9 @@
 "use client";
 
 import clsx from "clsx";
-import { Loader2 } from "lucide-react";
 import { useId } from "react";
 
+import { Loader2 } from "@/shared/components/icons";
 import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import type { InputBaseProps } from "@/shared/components/ui/input/input-field.types";

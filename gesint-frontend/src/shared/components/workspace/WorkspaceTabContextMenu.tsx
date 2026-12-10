@@ -11,8 +11,7 @@ import {
     UnfoldHorizontal,
     X,
     XCircle,
-} from "lucide-react";
-
+} from "@/shared/components/icons";
 import {
     ContextMenu,
     type ContextMenuEntry,

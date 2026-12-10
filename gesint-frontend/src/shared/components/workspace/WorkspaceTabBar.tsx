@@ -21,7 +21,6 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Pin, X } from "lucide-react";
 import {
     type CSSProperties,
     type MouseEvent,
@@ -33,6 +32,7 @@ import {
     useState,
 } from "react";
 
+import { ChevronLeft, ChevronRight, Pin, X } from "@/shared/components/icons";
 import {
     WorkspaceTabContextMenu,
     type WorkspaceTabContextMenuState,

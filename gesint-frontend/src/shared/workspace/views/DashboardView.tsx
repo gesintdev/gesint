@@ -3,27 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { motion, MotionConfig } from "framer-motion";
-import type { LucideIcon } from "lucide-react";
-import {
-    ArrowUpRight,
-    BarChart3,
-    Briefcase,
-    Building2,
-    CircleCheck,
-    ClipboardList,
-    Clock,
-    FileText,
-    Gift,
-    LayoutDashboard,
-    Network,
-    Palmtree,
-    Receipt,
-    TriangleAlert,
-    UserMinus,
-    UserPlus,
-    Users,
-    Wallet,
-} from "lucide-react";
 
 import { TimeDashboardView } from "@/modules/gp/dashboard/components/TimeDashboardView";
 import { dashboardKeys } from "@/modules/rh/dashboard/dashboard.query";
@@ -48,19 +27,40 @@ import { DashboardHeader } from "@/shared/components/dashboard/DashboardHeader";
 import { DashboardKpiCard } from "@/shared/components/dashboard/DashboardKpiCard";
 import { DashboardPanel } from "@/shared/components/dashboard/DashboardPanel";
 import { DashboardStats } from "@/shared/components/dashboard/DashboardStats";
+import type { AppIcon } from "@/shared/components/icons";
+import {
+    ArrowUpRight,
+    BarChart3,
+    Briefcase,
+    Building2,
+    CircleCheck,
+    ClipboardList,
+    Clock,
+    FileText,
+    Gift,
+    LayoutDashboard,
+    Network,
+    Palmtree,
+    Receipt,
+    TriangleAlert,
+    UserMinus,
+    UserPlus,
+    Users,
+    Wallet,
+} from "@/shared/components/icons";
 import { CrudPageCard, CrudPageLayout } from "@/shared/components/layout/CrudPageLayout";
 import { Button } from "@/shared/components/ui/Button";
 import { useActiveSystem } from "@/shared/context/ActiveSystemContext";
 import { ExceptionCapture } from "@/shared/exceptions";
 import { useBranchScopedQueryKey } from "@/shared/hooks/useBranchScopedQueryKey";
 
-const METRIC_ICONS: Record<string, LucideIcon> = {
+const METRIC_ICONS: Record<string, AppIcon> = {
     collaborators: Users,
     contracts: LayoutDashboard,
     payroll: Wallet,
     leave: Palmtree,
 };
-const MODULE_ICONS: Record<string, LucideIcon> = {
+const MODULE_ICONS: Record<string, AppIcon> = {
     collaborator: Users,
     admission: UserPlus,
     contract: FileText,
@@ -98,7 +98,7 @@ type KpiTile = {
     value: number;
     hint: string;
     tone: DashboardMetricTone;
-    icon: LucideIcon;
+    icon: AppIcon;
 };
 
 function formatNumber(value: number): string {

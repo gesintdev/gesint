@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import { AlertTriangle } from "lucide-react";
 
 import { CareersImageField } from "@/modules/careers/admin/components/CareersImageField";
 import type { CareersPageTheme } from "@/modules/careers/admin/dto/careers-page.dto";
@@ -13,6 +12,7 @@ import {
     CAREERS_FONT_STYLE_OPTIONS,
     contrastRatio,
 } from "@/modules/careers/shared/lib/careers-theme";
+import { AlertTriangle } from "@/shared/components/icons";
 import { InputCheckbox, InputColor, InputSelect, InputString } from "@/shared/components/ui/input/index";
 
 type CareersThemePanelProps = {

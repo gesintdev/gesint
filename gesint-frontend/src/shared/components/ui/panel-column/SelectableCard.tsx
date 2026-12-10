@@ -1,10 +1,11 @@
 import clsx from "clsx";
-import type { LucideIcon } from "lucide-react";
 import type { MouseEventHandler, ReactNode } from "react";
+
+import type { AppIcon } from "@/shared/components/icons";
 
 type SelectableCardProps = {
     /** Sem ícone, o card mostra só título e apoio (ex.: itens de uma lista de perfis). */
-    icon?: LucideIcon;
+    icon?: AppIcon;
     title: ReactNode;
     /** Linha de apoio abaixo do título (sigla, contagem…). */
     meta?: ReactNode;

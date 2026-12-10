@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Download, Printer } from "lucide-react";
 import { toast } from "sonner";
 
 import { PAYSLIP_TABLE_COLUMNS } from "@/modules/ctb/payroll/payslip/config/payslip.table-columns";
@@ -18,6 +17,7 @@ import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { CrudTableActions } from "@/shared/components/crud/CrudTableActions";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
 import { QueryTablePanel } from "@/shared/components/data/DataPanel";
+import { Download, Printer } from "@/shared/components/icons";
 import { ExceptionCapture } from "@/shared/exceptions";
 import { SystemAlert } from "@/shared/system-alert";
 

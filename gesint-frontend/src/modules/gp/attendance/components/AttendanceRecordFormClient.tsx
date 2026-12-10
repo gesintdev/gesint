@@ -1,7 +1,6 @@
 "use client";
 
 import {useInfiniteQuery, useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import {Plus} from "lucide-react";
 import {useEffect, useMemo, useRef, useState} from "react";
 import {toast} from "sonner";
 
@@ -51,6 +50,7 @@ import {invalidateTimeQueries} from "@/modules/gp/shared/lib/invalidate-time-que
 import {CollaboratorPickerField} from "@/shared/components/crud/CollaboratorPickerField";
 import {CRUD_TAB_FORM, useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useCrudFormDirty} from "@/shared/components/crud/useCrudFormDirty";
+import {Plus} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 import {SkeletonStack} from "@/shared/components/ui/SkeletonStack";
 import {ExceptionCapture} from "@/shared/exceptions";

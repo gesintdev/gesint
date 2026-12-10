@@ -1,12 +1,12 @@
 "use client";
 
-import { Copy, KeyRound, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import {
     useAccessTokenRevealStore,
 } from "@/shared/access-token-reveal/access-token-reveal.store";
+import { Copy, KeyRound, X } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 
 const CLOSE_AFTER_COPY_MS = 900;

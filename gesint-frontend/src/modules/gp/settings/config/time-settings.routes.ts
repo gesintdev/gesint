@@ -1,6 +1,5 @@
-import { SlidersHorizontal } from "lucide-react";
-
 import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
+import { SlidersHorizontal } from "@/shared/components/icons";
 import { customWorkspaceRoute } from "@/shared/routing";
 
 /** Gestão de Ponto › Configurações (as escalas continuam em CFG). */

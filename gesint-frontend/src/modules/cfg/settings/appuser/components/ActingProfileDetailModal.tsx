@@ -1,13 +1,13 @@
 "use client";
 
 import {useQuery} from "@tanstack/react-query";
-import {Loader2} from "lucide-react";
 
 import {actingProfileKeys} from "@/modules/cfg/settings/actingprofile/actingprofile.query";
 import {ActingProfileScopeFields} from "@/modules/cfg/settings/actingprofile/components/ActingProfileScopeFields";
 import type {ActingProfile, SystemScope} from "@/modules/cfg/settings/actingprofile/dto/acting-profile.dto";
 import {actingProfileService} from "@/modules/cfg/settings/actingprofile/services/acting-profile.service";
 import {systemScopeLabel} from "@/modules/cfg/settings/lib/access-menu-catalog";
+import {Loader2} from "@/shared/components/icons";
 import {Modal} from "@/shared/components/ui/Modal";
 
 type ActingProfileDetailModalProps = {

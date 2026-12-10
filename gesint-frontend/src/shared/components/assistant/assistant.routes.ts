@@ -1,6 +1,5 @@
-import {Sparkles} from "lucide-react";
-
 import type {AppRoute} from "@/modules/root/enum/ModuleEnum";
+import {Sparkles} from "@/shared/components/icons";
 import {customWorkspaceRoute} from "@/shared/routing";
 
 /** Aba do assistente. Fica fora do menu: abre pelo painel lateral. */

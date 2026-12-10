@@ -1,9 +1,9 @@
 "use client";
 
 import clsx from "clsx";
-import { Check } from "lucide-react";
 import { forwardRef } from "react";
 
+import { Check } from "@/shared/components/icons";
 import type { SelectItem } from "@/shared/components/ui/input/select-item.types";
 
 type InputSelectPanelProps = {

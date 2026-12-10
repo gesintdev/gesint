@@ -1,3 +1,6 @@
+import { collaboratorSharedRouteGroup } from "@/modules/rh/person/collaborators/config/collaborator.shared-routes";
+import { LEAVE_VACATION_CRUD_LABELS } from "@/modules/rh/person/leave/config/leave-vacation.route-labels";
+import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
 import {
     Briefcase,
     CalendarDays,
@@ -8,11 +11,7 @@ import {
     MessageSquare,
     Target,
     UserSearch,
-} from "lucide-react";
-
-import { collaboratorSharedRouteGroup } from "@/modules/rh/person/collaborators/config/collaborator.shared-routes";
-import { LEAVE_VACATION_CRUD_LABELS } from "@/modules/rh/person/leave/config/leave-vacation.route-labels";
-import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
+} from "@/shared/components/icons";
 import { lazyNamed, routeGroup, tabbedCrudRoute } from "@/shared/routing";
 
 export const personRoutes: AppRoute[] = [

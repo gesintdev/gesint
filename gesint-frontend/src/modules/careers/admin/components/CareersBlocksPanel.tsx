@@ -10,7 +10,6 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import clsx from "clsx";
-import { ChevronDown, Copy, Eye, EyeOff, GripVertical, Lock, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { CareersBlockFields } from "@/modules/careers/admin/components/CareersBlockFields";
@@ -20,6 +19,7 @@ import {
     type CareersCustomBlockType,
 } from "@/modules/careers/shared/dto/careers.dto";
 import { CAREERS_BLOCK_META, CAREERS_MAX_BLOCKS, createCustomBlock } from "@/modules/careers/shared/lib/careers-blocks";
+import { ChevronDown, Copy, Eye, EyeOff, GripVertical, Lock, Plus, Trash2 } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 
 type CareersBlocksPanelProps = {

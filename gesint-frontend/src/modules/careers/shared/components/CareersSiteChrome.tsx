@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -11,6 +10,7 @@ import { isSafeHttpUrl } from "@/modules/careers/shared/lib/careers-format";
 import { CAREERS_SOCIAL_NETWORKS } from "@/modules/careers/shared/lib/careers-labels";
 import { careersThemeStyle } from "@/modules/careers/shared/lib/careers-theme";
 import { SystemLogo } from "@/shared/components/brand/SystemLogo";
+import { ExternalLink } from "@/shared/components/icons";
 
 /** Contêiner com o tema do cliente. `@container` faz o preview mobile do editor responder à largura. */
 export function CareersThemeScope({

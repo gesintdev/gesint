@@ -1,9 +1,8 @@
-import type { LucideIcon } from "lucide-react";
-import { Settings } from "lucide-react";
-
 import { getNavSectionsForSystem, SETTINGS_NAV_SECTIONS } from "@/config/routes";
 import type { AppRoute, NavSection } from "@/modules/root/enum/ModuleEnum";
 import { SystemEnum, SystemEnumHelper } from "@/modules/root/enum/SystemEnum";
+import type { AppIcon } from "@/shared/components/icons";
+import { Settings } from "@/shared/components/icons";
 import type { SelectItem } from "@/shared/components/ui/input/select-item.types";
 
 const ROUTE_MODULE_MAP: Record<string, string> = {
@@ -134,7 +133,7 @@ export type SystemScope = "CFG" | "DP" | "RH" | "CONTABILIDADE" | "PONTO";
 export type SystemScopeInfos = {
     name: string;
     acronym: string;
-    icon: LucideIcon;
+    icon: AppIcon;
 };
 
 const SYSTEM_SCOPE_LABELS: Record<SystemScope, string> = {

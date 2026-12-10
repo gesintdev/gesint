@@ -1,6 +1,6 @@
-import {ChevronLeft, ChevronRight, Loader2, Plus, Search} from "lucide-react";
 import {useCallback, useEffect, useMemo, useState} from "react";
 
+import {ChevronLeft, ChevronRight, Loader2, Plus, Search} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 import {DataTable} from "@/shared/components/ui/DataTable";
 import {InputString} from "@/shared/components/ui/input/InputString";

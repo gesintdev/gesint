@@ -1,7 +1,6 @@
 "use client";
 
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import {Check, Plus, Trash2} from "lucide-react";
 import {useEffect, useMemo, useState} from "react";
 import {toast} from "sonner";
 
@@ -18,6 +17,7 @@ import {
 import {useProfileScopeAccess} from "@/modules/cfg/settings/profile/hooks/useProfileScopeAccess";
 import {useHasPermission} from "@/shared/auth/permissions";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
+import {Check, Plus, Trash2} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 import {LineContainer} from "@/shared/components/ui/line-container/LineContainer";
 import {PanelColumn, PanelColumnEmpty, PanelColumnList} from "@/shared/components/ui/panel-column/PanelColumn";

@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -18,6 +17,7 @@ import { REQUEST_TYPE_LABELS } from "@/modules/gp/shared/lib/time-labels";
 import { useHasPermission } from "@/shared/auth/permissions";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
 import { QueryPagedTablePanel } from "@/shared/components/data/DataPanel";
+import { Eye } from "@/shared/components/icons";
 import { WorkspacePage } from "@/shared/components/layout/WorkspacePage";
 import { CrudTabList } from "@/shared/components/ui/CrudTabList";
 import { ExceptionCapture } from "@/shared/exceptions";

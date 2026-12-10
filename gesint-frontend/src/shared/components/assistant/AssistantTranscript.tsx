@@ -1,11 +1,11 @@
 "use client";
 
 import clsx from "clsx";
-import {Copy, RefreshCw, Trash2} from "lucide-react";
 import {type Ref, useEffect} from "react";
 
 import {useAssistantChat} from "@/shared/components/assistant/assistant-chat";
 import {AssistantComposer} from "@/shared/components/assistant/AssistantComposer";
+import {Copy, RefreshCw, Trash2} from "@/shared/components/icons";
 import {MarkdownContent} from "@/shared/components/ui/MarkdownContent";
 import {useWorkspaceNavigation} from "@/shared/workspace/useWorkspaceNavigation";
 

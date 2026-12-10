@@ -1,8 +1,7 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
-
 import { CareersImageField } from "@/modules/careers/admin/components/CareersImageField";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { InputString } from "@/shared/components/ui/input/index";
 

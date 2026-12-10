@@ -1,5 +1,4 @@
-import {ChevronLeft, ChevronRight} from "lucide-react";
-
+import {ChevronLeft, ChevronRight} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 
 type TablePaginationProps = {

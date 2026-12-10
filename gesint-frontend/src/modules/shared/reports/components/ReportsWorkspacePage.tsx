@@ -1,19 +1,5 @@
 "use client";
 
-import {
-    BarChart3,
-    CalendarOff,
-    Clock3,
-    FileChartColumn,
-    Filter,
-    Lightbulb,
-    Search,
-    Sparkles,
-    Stethoscope,
-    UserRoundPlus,
-    Users,
-    X,
-} from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -27,6 +13,20 @@ import {
     reportService,
 } from "@/modules/shared/reports/services/report.service";
 import { hasPermission, usePermissionsForSystem } from "@/shared/auth/permissions";
+import {
+    BarChart3,
+    CalendarOff,
+    Clock3,
+    FileChartColumn,
+    Filter,
+    Lightbulb,
+    Search,
+    Sparkles,
+    Stethoscope,
+    UserRoundPlus,
+    Users,
+    X,
+} from "@/shared/components/icons";
 import { WorkspaceHeroArt, WorkspaceHeroPage } from "@/shared/components/layout/WorkspaceHeroPage";
 import { Button } from "@/shared/components/ui/Button";
 import { InputDate } from "@/shared/components/ui/input/InputDate";

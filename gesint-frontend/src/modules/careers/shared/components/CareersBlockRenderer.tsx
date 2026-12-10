@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import { Check, ChevronDown, Quote } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { CareersVacancyList } from "@/modules/careers/shared/components/CareersVacancyList";
@@ -17,6 +16,7 @@ import type {
 import { careersAssetUrl } from "@/modules/careers/shared/lib/careers-assets";
 import { readBoolean, readList, readString } from "@/modules/careers/shared/lib/careers-blocks";
 import { isSafeHttpUrl, toVideoEmbedUrl } from "@/modules/careers/shared/lib/careers-format";
+import { Check, ChevronDown, Quote } from "@/shared/components/icons";
 import { MarkdownContent } from "@/shared/components/ui/MarkdownContent";
 
 type CareersBlockRendererProps = {

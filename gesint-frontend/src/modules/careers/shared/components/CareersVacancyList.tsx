@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowRight, Briefcase, Clock, MapPin, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -15,6 +14,7 @@ import {
     CAREERS_SENIORITY_LABELS,
     CAREERS_WORK_MODALITY_LABELS,
 } from "@/modules/careers/shared/lib/careers-labels";
+import { ArrowRight, Briefcase, Clock, MapPin, Search } from "@/shared/components/icons";
 import { InputSelect, InputString, type SelectItem } from "@/shared/components/ui/input/index";
 
 type CareersVacancyListProps = {

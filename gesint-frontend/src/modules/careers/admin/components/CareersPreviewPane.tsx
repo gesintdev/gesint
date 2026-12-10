@@ -1,13 +1,13 @@
 "use client";
 
 import clsx from "clsx";
-import { Monitor, Smartphone } from "lucide-react";
 import { useState } from "react";
 
 import type { CareersPageTheme } from "@/modules/careers/admin/dto/careers-page.dto";
 import type { CareersEditorBlock } from "@/modules/careers/admin/lib/careers-editor";
 import { CareersSiteView } from "@/modules/careers/shared/components/CareersSiteView";
 import type { CareersVacancySummary } from "@/modules/careers/shared/dto/careers.dto";
+import { Monitor, Smartphone } from "@/shared/components/icons";
 
 type Viewport = "mobile" | "desktop";
 

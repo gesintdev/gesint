@@ -1,9 +1,9 @@
-import { Plus, Trash2 } from "lucide-react";
 import { useMemo } from "react";
 
 import type { AdmissionEmergencyContact } from "@/modules/rh/person/collaborators/admission/dto/admission-process.dto";
 import { createEmptyEmergencyContact } from "@/modules/rh/person/collaborators/admission/lib/admission-emergency-contacts.util";
 import { EMERGENCY_CONTACT_RELATIONSHIP_ITEMS } from "@/modules/rh/person/collaborators/admission/lib/admission-form.constants";
+import { Plus, Trash2 } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { InputPhone, InputSelect, InputString } from "@/shared/components/ui/input/index";
 

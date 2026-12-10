@@ -1,14 +1,15 @@
 "use client";
 
 import clsx from "clsx";
-import type { LucideIcon } from "lucide-react";
+
+import type { AppIcon } from "@/shared/components/icons";
 
 export type ChoiceCardOption<T extends string> = {
     value: T;
     label: string;
     /** Uma frase com o efeito da escolha. */
     description: string;
-    icon: LucideIcon;
+    icon: AppIcon;
 };
 
 type ChoiceCardGroupProps<T extends string> = {

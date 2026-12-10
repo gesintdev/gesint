@@ -3,13 +3,13 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import clsx from "clsx";
 import {AnimatePresence, motion} from "framer-motion";
-import {ArrowUpRight, Bell, Check, CheckCheck, Clock} from "lucide-react";
 import {useEffect, useRef, useState} from "react";
 
 import type {SystemNotification} from "@/modules/cfg/settings/notification/dto/notification.dto";
 import {notificationKeys} from "@/modules/cfg/settings/notification/notification.query";
 import {systemNotificationService} from "@/modules/cfg/settings/notification/services/notification.service";
 import {useHasPermission} from "@/shared/auth/permissions";
+import {ArrowUpRight, Bell, Check, CheckCheck, Clock} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 import {ExceptionCapture} from "@/shared/exceptions";
 import {useWorkspaceLink} from "@/shared/workspace/WorkspaceLink";

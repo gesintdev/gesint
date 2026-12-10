@@ -1,12 +1,11 @@
-import type { LucideIcon } from "lucide-react";
-
 import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
 import type { RoutePublicAccess } from "@/shared/auth/route-access";
+import type { AppIcon } from "@/shared/components/icons";
 
 export type RouteGroupConfig = {
     id: string;
     label: string;
-    icon: LucideIcon;
+    icon: AppIcon;
     /** Abreviação exibida antes do nome das abas dos filhos (ex.: "Recrut. › Vaga"). */
     tabShortLabel?: string;
     permission?: string;

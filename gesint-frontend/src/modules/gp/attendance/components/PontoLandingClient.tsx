@@ -1,6 +1,5 @@
 "use client";
 
-import {CameraOff, Check, Clock3, Globe, Info, Loader2, ShieldCheck} from "lucide-react";
 import {FormEvent, useEffect, useRef, useState} from "react";
 import {toast} from "sonner";
 
@@ -11,6 +10,7 @@ import {
 } from "@/modules/gp/attendance/lib/attendance-clock.util";
 import {publicPontoService} from "@/modules/gp/attendance/services/public-ponto.service";
 import {SystemLogo} from "@/shared/components/brand/SystemLogo";
+import {CameraOff, Check, Clock3, Globe, Info, Loader2, ShieldCheck} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 import {FormInput} from "@/shared/components/ui/FormInput";
 import {AppException, ExceptionCapture} from "@/shared/exceptions";

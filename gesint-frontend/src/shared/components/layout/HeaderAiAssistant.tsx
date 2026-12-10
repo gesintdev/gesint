@@ -1,8 +1,8 @@
 "use client";
 
 import clsx from "clsx";
-import {Sparkles} from "lucide-react";
 
+import {Sparkles} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 
 type HeaderAiAssistantProps = {

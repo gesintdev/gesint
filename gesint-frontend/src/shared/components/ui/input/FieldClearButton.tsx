@@ -1,7 +1,8 @@
 "use client";
 
 import clsx from "clsx";
-import { X } from "lucide-react";
+
+import { X } from "@/shared/components/icons";
 
 type FieldClearButtonProps = {
     onClick: () => void;

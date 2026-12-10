@@ -1,9 +1,9 @@
 "use client";
 
 import clsx from "clsx";
-import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import { useSystemAlertStore } from "@/shared/system-alert/system-alert.store";

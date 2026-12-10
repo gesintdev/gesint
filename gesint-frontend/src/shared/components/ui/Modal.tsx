@@ -166,11 +166,11 @@ export function Modal({
                 </div>
                 <FormReadOnlyProvider readOnly={false}>
                 {footer ? (
-                    <div className="relative z-10 shrink-0 border-t border-base-content/8 bg-base-100 px-4 py-3">
+                    <div className="gesint-modal-box-footer">
                         {footer}
                     </div>
                 ) : actions?.length ? (
-                    <div className="relative z-10 shrink-0 border-t border-base-content/8 bg-base-100 px-4 py-3">
+                    <div className="gesint-modal-box-footer">
                         <LineContainer>
                         {actions.map((action) => (
                             <Button

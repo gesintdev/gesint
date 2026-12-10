@@ -1,13 +1,13 @@
 "use client";
 
 import clsx from "clsx";
-import {CheckSquare, Sparkles, X} from "lucide-react";
 import {useEffect, useRef} from "react";
 
 import {useAssistantChat} from "@/shared/components/assistant/assistant-chat";
 import {AssistantEmptyState} from "@/shared/components/assistant/AssistantEmptyState";
 import {AssistantHistoryList} from "@/shared/components/assistant/AssistantHistoryList";
 import {AssistantTranscript} from "@/shared/components/assistant/AssistantTranscript";
+import {CheckSquare, Sparkles, X} from "@/shared/components/icons";
 
 type AssistantWorkspaceViewProps = {
     onClose?: () => void;

@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
 import { type FormEvent, useCallback, useEffect, useId, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -25,6 +24,7 @@ import {
 } from "@/modules/dp/organization/jobposition/salarytable/lib/job-position-salary-table.mapper";
 import { jobPositionSalaryTableService } from "@/modules/dp/organization/jobposition/salarytable/services/job-position-salary-table.service";
 import { useFormDirtyByComparison } from "@/shared/components/crud/useFormDirtyByComparison";
+import { Plus, Trash2 } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { InputCurrency, InputDate, InputSelect, InputString } from "@/shared/components/ui/input/index";
 import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";

@@ -1,16 +1,16 @@
-import type {LucideIcon} from "lucide-react";
-import {Fingerprint, FolderOpen, Users} from "lucide-react";
 import type {ReactNode} from "react";
 
 import {LoginStage} from "@/shared/components/auth/LoginStage";
 import {SystemLogo} from "@/shared/components/brand/SystemLogo";
+import type {AppIcon} from "@/shared/components/icons";
+import {Fingerprint, FolderOpen, Users} from "@/shared/components/icons";
 
 type LoginShellProps = {
     children: ReactNode;
 };
 
 type BrandModule = {
-    icon: LucideIcon;
+    icon: AppIcon;
     title: string;
     description: string;
 };

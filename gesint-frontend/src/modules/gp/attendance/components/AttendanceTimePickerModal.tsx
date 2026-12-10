@@ -1,9 +1,9 @@
 "use client";
 
 import clsx from "clsx";
-import {Clock, Zap} from "lucide-react";
 import {useEffect, useMemo, useRef, useState} from "react";
 
+import {Clock, Zap} from "@/shared/components/icons";
 import {Modal} from "@/shared/components/ui/Modal";
 import {joinTime, splitTime} from "@/shared/lib/input/date";
 
