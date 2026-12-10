@@ -1,8 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import type { ThemeProviderProps } from "next-themes";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
-import { usePathname } from "next/navigation";
 
 import { isPublicPontoPath } from "@/shared/auth/public-app-path";
 

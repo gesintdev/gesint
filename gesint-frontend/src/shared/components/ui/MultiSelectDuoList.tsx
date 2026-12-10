@@ -1,9 +1,9 @@
 "use client";
 
 import clsx from "clsx";
-import { ChevronLeft, ChevronRight,ChevronsLeft, ChevronsRight } from "lucide-react";
 import { memo, type ReactNode,useMemo, useState } from "react";
 
+import { ChevronLeft, ChevronRight,ChevronsLeft, ChevronsRight } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { InputString } from "@/shared/components/ui/input/index";
 import { preventMultiClickSelection } from "@/shared/lib/dom/prevent-multi-click-selection";

@@ -16,10 +16,6 @@ import {
 import { PAYROLL_CLIENT_MESSAGES, PAYROLL_MESSAGES } from "@/modules/ctb/payroll/exceptions/payroll-run.messages";
 import { PAYSLIP_CLIENT_MESSAGES, PAYSLIP_MESSAGES } from "@/modules/ctb/payroll/payslip/exceptions/payslip.messages";
 import {
-    ATTENDANCE_CLIENT_MESSAGES,
-    ATTENDANCE_MESSAGES,
-} from "@/modules/gp/attendance/exceptions/attendance-record.messages";
-import {
     OFFBOARDING_CLIENT_MESSAGES,
     OFFBOARDING_MESSAGES,
 } from "@/modules/dp/offboarding/exceptions/offboarding.messages";
@@ -36,6 +32,10 @@ import {
     JOBPOSITION_MESSAGES,
 } from "@/modules/dp/organization/jobposition/exceptions/jobposition.messages";
 import { PAYMENT_CLIENT_MESSAGES, PAYMENT_MESSAGES } from "@/modules/dp/payment/exceptions/payment.messages";
+import {
+    ATTENDANCE_CLIENT_MESSAGES,
+    ATTENDANCE_MESSAGES,
+} from "@/modules/gp/attendance/exceptions/attendance-record.messages";
 import {
     ADMISSION_CLIENT_MESSAGES,
     ADMISSION_MESSAGES,

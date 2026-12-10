@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Eye, Info } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { AttendanceHistoryLinkButton } from "@/modules/gp/attendance/components/AttendanceHistoryLinkButton";
@@ -20,6 +19,7 @@ import { timeManagementKeys } from "@/modules/gp/shared/time-management.query";
 import { useHasPermission } from "@/shared/auth/permissions";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
 import { QueryPagedTablePanel } from "@/shared/components/data/DataPanel";
+import { Eye, Info } from "@/shared/components/icons";
 import { WorkspacePage } from "@/shared/components/layout/WorkspacePage";
 import { DataTable } from "@/shared/components/ui/DataTable";
 import { Modal } from "@/shared/components/ui/Modal";

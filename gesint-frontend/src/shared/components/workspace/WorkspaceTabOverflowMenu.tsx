@@ -1,7 +1,7 @@
 import clsx from "clsx";
-import { ChevronDown, X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
+import { ChevronDown, X } from "@/shared/components/icons";
 import { WorkspaceTabIcon } from "@/shared/components/workspace/WorkspaceTabIcon";
 import { WorkspaceTabSystemBadge } from "@/shared/components/workspace/WorkspaceTabSystemBadge";
 import { confirmDiscardUnsavedChanges } from "@/shared/workspace/dirty-tab-guard";

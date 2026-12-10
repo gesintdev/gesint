@@ -1,10 +1,10 @@
 "use client";
 
 import clsx from "clsx";
-import { ChevronDown, Loader2 } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { ChevronDown, Loader2 } from "@/shared/components/icons";
 import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import type { InputFieldChromeProps } from "@/shared/components/ui/input/input-field.types";

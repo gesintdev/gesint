@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { History, Plus } from "lucide-react";
 import { memo, useMemo, useState } from "react";
 
 import { JOBPOSITION_CLIENT_MESSAGES } from "@/modules/dp/organization/jobposition/exceptions/jobposition.messages";
@@ -12,6 +11,7 @@ import { jobPositionSalaryTableKeys } from "@/modules/dp/organization/jobpositio
 import { JOB_POSITION_SALARY_LEVEL_LABELS } from "@/modules/dp/organization/jobposition/salarytable/lib/job-position-salary-level.options";
 import { jobPositionSalaryTableService } from "@/modules/dp/organization/jobposition/salarytable/services/job-position-salary-table.service";
 import { useHasPermission } from "@/shared/auth/permissions";
+import { History, Plus } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { DataTable } from "@/shared/components/ui/DataTable";
 import { FormSection } from "@/shared/components/ui/FormSection";

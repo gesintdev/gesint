@@ -1,9 +1,8 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
-
 import type { CandidateExperience } from "@/modules/rh/person/candidate/dto/candidate.dto";
 import { emptyExperience } from "@/modules/rh/person/candidate/lib/candidate.mapper";
+import { Plus, Trash2 } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { InputCheckbox, InputDate, InputString } from "@/shared/components/ui/input/index";
 

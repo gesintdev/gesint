@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CalendarOff, Eye, TreePalm, UserCheck, Users, UserX } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -18,6 +17,7 @@ import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { CrudTableActions } from "@/shared/components/crud/CrudTableActions";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
 import { QueryPagedTablePanel } from "@/shared/components/data/DataPanel";
+import { CalendarOff, Eye, TreePalm, UserCheck, Users, UserX } from "@/shared/components/icons";
 import { SegmentedControl, type SegmentedControlOption } from "@/shared/components/ui/SegmentedControl";
 import { ExceptionCapture } from "@/shared/exceptions";
 import { useBranchScopedQueryKey } from "@/shared/hooks/useBranchScopedQueryKey";

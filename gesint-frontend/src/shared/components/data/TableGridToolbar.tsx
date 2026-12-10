@@ -2,11 +2,11 @@
 
 import clsx from "clsx";
 import {AnimatePresence, motion} from "framer-motion";
-import {Columns3, FileSpreadsheet, RotateCcw} from "lucide-react";
 import {useCallback, useEffect, useId, useRef, useState} from "react";
 import {createPortal} from "react-dom";
 
 import {TableActionButton} from "@/shared/components/crud/TableActionButton";
+import {Columns3, FileSpreadsheet, RotateCcw} from "@/shared/components/icons";
 import {InputCheckbox} from "@/shared/components/ui/input/InputCheckbox";
 import {useAnchoredPanelPosition} from "@/shared/components/ui/input/popover-placement";
 import {usePopoverPortalRoot} from "@/shared/components/ui/input/popover-portal";

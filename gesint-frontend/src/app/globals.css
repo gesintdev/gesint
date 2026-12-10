@@ -45,7 +45,9 @@
 
 /* ================================================================
    GESINT DESIGN SYSTEM — globals.css
-   Font: system UI (Segoe UI/SF, igual ClickUp) · Brand azul (#007BFF) · Tokens em :root (troque só aqui)
+   Fonte Inter (variável) · Brand azul (#007BFF) · neutros grafite · Tokens em :root (troque só aqui)
+   Casca em "moldura + tela": rail, sidebar e topbar formam a moldura (--gesint-chrome)
+   e a área de trabalho é uma tela arredondada (--gesint-canvas) recortada dentro dela.
 ================================================================ */
 
 /* ──────────────────────────────────────────────
@@ -86,30 +88,71 @@
     --gesint-info: #2da8f7;
     --gesint-info-content: #ffffff;
 
+    /* Neutros (grafite levemente frio) — base das superfícies, textos e bordas */
+    --gesint-gray-25: #fcfcfd;
+    --gesint-gray-50: #f8f9fa;
+    --gesint-gray-100: #f2f3f5;
+    --gesint-gray-150: #ebedf0;
+    --gesint-gray-200: #e3e5e9;
+    --gesint-gray-300: #d0d4da;
+    --gesint-gray-400: #9aa0aa;
+    --gesint-gray-500: #6b717c;
+    --gesint-gray-600: #4b515b;
+    --gesint-gray-700: #353a42;
+    --gesint-gray-800: #22262c;
+    --gesint-gray-900: #15181c;
+
     /* Superfícies light */
-    --gesint-page: #f3f7f8;
-    --gesint-header-border: #e4eaec;
+    --gesint-chrome: var(--gesint-gray-100); /* moldura: rail, sidebar e topbar */
+    --gesint-canvas: var(--gesint-gray-25); /* tela de trabalho recortada na moldura */
+    --gesint-page: var(--gesint-canvas);
+    --gesint-header-border: var(--gesint-gray-200);
     --gesint-surface: #ffffff;
-    --gesint-surface-muted: #eaf0f2;
+    --gesint-surface-muted: var(--gesint-gray-50);
+    --gesint-surface-sunken: var(--gesint-gray-100); /* trilhos de segmented, bandejas, campos lidos */
     --gesint-surface-accent: var(--gesint-primary-50);
-    --gesint-content: #0a1b2e;
+    --gesint-content: var(--gesint-gray-900);
+    --gesint-content-muted: var(--gesint-gray-500);
+    --gesint-content-subtle: var(--gesint-gray-400);
     --gesint-skeleton-base: color-mix(in srgb, var(--color-base-content) 7%, var(--color-base-100));
     --gesint-skeleton-highlight: color-mix(in srgb, var(--color-base-content) 3%, var(--color-base-100));
 
-    /* Bordas — neutras frias alinhadas ao azul */
-    --gesint-border: #c5d0d6;
-    --gesint-border-subtle: #d5dde1;
-    --gesint-border-strong: #a8b5be;
-    --gesint-border-focus: var(--gesint-primary);
+    /* Bordas — neutras, finas */
+    --gesint-border: var(--gesint-gray-200);
+    --gesint-border-subtle: var(--gesint-gray-150);
+    --gesint-border-strong: var(--gesint-gray-300);
+    /* Foco de campo: só a borda, em grafite (tinta 55% sobre a superfície) — sem halo azul. */
+    --gesint-border-focus: color-mix(in srgb, var(--color-base-content) 55%, var(--color-base-100));
 
-    /* Sombras super suaves */
-    --gesint-shadow-xs: 0 1px 2px color-mix(in srgb, #0a1b2e 4%, transparent);
+    /* Sombras super suaves (tinta grafite) */
+    --gesint-shadow-ink: #101318;
+    --gesint-shadow-xs: 0 1px 2px color-mix(in srgb, var(--gesint-shadow-ink) 5%, transparent);
     --gesint-shadow-sm:
-        0 1px 3px color-mix(in srgb, #0a1b2e 5%, transparent), 0 1px 2px color-mix(in srgb, #0a1b2e 3%, transparent);
+        0 1px 3px color-mix(in srgb, var(--gesint-shadow-ink) 6%, transparent),
+        0 1px 2px color-mix(in srgb, var(--gesint-shadow-ink) 4%, transparent);
     --gesint-shadow-md:
-        0 2px 8px color-mix(in srgb, #0a1b2e 6%, transparent), 0 1px 3px color-mix(in srgb, #0a1b2e 4%, transparent);
+        0 4px 10px -2px color-mix(in srgb, var(--gesint-shadow-ink) 7%, transparent),
+        0 2px 4px -2px color-mix(in srgb, var(--gesint-shadow-ink) 5%, transparent);
     --gesint-shadow-lg:
-        0 4px 16px color-mix(in srgb, #0a1b2e 7%, transparent), 0 2px 6px color-mix(in srgb, #0a1b2e 4%, transparent);
+        0 12px 24px -6px color-mix(in srgb, var(--gesint-shadow-ink) 10%, transparent),
+        0 4px 8px -4px color-mix(in srgb, var(--gesint-shadow-ink) 6%, transparent);
+    /*
+     * Relevo de controle (botão outline, aba ativa, segmento ativo, card de rail):
+     * contorno + sombra curta + filete interno inferior, como nos botões "skeuo-flat".
+     */
+    --gesint-shadow-control:
+        0 1px 2px color-mix(in srgb, var(--gesint-shadow-ink) 6%, transparent),
+        inset 0 -1px 0 color-mix(in srgb, var(--gesint-shadow-ink) 5%, transparent);
+    /* Realce do botão sólido: brilho interno no topo e borda interna escura embaixo. */
+    --gesint-shadow-solid:
+        0 1px 2px color-mix(in srgb, var(--gesint-shadow-ink) 12%, transparent),
+        inset 0 1px 0 color-mix(in srgb, white 18%, transparent),
+        inset 0 -1px 0 color-mix(in srgb, black 12%, transparent);
+    /* Véu atrás de modais (tinta grafite) */
+    --gesint-surface-elevated: var(--color-base-100);
+    --gesint-backdrop: color-mix(in srgb, var(--gesint-gray-900) 38%, transparent);
+    /* Anel de foco (3px, primário translúcido) */
+    --gesint-focus-ring: 0 0 0 3px color-mix(in srgb, var(--gesint-primary) 18%, transparent);
 }
 
 [data-theme="dark"] {
@@ -118,18 +161,35 @@
 
     --login-brand-ink: #fff;
 
-    --gesint-surface: oklch(19% 0.014 260);
-    --gesint-surface-muted: oklch(15% 0.014 260);
-    --gesint-content: oklch(95% 0.008 260);
-    --gesint-border: color-mix(in srgb, var(--color-base-content) 11%, transparent);
+    /* Grafite neutro (croma quase zero): moldura < tela < card < elevado */
+    --gesint-chrome: oklch(14.5% 0.004 260);
+    --gesint-canvas: oklch(17% 0.004 260);
+    --gesint-page: var(--gesint-canvas);
+    --gesint-surface: oklch(20.5% 0.005 260);
+    --gesint-surface-muted: oklch(18.5% 0.004 260);
+    --gesint-surface-sunken: oklch(15.5% 0.004 260);
+    --gesint-content: oklch(95% 0.003 260);
+    --gesint-content-muted: oklch(70% 0.006 260);
+    --gesint-content-subtle: oklch(55% 0.006 260);
+    --gesint-header-border: color-mix(in srgb, var(--color-base-content) 7%, transparent);
+    --gesint-border: color-mix(in srgb, var(--color-base-content) 9%, transparent);
     --gesint-border-subtle: color-mix(in srgb, var(--color-base-content) 6%, transparent);
-    --gesint-border-strong: color-mix(in srgb, var(--color-base-content) 16%, transparent);
+    --gesint-border-strong: color-mix(in srgb, var(--color-base-content) 15%, transparent);
     --gesint-skeleton-base: color-mix(in srgb, var(--color-base-content) 7%, var(--color-base-100));
     --gesint-skeleton-highlight: color-mix(in srgb, var(--color-base-content) 12%, var(--color-base-100));
-    --gesint-shadow-xs: 0 1px 2px color-mix(in srgb, black 18%, transparent);
-    --gesint-shadow-sm: 0 1px 3px color-mix(in srgb, black 22%, transparent);
-    --gesint-shadow-md: 0 4px 12px color-mix(in srgb, black 28%, transparent);
-    --gesint-shadow-lg: 0 8px 24px color-mix(in srgb, black 32%, transparent);
+    --gesint-shadow-xs: 0 1px 2px color-mix(in srgb, black 30%, transparent);
+    --gesint-shadow-sm: 0 1px 3px color-mix(in srgb, black 34%, transparent);
+    --gesint-shadow-md: 0 6px 14px -4px color-mix(in srgb, black 45%, transparent);
+    --gesint-shadow-lg: 0 16px 32px -8px color-mix(in srgb, black 55%, transparent);
+    --gesint-shadow-control:
+        0 1px 2px color-mix(in srgb, black 30%, transparent),
+        inset 0 1px 0 color-mix(in srgb, white 5%, transparent);
+    --gesint-shadow-solid:
+        0 1px 2px color-mix(in srgb, black 35%, transparent),
+        inset 0 1px 0 color-mix(in srgb, white 16%, transparent);
+    --gesint-focus-ring: 0 0 0 3px color-mix(in srgb, var(--gesint-primary-light) 22%, transparent);
+    --gesint-surface-elevated: oklch(25% 0.005 260); /* cinza elevado, não preto */
+    --gesint-backdrop: rgb(0 0 0 / 0.66);
 }
 
 @theme inline {
@@ -137,7 +197,8 @@
     --spacing-gesint: var(--gesint-space);
 
     /* Mesma pilha do ClickUp: Segoe UI no Windows, SF Pro no macOS. */
-    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", roboto, "Helvetica Neue", helvetica, arial, sans-serif;
+    /* Inter variável (next/font em app/layout.tsx); sistema como reserva. */
+    --font-sans: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", roboto, helvetica, arial, sans-serif;
 
     /* Escala brand (alias legacy digital-blue → primary) */
     --color-digital-blue-50: var(--gesint-primary-50);
@@ -176,7 +237,7 @@
 
     --color-base-100: var(--gesint-surface);
     --color-base-200: var(--gesint-surface-muted);
-    --color-base-300: var(--gesint-primary-200);
+    --color-base-300: var(--gesint-gray-200);
     --color-base-content: var(--gesint-content);
 
     --color-primary: var(--gesint-primary);
@@ -188,8 +249,8 @@
     --color-accent: var(--gesint-primary-50);
     --color-accent-content: var(--gesint-primary-dark);
 
-    --color-neutral: #1e3a4f;
-    --color-neutral-content: #f3f7f8;
+    --color-neutral: var(--gesint-gray-900);
+    --color-neutral-content: var(--gesint-gray-50);
 
     --color-info: var(--gesint-info);
     --color-info-content: var(--gesint-info-content);
@@ -216,10 +277,12 @@
     name: "dark";
     prefersdark: true;
     color-scheme: dark;
-    --color-base-100: oklch(17% 0.015 260);
-    --color-base-200: oklch(13% 0.015 260);
-    --color-base-300: oklch(22% 0.02 260);
-    --color-base-content: oklch(95% 0.008 260);
+    --color-base-100: oklch(20.5% 0.005 260);
+    --color-base-200: oklch(15.5% 0.004 260);
+    --color-base-300: oklch(25% 0.006 260);
+    --color-base-content: oklch(95% 0.003 260);
+    --color-neutral: oklch(92% 0.003 260);
+    --color-neutral-content: oklch(18% 0.004 260);
     --color-primary: var(--gesint-primary-light);
     --color-primary-content: #ffffff;
     --color-info: var(--gesint-info);
@@ -245,11 +308,11 @@
     */
     --sidebar-width: 16rem; /* 256px */
     --sidebar-collapsed: 3.875rem;
-    --system-rail-width: 3.875rem; /* 62px — coluna externa (inset + cápsula + gap) */
+    --system-rail-width: 4rem; /* 64px — coluna externa (inset + cápsula + gap) */
     --system-rail-pad: 0.375rem; /* 6px — folga inferior/esquerda da cápsula */
     /* Topo alinhado à toolbar do menu (busca): mesmo pad-y da search */
     --system-rail-pad-top: var(--sidebar-toolbar-pad-y);
-    --system-rail-gap: 0.125rem; /* 2px — espaço entre cápsula e barra de menus */
+    --system-rail-gap: 0.25rem; /* 4px — espaço entre cápsula e barra de menus */
     --system-rail-radius: var(--radius-gesint-card); /* 6px — padrão de card do sistema */
     /* Centro da cápsula (não da coluna) — alinha o G do header com os ícones do rail */
     --system-rail-track-center-x: calc(
@@ -264,80 +327,97 @@
     --sidebar-transition-duration: 280ms;
 
     /* Controles — aba 6px; botões/inputs 7px */
-    --gesint-tab-radius: 4px;
+    --gesint-tab-radius: 7px;
     --gesint-control-h-base: 1.875rem; /* 30px — input, botão, nav-item e aba (mesma escala) */
     --gesint-control-h: var(--gesint-control-h-base);
-    --gesint-control-font-size-base: 14px;
+    --gesint-control-font-size-base: 13px;
     /* Toolbar da listagem — chips/botões do ClickUp (faixa de 40px) */
     --gesint-toolbar-control-h: 24px; /* ClickUp: chips e "Add Tarefa" 24px, 12/500 */
     --gesint-toolbar-font-size: 0.75rem; /* 12px */
     /* Rodapé de ações do cadastro e rodapé do usuário na sidebar — mesma caixa (borda inclusa). */
     --gesint-shell-footer-pad-y: 0.5rem;
     --gesint-shell-footer-h: calc(var(--gesint-control-h) + (var(--gesint-shell-footer-pad-y) * 2) + 1px);
-    --gesint-control-px: 7px; /* ClickUp: padding 0 7px */
+    --gesint-control-px: 10px;
     /* Tipografia da casca — ClickUp (corpo 14, menus 14, subabas 12, labels 11) */
-    --gesint-font-weight-regular: 430; /* texto corrente — um degrau acima do 400 */
-    --gesint-font-weight-medium: 480; /* botões, destaques, font-medium */
-    --gesint-font-weight-strong: 575; /* títulos, aba ativa, font-bold */
+    --gesint-font-weight-regular: 400; /* texto corrente (Inter) */
+    --gesint-font-weight-medium: 500; /* botões, menus ativos, destaques, font-medium */
+    --gesint-font-weight-strong: 600; /* títulos, números de KPI, font-bold */
+    /* Tracking do Inter: títulos mais justos, rótulos em caixa alta mais abertos. */
+    --gesint-tracking-tight: -0.02em;
+    --gesint-tracking-snug: -0.011em;
+    --gesint-tracking-caps: 0.04em;
     --gesint-control-font-size: var(--gesint-control-font-size-base);
     --gesint-font-menu: 0.875rem; /* 14px */
+    --sidebar-nav-font-size: 0.8125rem; /* 13px — menu lateral */
     --gesint-font-tab: 0.875rem; /* 14px */
     --gesint-font-subtab: 0.75rem; /* 12px — abas de visualização */
-    --gesint-font-label: 0.6875rem; /* 11px */
+    --gesint-font-label: 0.75rem; /* 12px — rótulo de campo, medium */
     --gesint-field-font-size: 0.8125rem; /* 13px — texto dentro dos inputs */
     /*
      * Espaço padrão entre componentes (6px): o mesmo da listagem entre o contêiner e o card.
      * Vale para campos, KPIs e contêiner -> filhos em todo o conteúdo; sidebar e header têm os seus.
      */
-    --gesint-space: 0.375rem;
+    --gesint-space: 0.5rem; /* 8px */
     /* Tamanho do checkbox/radio do sistema (opções de Ações, árvore de menus do perfil…). */
     --gesint-checkbox-size: 0.875rem;
     --gesint-field-gap-y: var(--gesint-space); /* entre linhas de campos */
     --gesint-field-gap-x: var(--gesint-space); /* entre colunas de campos */
     --gesint-font-section: 0.875rem; /* 14px */
-    --gesint-font-page-title: 1.5rem; /* 24px — título de página */
+    --gesint-font-page-title: 1.375rem; /* 22px — título de página (Inter, tracking justo) */
     --gesint-font-step: 0.75rem; /* 12px */
     --gesint-font-helper: 0.75rem; /* 12px */
-    --gesint-control-radius: 5px;
+    --gesint-control-radius: 8px;
     --gesint-autofill-bg: var(--color-base-100);
 
-    /* Escala de raio: badge 4 · aba 4 · controle 5 · card 6 · modal 8 */
+    /* Escala de raio: badge 6 · aba 7 · controle 8 · card 12 · modal 16 · tela 14 */
     --gesint-radius: var(--gesint-tab-radius);
     --gesint-radius-xs: var(--gesint-tab-radius);
-    --gesint-radius-badge: 4px;
+    --gesint-radius-badge: 6px;
     --radius-gesint-control: var(--gesint-control-radius);
-    --radius-gesint-card: 6px;
-    --radius-gesint-card-lg: 6px;
-    --radius-gesint-modal: 8px;
+    --radius-gesint-card: 12px;
+    --radius-gesint-card-lg: 14px;
+    --radius-gesint-modal: 16px;
+    /* Tela de trabalho recortada na moldura (canto e respiro até a borda da janela) */
+    --gesint-canvas-radius: 14px;
+    --gesint-canvas-inset: 0.5rem;
 
     /* Sidebar */
-    --sidebar-bg: var(--color-base-100);
-    --sidebar-border: var(--gesint-border-subtle);
+    --sidebar-bg: var(--gesint-chrome);
+    --sidebar-border: transparent; /* a moldura não tem divisórias: a tela recortada separa as áreas */
     --sidebar-fg: var(--color-base-content);
-    --sidebar-muted: color-mix(in srgb, var(--color-base-content) 48%, transparent);
-    --sidebar-accent: var(--gesint-primary-50);
-    --sidebar-active-fg: var(--gesint-primary);
+    --sidebar-muted: var(--gesint-content-muted);
+    --sidebar-nav-fg: var(--gesint-gray-600); /* texto do item inativo do menu lateral */
+    --sidebar-accent: var(--color-base-100);
+    --sidebar-active-fg: var(--color-base-content);
 
     /* Rail de domínios (DP / RH) — largura fixa, não retrai com o sidebar */
-    --system-rail-bg: color-mix(in srgb, var(--color-base-content) 7%, var(--color-base-100));
-    --system-rail-border: var(--gesint-border-subtle);
-    --system-rail-fg: color-mix(in srgb, var(--color-base-content) 52%, transparent);
-    --system-rail-active-bg: color-mix(in srgb, var(--color-base-content) 10%, var(--color-base-100));
-    --system-rail-active-fg: color-mix(in srgb, var(--color-base-content) 88%, transparent);
+    /* Cápsula grafite escura nos dois temas; ícones claros, caixa quadrada no ativo. */
+    --system-rail-bg: var(--gesint-gray-900);
+    --system-rail-border: rgb(255 255 255 / 0.08);
+    --system-rail-fg: rgb(255 255 255 / 0.52);
+    --system-rail-hover-bg: rgb(255 255 255 / 0.07);
+    --system-rail-hover-fg: rgb(255 255 255 / 0.88);
+    --system-rail-active-bg: rgb(255 255 255 / 0.12);
+    --system-rail-active-fg: #fff;
+    --system-rail-item-size: 2.5rem; /* 40px — caixa do item */
+    --system-rail-icon-size: 1.25rem; /* 20px */
 
-    /* Altura dos itens do menu lateral — igual aos controles (--gesint-control-h) */
-    --sidebar-nav-item-h: var(--gesint-control-h-base);
+    /* Controles da casca (busca do menu, recolher) seguem a altura de controle. */
+    --gesint-shell-control-h: var(--gesint-control-h-base);
+    /* Altura da aba do workspace (e da bandeja de grupo). Fonte única: o menu lateral segue a aba. */
+    --gesint-workspace-tab-h: var(--gesint-shell-control-h);
+    --sidebar-nav-item-h: var(--gesint-workspace-tab-h);
     --sidebar-nav-section-h: 1.25rem;
     /* Toolbar search/collapse e tabbar do workspace compartilham padding e altura (30 + 5*2 = 40px) */
     --sidebar-toolbar-pad-y: 0.3125rem;
     --workspace-toolbar-pad-x: 0.375rem;
-    --sidebar-toolbar-h: calc(var(--sidebar-nav-item-h) + (var(--sidebar-toolbar-pad-y) * 2));
+    --sidebar-toolbar-h: calc(var(--gesint-shell-control-h) + (var(--sidebar-toolbar-pad-y) * 2));
     --gesint-tab-height: 1.75rem; /* 28px — botões do header do ClickUp */
     /* Inset do ícone: centro = meio do painel colapsado (borda 1px inclusa) */
     --sidebar-nav-pad-x: 2px; /* .sidebar-nav padding-inline */
     --sidebar-nav-list-pad-x: 0.375rem; /* ul px-(--sidebar-nav-list-pad-x) */
     --sidebar-nav-outer-x: calc(var(--sidebar-nav-pad-x) + var(--sidebar-nav-list-pad-x));
-    --sidebar-nav-icon-col: 1rem; /* 16px — igual ao size-4 dos ícones */
+    --sidebar-nav-icon-col: 1.25rem; /* 20px — ícone do menu lateral */
     --sidebar-nav-item-border: 1px;
     --sidebar-nav-item-pl: calc(
         (var(--sidebar-collapsed) / 2) - var(--sidebar-nav-outer-x) - var(--sidebar-nav-item-border) -
@@ -361,14 +441,13 @@
 }
 
 [data-theme="dark"] {
-    --color-page: oklch(12% 0.018 260);
+    --color-page: var(--gesint-canvas);
     --gesint-autofill-bg: color-mix(in srgb, var(--color-base-100) 88%, var(--gesint-primary) 12%);
-    --sidebar-accent: color-mix(in srgb, var(--gesint-primary) 18%, transparent);
-    --sidebar-border: var(--gesint-border-subtle);
-    --sidebar-bg: var(--color-base-100);
-    --system-rail-bg: color-mix(in srgb, black 38%, var(--color-base-200));
-    --system-rail-active-bg: color-mix(in srgb, var(--color-base-content) 14%, transparent);
-    --system-rail-active-fg: color-mix(in srgb, var(--color-base-content) 92%, transparent);
+    --sidebar-accent: color-mix(in srgb, var(--color-base-content) 8%, transparent);
+    --sidebar-border: transparent;
+    --sidebar-bg: var(--gesint-chrome);
+    --sidebar-nav-fg: var(--gesint-content-muted);
+    --system-rail-bg: oklch(10.5% 0.004 260);
 }
 
 /* ──────────────────────────────────────────────
@@ -389,7 +468,8 @@ body {
     font-family: var(--font-sans), system-ui, sans-serif;
     font-size: 14px;
     line-height: 1.5;
-    letter-spacing: normal;
+    letter-spacing: var(--gesint-tracking-snug);
+    font-feature-settings: "cv11", "ss03";
     font-weight: var(--gesint-font-weight-regular);
     /* Peso via font-weight (Tailwind font-medium/semibold passam a valer). */
     font-variation-settings: normal;
@@ -482,9 +562,7 @@ body {
     border-radius: var(--radius-gesint-card);
     border: 1px solid var(--gesint-border);
     background: var(--color-base-100);
-    box-shadow:
-        var(--gesint-shadow-sm),
-        0 0 0 1px color-mix(in srgb, white 80%, transparent);
+    box-shadow: var(--gesint-shadow-xs);
     transition:
         box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
         border-color 0.22s ease,
@@ -492,9 +570,9 @@ body {
 }
 
 [data-theme="dark"] .surface-card {
-    border-color: var(--gesint-border-subtle);
+    border-color: var(--gesint-border);
     background: var(--color-base-100);
-    box-shadow: var(--gesint-shadow-sm);
+    box-shadow: var(--gesint-shadow-xs);
 }
 
 /* Breadcrumb — sombra leve (sem exagero do card) */
@@ -517,13 +595,53 @@ body {
     box-shadow: var(--gesint-shadow-md);
 }
 
-/* Top header — fundo sólido (borda inferior fica no wrapper do SystemShell) */
+/* Topbar — faz parte da moldura (mesmo fundo do rail e da sidebar, sem divisória). */
 .surface-header {
-    background: var(--color-base-100);
+    background: var(--gesint-chrome);
 }
 
-[data-theme="dark"] .surface-header {
-    background: var(--color-base-100);
+/*
+ * Busca global do header: a caixa animada recorta a largura (overflow) e por isso
+ * recortava a sombra e o anel de foco do campo em retângulo, deixando quina.
+ * A caixa leva o raio do campo e desenha ela mesma sombra e anel (fora do recorte).
+ */
+.gesint-global-search-float {
+    overflow: hidden;
+    border-radius: var(--gesint-control-radius);
+    box-shadow: var(--gesint-shadow-md);
+    transition: box-shadow 0.15s ease;
+}
+
+.gesint-global-search-float__field.gesint-field,
+.gesint-global-search-float__field.gesint-field:focus-within {
+    box-shadow: none;
+}
+
+/* Raiz da casca: tudo o que fica atrás da tela recortada é moldura (inclusive os cantos arredondados). */
+.gesint-shell {
+    background: var(--gesint-chrome);
+}
+
+.gesint-shell-topbar {
+    background: var(--gesint-chrome);
+}
+
+/*
+ * Tela de trabalho: a área das abas e do conteúdo é recortada dentro da moldura,
+ * com canto arredondado, contorno fino e sombra curta (modelo "inset canvas").
+ * No mobile (< 1024px) ocupa a largura toda, sem recorte.
+ */
+.gesint-shell-canvas {
+    background: var(--gesint-canvas);
+}
+
+@media (min-width: 1024px) {
+    .gesint-shell-canvas {
+        margin: 0 var(--gesint-canvas-inset) var(--gesint-canvas-inset) 0;
+        border: 1px solid var(--gesint-border);
+        border-radius: var(--gesint-canvas-radius);
+        box-shadow: var(--gesint-shadow-sm);
+    }
 }
 
 /* Logo alternância claro / escuro */
@@ -661,21 +779,20 @@ body {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    /* Nome do workspace do ClickUp: 14px / 600, fonte do sistema */
     font-family: var(--font-sans);
     font-size: 0.875rem;
-    font-weight: 550;
-    letter-spacing: normal;
+    font-weight: var(--gesint-font-weight-strong);
+    letter-spacing: var(--gesint-tracking-snug);
     line-height: 1.1;
     color: var(--color-base-content);
 }
 
 /* Popover / dropdown surface */
 .surface-popover {
-    border-radius: var(--gesint-tab-radius);
+    border-radius: var(--radius-gesint-card);
     border: 1px solid var(--gesint-border);
     background: var(--color-base-100);
-    box-shadow: var(--gesint-shadow-md);
+    box-shadow: var(--gesint-shadow-lg);
 }
 
 [data-theme="dark"] .surface-popover {
@@ -698,6 +815,7 @@ body {
     border-radius: var(--gesint-control-radius);
     border: 1px solid var(--gesint-border);
     background: var(--color-base-100);
+    box-shadow: var(--gesint-shadow-xs);
     font-family: inherit;
     font-size: var(--gesint-control-font-size);
     font-weight: var(--gesint-font-weight-regular);
@@ -751,7 +869,7 @@ textarea.gesint-field.gesint-textarea {
 .gesint-control:focus-visible {
     outline: none;
     border-color: var(--gesint-border-focus);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gesint-primary) 14%, transparent);
+    box-shadow: var(--gesint-shadow-xs);
 }
 
 /* Error state */
@@ -760,7 +878,7 @@ textarea.gesint-field.gesint-textarea {
 }
 
 .gesint-field--error:focus-within {
-    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--color-error) 18%, transparent) !important;
+    box-shadow: var(--gesint-shadow-xs) !important;
 }
 
 /* Dado sensível restrito (RN-02 · SEG-02) — listras + cadeado */
@@ -843,8 +961,8 @@ textarea.gesint-field.gesint-textarea {
 .gesint-control textarea::placeholder,
 textarea.gesint-field::placeholder,
 textarea.gesint-control::placeholder {
-    color: color-mix(in srgb, var(--color-base-content) 36%, transparent);
-    font-weight: 350;
+    color: var(--gesint-content-subtle);
+    font-weight: var(--gesint-font-weight-regular);
     opacity: 1;
 }
 
@@ -852,6 +970,16 @@ textarea.gesint-control::placeholder {
 .gesint-field input[type="search"]::-webkit-search-decoration {
     -webkit-appearance: none;
     appearance: none;
+}
+
+/* Ícone à esquerda dentro do campo (busca do menu, filtros): tom sutil, acende no foco. */
+.gesint-field__icon {
+    color: var(--gesint-content-subtle);
+    transition: color 0.15s ease;
+}
+
+.gesint-field:focus-within .gesint-field__icon {
+    color: var(--color-base-content);
 }
 
 .gesint-field__clear {
@@ -954,8 +1082,8 @@ textarea.gesint-control::placeholder {
 /* Select / placeholder de valor vazio (Selecione, Não informado…) */
 .gesint-field--placeholder,
 .gesint-select-trigger--placeholder {
-    color: color-mix(in srgb, var(--color-base-content) 42%, transparent) !important;
-    font-weight: 350;
+    color: var(--gesint-content-subtle) !important;
+    font-weight: var(--gesint-font-weight-regular);
 }
 
 [data-theme="dark"] .gesint-field--placeholder,
@@ -991,12 +1119,12 @@ textarea.gesint-control::placeholder {
 ────────────────────────────────────────────── */
 .gesint-label {
     display: block;
-    margin-bottom: 0.1875rem;
+    margin-bottom: 0.3125rem;
     font-size: var(--gesint-font-label);
     line-height: 1.35;
-    font-weight: var(--gesint-font-weight-regular);
+    font-weight: var(--gesint-font-weight-medium);
     letter-spacing: 0;
-    color: color-mix(in srgb, var(--color-base-content) 65%, transparent);
+    color: color-mix(in srgb, var(--color-base-content) 82%, transparent);
 }
 
 .gesint-label--required::after {
@@ -1009,14 +1137,15 @@ textarea.gesint-control::placeholder {
     margin-top: 0.25rem;
     font-size: var(--gesint-font-helper);
     line-height: 1.45;
-    color: color-mix(in srgb, var(--color-base-content) 48%, transparent);
+    color: var(--gesint-content-muted);
 }
 
+/* Mensagem de erro de campo (FormInput, InputFieldChrome e afins): fonte única de tamanho/peso. */
 .gesint-error-text {
-    margin-top: 0.25rem;
-    font-size: 0.75rem;
+    margin-top: 0.375rem;
+    font-size: 0.6875rem; /* 11px */
     line-height: 1.45;
-    font-weight: 500;
+    font-weight: var(--gesint-font-weight-medium);
     color: var(--color-error);
 }
 
@@ -1044,8 +1173,9 @@ textarea.gesint-control::placeholder {
 }
 
 .gesint-choice-option--active {
-    border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
-    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 6%, var(--color-base-100));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
 .gesint-choice-option--active:hover:not(.gesint-choice-option--disabled) {
@@ -1053,8 +1183,9 @@ textarea.gesint-control::placeholder {
 }
 
 .gesint-choice-option--outlined:not(.gesint-choice-option--active) {
-    border-color: color-mix(in srgb, var(--color-base-300) 50%, transparent);
-    background: color-mix(in srgb, var(--color-base-200) 20%, transparent);
+    border-color: var(--gesint-border);
+    background: var(--color-base-100);
+    box-shadow: var(--gesint-shadow-xs);
 }
 
 .gesint-choice-option--multiline {
@@ -1118,11 +1249,12 @@ textarea.gesint-control::placeholder {
     width: auto;
     align-items: center;
     justify-content: center;
-    gap: 0.4375rem;
+    gap: 0.375rem;
     height: var(--gesint-control-h);
     min-height: var(--gesint-control-h);
     padding: 0 var(--gesint-control-px);
     border-radius: var(--gesint-control-radius);
+    letter-spacing: var(--gesint-tracking-snug);
     /* 1px em todas as variantes, para o contorno não mudar a altura. */
     border: 1px solid transparent;
     font-family: inherit;
@@ -1148,95 +1280,87 @@ textarea.gesint-control::placeholder {
     pointer-events: none;
 }
 
-/* ─── Primary ─── (sólido chapado — sem borda interna e sem glow) */
+/* ─── Primary ─── sólido da marca com relevo discreto (brilho interno no topo, sem glow) */
 .gesint-btn--primary {
     background: var(--gesint-primary);
     color: #fff;
-    border-color: var(--gesint-primary);
-    box-shadow: none;
+    border-color: var(--gesint-primary-dark);
+    box-shadow: var(--gesint-shadow-solid);
 }
 
 .gesint-btn--primary:hover:not(:disabled) {
     background: var(--gesint-primary-dark);
-    border-color: var(--gesint-primary-dark);
-    box-shadow: none;
+    border-color: var(--gesint-primary-darker);
 }
 
 .gesint-btn--primary:active:not(:disabled) {
     background: var(--gesint-primary-darker);
     border-color: var(--gesint-primary-darker);
     transform: translateY(0.5px);
-    box-shadow: none;
+    box-shadow: inset 0 1px 2px color-mix(in srgb, black 18%, transparent);
 }
 
 .gesint-btn--primary:focus-visible {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gesint-primary) 22%, transparent);
+    box-shadow:
+        var(--gesint-shadow-solid),
+        var(--gesint-focus-ring);
 }
 
-/* ─── Secondary: sólido neutro (Cancelar e Fechar). Sem borda interna. ─── */
+/* ─── Secondary: sólido grafite (Cancelar e Fechar, "Join"/"Invite" dos modelos). ─── */
 .gesint-btn--secondary {
-    background: color-mix(in srgb, var(--color-base-content) 58%, var(--color-base-100));
-    color: #fff;
-    border-color: color-mix(in srgb, var(--color-base-content) 58%, var(--color-base-100));
-    box-shadow: none;
+    background: var(--color-neutral);
+    color: var(--color-neutral-content);
+    border-color: var(--color-neutral);
+    box-shadow: var(--gesint-shadow-solid);
 }
 
 .gesint-btn--secondary:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-base-content) 70%, var(--color-base-100));
-    border-color: color-mix(in srgb, var(--color-base-content) 70%, var(--color-base-100));
+    background: color-mix(in srgb, var(--color-neutral) 86%, var(--color-base-100));
+    border-color: color-mix(in srgb, var(--color-neutral) 86%, var(--color-base-100));
 }
 
 .gesint-btn--secondary:active:not(:disabled) {
-    background: color-mix(in srgb, var(--color-base-content) 78%, var(--color-base-100));
-    border-color: color-mix(in srgb, var(--color-base-content) 78%, var(--color-base-100));
-    transform: translateY(1px);
+    transform: translateY(0.5px);
 }
 
-[data-theme="dark"] .gesint-btn--secondary {
-    background: color-mix(in srgb, var(--color-base-content) 42%, var(--color-base-100));
-    color: var(--color-base-content);
-    border-color: color-mix(in srgb, var(--color-base-content) 42%, var(--color-base-100));
-}
-
-[data-theme="dark"] .gesint-btn--secondary:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-base-content) 52%, var(--color-base-100));
-    border-color: color-mix(in srgb, var(--color-base-content) 52%, var(--color-base-100));
-}
-
-[data-theme="dark"] .gesint-btn--secondary:active:not(:disabled) {
-    background: color-mix(in srgb, var(--color-base-content) 60%, var(--color-base-100));
-    border-color: color-mix(in srgb, var(--color-base-content) 60%, var(--color-base-100));
-}
-
-/* ─── Outline ─── */
+/* ─── Outline ─── base-100 com contorno e relevo de controle */
 .gesint-btn--outline {
     background: var(--color-base-100);
     color: var(--color-base-content);
     border: 1px solid var(--gesint-border);
-    box-shadow: none;
+    box-shadow: var(--gesint-shadow-control);
 }
 
 .gesint-btn--outline:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-base-content) 4%, var(--color-base-100));
+    background: var(--gesint-surface-muted);
     border-color: var(--gesint-border-strong);
 }
 
 .gesint-btn--outline:active:not(:disabled) {
-    background: color-mix(in srgb, var(--color-base-content) 5%, var(--color-base-100));
-    transform: translateY(1px);
+    background: var(--gesint-surface-sunken);
+    transform: translateY(0.5px);
     box-shadow: none;
+}
+
+[data-theme="dark"] .gesint-btn--outline {
+    background: color-mix(in srgb, var(--color-base-content) 4%, var(--color-base-100));
+}
+
+[data-theme="dark"] .gesint-btn--outline:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-base-content) 8%, var(--color-base-100));
 }
 
 /* ─── Ghost ─── */
 .gesint-btn--ghost {
     background: transparent;
-    color: color-mix(in srgb, var(--color-base-content) 58%, transparent);
+    color: var(--gesint-content-muted);
     border-color: transparent;
     box-shadow: none;
 }
 
 .gesint-btn--ghost:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-base-content) 7%, transparent);
+    background: color-mix(in srgb, var(--color-base-content) 6%, transparent);
+    color: var(--color-base-content);
 }
 
 .gesint-btn--ghost:active:not(:disabled) {
@@ -1248,8 +1372,8 @@ textarea.gesint-control::placeholder {
 .gesint-btn--danger {
     background: var(--gesint-error);
     color: #fff;
-    border-color: transparent;
-    box-shadow: var(--gesint-shadow-xs);
+    border-color: color-mix(in srgb, var(--gesint-error) 85%, black);
+    box-shadow: var(--gesint-shadow-solid);
 }
 
 .gesint-btn--danger:hover:not(:disabled) {
@@ -1266,8 +1390,8 @@ textarea.gesint-control::placeholder {
 .gesint-btn.gesint-btn--warning {
     background: var(--gesint-warning);
     color: var(--gesint-warning-content);
-    border-color: transparent;
-    box-shadow: var(--gesint-shadow-xs);
+    border-color: color-mix(in srgb, var(--gesint-warning) 85%, black);
+    box-shadow: var(--gesint-shadow-solid);
 }
 
 .gesint-btn.gesint-btn--warning:hover:not(:disabled) {
@@ -1285,8 +1409,8 @@ textarea.gesint-control::placeholder {
 .gesint-btn--success {
     background: var(--color-success);
     color: var(--color-success-content);
-    border-color: transparent;
-    box-shadow: none;
+    border-color: color-mix(in srgb, var(--color-success) 85%, black);
+    box-shadow: var(--gesint-shadow-solid);
 }
 
 .gesint-btn--success:hover:not(:disabled) {
@@ -1302,14 +1426,15 @@ textarea.gesint-control::placeholder {
 .gesint-btn--sm {
     padding: 0 var(--gesint-control-px);
     font-size: var(--gesint-control-font-size);
-    font-weight: 450;
+    font-weight: var(--gesint-font-weight-medium);
 }
 
 /* ─── Size: extra small — ação compacta em painel (22px) ─── */
 .gesint-btn--xs {
-    height: 1.375rem;
-    min-height: 1.375rem;
+    height: 1.5rem;
+    min-height: 1.5rem;
     padding: 0 0.5rem;
+    border-radius: calc(var(--gesint-control-radius) - 2px);
     font-size: var(--gesint-font-helper);
 }
 
@@ -1332,15 +1457,15 @@ textarea.gesint-control::placeholder {
 }
 
 .gesint-btn--icon-only.gesint-btn--xs {
-    width: 1.375rem;
-    min-width: 1.375rem;
+    width: 1.5rem;
+    min-width: 1.5rem;
     padding: 0;
 }
 
 /* ─── Focus ring (global) ─── */
 .gesint-btn:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gesint-primary) 20%, transparent);
+    box-shadow: var(--gesint-focus-ring);
 }
 
 /* ─── Block ─── */
@@ -1394,12 +1519,13 @@ textarea.gesint-control::placeholder {
     margin: 0;
     padding-left: 0.5rem; /* p-2 */
     padding-right: 0.5rem;
-    /* ClickUp: 12px / 500, caixa normal (o rótulo já vem escrito com acentos). */
-    font-size: 0.75rem;
-    font-weight: 450;
-    letter-spacing: 0;
+    /* Rótulo de grupo: 11px / medium, caixa alta espaçada, tom sutil. */
+    font-size: 0.6875rem;
+    font-weight: var(--gesint-font-weight-medium);
+    letter-spacing: var(--gesint-tracking-caps);
     line-height: 1.25;
-    color: color-mix(in srgb, var(--color-base-content) 52%, transparent);
+    text-transform: uppercase;
+    color: var(--gesint-content-subtle);
 }
 
 /* Seção: só fade de opacidade (sem translate do .sidebar-copy). */
@@ -1451,7 +1577,7 @@ aside[data-collapsed="true"] .nav-section-abbr,
     min-height: var(--sidebar-nav-item-h);
     grid-template-columns: var(--sidebar-nav-icon-col) minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.625rem;
     /* Pad vertical 0: altura fixa + align-items centra ícone/texto/chevron */
     padding: 0 0.625rem 0 var(--sidebar-nav-item-pl);
     border: var(--sidebar-nav-item-border) solid transparent;
@@ -1460,25 +1586,40 @@ aside[data-collapsed="true"] .nav-section-abbr,
     background: transparent;
     border-radius: var(--gesint-control-radius);
     font: inherit;
-    font-size: var(--gesint-font-menu);
-    font-weight: var(--gesint-font-weight-regular);
+    font-size: var(--sidebar-nav-font-size);
+    font-weight: var(--gesint-font-weight-medium);
     /* Folga real do g/ç/y fica no rótulo (span.sidebar-copy), não na linha de 30px. */
     line-height: 1.25;
     text-align: left;
-    color: color-mix(in srgb, var(--color-base-content) 68%, transparent);
+    color: var(--sidebar-nav-fg);
     cursor: pointer;
+    --nav-icon-color: var(--gesint-content-subtle);
     transition:
         background 0.13s ease,
         color 0.13s ease,
-        border-color 0.13s ease;
+        border-color 0.13s ease,
+        box-shadow 0.13s ease;
 }
 
-/* SVGs sem baseline — tamanho vem do Tailwind (ícone size-4 = coluna) */
+/* Ícone do item: tom pelo estado (sutil → médio no hover → primário no ativo). */
+.nav-item > svg.gesint-icon:first-child,
+.nav-item__main > svg.gesint-icon:first-child {
+    color: var(--nav-icon-color);
+    transition: color 0.13s ease;
+}
+
+/* SVGs sem baseline. O ícone principal do item ocupa a coluna inteira (20px), acima do size-4 da tela. */
 .nav-item > svg,
 .nav-item__main > svg {
     display: block;
     flex-shrink: 0;
     overflow: visible;
+}
+
+.nav-item > svg.gesint-icon:first-child,
+.nav-item__main > svg.gesint-icon:first-child {
+    width: var(--sidebar-nav-icon-col);
+    height: var(--sidebar-nav-icon-col);
 }
 
 /*
@@ -1521,16 +1662,16 @@ aside[data-collapsed="true"] .sidebar-copy,
 
 /* Flyout de grupo (sidebar colapsada) */
 .sidebar-flyout {
-    border-radius: var(--gesint-tab-radius);
+    border-radius: var(--radius-gesint-card);
     border: 1px solid var(--gesint-border);
-    background: color-mix(in srgb, var(--color-base-200) 70%, var(--color-base-300));
-    box-shadow: var(--gesint-shadow-sm);
+    background: var(--color-base-100);
+    box-shadow: var(--gesint-shadow-lg);
 }
 
 [data-theme="dark"] .sidebar-flyout {
     border-color: var(--gesint-border);
-    background: color-mix(in srgb, var(--color-base-200) 55%, black);
-    box-shadow: var(--gesint-shadow-sm);
+    background: var(--color-base-100);
+    box-shadow: var(--gesint-shadow-lg);
 }
 
 .sidebar-flyout .nav-item {
@@ -1542,8 +1683,16 @@ aside[data-collapsed="true"] .sidebar-copy,
     display: none;
 }
 
+/*
+ * Recolhido: o item vira uma caixa da largura útil da coluna estreita (62 − 2×8 = 46px),
+ * com o ícone no centro. Sem isso o item mantém a largura do menu aberto e o cartão
+ * ativo aparece cortado na borda direita.
+ */
 .sidebar-routes-panel--collapsed .nav-item {
     position: relative;
+    max-width: calc(var(--sidebar-collapsed) - 2 * var(--sidebar-nav-outer-x));
+    padding-right: 0;
+    overflow: hidden;
 }
 
 .sidebar-routes-panel--collapsed .nav-item-group-cue {
@@ -1688,89 +1837,134 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     flex-direction: column;
 }
 
-/* Rail de domínios — item dentro da cápsula (ClickUp: menor e mais quadrado) */
+/* Rail de domínios — caixa quadrada com ícone; no hover/foco o ícone dá lugar à sigla. */
 .system-rail-item {
-    display: flex;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    flex-direction: column;
+    display: grid;
+    place-items: center;
+    width: var(--system-rail-item-size);
+    height: var(--system-rail-item-size);
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    gap: 0.25rem;
-    /* 40px — ícone 16 + sigla; mais quadrado que o antigo 52px */
-    min-height: 2.5rem;
-    padding: 0.3125rem 0.125rem;
-    border: 1px solid transparent;
-    border-radius: var(--system-rail-radius); /* mesmo raio da cápsula do rail */
+    align-self: center;
+    border: 0;
+    border-radius: var(--gesint-control-radius);
     background: transparent;
     color: var(--system-rail-fg);
     cursor: pointer;
     transition:
         background 0.15s ease,
-        color 0.15s ease,
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
+        color 0.15s ease;
+}
+
+/*
+ * Ícone e sigla ocupam a mesma célula. Troca em "fumaça": quem sai desfoca, cresce de leve
+ * e some; quem entra nasce desfocado e entra em foco. Só opacity/filter/transform (GPU),
+ * sem mudar tamanho de nada — por isso não há salto.
+ */
+.system-rail-item {
+    --rail-swap-duration: 0.36s;
+    --rail-swap-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --rail-swap-blur: 5px;
+}
+
+.system-rail-item > .system-rail-item__icon,
+.system-rail-item > .system-rail-item__acronym {
+    grid-area: 1 / 1;
+    transition:
+        opacity var(--rail-swap-duration) var(--rail-swap-ease),
+        filter var(--rail-swap-duration) var(--rail-swap-ease),
+        transform var(--rail-swap-duration) var(--rail-swap-ease);
+    will-change: opacity, filter, transform;
+    backface-visibility: hidden;
+}
+
+.system-rail-item > .system-rail-item__icon {
+    width: var(--system-rail-icon-size);
+    height: var(--system-rail-icon-size);
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+}
+
+/*
+ * Sigla: tamanho fixo (não escala com o texto), cabe até 3 caracteres na caixa de 40px
+ * sem quebrar — 2 e 3 letras usam a mesma fonte. Sem letter-spacing (ele deixa sobra à
+ * direita e tira do centro) e com a caixa do texto aparada nas maiúsculas, para centrar
+ * também na vertical.
+ */
+.system-rail-item__acronym {
+    display: block;
+    max-width: calc(var(--system-rail-item-size) - 0.25rem);
+    overflow: hidden;
+    font-size: 0.6875rem; /* 11px */
+    font-weight: var(--gesint-font-weight-strong);
+    letter-spacing: 0;
+    line-height: 1;
+    text-align: center;
+    text-box: trim-both cap alphabetic;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    filter: blur(var(--rail-swap-blur));
+    transform: scale(0.82);
+    pointer-events: none;
+}
+
+.system-rail-item:hover > .system-rail-item__icon,
+.system-rail-item:focus-visible > .system-rail-item__icon {
+    opacity: 0;
+    filter: blur(var(--rail-swap-blur));
+    transform: scale(1.18);
+}
+
+.system-rail-item:hover > .system-rail-item__acronym,
+.system-rail-item:focus-visible > .system-rail-item__acronym {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+    transition-delay: 0.04s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .system-rail-item > .system-rail-item__icon,
+    .system-rail-item > .system-rail-item__acronym {
+        filter: none !important;
+        transform: none !important;
+    }
 }
 
 .system-rail-item:hover {
-    background: color-mix(in srgb, var(--color-base-content) 5%, transparent);
-    color: color-mix(in srgb, var(--color-base-content) 72%, transparent);
+    background: var(--system-rail-hover-bg);
+    color: var(--system-rail-hover-fg);
 }
 
-.system-rail-item--active {
-    border-color: color-mix(in srgb, var(--gesint-primary) 22%, transparent);
-    background: var(--color-base-100);
-    color: var(--gesint-primary);
-    box-shadow:
-        var(--gesint-shadow-sm),
-        inset 0 0 0 1px color-mix(in srgb, white 40%, transparent);
+.system-rail-item--active,
+.system-rail-item--active:hover {
+    background: var(--system-rail-active-bg);
+    color: var(--system-rail-active-fg);
 }
 
-[data-theme="dark"] .system-rail-item--active {
-    border-color: color-mix(in srgb, var(--gesint-primary-light) 30%, transparent);
-    background: color-mix(in srgb, var(--gesint-primary) 16%, var(--color-base-100));
-    color: var(--gesint-primary-light);
-    box-shadow: none;
-}
-
-.system-rail-item--active .system-rail-acronym {
-    color: inherit;
-}
-
-.system-rail-item--icon-only {
-    gap: 0;
-    min-height: 2rem;
-    padding-block: 0.375rem;
-}
-
-.system-rail-acronym {
-    max-width: 100%;
-    overflow: hidden;
-    font-size: 0.5625rem; /* 9px */
-    font-weight: var(--gesint-font-weight-strong);
-    letter-spacing: 0.04em;
-    line-height: 1;
-    text-overflow: ellipsis;
-    text-transform: uppercase;
-    white-space: nowrap;
+.system-rail-item:focus-visible {
+    outline: 2px solid rgb(255 255 255 / 0.5);
+    outline-offset: 1px;
 }
 
 /* Busca menu / collapse sidebar / busca global — mesma altura do .nav-item */
 .gesint-field.sidebar-shell-control {
-    height: var(--sidebar-nav-item-h);
-    min-height: var(--sidebar-nav-item-h);
-    max-height: var(--sidebar-nav-item-h);
+    height: var(--gesint-shell-control-h);
+    min-height: var(--gesint-shell-control-h);
+    max-height: var(--gesint-shell-control-h);
     line-height: 1.25;
 }
 
 .sidebar-collapse-trigger.sidebar-shell-control {
     display: inline-flex;
-    width: var(--sidebar-nav-item-h);
-    min-width: var(--sidebar-nav-item-h);
-    height: var(--sidebar-nav-item-h);
-    min-height: var(--sidebar-nav-item-h);
-    max-height: var(--sidebar-nav-item-h);
+    width: var(--gesint-shell-control-h);
+    min-width: var(--gesint-shell-control-h);
+    height: var(--gesint-shell-control-h);
+    min-height: var(--gesint-shell-control-h);
+    max-height: var(--gesint-shell-control-h);
 }
 
 /* Recolher menu — estilo (dimensões via .sidebar-shell-control) */
@@ -1779,10 +1973,10 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     justify-content: center;
     padding: 0;
     border-radius: var(--gesint-control-radius);
-    border: 1px solid var(--sidebar-border);
+    border: 1px solid var(--gesint-border);
     background: var(--color-base-100);
-    color: color-mix(in srgb, var(--color-base-content) 50%, transparent);
-    box-shadow: var(--gesint-shadow-xs);
+    color: var(--gesint-content-muted);
+    box-shadow: var(--gesint-shadow-control);
     transition:
         background 0.15s ease,
         color 0.15s ease,
@@ -1791,10 +1985,9 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 }
 
 .sidebar-collapse-trigger:hover {
-    border-color: color-mix(in srgb, var(--gesint-primary) 30%, transparent);
-    background: color-mix(in srgb, var(--gesint-primary) 8%, var(--color-base-100));
-    color: var(--gesint-primary);
-    box-shadow: var(--gesint-shadow-sm);
+    border-color: var(--gesint-border-strong);
+    background: var(--color-base-100);
+    color: var(--color-base-content);
 }
 
 /* Itens de listbox (select / autocomplete) — mesmo hover do menu do usuário */
@@ -1805,35 +1998,36 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     cursor: pointer;
     align-items: flex-start;
     gap: 0.5rem;
-    padding: 0.5rem 0.625rem;
+    padding: 0.4375rem 0.625rem;
     text-align: left;
     font-size: 0.8125rem;
     line-height: 1.3;
-    font-weight: 410;
-    color: color-mix(in srgb, var(--color-base-content) 70%, transparent);
+    font-weight: var(--gesint-font-weight-regular);
+    color: color-mix(in srgb, var(--color-base-content) 78%, transparent);
     transition:
         background 0.13s ease,
         color 0.13s ease;
 }
 
 .gesint-listbox-option:hover {
-    background: color-mix(in srgb, var(--gesint-primary) 6%, transparent);
+    background: color-mix(in srgb, var(--color-base-content) 5%, transparent);
     color: var(--color-base-content);
 }
 
 .gesint-listbox-option--active {
-    background: color-mix(in srgb, var(--gesint-primary) 8%, var(--color-base-100));
-    color: var(--gesint-primary-dark);
-    font-weight: 510;
+    background: color-mix(in srgb, var(--color-base-content) 6%, transparent);
+    color: var(--color-base-content);
+    font-weight: var(--gesint-font-weight-medium);
 }
 
 .gesint-listbox-option--selected {
     color: var(--gesint-primary-dark);
+    font-weight: var(--gesint-font-weight-medium);
 }
 
 .gesint-listbox-option--emphasized {
     box-shadow: inset 2px 0 0 color-mix(in srgb, var(--gesint-primary) 70%, transparent);
-    font-variation-settings: "wght" 560;
+    font-weight: var(--gesint-font-weight-strong);
     color: color-mix(in srgb, var(--color-base-content) 88%, transparent);
 }
 
@@ -1865,7 +2059,7 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     border-radius: 999px;
     font-size: 10px;
     line-height: 1.35;
-    font-variation-settings: "wght" 600;
+    font-weight: var(--gesint-font-weight-strong);
     letter-spacing: 0.01em;
     color: var(--gesint-primary-dark);
     background: color-mix(in srgb, var(--gesint-primary) 14%, transparent);
@@ -1873,13 +2067,16 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 }
 
 [data-theme="dark"] .gesint-listbox-option:hover {
-    background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+    background: color-mix(in srgb, var(--color-base-content) 7%, transparent);
     color: var(--color-base-content);
 }
 
-[data-theme="dark"] .gesint-listbox-option--active,
+[data-theme="dark"] .gesint-listbox-option--active {
+    background: color-mix(in srgb, var(--color-base-content) 9%, transparent);
+    color: var(--color-base-content);
+}
+
 [data-theme="dark"] .gesint-listbox-option--selected {
-    background: color-mix(in srgb, var(--color-primary) 18%, transparent);
     color: var(--color-primary);
 }
 
@@ -1907,39 +2104,27 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 
 /* Ícones da topbar: 24x24, raio 5, traço médio (legível no dark) */
 .surface-header .gesint-btn--icon-only {
-    width: 1.5rem;
-    min-width: 1.5rem;
-    height: 1.5rem;
-    min-height: 1.5rem;
+    width: 1.75rem;
+    min-width: 1.75rem;
+    height: 1.75rem;
+    min-height: 1.75rem;
     border-radius: var(--gesint-control-radius);
-    color: color-mix(in srgb, var(--color-base-content) 55%, transparent);
+    color: var(--gesint-content-muted);
 }
 
 .surface-header .gesint-btn--icon-only:hover:not(:disabled) {
-    color: color-mix(in srgb, var(--color-base-content) 78%, transparent);
+    background: color-mix(in srgb, var(--color-base-content) 6%, transparent);
+    color: var(--color-base-content);
 }
 
-.surface-header .gesint-btn--icon-only svg,
-.surface-header .header-user-menu__chevron {
-    stroke-width: 2.25;
-}
-
-/* Lucide Bell: mesma caixa 16px; 0.8px para baixo (glifo top-heavy). */
-.surface-header .gesint-btn--icon-only svg.header-notifications-bell {
-    transform: translateY(0.8px);
-}
-
-/*
- * Ícone dos itens de menu de contexto (botão direito): correção óptica. Na Segoe o miolo das
- * letras fica ~1px abaixo do centro da linha; sem isso o ícone parece alto em relação ao texto.
- */
+/* Ícone dos itens de menu de contexto (botão direito): centrado na linha, tom sutil. */
 .gesint-context-menu__icon {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
     line-height: 0;
-    transform: translateY(1px);
+    color: var(--gesint-content-subtle);
 }
 
 /* Trilha direita da topbar — ritmo igual ao ClickUp: ícones iguais + avatar no fim */
@@ -1955,7 +2140,7 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 .header-icon-trail {
     display: flex;
     align-items: center;
-    gap: 0.125rem; /* 2px — ícones colados no mesmo “compasso” */
+    gap: 0.25rem;
 }
 
 /* Não forçar display nos filhos — senão quebra `hidden` / `lg:hidden` do overflow menu */
@@ -1965,14 +2150,19 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 }
 
 /* Assistente: único item da trilha com texto — mesma altura (24px) e cor dos ícones. */
+/* Assistente: botão com contorno em relevo (como "Share"/"Export" dos modelos). */
 .surface-header .header-ai-assistant {
-    height: 1.5rem;
-    min-height: 1.5rem;
-    gap: 0.25rem;
-    padding-inline: 0.375rem 0.5rem;
+    height: 1.75rem;
+    min-height: 1.75rem;
+    gap: 0.375rem;
+    padding-inline: 0.5rem 0.625rem;
+    border: 1px solid var(--gesint-border);
     border-radius: var(--gesint-control-radius);
-    font-size: var(--gesint-font-helper);
-    color: color-mix(in srgb, var(--color-base-content) 65%, transparent);
+    background: var(--color-base-100);
+    box-shadow: var(--gesint-shadow-control);
+    font-size: 0.8125rem;
+    font-weight: var(--gesint-font-weight-medium);
+    color: var(--color-base-content);
 }
 
 .surface-header .header-ai-assistant svg {
@@ -1980,12 +2170,15 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 }
 
 .surface-header .header-ai-assistant:hover:not(:disabled) {
+    border-color: var(--gesint-border-strong);
+    background: var(--color-base-100);
     color: var(--color-base-content);
 }
 
 .surface-header .header-ai-assistant--open {
+    border-color: color-mix(in srgb, var(--color-primary) 35%, var(--gesint-border));
     color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 8%, var(--color-base-100));
 }
 
 .header-toolbar-end .header-user-menu {
@@ -2002,12 +2195,12 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 .surface-header :is(dialog, [role="dialog"], [role="menu"], [role="listbox"], .surface-popover) {
     --gesint-control-h: var(--gesint-control-h-base);
     --gesint-control-font-size: var(--gesint-control-font-size-base);
-    --gesint-control-px: 7px;
+    --gesint-control-px: 10px;
 }
 
 [data-theme="dark"] .crud-list-toolbar {
     border-color: var(--gesint-border-subtle);
-    background: color-mix(in srgb, var(--color-base-content) 3%, var(--color-base-100));
+    background: var(--color-base-100);
 }
 
 /* KPIs da esteira (Acompanhamento) — superfície um degrau acima do page, nos dois temas */
@@ -2050,13 +2243,13 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     font: inherit;
     font-size: var(--gesint-font-subtab);
     letter-spacing: 0;
-    font-weight: var(--gesint-font-weight-strong);
-    color: color-mix(in srgb, var(--color-base-content) 52%, transparent);
+    font-weight: var(--gesint-font-weight-medium);
+    color: var(--gesint-content-muted);
     transition: color 0.15s ease;
 }
 
 .gesint-crud-tab:hover {
-    color: color-mix(in srgb, var(--color-base-content) 72%, transparent);
+    color: var(--color-base-content);
 }
 
 .gesint-crud-tab--disabled,
@@ -2082,7 +2275,7 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 }
 
 .gesint-crud-tab--active {
-    font-weight: var(--gesint-font-weight-strong);
+    font-weight: var(--gesint-font-weight-medium);
     color: var(--color-base-content);
 }
 
@@ -2097,7 +2290,7 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     bottom: -1px;
     height: 2px;
     border-radius: 2px 2px 0 0;
-    background: var(--gesint-primary);
+    background: var(--color-base-content);
     animation: gesint-tab-underline 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -2113,7 +2306,7 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 }
 
 [data-theme="dark"] .gesint-crud-tab--active::after {
-    background: var(--color-primary);
+    background: var(--color-base-content);
 }
 
 .gesint-crud-tab-badge {
@@ -2121,18 +2314,24 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     min-width: 1.125rem;
     align-items: center;
     justify-content: center;
-    border-radius: 9999px;
-    padding: 0 0.3rem;
-    font-size: 0.625rem;
-    font-weight: 490;
-    line-height: 1.25rem;
-    background: color-mix(in srgb, var(--gesint-primary) 14%, transparent);
-    color: var(--gesint-primary);
+    border-radius: var(--gesint-radius-badge);
+    padding: 0 0.3125rem;
+    font-size: 0.6875rem;
+    font-weight: var(--gesint-font-weight-medium);
+    line-height: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid var(--gesint-border);
+    background: var(--color-base-100);
+    color: var(--gesint-content-muted);
+}
+
+.gesint-crud-tab--active .gesint-crud-tab-badge {
+    color: var(--color-base-content);
 }
 
 [data-theme="dark"] .gesint-crud-tab-badge {
-    background: color-mix(in srgb, var(--color-primary) 18%, transparent);
-    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-base-content) 6%, transparent);
+    color: var(--gesint-content-muted);
 }
 
 .crud-tablist {
@@ -2219,17 +2418,19 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 
 /* Avatar ClickUp: placa clara + iniciais escuras (contraste alto nos dois temas). */
 .header-user-menu .header-user-menu__trigger .header-user-menu__avatar {
-    font-size: 0.75rem;
-    font-weight: 650;
+    font-size: 0.6875rem;
+    font-weight: var(--gesint-font-weight-strong);
     letter-spacing: 0.01em;
-    color: #1b2430;
-    background: #e8edf2;
-    border-color: transparent;
+    color: var(--gesint-gray-700);
+    background: var(--color-base-100);
+    border: 1px solid var(--gesint-border);
+    box-shadow: var(--gesint-shadow-xs);
 }
 
 [data-theme="dark"] .header-user-menu .header-user-menu__trigger .header-user-menu__avatar {
-    color: #f4f7fa;
-    background: color-mix(in srgb, var(--color-base-content) 22%, #3a4554);
+    color: var(--color-base-content);
+    background: color-mix(in srgb, var(--color-base-content) 12%, var(--color-base-100));
+    border-color: var(--gesint-border);
 }
 
 .header-user-menu__chevron {
@@ -2249,9 +2450,8 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     z-index: 60;
     width: 18rem; /* 288px */
     max-width: calc(100vw - 1rem);
-    padding: 0.5rem 0;
-    border-radius: var(--radius-gesint-modal);
-    border-top-right-radius: var(--radius-gesint-card);
+    padding: 0.375rem 0;
+    border-radius: var(--radius-gesint-card);
 }
 
 .header-user-menu__profile {
@@ -2267,7 +2467,7 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     display: block;
     overflow: hidden;
     font-size: 0.875rem;
-    font-weight: 450;
+    font-weight: var(--gesint-font-weight-medium);
     line-height: 1.25;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2293,20 +2493,20 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 
 .header-user-menu__item {
     display: flex;
-    width: calc(100% - 1rem);
-    height: 1.75rem; /* 28px */
+    width: calc(100% - 0.75rem);
+    height: 2rem;
     align-items: center;
-    gap: 0.5rem;
-    margin: 0.125rem 0.5rem 0;
+    gap: 0.625rem;
+    margin: 0.125rem 0.375rem 0;
     padding: 0 0.5rem;
     border: 0;
     border-radius: var(--gesint-control-radius);
     background: transparent;
     font: inherit;
     font-size: 0.875rem;
-    font-weight: 400;
+    font-weight: var(--gesint-font-weight-medium);
     text-align: left;
-    color: var(--color-base-content);
+    color: color-mix(in srgb, var(--color-base-content) 82%, transparent);
     cursor: pointer;
     transition: background 0.12s ease;
 }
@@ -2325,7 +2525,7 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     width: 1rem;
     height: 1rem;
     flex-shrink: 0;
-    color: color-mix(in srgb, var(--color-base-content) 62%, transparent);
+    color: var(--gesint-content-subtle);
 }
 
 .header-user-menu__item--danger,
@@ -2347,40 +2547,32 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 .nav-item-expanded,
 .nav-item:hover,
 .nav-item-hover {
-    background: color-mix(in srgb, var(--color-base-content) 4%, transparent);
-    color: color-mix(in srgb, var(--color-base-content) 88%, transparent);
+    background: color-mix(in srgb, var(--color-base-content) 5%, transparent);
+    color: var(--color-base-content);
+    --nav-icon-color: var(--gesint-content-muted);
 }
 
+/*
+ * Ativo: cartão claro em relevo sobre a moldura (fundo base-100 + contorno + sombra curta),
+ * texto em tinta cheia e ícone na cor da marca. Sem barra lateral.
+ */
 .nav-item-active {
     position: relative;
-    background: color-mix(in srgb, var(--gesint-primary) 8%, var(--color-base-100));
-    color: var(--gesint-primary);
-    font-weight: 450;
-    border-color: transparent;
-    box-shadow: none;
+    background: var(--sidebar-accent);
+    color: var(--sidebar-active-fg);
+    font-weight: var(--gesint-font-weight-medium);
+    border-color: var(--gesint-border);
+    box-shadow: var(--gesint-shadow-control);
+    --nav-icon-color: var(--color-primary);
     transition:
         background 0s ease,
         color 0.13s ease,
         border-color 0s ease;
 }
 
-/* Indicador lateral do item ativo — centrado na altura do ícone (16px) */
+/* Marca de entrada do ativo: o cartão "assenta" (só opacidade da sombra, sem transform). */
 .nav-item-active::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: calc(-1 * var(--sidebar-nav-item-border));
-    width: 3px;
-    height: var(--sidebar-nav-icon-col);
-    border-radius: 0 3px 3px 0;
-    background: var(--gesint-primary);
-    transform: translateY(-50%);
-    transform-origin: center;
-    animation: gesint-nav-indicator 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-[data-theme="dark"] .nav-item-active::before {
-    background: var(--gesint-primary-light);
+    content: none;
 }
 
 @keyframes gesint-nav-indicator {
@@ -2402,15 +2594,17 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 [data-theme="dark"] .nav-item-active,
 [data-theme="dark"] .nav-item-active:hover,
 [data-theme="dark"] .nav-item-active.nav-item-hover {
-    background: color-mix(in srgb, var(--gesint-primary) 14%, transparent);
-    color: var(--gesint-primary-light);
+    background: var(--sidebar-accent);
+    border-color: color-mix(in srgb, var(--color-base-content) 7%, transparent);
+    color: var(--color-base-content);
 }
 
 .nav-item-active:hover,
 .nav-item-active.nav-item-hover {
-    background: color-mix(in srgb, var(--gesint-primary) 11%, var(--color-base-100));
-    color: var(--gesint-primary);
-    border-color: transparent;
+    background: var(--sidebar-accent);
+    color: var(--sidebar-active-fg);
+    border-color: var(--gesint-border);
+    --nav-icon-color: var(--color-primary);
 }
 
 /* Rota aberta no modal de perfis. Anel interno: a barra azul fica só para a aba. */
@@ -2471,7 +2665,7 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     /* Fio no eixo do ícone pai (--sidebar-nav-guide-x); filhos à direita */
     margin: 0.125rem 0 0 var(--sidebar-nav-guide-x);
     padding: 0 0 0 var(--sidebar-nav-tree-gap);
-    border-left: 1px solid var(--gesint-border-subtle);
+    border-left: 1px solid var(--gesint-border);
 }
 
 /* Submenu fechado: zera margem para não vazar 2px com grid 0fr. */
@@ -2481,13 +2675,13 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 }
 
 [data-theme="dark"] .nav-group-children {
-    border-left-color: color-mix(in srgb, var(--color-base-content) 14%, transparent);
+    border-left-color: color-mix(in srgb, var(--color-base-content) 10%, transparent);
 }
 
 .nav-item-child {
     /* Mesma coluna de ícone; indent já vem do tree-gap + fio */
     padding-left: 0.5rem;
-    font-size: var(--gesint-font-menu); /* ClickUp: subitens no mesmo tamanho do pai */
+    font-size: var(--sidebar-nav-font-size); /* subitens no mesmo tamanho do pai */
 }
 
 .nav-route-tree--embedded .nav-section-label {
@@ -2572,6 +2766,7 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 }
 
 .nav-item-marked:not(.nav-item-active) {
+    --nav-icon-color: var(--color-success);
     background: color-mix(in srgb, var(--gesint-success) 12%, transparent);
     color: color-mix(in srgb, var(--gesint-success) 88%, var(--color-base-content));
     font-weight: 510;
@@ -2632,7 +2827,7 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
     /* separate: com collapse o background do th pinta por cima da borda do container */
     border-collapse: separate;
     border-spacing: 0;
-    font-size: 0.875rem; /* 14px — células do ClickUp */
+    font-size: 0.75rem; /* 12px — células densas no Inter */
     line-height: 1.2;
 }
 
@@ -2653,8 +2848,8 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
 }
 
 .gesint-table th {
-    background: color-mix(in srgb, var(--color-base-content) 2.5%, var(--color-base-100));
-    border-bottom: 1px solid var(--gesint-border-subtle);
+    background: var(--gesint-surface-muted);
+    border-bottom: 1px solid var(--gesint-border);
     vertical-align: top;
     text-align: left;
     padding-block: var(--gesint-table-header-py);
@@ -2672,7 +2867,7 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
     white-space: nowrap;
     /* altura folgada: overflow hidden não pode cortar acentos */
     line-height: 1.5;
-    color: color-mix(in srgb, var(--color-base-content) 55%, transparent);
+    color: var(--gesint-content-muted);
 }
 
 /* Host do filtro: isola herança do th e garante escala normal de controle */
@@ -2747,7 +2942,7 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
 }
 
 [data-theme="dark"] .gesint-table th {
-    background: color-mix(in srgb, var(--color-base-content) 4%, var(--color-base-100));
+    background: color-mix(in srgb, var(--color-base-content) 3%, var(--color-base-100));
 }
 
 .gesint-table td {
@@ -2781,7 +2976,7 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
 
 .gesint-table-avatar-profile__name {
     overflow: hidden;
-    font-size: 0.875rem; /* 14px — célula ClickUp */
+    font-size: 0.75rem;
     font-weight: var(--gesint-font-weight-medium);
     color: var(--color-base-content);
     text-overflow: ellipsis;
@@ -2882,13 +3077,14 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
     min-width: var(--gesint-table-action-button-size, 2rem);
     min-height: var(--gesint-table-action-button-size, 2rem);
     padding: var(--gesint-table-action-button-padding, 0.4375rem);
-    border: 1px solid var(--gesint-border-subtle);
-    border-radius: var(--gesint-tab-radius);
-    background: color-mix(in srgb, var(--color-base-100) 94%, var(--color-base-content) 6%);
-    box-shadow: var(--gesint-shadow-xs);
+    border: 1px solid var(--gesint-border);
+    border-radius: calc(var(--gesint-control-radius) - 2px);
+    background: var(--color-base-100);
+    box-shadow: var(--gesint-shadow-control);
 }
 
 .gesint-table .gesint-table-actions .gesint-btn.gesint-table-action-button:hover:not(:disabled) {
+    border-color: var(--gesint-border-strong);
     box-shadow: var(--gesint-shadow-sm);
     transform: translateY(-1px);
 }
@@ -3214,7 +3410,7 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
 }
 
 .gesint-table tbody tr:hover {
-    background: color-mix(in srgb, var(--gesint-primary) 3.5%, transparent);
+    background: color-mix(in srgb, var(--color-base-content) 2.5%, transparent);
 }
 
 .gesint-table tbody tr:last-child td {
@@ -3226,18 +3422,22 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
 }
 
 /* Badges de status */
+/* Selo: fundo claro do tom, contorno do tom e ponto de status (modelo "pill" dos modelos). */
 .gesint-badge {
+    --badge-tone: var(--color-base-content);
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.3125rem;
     border-radius: var(--gesint-radius-badge);
-    padding: 0.1875rem 0.5rem;
+    padding: 0.125rem 0.4375rem;
     font-size: 0.75rem;
-    font-weight: 510;
-    letter-spacing: 0.005em;
+    font-weight: var(--gesint-font-weight-medium);
+    letter-spacing: 0;
     line-height: 1.25;
     white-space: nowrap;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--badge-tone) 24%, transparent);
+    background: color-mix(in srgb, var(--badge-tone) 8%, var(--color-base-100));
+    color: color-mix(in srgb, var(--badge-tone) 82%, var(--color-base-content));
 }
 
 /* Ponto de status no tom do selo */
@@ -3250,29 +3450,41 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
     background: currentColor;
 }
 
+.gesint-badge::before {
+    background: var(--badge-tone);
+}
+
 .gesint-badge--success {
-    background: color-mix(in srgb, var(--gesint-success) 12%, transparent);
-    color: var(--gesint-success);
+    --badge-tone: var(--gesint-success);
 }
 
 .gesint-badge--warning {
-    background: color-mix(in srgb, var(--gesint-warning) 12%, transparent);
-    color: var(--gesint-warning);
+    --badge-tone: var(--gesint-warning);
 }
 
 .gesint-badge--error {
-    background: color-mix(in srgb, var(--gesint-error) 12%, transparent);
-    color: var(--gesint-error);
+    --badge-tone: var(--gesint-error);
 }
 
 .gesint-badge--info {
-    background: color-mix(in srgb, var(--gesint-info) 12%, transparent);
-    color: var(--gesint-info);
+    --badge-tone: var(--color-primary);
 }
 
 .gesint-badge--neutral {
-    background: color-mix(in srgb, var(--color-base-content) 8%, transparent);
-    color: color-mix(in srgb, var(--color-base-content) 65%, transparent);
+    --badge-tone: var(--gesint-content-muted);
+    border-color: var(--gesint-border);
+    background: var(--color-base-100);
+    color: var(--gesint-content-muted);
+}
+
+[data-theme="dark"] .gesint-badge {
+    background: color-mix(in srgb, var(--badge-tone) 12%, transparent);
+    color: color-mix(in srgb, var(--badge-tone) 70%, white);
+}
+
+[data-theme="dark"] .gesint-badge--neutral {
+    background: color-mix(in srgb, var(--color-base-content) 5%, transparent);
+    color: var(--gesint-content-muted);
 }
 
 /* Saldo de horas (banco de horas, saldo do dia): +08h23 em verde, -08h23 em vermelho. */
@@ -3323,12 +3535,13 @@ kbd {
     align-items: center;
     justify-content: center;
     padding: 0.13rem 0.43rem;
-    border-radius: var(--gesint-radius-xs);
-    border: 1px solid color-mix(in srgb, var(--color-base-content) 13%, transparent);
-    background: color-mix(in srgb, var(--color-base-content) 5%, transparent);
+    border-radius: calc(var(--gesint-radius-badge) - 1px);
+    border: 1px solid var(--gesint-border);
+    background: var(--color-base-100);
+    box-shadow: 0 1px 0 var(--gesint-border);
     font-family: inherit;
-    font-size: 0.6rem;
-    font-weight: 500;
+    font-size: 0.625rem;
+    font-weight: var(--gesint-font-weight-medium);
     color: color-mix(in srgb, var(--color-base-content) 60%, transparent);
     line-height: 1.5;
 }
@@ -3411,23 +3624,23 @@ kbd {
 ────────────────────────────────────────────── */
 .gesint-form-section {
     border-radius: var(--radius-gesint-card);
-    border: 1px solid var(--gesint-border-subtle);
+    border: 1px solid var(--gesint-border);
     background: var(--color-base-100);
     scroll-margin-top: 0.5rem;
-    box-shadow: var(--gesint-shadow-sm);
+    box-shadow: var(--gesint-shadow-xs);
     transition:
         border-color 0.2s ease,
         box-shadow 0.2s ease;
 }
 
 .gesint-form-section:focus-within {
-    border-color: color-mix(in srgb, var(--gesint-primary) 30%, var(--gesint-border-subtle));
+    border-color: var(--gesint-border-strong);
     box-shadow: var(--gesint-shadow-md);
 }
 
 [data-theme="dark"] .gesint-form-section {
-    background: color-mix(in srgb, var(--color-base-content) 2%, var(--color-base-100));
-    border-color: var(--gesint-border-subtle);
+    background: var(--color-base-100);
+    border-color: var(--gesint-border);
 }
 
 .gesint-form-section__header {
@@ -3438,22 +3651,15 @@ kbd {
     gap: 0.75rem;
     flex-wrap: wrap;
     row-gap: 0.5rem;
-    padding: 0.625rem 1rem 0.625rem 1.25rem;
+    padding: 0.75rem 1rem;
     border-bottom: 1px solid var(--gesint-border-subtle);
-    background: color-mix(in srgb, var(--color-base-content) 1.5%, var(--color-base-100));
+    background: transparent;
     border-radius: var(--radius-gesint-card) var(--radius-gesint-card) 0 0;
 }
 
-/* Marcador de seção no tom da marca */
+/* Sem marcador colorido: o título em tinta cheia já organiza a seção. */
 .gesint-form-section__header::before {
-    content: "";
-    position: absolute;
-    top: 0.75rem;
-    bottom: 0.75rem;
-    left: 0;
-    width: 3px;
-    border-radius: 0 3px 3px 0;
-    background: var(--gesint-primary);
+    content: none;
 }
 
 .gesint-form-section__header-main {
@@ -3472,7 +3678,7 @@ kbd {
 
 [data-theme="dark"] .gesint-form-section__header {
     border-bottom-color: var(--gesint-border-subtle);
-    background: color-mix(in srgb, var(--color-base-content) 3%, var(--color-base-100));
+    background: transparent;
 }
 
 [data-theme="dark"] .gesint-form-section__header::before {
@@ -3482,7 +3688,7 @@ kbd {
 .gesint-form-section__title {
     font-size: var(--gesint-font-section);
     font-weight: var(--gesint-font-weight-strong);
-    letter-spacing: -0.01em;
+    letter-spacing: var(--gesint-tracking-snug);
     color: var(--color-base-content);
 }
 
@@ -3490,7 +3696,7 @@ kbd {
     margin-top: 0.125rem;
     font-size: var(--gesint-font-helper);
     line-height: 1.45;
-    color: color-mix(in srgb, var(--color-base-content) 52%, transparent);
+    color: var(--gesint-content-muted);
 }
 
 .gesint-form-section__body {
@@ -3754,13 +3960,16 @@ kbd {
 }
 
 /* Segmented control (SegmentedControl): grupo com borda, divisórias finas, ativo preenchido. */
+/* Segmented control: trilho rebaixado com o segmento ativo em cartão base-100 (modelo "This year · 12 months"). */
 .gesint-segmented {
     display: inline-flex;
     max-width: 100%;
+    gap: 2px;
     overflow-x: auto;
-    border: 1px solid var(--gesint-border);
+    padding: 2px;
+    border: 1px solid var(--gesint-border-subtle);
     border-radius: var(--gesint-control-radius);
-    background: var(--color-base-100);
+    background: var(--gesint-surface-sunken);
 }
 
 .gesint-segmented__item {
@@ -3768,23 +3977,23 @@ kbd {
     flex-shrink: 0;
     align-items: center;
     gap: 0.25rem;
-    height: 1.5rem; /* 24px — filtro rápido, mais baixo que o controle de 30px */
+    height: 1.375rem; /* 22px + trilho 2px = 26px */
     padding-inline: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: calc(var(--gesint-control-radius) - 2px);
     font-size: var(--gesint-font-helper);
-    font-weight: 400;
+    font-weight: var(--gesint-font-weight-medium);
     white-space: nowrap;
-    color: color-mix(in srgb, var(--color-base-content) 65%, transparent);
+    color: var(--gesint-content-muted);
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.gesint-segmented__item + .gesint-segmented__item {
-    border-left: 1px solid var(--gesint-border);
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
 .gesint-segmented__item:hover:not(.gesint-segmented__item--active) {
     color: var(--color-base-content);
-    background: color-mix(in srgb, var(--color-base-content) 4%, transparent);
 }
 
 .gesint-segmented__item:focus-visible {
@@ -3792,18 +4001,18 @@ kbd {
     box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-primary) 45%, transparent);
 }
 
-/* Ativo: fundo escuro preenchido e texto claro, nos dois temas. */
+/* Ativo: cartão base-100 em relevo, texto em tinta cheia. */
 .gesint-segmented__item--active {
-    font-weight: 450;
-    color: var(--color-neutral-content);
-    background: var(--color-neutral);
+    border-color: var(--gesint-border);
+    color: var(--color-base-content);
+    background: var(--color-base-100);
+    box-shadow: var(--gesint-shadow-control);
 }
 
-/* No escuro o neutral some no fundo: o ativo ganha um preenchimento claro sobre a superfície. */
 [data-theme="dark"] .gesint-segmented__item--active {
+    border-color: color-mix(in srgb, var(--color-base-content) 9%, transparent);
     color: var(--color-base-content);
-    font-weight: 550;
-    background: color-mix(in srgb, var(--color-base-content) 28%, var(--color-base-100));
+    background: color-mix(in srgb, var(--color-base-content) 10%, var(--color-base-100));
 }
 
 /* Minha conta: identidade (avatar + nome) e dados em linha, sem cartão por campo. */
@@ -4202,6 +4411,11 @@ html.gesint-workspace-active body {
     border-left: 1px solid var(--gesint-border-subtle);
 }
 
+/* A trilha de abas fica no topo da tela de trabalho, separada do conteúdo por um filete. */
+.workspace-tabbar {
+    border-bottom: 1px solid var(--gesint-border-subtle);
+}
+
 [data-theme="dark"] .workspace-tabbar-actions {
     border-left-color: color-mix(in srgb, var(--color-base-content) 8%, transparent);
 }
@@ -4362,8 +4576,8 @@ html.gesint-workspace-active body {
     border: 1px solid var(--gesint-border-subtle);
     border-radius: var(--gesint-tab-radius);
     background: var(--color-base-100);
-    color: color-mix(in srgb, var(--color-base-content) 55%, transparent);
-    box-shadow: var(--gesint-shadow-xs);
+    color: var(--gesint-content-muted);
+    box-shadow: var(--gesint-shadow-control);
     cursor: pointer;
     transition:
         color 0.12s ease,
@@ -4419,13 +4633,14 @@ html.gesint-workspace-active body {
  */
 .workspace-tab-group-item {
     --tab-tray-pad: 3px;
-    --tab-tray-radius: var(--radius-gesint-card); /* 6px: mesmo raio de card/aba do sistema */
-    --tab-tray-bg: color-mix(in srgb, var(--color-base-content) 4.5%, transparent);
+    /* Raio concêntrico: aba interna (7px) + respiro (3px). */
+    --tab-tray-radius: calc(var(--gesint-tab-radius) + var(--tab-tray-pad));
+    --tab-tray-bg: var(--gesint-surface-sunken);
     /* A bandeja tem a altura de uma aba solta (30px); o que fica dentro encolhe pelo respiro. */
-    --tab-tray-inner-h: calc(var(--sidebar-nav-item-h) - 2 * var(--tab-tray-pad));
+    --tab-tray-inner-h: calc(var(--gesint-workspace-tab-h) - 2 * var(--tab-tray-pad));
     box-sizing: border-box;
     align-self: center;
-    height: var(--sidebar-nav-item-h);
+    height: var(--gesint-workspace-tab-h);
     padding-block: var(--tab-tray-pad);
     background: var(--tab-tray-bg);
 }
@@ -4440,7 +4655,7 @@ html.gesint-workspace-active body {
 }
 
 [data-theme="dark"] .workspace-tab-group-item {
-    --tab-tray-bg: color-mix(in srgb, var(--color-base-content) 6%, transparent);
+    --tab-tray-bg: color-mix(in srgb, var(--color-base-content) 5%, transparent);
 }
 
 /* Segmentos que não fecham o grupo cobrem o gap da trilha (0.25rem) até o próximo item. */
@@ -4470,20 +4685,18 @@ html.gesint-workspace-active body {
     background: color-mix(in srgb, var(--color-base-content) 6%, transparent);
 }
 
-/* Aba ativa dentro da bandeja: cartão elevado (base-100 + contorno sutil), texto no primário. */
+/* Aba ativa dentro da bandeja: segmento ativo (cartão base-100 em relevo), igual ao segmented control. */
 .workspace-tab-group-item .gesint-workspace-tab.gesint-workspace-tab--active {
-    color: var(--color-primary);
+    border-color: var(--gesint-border);
+    color: var(--color-base-content);
     background: var(--color-base-100);
-    box-shadow:
-        0 0 0 1px var(--gesint-border-subtle),
-        var(--gesint-shadow-xs);
+    box-shadow: var(--gesint-shadow-control);
 }
 
 [data-theme="dark"] .workspace-tab-group-item .gesint-workspace-tab.gesint-workspace-tab--active {
+    border-color: color-mix(in srgb, var(--color-base-content) 9%, transparent);
     background: color-mix(in srgb, var(--color-base-content) 9%, var(--color-base-100));
-    box-shadow:
-        0 0 0 1px color-mix(in srgb, var(--color-base-content) 12%, transparent),
-        var(--gesint-shadow-xs);
+    box-shadow: var(--gesint-shadow-control);
 }
 
 /*
@@ -4499,10 +4712,10 @@ html.gesint-workspace-active body {
     flex-shrink: 0;
     align-items: center;
     gap: 0.25rem;
-    height: var(--sidebar-nav-item-h);
+    height: var(--gesint-workspace-tab-h);
     padding: 0 0.25rem 0 0.3125rem;
     border: 0;
-    border-radius: var(--radius-gesint-card);
+    border-radius: var(--gesint-tab-radius);
     background: transparent;
     font-size: var(--gesint-font-label);
     line-height: 1;
@@ -4610,7 +4823,9 @@ html.gesint-workspace-active body {
     padding: 0.5rem 0.75rem 0.25rem;
     font-size: 0.6875rem;
     font-weight: var(--gesint-font-weight-medium);
-    color: color-mix(in srgb, var(--color-base-content) 55%, transparent);
+    letter-spacing: var(--gesint-tracking-caps);
+    text-transform: uppercase;
+    color: var(--gesint-content-subtle);
 }
 
 .workspace-tab-menu-group__count {
@@ -4649,7 +4864,7 @@ html.gesint-workspace-active body {
     width: 1px;
     margin-block: 0.25rem;
     margin-inline: 0.125rem;
-    background: color-mix(in srgb, var(--color-primary) 35%, transparent);
+    background: var(--gesint-border-strong);
 }
 
 .gesint-workspace-tab--pinned {
@@ -4701,15 +4916,11 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay {
 }
 
 button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-tab--active {
-    color: var(--color-primary);
-    background: linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--color-primary) 8%, var(--color-base-100)) 0%,
-        color-mix(in srgb, var(--color-primary) 12%, var(--color-base-100)) 100%
-    );
+    color: var(--color-base-content);
+    background: var(--color-base-100);
     box-shadow:
-        inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 35%, transparent),
-        0 8px 20px color-mix(in srgb, var(--color-base-content) 12%, transparent);
+        0 0 0 1px color-mix(in srgb, var(--color-primary) 30%, transparent),
+        var(--gesint-shadow-lg);
 }
 
 [data-theme="dark"] button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay {
@@ -4721,19 +4932,15 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
 }
 
 [data-theme="dark"] button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-tab--active {
-    color: var(--gesint-primary-light);
-    background: linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--color-primary) 14%, var(--color-base-100)) 0%,
-        color-mix(in srgb, var(--color-primary) 20%, var(--color-base-100)) 100%
-    );
+    color: var(--color-base-content);
+    background: color-mix(in srgb, var(--color-base-content) 7%, var(--color-base-100));
 }
 
 .gesint-workspace-tabs {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 0.75rem; /* 12px — espaço + divisória entre abas */
+    gap: 0.5rem; /* 8px — espaço + divisória entre abas */
     box-sizing: border-box;
     height: 100%;
     min-height: 100%;
@@ -4747,22 +4954,22 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
     display: inline-flex;
     /* Mesma altura do .nav-item (30px) dentro da trilha 40px */
     width: fit-content;
-    height: var(--sidebar-nav-item-h);
-    min-height: var(--sidebar-nav-item-h);
-    max-height: var(--sidebar-nav-item-h);
+    height: var(--gesint-workspace-tab-h);
+    min-height: var(--gesint-workspace-tab-h);
+    max-height: var(--gesint-workspace-tab-h);
     flex-shrink: 0;
     align-items: center;
     gap: 0.375rem;
     /* Direita mais justa: o X não deixa “buraco” no fim da pílula */
     padding: 0 0.25rem 0 0.625rem;
     border: 1px solid transparent;
-    border-radius: var(--radius-gesint-card); /* 6px — padrão de card do sistema */
+    border-radius: var(--gesint-control-radius);
     background: transparent;
-    font-size: var(--gesint-font-tab); /* 14px — contrato de layout */
-    letter-spacing: 0;
+    font-size: 0.8125rem; /* 13px — rótulo de aba no ritmo do Inter */
+    letter-spacing: var(--gesint-tracking-snug);
     line-height: 1.45;
-    font-weight: var(--gesint-font-weight-regular);
-    color: color-mix(in srgb, var(--color-base-content) 48%, transparent);
+    font-weight: var(--gesint-font-weight-medium);
+    color: var(--gesint-content-muted);
     overflow: visible;
     transition:
         color 0.18s ease,
@@ -4822,10 +5029,10 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
     content: "";
     position: absolute;
     top: 20%;
-    left: -0.4375rem; /* metade do gap 12px */
+    left: -0.3125rem; /* metade do gap 8px */
     width: 1px;
     height: 60%;
-    background: color-mix(in srgb, var(--color-base-content) 12%, transparent);
+    background: var(--gesint-border);
 }
 
 .gesint-workspace-tab--active + .gesint-workspace-tab::before {
@@ -4833,20 +5040,24 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
 }
 
 .gesint-workspace-tab:hover:not(.gesint-workspace-tab--active) {
-    color: color-mix(in srgb, var(--color-base-content) 72%, transparent);
-    background: color-mix(in srgb, var(--color-base-content) 4%, transparent);
+    color: var(--color-base-content);
+    background: color-mix(in srgb, var(--color-base-content) 5%, transparent);
 }
 
+/*
+ * Aba ativa: cartão base-100 em relevo (contorno + sombra curta), texto em tinta cheia.
+ * A marca entra só no ícone da aba.
+ */
 .gesint-workspace-tab--active {
-    border-color: transparent;
-    color: var(--color-primary);
+    border-color: var(--gesint-border);
+    color: var(--color-base-content);
     font-weight: var(--gesint-font-weight-medium);
-    background: linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--color-primary) 8%, var(--color-base-100)) 0%,
-        color-mix(in srgb, var(--color-primary) 12%, var(--color-base-100)) 100%
-    );
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 22%, transparent);
+    background: var(--color-base-100);
+    box-shadow: var(--gesint-shadow-control);
+}
+
+.gesint-workspace-tab--active > svg.gesint-icon:first-of-type {
+    color: var(--color-primary);
 }
 
 /* Home / abas sem botão fechar: padding simétrico */
@@ -4893,41 +5104,35 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
 }
 
 [data-theme="dark"] .gesint-workspace-tab--active {
-    color: var(--gesint-primary-light);
-    background: linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--color-primary) 14%, var(--color-base-100)) 0%,
-        color-mix(in srgb, var(--color-primary) 20%, var(--color-base-100)) 100%
-    );
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 32%, transparent);
+    border-color: color-mix(in srgb, var(--color-base-content) 9%, transparent);
+    color: var(--color-base-content);
+    background: color-mix(in srgb, var(--color-base-content) 7%, var(--color-base-100));
+    box-shadow: var(--gesint-shadow-control);
 }
 
 [data-theme="dark"] .gesint-workspace-tab + .gesint-workspace-tab::before {
-    background: color-mix(in srgb, var(--color-base-content) 14%, transparent);
+    background: color-mix(in srgb, var(--color-base-content) 12%, transparent);
 }
 
 /* Aba fixa do Painel — mesma linguagem de pílula; ícone em marca. */
 .gesint-workspace-tab--home {
     gap: 0.375rem;
-    padding-inline: 0.625rem;
-    color: color-mix(in srgb, var(--color-base-content) 48%, transparent);
-    font-weight: var(--gesint-font-weight-regular);
+    padding-inline: 0.5rem 0.625rem;
+    color: var(--gesint-content-muted);
+    font-weight: var(--gesint-font-weight-medium);
 }
 
 .gesint-workspace-tab--home:hover:not(.gesint-workspace-tab--active) {
-    color: color-mix(in srgb, var(--color-base-content) 72%, transparent);
-    background: color-mix(in srgb, var(--color-base-content) 4%, transparent);
+    color: var(--color-base-content);
+    background: color-mix(in srgb, var(--color-base-content) 5%, transparent);
 }
 
 .gesint-workspace-tab--home.gesint-workspace-tab--active {
-    color: var(--color-primary);
+    border-color: var(--gesint-border);
+    color: var(--color-base-content);
     font-weight: var(--gesint-font-weight-medium);
-    background: linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--color-primary) 8%, var(--color-base-100)) 0%,
-        color-mix(in srgb, var(--color-primary) 12%, var(--color-base-100)) 100%
-    );
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 22%, transparent);
+    background: var(--color-base-100);
+    box-shadow: var(--gesint-shadow-control);
 }
 
 .workspace-tab-home-mark {
@@ -4938,23 +5143,20 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
     align-items: center;
     justify-content: center;
     border-radius: var(--gesint-radius-badge);
-    background: color-mix(in srgb, var(--color-primary) 16%, var(--color-base-100));
+    background: color-mix(in srgb, var(--color-primary) 12%, var(--color-base-100));
     color: var(--color-primary);
 }
 
 .gesint-workspace-tab--home.gesint-workspace-tab--active .workspace-tab-home-mark {
-    background: color-mix(in srgb, var(--color-primary) 16%, var(--color-base-100));
-    color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-primary-content);
 }
 
 [data-theme="dark"] .gesint-workspace-tab--home.gesint-workspace-tab--active {
-    color: var(--gesint-primary-light);
-    background: linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--color-primary) 14%, var(--color-base-100)) 0%,
-        color-mix(in srgb, var(--color-primary) 20%, var(--color-base-100)) 100%
-    );
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 32%, transparent);
+    border-color: color-mix(in srgb, var(--color-base-content) 9%, transparent);
+    color: var(--color-base-content);
+    background: color-mix(in srgb, var(--color-base-content) 7%, var(--color-base-100));
+    box-shadow: var(--gesint-shadow-control);
 }
 
 [data-theme="dark"] .workspace-tab-home-mark {
@@ -4963,15 +5165,15 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
 }
 
 [data-theme="dark"] .gesint-workspace-tab--home.gesint-workspace-tab--active .workspace-tab-home-mark {
-    background: color-mix(in srgb, var(--color-primary) 28%, transparent);
-    color: var(--gesint-primary-light);
+    background: var(--color-primary);
+    color: var(--color-primary-content);
 }
 
 .workspace-tab-close {
     width: 1.25rem; /* 20px — cabe centrado na aba 30px */
     height: 1.25rem;
-    border-radius: var(--gesint-control-radius);
-    color: color-mix(in srgb, var(--color-base-content) 42%, transparent);
+    border-radius: calc(var(--gesint-control-radius) - 2px);
+    color: var(--gesint-content-subtle);
     opacity: 0;
     transition:
         opacity 0.15s ease,
@@ -4985,17 +5187,13 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
 }
 
 .gesint-workspace-tab--active .workspace-tab-close {
-    color: color-mix(in srgb, var(--color-primary) 65%, transparent);
+    color: var(--gesint-content-muted);
 }
 
-.workspace-tab-close:hover {
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-    color: color-mix(in srgb, var(--color-base-content) 78%, transparent);
-}
-
+.workspace-tab-close:hover,
 .gesint-workspace-tab--active .workspace-tab-close:hover {
-    background: color-mix(in srgb, var(--color-primary) 16%, transparent);
-    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-base-content) 8%, transparent);
+    color: var(--color-base-content);
 }
 
 /* Modal de alerta (sem DaisyUI) */
@@ -5033,43 +5231,98 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
     background: color-mix(in srgb, var(--gesint-error) 8%, var(--color-base-100));
 }
 
-.gesint-alert-icon {
+/*
+ * Diálogo de alerta (SystemAlert): cartão limpo, sem faixa colorida. Ícone pequeno no tom
+ * alinhado ao título, descrição secundária, X no canto e ações à direita no próprio cartão.
+ */
+.gesint-alert-dialog {
+    --alert-tone: var(--color-info);
+    max-width: 30rem;
+    background: var(--gesint-surface-elevated);
+    outline: none;
+}
+
+.gesint-alert-dialog--warning {
+    --alert-tone: var(--color-warning);
+}
+
+.gesint-alert-dialog--success {
+    --alert-tone: var(--color-success);
+}
+
+.gesint-alert-dialog--info {
+    --alert-tone: var(--color-info);
+}
+
+.gesint-alert-dialog--error {
+    --alert-tone: var(--color-error);
+}
+
+.gesint-alert-dialog__body {
+    position: relative;
     display: flex;
-    width: 2.5rem;
-    height: 2.5rem;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.25rem 3rem 0 1.25rem;
+}
+
+.gesint-alert-dialog__icon {
+    display: flex;
     flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 9999px;
+    /* Ícone de 20px na altura da primeira linha do título (15px × 1.35 ≈ 20px). */
+    color: var(--alert-tone);
 }
 
-.gesint-alert-icon--warning {
-    background: color-mix(in srgb, var(--gesint-warning) 15%, transparent);
-    color: var(--gesint-warning);
+.gesint-alert-dialog__content {
+    min-width: 0;
+    flex: 1 1 auto;
 }
 
-.gesint-alert-icon--success {
-    background: color-mix(in srgb, var(--gesint-success) 15%, transparent);
-    color: var(--gesint-success);
+.gesint-alert-dialog__title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: var(--gesint-font-weight-strong);
+    line-height: 1.35;
+    letter-spacing: var(--gesint-tracking-snug);
+    color: var(--color-base-content);
 }
 
-.gesint-alert-icon--info {
-    background: color-mix(in srgb, var(--gesint-info) 15%, transparent);
-    color: var(--gesint-info);
+.gesint-alert-dialog__message {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--gesint-content-muted);
 }
 
-.gesint-alert-icon--error {
-    background: color-mix(in srgb, var(--gesint-error) 15%, transparent);
-    color: var(--gesint-error);
+/* Conteúdo extra do alerta (ex.: token), na coluna do texto. */
+.gesint-alert-dialog__extra {
+    margin-top: 0.875rem;
 }
 
-.gesint-modal-footer {
+/* Token de acesso: bloco monoespaçado rebaixado, quebra em qualquer ponto. */
+.gesint-alert-dialog__token {
+    display: block;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--gesint-border);
+    border-radius: var(--gesint-control-radius);
+    background: color-mix(in srgb, var(--color-base-content) 5%, var(--gesint-surface-elevated));
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 1.0625rem;
+    letter-spacing: 0.12em;
+    word-break: break-all;
+    color: var(--color-base-content);
+}
+
+.gesint-alert-dialog__close {
+    position: absolute;
+    top: 0.875rem;
+    right: 0.875rem;
+}
+
+.gesint-alert-dialog__actions {
     display: flex;
-    flex-wrap: wrap;
     justify-content: flex-end;
-    gap: var(--gesint-space);
-    border-top: 1px solid var(--gesint-border-subtle);
-    padding: 1rem 1.25rem;
+    padding: 1.25rem;
 }
 
 /* Breadcrumb (sem DaisyUI) */
@@ -5091,7 +5344,7 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
 }
 
 .gesint-breadcrumb-link:hover {
-    color: var(--gesint-primary);
+    color: var(--color-base-content);
 }
 
 .gesint-breadcrumb-sep {
@@ -5150,7 +5403,7 @@ button:disabled,
 }
 
 .system-alert-modal::backdrop {
-    background: rgb(15 23 42 / 0.45);
+    background: var(--gesint-backdrop);
     transition:
         display 0.2s allow-discrete,
         overlay 0.2s allow-discrete,
@@ -5166,14 +5419,10 @@ button:disabled,
     }
 }
 
-[data-theme="dark"] .system-alert-modal::backdrop {
-    background: rgb(0 0 0 / 0.72);
-}
-
 [data-theme="dark"] .gesint-modal-panel {
-    border-color: color-mix(in srgb, var(--gesint-primary-light) 24%, var(--gesint-border));
+    border-color: var(--gesint-border-strong);
     box-shadow:
-        0 0 0 1px rgb(255 255 255 / 0.08),
+        inset 0 1px 0 rgb(255 255 255 / 0.05),
         0 24px 48px -12px rgb(0 0 0 / 0.75);
 }
 
@@ -5209,12 +5458,7 @@ button:disabled,
 
 .modal[open],
 .modal.modal-open {
-    background-color: rgb(15 23 42 / 0.45);
-}
-
-[data-theme="dark"] .modal[open],
-[data-theme="dark"] .modal.modal-open {
-    background-color: rgb(0 0 0 / 0.72);
+    background-color: var(--gesint-backdrop);
 }
 
 .modal .modal-backdrop,
@@ -5230,6 +5474,7 @@ button:disabled,
     overflow: hidden;
     padding: 0;
     border: 1px solid var(--gesint-border);
+    border-radius: var(--radius-gesint-modal);
     background: var(--color-base-100);
     box-shadow: var(--gesint-shadow-lg);
     animation: scale-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -5237,10 +5482,78 @@ button:disabled,
 
 [data-theme="dark"] .modal[open] .modal-box,
 [data-theme="dark"] .modal.modal-open .modal-box {
-    border-color: color-mix(in srgb, var(--gesint-primary-light) 24%, var(--gesint-border));
+    border-color: var(--gesint-border-strong);
     box-shadow:
-        0 0 0 1px rgb(255 255 255 / 0.08),
+        inset 0 1px 0 rgb(255 255 255 / 0.05),
         0 24px 48px -12px rgb(0 0 0 / 0.75);
+}
+
+/* Cabeçalho e rodapé do Modal (ModalHeader / Modal): título forte, subtítulo sutil, rodapé rebaixado. */
+.gesint-modal-header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1rem 0.875rem 1.25rem;
+    border-bottom: 1px solid var(--gesint-border-subtle);
+}
+
+.gesint-modal-header__main {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Ícone "em destaque": quadrado base-100 com contorno e relevo, ícone na marca. */
+.gesint-modal-header__icon {
+    display: flex;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--gesint-border);
+    border-radius: var(--gesint-control-radius);
+    background: var(--color-base-100);
+    box-shadow: var(--gesint-shadow-control);
+    color: var(--color-primary);
+}
+
+.gesint-modal-header__title {
+    font-size: 1rem;
+    font-weight: var(--gesint-font-weight-strong);
+    letter-spacing: var(--gesint-tracking-snug);
+    line-height: 1.35;
+    color: var(--color-base-content);
+}
+
+.gesint-modal-header__subtitle {
+    margin-top: 0.125rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--gesint-content-muted);
+}
+
+.gesint-modal-header__actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.gesint-btn.gesint-modal-header__close {
+    color: var(--gesint-content-subtle);
+}
+
+.gesint-modal-box-footer {
+    position: relative;
+    z-index: 10;
+    flex-shrink: 0;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--gesint-border-subtle);
+    background: var(--gesint-surface-muted);
 }
 
 /* ──────────────────────────────────────────────
@@ -5631,8 +5944,8 @@ html:has(.login-page) body {
 }
 
 .gesint-field--login:focus-within {
-    border-color: var(--gesint-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gesint-primary) 14%, transparent);
+    border-color: var(--gesint-border-focus);
+    box-shadow: var(--gesint-shadow-xs);
 }
 
 .gesint-field--login input {
@@ -5773,9 +6086,9 @@ html:has(.login-page) body {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    margin-top: 0.375rem;
+    margin-top: 0.25rem;
     font-size: 13px;
-    color: color-mix(in srgb, var(--color-base-content) 52%, transparent);
+    color: var(--gesint-content-muted);
 }
 
 /* Indicador "ao vivo" do horário de atualização */
@@ -5818,17 +6131,17 @@ html:has(.login-page) body {
     min-width: 0;
     flex-direction: column;
     border-radius: var(--radius-gesint-card-lg);
-    border: 1px solid var(--gesint-border-subtle);
+    border: 1px solid var(--gesint-border);
     background: var(--color-base-100);
-    box-shadow: var(--gesint-shadow-sm);
+    box-shadow: var(--gesint-shadow-xs);
     transition:
         border-color 0.25s ease,
         box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .gesint-dash-panel:hover {
-    border-color: var(--gesint-border);
-    box-shadow: var(--gesint-shadow-md);
+    border-color: var(--gesint-border-strong);
+    box-shadow: var(--gesint-shadow-sm);
 }
 
 .gesint-dash-panel__head {
@@ -5840,17 +6153,17 @@ html:has(.login-page) body {
 }
 
 .gesint-dash-panel__title {
-    font-size: var(--gesint-font-section); /* 14px / 600 */
-    font-weight: 550;
-    letter-spacing: -0.015em;
+    font-size: 0.9375rem; /* 15px */
+    font-weight: var(--gesint-font-weight-strong);
+    letter-spacing: var(--gesint-tracking-snug);
     line-height: 1.35;
     color: var(--color-base-content);
 }
 
 .gesint-dash-panel__subtitle {
     margin-top: 0.125rem;
-    font-size: 0.75rem;
-    color: color-mix(in srgb, var(--color-base-content) 50%, transparent);
+    font-size: 0.8125rem;
+    color: var(--gesint-content-muted);
 }
 
 .gesint-dash-panel__body {
@@ -5869,11 +6182,17 @@ html:has(.login-page) body {
     align-items: center;
     gap: 0.25rem;
     border-radius: var(--gesint-radius-badge);
-    padding: 0.1875rem 0.5rem;
-    font-size: 11.5px;
-    font-weight: 550;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: var(--gesint-font-weight-medium);
+    color: var(--color-base-content);
+    border: 1px solid var(--gesint-border);
+    background: var(--color-base-100);
+    box-shadow: var(--gesint-shadow-xs);
+}
+
+.gesint-dash-pill > svg {
     color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-primary) 11%, transparent);
 }
 
 /* KPIs */
@@ -5887,11 +6206,11 @@ html:has(.login-page) body {
     --kpi-tone: color-mix(in srgb, var(--color-base-content) 50%, transparent);
     position: relative;
     overflow: hidden;
-    padding: 1rem;
+    padding: 1rem 1.125rem;
     border-radius: var(--radius-gesint-card-lg);
-    border: 1px solid var(--gesint-border-subtle);
+    border: 1px solid var(--gesint-border);
     background: var(--color-base-100);
-    box-shadow: var(--gesint-shadow-sm);
+    box-shadow: var(--gesint-shadow-xs);
     transition:
         border-color 0.25s ease,
         box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
@@ -5919,7 +6238,7 @@ html:has(.login-page) body {
 }
 
 .gesint-dash-kpi:hover {
-    border-color: var(--gesint-border);
+    border-color: var(--gesint-border-strong);
     box-shadow: var(--gesint-shadow-md);
     transform: translateY(-2px);
 }
@@ -5931,21 +6250,23 @@ html:has(.login-page) body {
 .gesint-dash-kpi__label {
     padding-top: 0.25rem;
     font-size: 13px;
-    font-weight: 450;
-    color: color-mix(in srgb, var(--color-base-content) 62%, transparent);
+    font-weight: var(--gesint-font-weight-medium);
+    color: var(--gesint-content-muted);
 }
 
 .gesint-dash-kpi__icon {
     display: flex;
-    width: 2.25rem;
-    height: 2.25rem;
+    /* Ícone em destaque: quadrado base-100 com contorno e relevo, ícone na marca. */
+    width: 2rem;
+    height: 2rem;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
+    border: 1px solid var(--gesint-border);
     border-radius: var(--gesint-control-radius);
     color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 18%, transparent);
+    background: var(--color-base-100);
+    box-shadow: var(--gesint-shadow-control);
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -5955,9 +6276,9 @@ html:has(.login-page) body {
 
 .gesint-dash-kpi__value {
     margin-top: 0.5rem;
-    font-size: 1.75rem;
-    font-weight: 550;
-    letter-spacing: -0.03em;
+    font-size: 1.875rem;
+    font-weight: var(--gesint-font-weight-strong);
+    letter-spacing: var(--gesint-tracking-tight);
     line-height: 1;
     font-variant-numeric: tabular-nums;
     color: var(--color-base-content);
@@ -5970,7 +6291,7 @@ html:has(.login-page) body {
     gap: 0.5rem;
     margin-top: 0.875rem;
     font-size: 12.5px;
-    color: color-mix(in srgb, var(--color-base-content) 55%, transparent);
+    color: var(--gesint-content-muted);
 }
 
 .gesint-dash-kpi__tone {
@@ -5992,7 +6313,7 @@ html:has(.login-page) body {
     overflow: hidden;
     border-radius: var(--radius-gesint-card);
     border: 1px solid var(--gesint-border-subtle);
-    background: color-mix(in srgb, var(--color-base-content) 1.5%, transparent);
+    background: var(--gesint-surface-muted);
 }
 
 @media (max-width: 640px) {
@@ -6008,7 +6329,8 @@ html:has(.login-page) body {
 
 .gesint-dash-stats__label {
     font-size: 12px;
-    color: color-mix(in srgb, var(--color-base-content) 50%, transparent);
+    font-weight: var(--gesint-font-weight-medium);
+    color: var(--gesint-content-muted);
 }
 
 .gesint-dash-stats__value {
@@ -6017,8 +6339,8 @@ html:has(.login-page) body {
     gap: 0.5rem;
     margin-top: 0.25rem;
     font-size: 1.25rem;
-    font-weight: 550;
-    letter-spacing: -0.02em;
+    font-weight: var(--gesint-font-weight-strong);
+    letter-spacing: var(--gesint-tracking-tight);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
     color: var(--color-base-content);
@@ -6679,17 +7001,14 @@ html:has(.login-page) body {
     position: sticky;
     top: 0;
     z-index: 2;
-    /* Mesmo fundo do `.gesint-table th` / DataTable */
-    background: color-mix(in srgb, var(--color-base-content) 2.5%, var(--color-base-100));
-    vertical-align: middle;
+    /* Mesmo cabeçalho do `.gesint-table th` / DataTable: faixa leve e título no topo
+       (colunas sem filtro alinham com as que têm filtro abaixo do título). */
+    background: var(--gesint-surface-muted);
+    vertical-align: top;
     white-space: nowrap;
     padding-block: var(--gesint-table-header-py);
     text-align: left;
-    border-bottom: 1px solid var(--gesint-border-subtle);
-}
-
-[data-theme="dark"] .attendance-sheet thead th {
-    background: color-mix(in srgb, var(--color-base-content) 4%, var(--color-base-100));
+    border-bottom: 1px solid var(--gesint-border);
 }
 
 .attendance-sheet tbody tr:hover:not(.attendance-sheet__expand, .attendance-sheet__week) td {
@@ -6787,7 +7106,7 @@ html:has(.login-page) body {
     border: 1px solid var(--gesint-border-focus);
     border-radius: var(--gesint-control-radius, var(--gesint-tab-radius, 5px));
     background: var(--color-base-100);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gesint-primary) 14%, transparent);
+    box-shadow: none;
 }
 
 .attendance-sheet__cell--date .attendance-sheet__input-date {
@@ -6872,7 +7191,7 @@ html:has(.login-page) body {
 
 .attendance-sheet__cell--active .attendance-sheet__time-input {
     border-color: var(--gesint-border-focus);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gesint-primary) 14%, transparent);
+    box-shadow: none;
 }
 
 /* Modal seletor de horário (Histórico de ponto) — 24h */
@@ -7610,6 +7929,128 @@ html:has(.login-page) body {
     pointer-events: auto;
 }
 
+/*
+ * Toast (Sonner): cartão com degradê leve do tom do status no canto, ícone em medalhão
+ * redondo com sombra do tom, título forte e descrição opcional em tom secundário.
+ * Superfície elevada do sistema (cinza no escuro, não preto): `--gesint-surface-elevated`.
+ * Seletores com o toaster + tema para vencer as variáveis que o Sonner injeta por tema.
+ */
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] {
+    --width: 380px;
+    --border-radius: var(--radius-gesint-card-lg);
+    font-family: var(--font-sans);
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] {
+    --toast-tone: var(--gesint-content-subtle);
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.875rem 2.5rem 0.875rem 0.875rem;
+    border: 1px solid color-mix(in srgb, var(--toast-tone) 16%, var(--gesint-border));
+    border-radius: var(--radius-gesint-card-lg);
+    background:
+        linear-gradient(
+            105deg,
+            color-mix(in srgb, var(--toast-tone) 11%, transparent) 0%,
+            color-mix(in srgb, var(--toast-tone) 3%, transparent) 45%,
+            transparent 75%
+        ),
+        var(--gesint-surface-elevated);
+    box-shadow: var(--gesint-shadow-lg);
+    color: var(--color-base-content);
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"][data-type="success"] {
+    --toast-tone: var(--color-success);
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"][data-type="error"] {
+    --toast-tone: var(--color-error);
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"][data-type="warning"] {
+    --toast-tone: var(--color-warning);
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"][data-type="info"],
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"][data-type="loading"] {
+    --toast-tone: var(--color-primary);
+}
+
+/* Medalhão do ícone */
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-icon] {
+    display: flex;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--toast-tone) 14%, var(--gesint-border-subtle));
+    border-radius: 9999px;
+    background: var(--gesint-surface-elevated);
+    box-shadow: 0 3px 8px -2px color-mix(in srgb, var(--toast-tone) 35%, transparent);
+    color: var(--toast-tone);
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-icon] > * {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+/*
+ * Conteúdo no topo, com respiro que centra a 1ª linha do título (≈19px) no medalhão (32px):
+ * com ou sem descrição, ícone e título ficam na mesma linha.
+ */
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-content] {
+    gap: 0.125rem;
+    align-self: flex-start;
+    min-width: 0;
+    padding-top: calc((2rem - 0.875rem * 1.35) / 2);
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-title] {
+    font-size: 0.875rem;
+    font-weight: var(--gesint-font-weight-strong);
+    line-height: 1.35;
+    letter-spacing: var(--gesint-tracking-snug);
+    color: var(--color-base-content);
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-description] {
+    font-size: 0.8125rem;
+    font-weight: var(--gesint-font-weight-regular);
+    line-height: 1.45;
+    color: var(--gesint-content-muted);
+}
+
+/* Fechar: X discreto no canto superior direito, dentro do cartão. */
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-close-button] {
+    top: 0.625rem;
+    right: 0.625rem;
+    left: auto;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0;
+    border-radius: var(--gesint-tab-radius);
+    background: transparent;
+    color: var(--gesint-content-subtle);
+    transform: none;
+    opacity: 1;
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-close-button]:hover {
+    background: color-mix(in srgb, var(--color-base-content) 7%, transparent);
+    color: var(--color-base-content);
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-close-button] svg {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
 /* ──────────────────────────────────────────────
    Landing pública — Registro de Ponto (/ponto)
    Sempre light: tokens locais + data-theme forçado (ThemeInitScript / ThemeProvider).
@@ -7906,21 +8347,18 @@ html:has(.ponto-landing) body {
 }
 
 /* ──────────────────────────────────────────────
-   Pesos no conteúdo logado — um degrau acima do ClickUp puro (430/480/575).
-   Com a Segoe UI Variable, o 600 do Tailwind em texto corrido fica pesado.
+   Pesos no conteúdo logado — escala do Inter amarrada aos tokens (500 / 600 / 650).
 ────────────────────────────────────────────── */
-html.gesint-workspace-active .font-medium,
-html.gesint-workspace-active .font-semibold {
+html.gesint-workspace-active .font-medium {
     font-weight: var(--gesint-font-weight-medium);
 }
 
-html.gesint-workspace-active .font-bold {
+html.gesint-workspace-active .font-semibold {
     font-weight: var(--gesint-font-weight-strong);
 }
 
-/* Abas: letter-spacing normal (ClickUp) */
-.gesint-workspace-tab .workspace-tab-label {
-    letter-spacing: normal;
+html.gesint-workspace-active .font-bold {
+    font-weight: 650;
 }
 
 /* ──────────────────────────────────────────────

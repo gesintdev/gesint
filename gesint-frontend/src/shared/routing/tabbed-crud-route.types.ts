@@ -1,7 +1,6 @@
-import type { LucideIcon } from "lucide-react";
-
 import type { RoutePublicAccess } from "@/shared/auth/route-access";
 import type { CrudScreenProps } from "@/shared/components/crud/CrudScreen";
+import type { AppIcon } from "@/shared/components/icons";
 import type { LazyComponent } from "@/shared/routing/resolve-lazy-component";
 
 export type TabbedCrudExtraTabConfig = {
@@ -18,7 +17,7 @@ export type TabbedCrudRouteConfig = {
     id: string;
     href: string;
     label: string;
-    icon: LucideIcon;
+    icon: AppIcon;
     permission?: string;
     publicAccess?: RoutePublicAccess;
     writePermission?: string;

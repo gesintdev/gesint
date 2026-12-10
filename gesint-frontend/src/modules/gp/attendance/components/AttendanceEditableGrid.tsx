@@ -2,18 +2,6 @@
 
 import clsx from "clsx";
 import {
-    CalendarDays,
-    Check,
-    ChevronDown,
-    ChevronRight,
-    Clock,
-    Eye,
-    List,
-    Pencil,
-    Trash2,
-    X,
-} from "lucide-react";
-import {
     Fragment,
     type KeyboardEvent,
     type MouseEvent,
@@ -47,6 +35,18 @@ import {
 } from "@/modules/gp/attendance/lib/attendance-week-sections.util";
 import {TableActionButton} from "@/shared/components/crud/TableActionButton";
 import {ColumnFilterControl} from "@/shared/components/data/ColumnFilterControl";
+import {
+    CalendarDays,
+    Check,
+    ChevronDown,
+    ChevronRight,
+    Clock,
+    Eye,
+    List,
+    Pencil,
+    Trash2,
+    X,
+} from "@/shared/components/icons";
 import {InputDate} from "@/shared/components/ui/input/InputDate";
 import {preventMultiClickSelection} from "@/shared/lib/dom/prevent-multi-click-selection";
 import {

@@ -2,18 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { motion, MotionConfig } from "framer-motion";
-import {
-    AlarmClock,
-    BarChart3,
-    CalendarOff,
-    CircleCheck,
-    Clock,
-    Coffee,
-    ListChecks,
-    Timer,
-    TriangleAlert,
-    UserRound,
-} from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { AttendancePeriodDateFilters } from "@/modules/gp/attendance/components/AttendancePeriodDateFilters";
@@ -31,6 +19,18 @@ import { DashboardHeader } from "@/shared/components/dashboard/DashboardHeader";
 import { DashboardKpiCard } from "@/shared/components/dashboard/DashboardKpiCard";
 import { DashboardPanel } from "@/shared/components/dashboard/DashboardPanel";
 import { DashboardStats } from "@/shared/components/dashboard/DashboardStats";
+import {
+    AlarmClock,
+    BarChart3,
+    CalendarOff,
+    CircleCheck,
+    Clock,
+    Coffee,
+    ListChecks,
+    Timer,
+    TriangleAlert,
+    UserRound,
+} from "@/shared/components/icons";
 import { CrudPageCard, CrudPageLayout } from "@/shared/components/layout/CrudPageLayout";
 import { Button } from "@/shared/components/ui/Button";
 import { ExceptionCapture } from "@/shared/exceptions";

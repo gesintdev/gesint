@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import {Building2} from "lucide-react";
 import {useEffect, useMemo, useState} from "react";
 
 import type {ActingProfile} from "@/modules/cfg/settings/actingprofile/dto/acting-profile.dto";
@@ -17,6 +16,7 @@ import {
 } from "@/modules/cfg/settings/lib/access-menu-catalog";
 import type {Profile} from "@/modules/cfg/settings/profile/dto/profile.dto";
 import {useProfileScopeAccess} from "@/modules/cfg/settings/profile/hooks/useProfileScopeAccess";
+import {Building2} from "@/shared/components/icons";
 import {PanelColumn, PanelColumnBody, PanelColumnList} from "@/shared/components/ui/panel-column/PanelColumn";
 import {SelectableCard, SelectableCardCount} from "@/shared/components/ui/panel-column/SelectableCard";
 import {useActiveBranch} from "@/shared/context/ActiveBranchContext";

@@ -1,6 +1,5 @@
 import clsx from "clsx";
 import {AnimatePresence, motion} from "framer-motion";
-import {ChevronRight, CopyMinus, CopyPlus, Search} from "lucide-react";
 import {usePathname} from "next/navigation";
 import {useSession} from "next-auth/react";
 import {type MouseEvent, useCallback, useEffect, useMemo, useRef, useState} from "react";
@@ -9,6 +8,7 @@ import {type AppRoute, flattenRoutes, type NavSection} from "@/config/routes";
 import {useAssistantChat} from "@/shared/components/assistant/assistant-chat";
 import {useAssistantLaunch} from "@/shared/components/assistant/assistant-launch";
 import {assistantUserLabel} from "@/shared/components/assistant/assistant-menu-prompt";
+import {ChevronRight, CopyMinus, CopyPlus, Search} from "@/shared/components/icons";
 import {NavRouteContextMenu, type NavRouteContextMenuState} from "@/shared/components/layout/NavRouteContextMenu";
 import {RouteLinkedProfilesModal} from "@/shared/components/layout/RouteLinkedProfilesModal";
 import {SidebarCollapseTrigger} from "@/shared/components/layout/SidebarCollapseTrigger";
@@ -101,14 +101,14 @@ function SidebarToolbar({
             {/* Busca permanece no DOM (só some visualmente) — evita salto de altura no collapse. */}
             <div className="sidebar-toolbar-search" aria-hidden={panelCollapsed}>
                 <label className="gesint-field sidebar-shell-control relative w-full cursor-text">
-                    <Search className="size-4 shrink-0 text-primary/55" strokeWidth={2}/>
+                    <Search className="gesint-field__icon size-4 shrink-0" strokeWidth={2}/>
                     <input
                         type="search"
                         placeholder="Buscar no menu..."
                         value={query}
                         onChange={(e) => onQueryChange(e.target.value)}
                         tabIndex={panelCollapsed ? -1 : undefined}
-                        className="pe-2 placeholder:text-base-content/32"
+                        className="pe-2"
                     />
                     {query.trim() ? <FieldClearButton onClick={() => onQueryChange("")}/> : null}
                 </label>

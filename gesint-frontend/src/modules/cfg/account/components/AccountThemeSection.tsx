@@ -1,10 +1,10 @@
 "use client";
 
-import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { Monitor, Moon, Sun } from "@/shared/components/icons";
 import { ChoiceCardGroup, type ChoiceCardOption } from "@/shared/components/ui/ChoiceCardGroup";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import { nextThemeToPreference, persistThemePreference, type ThemePreference } from "@/shared/lib/theme-preference";

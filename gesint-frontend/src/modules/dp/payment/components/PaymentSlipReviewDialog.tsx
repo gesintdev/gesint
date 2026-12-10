@@ -1,11 +1,11 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import type { PaymentSlip } from "@/modules/dp/payment/dto/payment.dto";
 import { formatPersonName } from "@/modules/dp/payment/lib/format-person-name";
 import { storageService } from "@/modules/storage/services/storage.service";
+import { Check } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { Modal } from "@/shared/components/ui/Modal";
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CalendarPlus, ClipboardList } from "lucide-react";
 
 import { admissionprocessKeys } from "@/modules/rh/person/collaborators/admission/admission.query";
 import { ADMISSION_CLIENT_MESSAGES } from "@/modules/rh/person/collaborators/admission/exceptions/admission-process.messages";
@@ -12,6 +11,7 @@ import { leaverequestKeys } from "@/modules/rh/person/leave/leave.query";
 import { isAbsenceLeave } from "@/modules/rh/person/leave/lib/leave-request.filters";
 import { leaverequestService } from "@/modules/rh/person/leave/services/leave-request.service";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
+import { CalendarPlus, ClipboardList } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { DataTable } from "@/shared/components/ui/DataTable";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";

@@ -1,9 +1,9 @@
 "use client";
 
 import clsx from "clsx";
-import {RefreshCw} from "lucide-react";
 
 import {useQueryRefresh} from "@/shared/components/data/QueryRefreshContext";
+import {RefreshCw} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 
 /**

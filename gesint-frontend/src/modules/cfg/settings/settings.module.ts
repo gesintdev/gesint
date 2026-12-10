@@ -1,5 +1,4 @@
 import {accountSettingsRoute} from "@/modules/cfg/account/config/account.routes";
-import {assistantWorkspaceRoute} from "@/shared/components/assistant/assistant.routes";
 import {
     settingsAccessRoutes,
     settingsAttendanceLegacyRoute,
@@ -10,6 +9,7 @@ import {
     settingsRoutes,
 } from "@/modules/cfg/settings/config/settings.routes";
 import {ModuleEnum, ModuleEnumHelper, type TModule} from "@/modules/root/enum/ModuleEnum";
+import {assistantWorkspaceRoute} from "@/shared/components/assistant/assistant.routes";
 
 export const settingsAccessModule: TModule = {
     infos: ModuleEnumHelper.getById(ModuleEnum.SETTINGS_ACCESS),

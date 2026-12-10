@@ -14,8 +14,8 @@ import {
 import { useOptionalAppBootstrap } from "@/shared/components/providers/AppBootstrapProvider";
 import { type Branch, persistActiveBranch, readActiveBranch, subscribeActiveBranch } from "@/shared/lib/branch";
 import { confirmDiscardUnsavedChanges } from "@/shared/workspace/dirty-tab-guard";
-import { commitWorkspaceUrl } from "@/shared/workspace/workspace-location";
 import { useWorkspaceStore } from "@/shared/workspace/workspace.store";
+import { commitWorkspaceUrl } from "@/shared/workspace/workspace-location";
 
 type ActiveBranchContextValue = {
     branches: Branch[];

@@ -1,6 +1,5 @@
-import { UserPlus, UserRound, Users } from "lucide-react";
-
 import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
+import { UserPlus, UserRound, Users } from "@/shared/components/icons";
 import { lazyNamed, routeGroup, tabbedCrudRoute } from "@/shared/routing";
 
 /**

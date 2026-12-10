@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, Save } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -14,6 +13,7 @@ import { useHasPermission } from "@/shared/auth/permissions";
 import { CrudFormDirtyProvider } from "@/shared/components/crud/CrudFormDirtyContext";
 import { useCrudFormDirty } from "@/shared/components/crud/useCrudFormDirty";
 import { useFormDirtyByComparison } from "@/shared/components/crud/useFormDirtyByComparison";
+import { BellRing, Save } from "@/shared/components/icons";
 import { SettingsPage } from "@/shared/components/layout/SettingsPage";
 import { Button } from "@/shared/components/ui/Button";
 import { FormSection } from "@/shared/components/ui/FormSection";

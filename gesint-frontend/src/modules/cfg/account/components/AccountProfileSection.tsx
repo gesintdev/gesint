@@ -1,8 +1,8 @@
 "use client";
 
-import { Briefcase, Building2, Mail } from "lucide-react";
 import { useSession } from "next-auth/react";
 
+import { Briefcase, Building2, Mail } from "@/shared/components/icons";
 import { useOptionalAppBootstrap } from "@/shared/components/providers/AppBootstrapProvider";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import { ProfileAvatar } from "@/shared/components/ui/ProfileAvatar";

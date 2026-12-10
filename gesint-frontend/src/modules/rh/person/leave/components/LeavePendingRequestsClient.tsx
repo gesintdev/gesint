@@ -16,8 +16,8 @@ import {
 import { CRUD_TAB_FORM, useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { QueryPagedTablePanel } from "@/shared/components/data/DataPanel";
 import { Button } from "@/shared/components/ui/Button";
-import { paginateCatalogRows } from "@/shared/lib/table/paginate-catalog-rows";
 import { ExceptionCapture } from "@/shared/exceptions";
+import { paginateCatalogRows } from "@/shared/lib/table/paginate-catalog-rows";
 
 type ReviewDialogState = {
     action: "RETURN" | "REJECT";

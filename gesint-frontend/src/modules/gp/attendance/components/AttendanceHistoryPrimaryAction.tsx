@@ -1,10 +1,9 @@
 "use client";
 
-import {Plus} from "lucide-react";
-
 import {clearAttendanceCollaboratorFocus} from "@/modules/gp/attendance/lib/attendance-collaborator-focus";
 import {useHasPermission} from "@/shared/auth/permissions";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
+import {Plus} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 
 /**

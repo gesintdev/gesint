@@ -34,7 +34,6 @@ export function LeaveRequestFormClient() {
     const { editingId, isEditing, goToList, showSavedRecord } = useCrudScreen();
     const queryClient = useQueryClient();
     const [form, setForm] = useState<LeaveRequestCreateDto>(emptyLeaveRequestForm);
-    const [error, setError] = useState<string | null>(null);
     const [fieldErrors, setFieldErrors] = useState<Partial<Record<LeaveFormField, string>>>({});
     const detailQuery = useQuery({
         queryKey: leaverequestKeys.detail(editingId ?? ""),
@@ -45,14 +44,12 @@ export function LeaveRequestFormClient() {
     useEffect(() => {
         if (!isEditing) {
             setForm(emptyLeaveRequestForm());
-            setError(null);
             setFieldErrors({});
             return;
         }
 
         if (detailQuery.data) {
             setForm(leaverequestToFormDto(detailQuery.data));
-            setError(null);
             setFieldErrors({});
         }
     }, [isEditing, detailQuery.data]);
@@ -76,8 +73,8 @@ export function LeaveRequestFormClient() {
             void showSavedRecord(saved.id, saved);
         },
         onError: (err: unknown) => {
-            const ex = ExceptionCapture.handle(err, { fallbackMessage: LEAVE_CLIENT_MESSAGES.LEAVE_SAVE_FAILED });
-            setError(ex.displayMessage);
+            // ExceptionCapture já exibe o toast com a mensagem amigável.
+            ExceptionCapture.handle(err, { fallbackMessage: LEAVE_CLIENT_MESSAGES.LEAVE_SAVE_FAILED });
         },
     });
     const update = <K extends LeaveFormField>(field: K, value: LeaveRequestCreateDto[K]) => {
@@ -91,11 +88,10 @@ export function LeaveRequestFormClient() {
     };
     const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setError(null);
         const parsed = leaveRequestFormSchema.safeParse(form);
         if (!parsed.success) {
             setFieldErrors(mapZodFieldErrors<LeaveFormField>(parsed.error));
-            setError("Verifique os campos destacados.");
+            toast.error("Verifique os campos destacados.");
             return;
         }
         setFieldErrors({});
@@ -170,7 +166,6 @@ export function LeaveRequestFormClient() {
                     wrapperClassName="sm:col-span-6"
                 />
             </FormSection>
-            {error ? <p className="text-sm font-medium text-error">{error}</p> : null}
         </CrudFormShell>
     );
 }

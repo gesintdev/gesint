@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { admissionprocessKeys } from "@/modules/rh/person/collaborators/admission/admission.query";
@@ -15,6 +14,7 @@ import type { AdmissionPipelineRow } from "@/modules/rh/person/collaborators/adm
 import { ADMISSION_CLIENT_MESSAGES } from "@/modules/rh/person/collaborators/admission/exceptions/admission-process.messages";
 import { admissionPipelineService } from "@/modules/rh/person/collaborators/admission/services/admission-pipeline.service";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
+import { Plus } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { ExceptionCapture } from "@/shared/exceptions";
 import { useBranchScopedQueryKey } from "@/shared/hooks/useBranchScopedQueryKey";

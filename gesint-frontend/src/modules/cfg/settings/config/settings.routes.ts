@@ -1,3 +1,4 @@
+import type {AppRoute} from "@/modules/root/enum/ModuleEnum";
 import {
     Briefcase,
     CalendarClock,
@@ -15,9 +16,7 @@ import {
     Shield,
     StickyNote,
     Users,
-} from "lucide-react";
-
-import type {AppRoute} from "@/modules/root/enum/ModuleEnum";
+} from "@/shared/components/icons";
 import {customWorkspaceRoute, lazyNamed, routeGroup, tabbedCrudRoute} from "@/shared/routing";
 
 const accessRoutes: AppRoute[] = [

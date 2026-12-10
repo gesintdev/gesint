@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileDown, Lock, LockOpen } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -19,6 +18,7 @@ import { timeManagementService, timesheetPdfFilename } from "@/modules/gp/shared
 import { timeManagementKeys } from "@/modules/gp/shared/time-management.query";
 import { useHasPermission } from "@/shared/auth/permissions";
 import { DashboardStats } from "@/shared/components/dashboard/DashboardStats";
+import { FileDown, Lock, LockOpen } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { DataTable } from "@/shared/components/ui/DataTable";
 import { InputString } from "@/shared/components/ui/input";

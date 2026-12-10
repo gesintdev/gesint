@@ -1,6 +1,5 @@
 "use client";
 
-import { Eye } from "lucide-react";
 import { useState } from "react";
 
 import { VacationHistoryDetailModal } from "@/modules/rh/person/leave/components/VacationHistoryDetailModal";
@@ -14,6 +13,7 @@ import { isRhVacationListing } from "@/modules/rh/person/leave/lib/leave-request
 import { leaverequestService } from "@/modules/rh/person/leave/services/leave-request.service";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
 import { QueryPagedTablePanel } from "@/shared/components/data/DataPanel";
+import { Eye } from "@/shared/components/icons";
 import { paginateCatalogRows } from "@/shared/lib/table/paginate-catalog-rows";
 
 export function LeaveRequestRhListClient() {

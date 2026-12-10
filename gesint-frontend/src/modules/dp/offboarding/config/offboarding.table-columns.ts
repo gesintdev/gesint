@@ -1,5 +1,5 @@
-import {DISMISSAL_TYPE_LABELS} from "@/modules/dp/offboarding/lib/offboarding-labels";
 import {PROCESS_STATUS_LABELS} from "@/modules/dp/offboarding/lib/offboarding.options";
+import {DISMISSAL_TYPE_LABELS} from "@/modules/dp/offboarding/lib/offboarding-labels";
 import {ENTITY_CODE_TABLE_COLUMN} from "@/shared/config/entity-code.table-column";
 import {type TableColumnConfig, TableDataType} from "@/shared/types/table.types";
 

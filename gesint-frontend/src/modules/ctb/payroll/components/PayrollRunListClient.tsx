@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Lock, LockOpen, Play } from "lucide-react";
 import { toast } from "sonner";
 
 import { PAYROLL_TABLE_COLUMNS } from "@/modules/ctb/payroll/config/payroll-run.table-columns";
@@ -23,6 +22,7 @@ import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { CrudTableActions } from "@/shared/components/crud/CrudTableActions";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
 import { QueryTablePanel } from "@/shared/components/data/DataPanel";
+import { CheckCircle2, Lock, LockOpen, Play } from "@/shared/components/icons";
 import { ExceptionCapture } from "@/shared/exceptions";
 import { SystemAlert } from "@/shared/system-alert";
 import { findRouteById } from "@/shared/workspace/workspace-routes";

@@ -4,6 +4,10 @@ import Placeholder from "@tiptap/extension-placeholder";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import clsx from "clsx";
+import { marked } from "marked";
+import { type ReactNode, useEffect, useMemo, useRef } from "react";
+import TurndownService from "turndown";
+
 import {
     Bold,
     Code2,
@@ -12,11 +16,7 @@ import {
     Link2,
     List,
     ListOrdered,
-} from "lucide-react";
-import { marked } from "marked";
-import { type ReactNode, useEffect, useMemo, useRef } from "react";
-import TurndownService from "turndown";
-
+} from "@/shared/components/icons";
 import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import type { InputFieldChromeProps } from "@/shared/components/ui/input/input-field.types";

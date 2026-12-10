@@ -1,13 +1,12 @@
 "use client";
 
-import {ExternalLink} from "lucide-react";
-
 import {
     type OpenAttendanceHistoryInput,
     useOpenAttendanceHistory,
 } from "@/modules/gp/attendance/lib/useOpenAttendanceHistory";
 import {useHasPermission} from "@/shared/auth/permissions";
 import {TableActionButton} from "@/shared/components/crud/TableActionButton";
+import {ExternalLink} from "@/shared/components/icons";
 
 type AttendanceHistoryLinkButtonProps = OpenAttendanceHistoryInput & {
     /** Chamado depois de abrir o histórico (ex.: fechar o modal de origem). */

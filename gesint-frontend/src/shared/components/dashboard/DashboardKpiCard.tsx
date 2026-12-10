@@ -1,15 +1,15 @@
 "use client";
 
 import { motion } from "framer-motion";
-import type { LucideIcon } from "lucide-react";
-import { Activity, CircleAlert, TrendingUp } from "lucide-react";
 
 import { AnimatedNumber } from "@/shared/components/dashboard/AnimatedNumber";
 import { DASHBOARD_EASE_OUT } from "@/shared/components/dashboard/dashboard-motion";
+import type { AppIcon } from "@/shared/components/icons";
+import { Activity, CircleAlert, TrendingUp } from "@/shared/components/icons";
 
 export type DashboardKpiTone = "success" | "warning" | "neutral";
 
-const TONE_ICONS: Record<DashboardKpiTone, LucideIcon> = {
+const TONE_ICONS: Record<DashboardKpiTone, AppIcon> = {
     success: TrendingUp,
     warning: CircleAlert,
     neutral: Activity,
@@ -32,7 +32,7 @@ export function DashboardKpiCard({
     value: number;
     hint: string;
     tone: DashboardKpiTone;
-    icon: LucideIcon;
+    icon: AppIcon;
     index: number;
     format?: (_value: number) => string;
     onClick?: () => void;

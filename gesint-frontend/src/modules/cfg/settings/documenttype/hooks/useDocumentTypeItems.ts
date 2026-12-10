@@ -3,8 +3,8 @@
 import {useQuery} from "@tanstack/react-query";
 import {useMemo} from "react";
 
-import type {DocumentTypeContext} from "@/modules/cfg/settings/documenttype/dto/document-type.dto";
 import {documentTypeKeys} from "@/modules/cfg/settings/documenttype/documenttype.query";
+import type {DocumentTypeContext} from "@/modules/cfg/settings/documenttype/dto/document-type.dto";
 import {DOCUMENT_DATA_CLASS_LABELS} from "@/modules/cfg/settings/documenttype/lib/document-type.options";
 import {documentTypeService} from "@/modules/cfg/settings/documenttype/services/document-type.service";
 import type {SelectItem} from "@/shared/components/ui/input/select-item.types";

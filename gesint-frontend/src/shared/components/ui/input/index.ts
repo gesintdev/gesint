@@ -1,14 +1,11 @@
 export type { InputBaseProps, InputFieldChromeProps } from "./input-field.types";
-export {
-    isSensitiveFieldRestricted,
-    RestrictedFieldSurface,
-    useIsSensitiveFieldRestricted,
-} from "./RestrictedFieldSurface";
 export type { InputAutocompleteProps } from "./InputAutocomplete";
 export { InputAutocomplete } from "./InputAutocomplete";
 export { InputBase } from "./InputBase";
 export type { InputCEPProps } from "./InputCEP";
 export { InputCEP } from "./InputCEP";
+export type { CheckboxState, InputCheckboxProps } from "./InputCheckbox";
+export { InputCheckbox, resolveCheckboxState } from "./InputCheckbox";
 export type { InputCNPJProps } from "./InputCNPJ";
 export { InputCNPJ } from "./InputCNPJ";
 export type { InputColorProps } from "./InputColor";
@@ -35,12 +32,10 @@ export type { InputMultiValueProps } from "./InputMultiValue";
 export { InputMultiValue } from "./InputMultiValue";
 export type { InputNumberAlign, InputNumberProps } from "./InputNumber";
 export { InputNumber } from "./InputNumber";
-export type { InputPhoneProps } from "./InputPhone";
-export { InputPhone } from "./InputPhone";
-export type { CheckboxState, InputCheckboxProps } from "./InputCheckbox";
-export { InputCheckbox, resolveCheckboxState } from "./InputCheckbox";
 export type { InputPasswordProps } from "./InputPassword";
 export { InputPassword } from "./InputPassword";
+export type { InputPhoneProps } from "./InputPhone";
+export { InputPhone } from "./InputPhone";
 export type { InputRadioProps } from "./InputRadio";
 export { InputRadio } from "./InputRadio";
 export type { InputRangeProps } from "./InputRange";
@@ -53,8 +48,13 @@ export type { InputSelectAutocompleteProps } from "./InputSelectAutocomplete";
 export { InputSelectAutocomplete } from "./InputSelectAutocomplete";
 export type { InputStringProps } from "./InputString";
 export { InputString } from "./InputString";
+export type { InputToggleProps } from "./InputToggle";
+export { InputToggle } from "./InputToggle";
+export {
+    isSensitiveFieldRestricted,
+    RestrictedFieldSurface,
+    useIsSensitiveFieldRestricted,
+} from "./RestrictedFieldSurface";
 export type { RgIdentityFieldsProps } from "./RgIdentityFields";
 export { RgIdentityFields } from "./RgIdentityFields";
 export type { SelectItem, SelectSearchFn, SelectSearchResult } from "./select-item.types";
-export type { InputToggleProps } from "./InputToggle";
-export { InputToggle } from "./InputToggle";

@@ -2,8 +2,9 @@
 
 import clsx from "clsx";
 import {AnimatePresence, motion} from "framer-motion";
-import {CalendarDays, Clock, EllipsisVertical, Sparkles} from "lucide-react";
 import {useEffect, useRef, useState} from "react";
+
+import {CalendarDays, Clock, EllipsisVertical, Sparkles} from "@/shared/components/icons";
 
 type HeaderMoreMenuProps = {
     onAgenda: () => void;

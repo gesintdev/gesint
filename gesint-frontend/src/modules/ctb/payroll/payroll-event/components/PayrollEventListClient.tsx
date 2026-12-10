@@ -12,12 +12,12 @@ import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { CrudTableActions } from "@/shared/components/crud/CrudTableActions";
 import { useCrudStatusActions } from "@/shared/components/crud/useCrudStatusActions";
 import { QueryPagedTablePanel } from "@/shared/components/data/DataPanel";
+import { ExceptionCapture } from "@/shared/exceptions";
 import {
     CATALOG_STATUS_INITIAL_FILTERS,
     loadActiveAndInactiveRows,
     paginateCatalogRows,
 } from "@/shared/lib/table/paginate-catalog-rows";
-import { ExceptionCapture } from "@/shared/exceptions";
 import { SystemAlert } from "@/shared/system-alert";
 
 export function PayrollEventListClient() {

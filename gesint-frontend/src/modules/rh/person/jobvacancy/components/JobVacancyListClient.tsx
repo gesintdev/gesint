@@ -3,7 +3,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import get from "lodash/get";
-import { Copy, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 
 import { JOB_VACANCY_TABLE_COLUMNS } from "@/modules/rh/person/jobvacancy/config/job-vacancy.table-columns";
@@ -16,6 +15,7 @@ import { jobVacancyApplicationKeys } from "@/modules/rh/person/jobvacancyapplica
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { CrudTableActions } from "@/shared/components/crud/CrudTableActions";
 import { QueryPanel } from "@/shared/components/data/DataPanel";
+import { Copy, ExternalLink } from "@/shared/components/icons";
 import { ExceptionCapture } from "@/shared/exceptions";
 import { preventMultiClickSelection } from "@/shared/lib/dom/prevent-multi-click-selection";
 import { badgeClassForStatus, formatBadgeCellValue, formatCellValue } from "@/shared/lib/table/format-cell-value";

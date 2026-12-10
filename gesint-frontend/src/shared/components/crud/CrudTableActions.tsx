@@ -1,7 +1,5 @@
 "use client";
 
-import {Check, Eye, PauseCircle, Pencil, Trash2} from "lucide-react";
-
 import {
     deriveDeletePermission,
     deriveWritePermission,
@@ -11,6 +9,7 @@ import {
 import {canWriteRoute} from "@/shared/auth/route-access";
 import {useCrudScreenOptional} from "@/shared/components/crud/CrudScreen";
 import {TableActionButton} from "@/shared/components/crud/TableActionButton";
+import {Check, Eye, PauseCircle, Pencil, Trash2} from "@/shared/components/icons";
 import {OpenInWorkspaceTabButton} from "@/shared/components/workspace/OpenInWorkspaceTabButton";
 import {findRouteById} from "@/shared/workspace/workspace-routes";
 import {useWorkspaceTabOptional} from "@/shared/workspace/WorkspaceTabContext";

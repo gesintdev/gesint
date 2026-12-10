@@ -1,6 +1,5 @@
 "use client";
 
-import {Info} from "lucide-react";
 import {useEffect, useMemo, useState} from "react";
 
 import {AttendancePeriodDateFilters} from "@/modules/gp/attendance/components/AttendancePeriodDateFilters";
@@ -16,6 +15,7 @@ import {
 import {timeManagementService} from "@/modules/gp/shared/services/time-management.service";
 import {timeManagementKeys} from "@/modules/gp/shared/time-management.query";
 import {QueryPagedTablePanel} from "@/shared/components/data/DataPanel";
+import {Info} from "@/shared/components/icons";
 import {WorkspacePage} from "@/shared/components/layout/WorkspacePage";
 import {CrudTabList} from "@/shared/components/ui/CrudTabList";
 import {InputSelect} from "@/shared/components/ui/input";

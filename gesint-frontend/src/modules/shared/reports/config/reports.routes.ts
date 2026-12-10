@@ -1,6 +1,5 @@
-import { FileText } from "lucide-react";
-
 import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
+import { FileText } from "@/shared/components/icons";
 import { customWorkspaceRoute } from "@/shared/routing";
 
 export const dpReportRoutes: AppRoute[] = [

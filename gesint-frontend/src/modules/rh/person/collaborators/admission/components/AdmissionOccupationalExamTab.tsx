@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Stethoscope, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -17,6 +16,7 @@ import { admissionprocessService } from "@/modules/rh/person/collaborators/admis
 import { useHasPermission } from "@/shared/auth/permissions";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
+import { Plus, Stethoscope, Trash2 } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { DataTable } from "@/shared/components/ui/DataTable";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";

@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import {ChevronRight} from "lucide-react";
 import {
     memo,
     type MouseEvent,
@@ -13,6 +12,7 @@ import {
 
 import {parentGroupIdsForRoute} from "@/modules/cfg/settings/lib/access-menu-catalog";
 import type {AppRoute, NavSection} from "@/modules/root/enum/ModuleEnum";
+import {ChevronRight} from "@/shared/components/icons";
 import {type CheckboxState, InputCheckbox} from "@/shared/components/ui/input/index";
 
 function routeIsActive(route: AppRoute, highlightRouteId: string | null): boolean {

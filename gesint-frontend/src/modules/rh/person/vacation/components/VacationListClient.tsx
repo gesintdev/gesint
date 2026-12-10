@@ -1,12 +1,11 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Eye } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import type { LeaveRequest } from "@/modules/rh/person/leave/dto/leave-request.dto";
 import { VacationHistoryDetailModal } from "@/modules/rh/person/leave/components/VacationHistoryDetailModal";
+import type { LeaveRequest } from "@/modules/rh/person/leave/dto/leave-request.dto";
 import { LEAVE_CLIENT_MESSAGES } from "@/modules/rh/person/leave/exceptions/leave-request.messages";
 import { leaverequestKeys } from "@/modules/rh/person/leave/leave.query";
 import {
@@ -20,8 +19,9 @@ import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { CrudTableActions } from "@/shared/components/crud/CrudTableActions";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
 import { QueryPagedTablePanel } from "@/shared/components/data/DataPanel";
-import { paginateCatalogRows } from "@/shared/lib/table/paginate-catalog-rows";
+import { Eye } from "@/shared/components/icons";
 import { ExceptionCapture } from "@/shared/exceptions";
+import { paginateCatalogRows } from "@/shared/lib/table/paginate-catalog-rows";
 import { SystemAlert } from "@/shared/system-alert";
 
 export function VacationListClient() {

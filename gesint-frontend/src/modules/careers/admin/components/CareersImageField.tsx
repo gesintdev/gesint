@@ -1,11 +1,11 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { ImagePlus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { careersPageService } from "@/modules/careers/admin/services/careers-page.service";
 import { careersAssetUrl } from "@/modules/careers/shared/lib/careers-assets";
+import { ImagePlus, Trash2 } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { ExceptionCapture } from "@/shared/exceptions";
 

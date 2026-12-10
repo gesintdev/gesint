@@ -1,7 +1,6 @@
 "use client";
 
 import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {Calendar, Check, MapPin} from "lucide-react";
 import {useEffect, useMemo, useState} from "react";
 import {toast} from "sonner";
 
@@ -14,6 +13,7 @@ import {
 } from "@/modules/cfg/settings/agenda/lib/agenda-calendar.util";
 import {agendaEventService} from "@/modules/cfg/settings/agenda/services/agenda-event.service";
 import {useFormDirtyByComparison} from "@/shared/components/crud/useFormDirtyByComparison";
+import {Calendar, Check, MapPin} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 import {InputDatetime, InputMarkdown, InputString} from "@/shared/components/ui/input/index";
 import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";

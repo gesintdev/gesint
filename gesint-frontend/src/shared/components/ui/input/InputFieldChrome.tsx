@@ -46,7 +46,7 @@ export function InputFieldChrome({
             )}
             {restricted ? <RestrictedFieldSurface id={id} /> : children}
             {!restricted && error ? (
-                <p className="mt-1.5 text-[11px] font-medium text-error">{error}</p>
+                <p className="gesint-error-text">{error}</p>
             ) : null}
         </div>
     );

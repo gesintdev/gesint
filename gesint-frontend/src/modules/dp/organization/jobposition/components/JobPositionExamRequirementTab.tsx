@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ListChecks, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { ExamRequirementFormModal } from "@/modules/dp/occupational-exam/exam-requirement/components/ExamRequirementFormModal";
@@ -12,6 +11,7 @@ import { examRequirementService } from "@/modules/dp/occupational-exam/exam-requ
 import { OCCUPATIONAL_EXAM_CLIENT_MESSAGES } from "@/modules/dp/occupational-exam/exceptions/occupational-exam.messages";
 import { useHasPermission } from "@/shared/auth/permissions";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
+import { ListChecks, Plus } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { DataTable } from "@/shared/components/ui/DataTable";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";

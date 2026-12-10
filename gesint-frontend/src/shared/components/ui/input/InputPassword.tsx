@@ -1,8 +1,8 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 
+import { Eye, EyeOff } from "@/shared/components/icons";
 import type { InputFieldChromeProps } from "@/shared/components/ui/input/input-field.types";
 import { InputBase } from "@/shared/components/ui/input/InputBase";
 

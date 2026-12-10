@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import { Clock } from "lucide-react";
 import {
     type ChangeEvent,
     useCallback,
@@ -12,6 +11,7 @@ import {
     useState,
 } from "react";
 
+import { Clock } from "@/shared/components/icons";
 import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import { HourPickerPanel } from "@/shared/components/ui/input/HourPickerPanel";

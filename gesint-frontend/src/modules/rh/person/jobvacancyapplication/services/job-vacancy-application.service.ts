@@ -3,18 +3,18 @@ import type {
     InterviewScorecardUpsertDto,
 } from "@/modules/rh/person/jobvacancyapplication/dto/interview-scorecard.dto";
 import type {
+    JobVacancyApplication,
+    JobVacancyApplicationCreateDto,
+    JobVacancyApplicationRejectDto,
+    JobVacancyApplicationRejectionReason,
+} from "@/modules/rh/person/jobvacancyapplication/dto/job-vacancy-application.dto";
+import type {
     JobVacancyApplicationHirePreview,
     JobVacancyApplicationHireRequest,
     JobVacancyApplicationHireResponse,
     JobVacancyApplicationOfferRequest,
     JobVacancyApplicationOfferResponse,
 } from "@/modules/rh/person/jobvacancyapplication/dto/job-vacancy-application-hire.dto";
-import type {
-    JobVacancyApplication,
-    JobVacancyApplicationCreateDto,
-    JobVacancyApplicationRejectDto,
-    JobVacancyApplicationRejectionReason,
-} from "@/modules/rh/person/jobvacancyapplication/dto/job-vacancy-application.dto";
 import { BaseService } from "@/modules/root/services/base.service";
 import { apiFetch } from "@/shared/lib/api.client";
 

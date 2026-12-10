@@ -1,11 +1,11 @@
 "use client";
 
-import {MoveUpRight} from "lucide-react";
 import {useState} from "react";
 import {toast} from "sonner";
 
 import {admissionprocessService} from "@/modules/rh/person/collaborators/admission/services/admission-process.service";
 import {SystemEnum, SystemEnumHelper} from "@/modules/root/enum/SystemEnum";
+import {MoveUpRight} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 import {ExceptionCapture} from "@/shared/exceptions";
 import {confirmDiscardUnsavedChanges} from "@/shared/workspace/dirty-tab-guard";

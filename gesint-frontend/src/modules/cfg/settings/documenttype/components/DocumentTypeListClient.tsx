@@ -4,19 +4,19 @@ import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {toast} from "sonner";
 
 import {DOCUMENT_TYPE_TABLE_COLUMNS} from "@/modules/cfg/settings/documenttype/config/document-type.table-columns";
-import type {DocumentType} from "@/modules/cfg/settings/documenttype/dto/document-type.dto";
 import {documentTypeKeys} from "@/modules/cfg/settings/documenttype/documenttype.query";
+import type {DocumentType} from "@/modules/cfg/settings/documenttype/dto/document-type.dto";
 import {documentTypeService} from "@/modules/cfg/settings/documenttype/services/document-type.service";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {CrudTableActions} from "@/shared/components/crud/CrudTableActions";
 import {useCrudStatusActions} from "@/shared/components/crud/useCrudStatusActions";
 import {QueryPagedTablePanel} from "@/shared/components/data/DataPanel";
+import {ExceptionCapture} from "@/shared/exceptions";
 import {
     CATALOG_STATUS_INITIAL_FILTERS,
     loadActiveAndInactiveRows,
     paginateCatalogRows,
 } from "@/shared/lib/table/paginate-catalog-rows";
-import {ExceptionCapture} from "@/shared/exceptions";
 import {SystemAlert} from "@/shared/system-alert";
 
 export function DocumentTypeListClient() {

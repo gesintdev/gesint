@@ -1,7 +1,6 @@
 "use client";
 
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import {CameraOff, Loader2} from "lucide-react";
 import {useEffect, useRef, useState} from "react";
 import {toast} from "sonner";
 
@@ -16,6 +15,7 @@ import {
 import {attendancerecordService} from "@/modules/gp/attendance/services/attendance-record.service";
 import {invalidateTimeQueries} from "@/modules/gp/shared/lib/invalidate-time-queries";
 import {storageService} from "@/modules/storage/services/storage.service";
+import {CameraOff, Loader2} from "@/shared/components/icons";
 import {Modal} from "@/shared/components/ui/Modal";
 import {AppException, ExceptionCapture} from "@/shared/exceptions";
 

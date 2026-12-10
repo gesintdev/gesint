@@ -6,8 +6,8 @@ import { useDocumentTypeItems } from "@/modules/cfg/settings/documenttype/hooks/
 import type { OccupationalExamCreateDto } from "@/modules/dp/occupational-exam/dto/occupational-exam.dto";
 import {
     OCCUPATIONAL_EXAM_ENTITY_TYPE,
-    OCCUPATIONAL_EXAM_LINK_ROLE,
     OCCUPATIONAL_EXAM_LIFECYCLE_ITEMS,
+    OCCUPATIONAL_EXAM_LINK_ROLE,
     OCCUPATIONAL_EXAM_RESULT_ITEMS,
     OCCUPATIONAL_EXAM_TYPE_ITEMS,
 } from "@/modules/dp/occupational-exam/lib/occupational-exam.options";

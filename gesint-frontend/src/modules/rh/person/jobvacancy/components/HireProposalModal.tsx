@@ -2,7 +2,6 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { AlertTriangle, CheckCircle2, Circle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -18,6 +17,7 @@ import type {
 } from "@/modules/rh/person/jobvacancyapplication/dto/job-vacancy-application-hire.dto";
 import { jobVacancyApplicationKeys } from "@/modules/rh/person/jobvacancyapplication/job-vacancy-application.query";
 import { jobVacancyApplicationService } from "@/modules/rh/person/jobvacancyapplication/services/job-vacancy-application.service";
+import { AlertTriangle, CheckCircle2, Circle } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import {
     InputCurrency,

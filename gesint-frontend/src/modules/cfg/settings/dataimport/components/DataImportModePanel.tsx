@@ -1,10 +1,9 @@
 "use client";
 
-import type {LucideIcon} from "lucide-react";
-import {CircleAlert, CircleCheck, Download, FileUp} from "lucide-react";
-
 import type {DataImportEntityType, DataImportMode} from "@/modules/cfg/settings/dataimport/dto/data-import.dto";
 import {useDataImportJob} from "@/modules/cfg/settings/dataimport/hooks/useDataImportJob";
+import type {AppIcon} from "@/shared/components/icons";
+import {CircleAlert, CircleCheck, Download, FileUp} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 
 type DataImportModePanelProps = {
@@ -12,7 +11,7 @@ type DataImportModePanelProps = {
     mode: DataImportMode;
     title: string;
     description: string;
-    icon: LucideIcon;
+    icon: AppIcon;
 };
 
 export function DataImportModePanel({entityType, mode, title, description, icon: Icon}: DataImportModePanelProps) {

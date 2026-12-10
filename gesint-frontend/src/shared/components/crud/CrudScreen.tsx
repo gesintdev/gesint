@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import { Plus } from "lucide-react";
 import {
     createContext,
     type ReactNode,
@@ -23,6 +22,7 @@ import { canAccessExtraTab, canWriteRoute, type RoutePublicAccess } from "@/shar
 import { CrudFormDirtyProvider } from "@/shared/components/crud/CrudFormDirtyContext";
 import { QueryRefreshButton } from "@/shared/components/data/QueryRefreshButton";
 import { QueryRefreshHostProvider } from "@/shared/components/data/QueryRefreshContext";
+import { Plus } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import { useActiveBranch } from "@/shared/context/ActiveBranchContext";

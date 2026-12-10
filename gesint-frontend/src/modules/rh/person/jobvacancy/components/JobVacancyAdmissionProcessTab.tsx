@@ -2,7 +2,6 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ArrowLeftRight, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -16,6 +15,7 @@ import { CandidateMatchScoreTag } from "@/modules/rh/person/jobvacancy/component
 import { HireProposalModal } from "@/modules/rh/person/jobvacancy/components/HireProposalModal";
 import { JobVacancyApplicationKanbanDetailModal } from "@/modules/rh/person/jobvacancy/components/JobVacancyApplicationKanbanDetailModal";
 import { JobVacancyApplicationRejectModal } from "@/modules/rh/person/jobvacancy/components/JobVacancyApplicationRejectModal";
+import { jobVacancyKeys } from "@/modules/rh/person/jobvacancy/jobvacancy.query";
 import {
     applicationAiScore,
     isApplicationAiPending,
@@ -25,10 +25,9 @@ import {
     REJECTION_FEEDBACK_LABELS,
     REJECTION_FEEDBACK_TONE,
 } from "@/modules/rh/person/jobvacancy/lib/job-application-rejection";
-import { resolveKanbanSlaBadge } from "@/modules/rh/person/jobvacancy/lib/kanban-sla-badge";
-import { jobVacancyKeys } from "@/modules/rh/person/jobvacancy/jobvacancy.query";
-import { jobVacancyService } from "@/modules/rh/person/jobvacancy/services/jobvacancy.service";
 import { useJobVacancyAdmissionProcessStore } from "@/modules/rh/person/jobvacancy/lib/job-vacancy-admission-process.store";
+import { resolveKanbanSlaBadge } from "@/modules/rh/person/jobvacancy/lib/kanban-sla-badge";
+import { jobVacancyService } from "@/modules/rh/person/jobvacancy/services/jobvacancy.service";
 import type {
     JobVacancyApplication,
     JobVacancyApplicationRejectDto,
@@ -36,6 +35,7 @@ import type {
 import { jobVacancyApplicationKeys } from "@/modules/rh/person/jobvacancyapplication/job-vacancy-application.query";
 import { jobVacancyApplicationService } from "@/modules/rh/person/jobvacancyapplication/services/job-vacancy-application.service";
 import { CRUD_TAB_LIST, useCrudScreen } from "@/shared/components/crud/CrudScreen";
+import { ArrowLeftRight, RefreshCw } from "@/shared/components/icons";
 import {
     KanbanBoard,
     type KanbanColumn,

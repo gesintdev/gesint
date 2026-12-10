@@ -2,7 +2,6 @@
 
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import clsx from "clsx";
-import {ChevronDown, Gauge, Trash2, UserRound} from "lucide-react";
 import {useEffect, useMemo, useState} from "react";
 import {toast} from "sonner";
 
@@ -28,6 +27,7 @@ import {
     jobVacancyApplicationService
 } from "@/modules/rh/person/jobvacancyapplication/services/job-vacancy-application.service";
 import {TableActionButton} from "@/shared/components/crud/TableActionButton";
+import {ChevronDown, Gauge, Trash2, UserRound} from "@/shared/components/icons";
 import {resolveKanbanColumnColor} from "@/shared/components/kanban";
 import {Button} from "@/shared/components/ui/Button";
 import {fieldClass} from "@/shared/components/ui/input/InputFieldChrome";

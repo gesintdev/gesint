@@ -1,6 +1,5 @@
 "use client";
 
-import {Search} from "lucide-react";
 import {useEffect, useMemo, useState} from "react";
 
 import {auditTrailKeys} from "@/modules/cfg/settings/audittrail/audittrail.query";
@@ -17,6 +16,7 @@ import {
 } from "@/modules/cfg/settings/audittrail/lib/audit-trail.options";
 import {auditTrailService} from "@/modules/cfg/settings/audittrail/services/audit-trail.service";
 import {QueryPagedTablePanel} from "@/shared/components/data/DataPanel";
+import {Search} from "@/shared/components/icons";
 import {WorkspacePage} from "@/shared/components/layout/WorkspacePage";
 import {InputSelect, InputString} from "@/shared/components/ui/input/index";
 

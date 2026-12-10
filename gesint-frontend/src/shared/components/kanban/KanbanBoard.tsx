@@ -18,9 +18,9 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import clsx from "clsx";
-import { LoaderCircle, PanelRight } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { type ReactNode,useMemo, useState } from "react";
 
+import { LoaderCircle, PanelRight } from "@/shared/components/icons";
 import {
     type KanbanColumn,
     type KanbanItem,

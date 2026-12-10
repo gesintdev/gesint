@@ -1,15 +1,15 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { COMPETENCY_TYPE_LABELS } from "@/modules/dp/organization/jobposition/competency/lib/job-position-competency.options";
+import { developmentPlanDomainOptionsService } from "@/modules/rh/person/developmentplan/services/development-plan-domain-options.service";
 import { jobVacancyCompetencyKeys } from "@/modules/rh/person/jobvacancy/competency/job-vacancy-competency.query";
 import { jobVacancyCompetencyService } from "@/modules/rh/person/jobvacancy/competency/services/job-vacancy-competency.service";
-import { developmentPlanDomainOptionsService } from "@/modules/rh/person/developmentplan/services/development-plan-domain-options.service";
 import { useHasPermission } from "@/shared/auth/permissions";
+import { Plus, Trash2 } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { DataTable } from "@/shared/components/ui/DataTable";
 import { FormSection } from "@/shared/components/ui/FormSection";

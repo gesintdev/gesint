@@ -2,12 +2,12 @@
 
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, CircleHelp, LogOut, User } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
 
 import releaseVersion from "@/generated/release-version.json";
 import { accountSettingsRoute } from "@/modules/cfg/account/config/account.routes";
+import { ChevronDown, CircleHelp, LogOut, User } from "@/shared/components/icons";
 import { ReleaseNotesModal } from "@/shared/components/release-notes/ReleaseNotesModal";
 import { ProfileAvatar } from "@/shared/components/ui/ProfileAvatar";
 import { showLoggingOutOverlay } from "@/shared/lib/logging-out-overlay";

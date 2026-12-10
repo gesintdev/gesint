@@ -1,9 +1,9 @@
 "use client";
 
 import clsx from "clsx";
-import { Calendar } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
+import { Calendar } from "@/shared/components/icons";
 import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { DatetimePickerPanel } from "@/shared/components/ui/input/DatetimePickerPanel";
 import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";

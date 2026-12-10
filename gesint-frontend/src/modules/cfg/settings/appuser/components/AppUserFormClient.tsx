@@ -1,7 +1,6 @@
 "use client";
 
 import {useMutation, useQueries, useQueryClient} from "@tanstack/react-query";
-import {KeyRound} from "lucide-react";
 import {type SubmitEvent, useCallback, useEffect, useMemo, useState} from "react";
 import {toast} from "sonner";
 
@@ -32,6 +31,7 @@ import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useCrudFormDirty} from "@/shared/components/crud/useCrudFormDirty";
 import {useFormDirtyByComparison} from "@/shared/components/crud/useFormDirtyByComparison";
+import {KeyRound} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 import {FormSection} from "@/shared/components/ui/FormSection";
 import {InputString} from "@/shared/components/ui/input/index";

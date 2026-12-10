@@ -1,10 +1,10 @@
-import type { OccupationalExamIndicators } from "@/modules/dp/occupational-exam/dto/occupational-exam-indicators.dto";
 import type {
     OccupationalExam,
     OccupationalExamCreateDto,
     OccupationalExamRegisterResultDto,
     OccupationalExamScheduleDto,
 } from "@/modules/dp/occupational-exam/dto/occupational-exam.dto";
+import type { OccupationalExamIndicators } from "@/modules/dp/occupational-exam/dto/occupational-exam-indicators.dto";
 import { BaseService } from "@/modules/root/services/base.service";
 import { apiFetch } from "@/shared/lib/api.client";
 

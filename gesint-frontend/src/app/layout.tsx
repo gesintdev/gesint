@@ -11,7 +11,6 @@ const inter = Inter({
     subsets: ["latin"],
     variable: "--font-inter",
     display: "swap",
-    weight: ["400", "500", "600", "700"],
 });
 const jakarta = Plus_Jakarta_Sans({
     subsets: ["latin"],
@@ -38,8 +37,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     const session = await auth();
 
     return (
-        <html lang="pt-BR" suppressHydrationWarning>
-            <body className={`${inter.variable} ${jakarta.variable} ${outfit.variable} surface-page min-h-full antialiased`}>
+        <html
+            lang="pt-BR"
+            className={`${inter.variable} ${jakarta.variable} ${outfit.variable}`}
+            suppressHydrationWarning
+        >
+            <body className="surface-page min-h-full antialiased">
                 <ThemeInitScript />
                 <AppProviders session={session}>{children}</AppProviders>
             </body>

@@ -1,11 +1,11 @@
 "use client";
 
+import { useSession } from "next-auth/react";
 import { useMemo, useSyncExternalStore } from "react";
 
 import { useOptionalAppBootstrap } from "@/shared/components/providers/AppBootstrapProvider";
 import { readActiveBranch, subscribeActiveBranch } from "@/shared/lib/branch";
 import { isPlatformAdminWithoutTenant } from "@/shared/lib/contracted-systems";
-import { useSession } from "next-auth/react";
 
 /**
  * Keys comerciais efetivas do tenant (via AppBootstrap /auth/me).

@@ -1,8 +1,8 @@
 "use client";
 
 import clsx from "clsx";
-import { User } from "lucide-react";
 
+import { User } from "@/shared/components/icons";
 import { useStorageObjectUrl } from "@/shared/hooks/useStorageObjectUrl";
 
 type ProfileAvatarProps = {

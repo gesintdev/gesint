@@ -1,6 +1,6 @@
 "use client";
 
-import {useMutation, useQueryClient, type QueryKey} from "@tanstack/react-query";
+import {type QueryKey,useMutation, useQueryClient} from "@tanstack/react-query";
 import {toast} from "sonner";
 
 import {ExceptionCapture} from "@/shared/exceptions";

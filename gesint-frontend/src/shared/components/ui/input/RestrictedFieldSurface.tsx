@@ -1,8 +1,7 @@
 "use client";
 
-import {Lock} from "lucide-react";
-
 import {hasPermission, useSessionPermissions} from "@/shared/auth/permissions";
+import {Lock} from "@/shared/components/icons";
 
 /** True quando o campo sensível deve ser mascarado (sem authority / fail-closed). */
 export function isSensitiveFieldRestricted(

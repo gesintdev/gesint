@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Pencil } from "lucide-react";
 
 import { JobVacancyProfileView } from "@/modules/rh/person/jobvacancy/components/JobVacancyProfileView";
 import { JOB_VACANCY_CLIENT_MESSAGES } from "@/modules/rh/person/jobvacancy/exceptions/job-vacancy.messages";
@@ -14,6 +13,7 @@ import {
 } from "@/shared/auth/permissions";
 import { canWriteRoute } from "@/shared/auth/route-access";
 import { CRUD_TAB_LIST, useCrudScreen } from "@/shared/components/crud/CrudScreen";
+import { Pencil } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { ExceptionCapture } from "@/shared/exceptions";

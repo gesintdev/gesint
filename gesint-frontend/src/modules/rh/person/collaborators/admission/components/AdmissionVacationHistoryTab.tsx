@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, CalendarPlus, Eye } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { admissionprocessKeys } from "@/modules/rh/person/collaborators/admission/admission.query";
@@ -20,6 +19,7 @@ import { loadVacationEligibleCollaborators } from "@/modules/rh/person/leave/lib
 import { leaverequestService } from "@/modules/rh/person/leave/services/leave-request.service";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
+import { CalendarDays, CalendarPlus, Eye } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { DataTable } from "@/shared/components/ui/DataTable";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";

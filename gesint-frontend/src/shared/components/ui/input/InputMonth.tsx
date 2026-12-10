@@ -1,9 +1,9 @@
 "use client";
 
 import clsx from "clsx";
-import { CalendarDays } from "lucide-react";
 import { useId, useRef } from "react";
 
+import { CalendarDays } from "@/shared/components/icons";
 import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import type { InputFieldChromeProps } from "@/shared/components/ui/input/input-field.types";

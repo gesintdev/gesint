@@ -1,7 +1,7 @@
-import { BarChart3 } from "lucide-react";
 import { createElement } from "react";
 
 import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
+import { BarChart3 } from "@/shared/components/icons";
 import { customWorkspaceRoute } from "@/shared/routing";
 
 export const insightsRoutes: AppRoute[] = [

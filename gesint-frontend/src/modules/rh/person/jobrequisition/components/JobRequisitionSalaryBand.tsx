@@ -1,8 +1,8 @@
 "use client";
 
 import clsx from "clsx";
-import { AlertTriangle, Info } from "lucide-react";
 
+import { AlertTriangle, Info } from "@/shared/components/icons";
 import { maskCurrencyFromCents } from "@/shared/lib/input/currency";
 
 type JobRequisitionSalaryBandProps = {

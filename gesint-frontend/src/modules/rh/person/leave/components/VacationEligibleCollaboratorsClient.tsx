@@ -1,7 +1,5 @@
 "use client";
 
-import { CalendarPlus } from "lucide-react";
-
 import { LEAVE_VACATION_CRUD_LABELS } from "@/modules/rh/person/leave/config/leave-vacation.route-labels";
 import { VACATION_ELIGIBLE_TABLE_COLUMNS } from "@/modules/rh/person/leave/config/vacation-eligible.table-columns";
 import { leaverequestKeys } from "@/modules/rh/person/leave/leave.query";
@@ -9,6 +7,7 @@ import type { VacationEligibleCollaborator } from "@/modules/rh/person/leave/lib
 import { loadVacationEligibleCollaborators } from "@/modules/rh/person/leave/lib/vacation-eligible";
 import { CRUD_TAB_FORM, useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { QueryPagedTablePanel } from "@/shared/components/data/DataPanel";
+import { CalendarPlus } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { paginateCatalogRows } from "@/shared/lib/table/paginate-catalog-rows";
 

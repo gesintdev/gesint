@@ -1,13 +1,12 @@
-import type { LucideIcon } from "lucide-react";
-
 import type { AppRoute } from "@/modules/root/enum/ModuleEnum";
 import type { RoutePublicAccess } from "@/shared/auth/route-access";
+import type { AppIcon } from "@/shared/components/icons";
 
 export type ComingSoonRouteConfig = {
     id: string;
     href: string;
     label: string;
-    icon: LucideIcon;
+    icon: AppIcon;
     permission?: string;
     publicAccess?: RoutePublicAccess;
     title: string;

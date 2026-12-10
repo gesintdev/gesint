@@ -1,5 +1,5 @@
-import type {SystemScope} from "@/modules/cfg/settings/lib/access-menu-catalog";
 import type {ActingProfile} from "@/modules/cfg/settings/actingprofile/dto/acting-profile.dto";
+import type {SystemScope} from "@/modules/cfg/settings/lib/access-menu-catalog";
 import type {Profile} from "@/modules/cfg/settings/profile/dto/profile.dto";
 
 /** Perfis atribuidos ao usuario em cada filial, por sistema: filial -> sistema -> perfis. */

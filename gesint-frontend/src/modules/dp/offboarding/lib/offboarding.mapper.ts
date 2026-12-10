@@ -1,10 +1,10 @@
+import type {ExitInterviewReturnChecklistConfig} from "@/modules/cfg/settings/exitinterviewchecklist/dto/exit-interview-return-checklist-config.dto";
 import type {
     Offboarding,
     OffboardingChecklistItemDto,
     OffboardingCreateDto,
 } from "@/modules/dp/offboarding/dto/offboarding.dto";
 import {ACCESS_CHECKLIST_ITEMS} from "@/modules/dp/offboarding/lib/offboarding.options";
-import type {ExitInterviewReturnChecklistConfig} from "@/modules/cfg/settings/exitinterviewchecklist/dto/exit-interview-return-checklist-config.dto";
 
 function cloneChecklist(items?: OffboardingChecklistItemDto[]): OffboardingChecklistItemDto[] {
     return (items ?? []).map((item) => ({

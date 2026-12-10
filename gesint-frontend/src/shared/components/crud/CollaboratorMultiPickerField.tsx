@@ -1,10 +1,10 @@
 "use client";
 
 import clsx from "clsx";
-import { X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { collaboratorService } from "@/modules/rh/person/collaborators/people/services/collaborator.service";
+import { X } from "@/shared/components/icons";
 import { useFormReadOnly } from "@/shared/components/ui/FormReadOnly";
 import { InputAutocomplete } from "@/shared/components/ui/input/index";
 

@@ -1,5 +1,6 @@
 import clsx from "clsx";
-import { ChevronLeft } from "lucide-react";
+
+import { ChevronLeft } from "@/shared/components/icons";
 
 type SidebarCollapseTriggerProps = {
     collapsed: boolean;

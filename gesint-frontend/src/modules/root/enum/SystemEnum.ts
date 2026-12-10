@@ -1,6 +1,5 @@
-import {Calculator, Fingerprint, type LucideIcon, Users, Wallet} from "lucide-react";
-
 import type {AppRoute, TModule} from "@/modules/root/enum/ModuleEnum";
+import {type AppIcon, Calculator, Fingerprint, Users, Wallet} from "@/shared/components/icons";
 import { isCommercialSystemEnabled } from "@/shared/lib/system-availability";
 
 export enum SystemEnum {
@@ -16,7 +15,7 @@ export type TSystemInfos = {
     name: string;
     /** Sigla exibida abaixo do ícone (estilo ClickUp) */
     acronym: string;
-    icon: LucideIcon;
+    icon: AppIcon;
 };
 
 export type TSystemModuleGroup = {
