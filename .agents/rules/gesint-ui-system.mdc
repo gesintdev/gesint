@@ -97,7 +97,7 @@ Ordem: `--color-primary`, `--color-warning`, `--color-success`, `--color-error`,
 | Título de página (dashboard) | `22px` / 600, tracking tight (`--gesint-font-page-title`) |
 | Título de painel do dashboard | `15px` / 600 |
 | Título de seção do formulário | `14px` / 600 (`--gesint-font-section`) |
-| Menu lateral (pai e filhos) | `14px` / 500, `content-muted`; ativo em tinta cheia |
+| Menu lateral (pai e filhos) | `15px` / 500 (`--sidebar-nav-font-size`), item 36px (`--sidebar-nav-item-h`), ícone 20px, texto `--sidebar-nav-fg`; ativo em tinta cheia |
 | Rótulo de seção da sidebar | `11px` / 500, **caixa alta**, tracking caps, `content-subtle` |
 | Abas do workspace | `13px` / 500 |
 | Abas internas (Listagem/Cadastro) | `12px` / 500 (ativa: tinta cheia + sublinhado neutro) |
@@ -106,7 +106,6 @@ Ordem: `--color-primary`, `--color-warning`, `--color-success`, `--color-error`,
 | Helper / hint | `12px`, `content-muted` |
 | Células de tabela | `13px` / 400 |
 | Título de coluna | `12px` / 500, `content-muted`, sem quebra (ellipsis) |
-| Rótulo do rail | `9px` / 600 |
 | KPI | `30px` / 600, tracking tight |
 
 Ao usar `overflow: hidden` em texto uppercase, deixe `line-height ≥ 1.5` — senão os acentos (Í, Ç, Õ) são cortados.
@@ -138,7 +137,7 @@ Exceção: `.crud-page-card` (painel da página CRUD) não tem raio — encosta 
 ### Rail de sistemas (CTB / DP / GP / RH / CFG)
 - Coluna `.system-rail` (`--system-rail-width` **62px**) com fundo da sidebar; **cápsula** `.system-rail__track` com `--system-rail-bg`, raio `--system-rail-radius` (= `--radius-gesint-card` **6px**), gap `--system-rail-gap` (**2px**) até o menu; topo externo `--system-rail-pad-top` (= pad da toolbar) alinha o **topo da cápsula** com o input “Buscar no menu…”; padding interno da track `pt-1` / `pb-1.5`.
 - Ícones **16px** (`size-4`); item ≈40px com o **mesmo raio da cápsula** (`--system-rail-radius`); sigla 9px / strong.
-- Item ativo `.system-rail-item--active`: cartão em relevo (`--system-rail-active-bg` + contorno + `--gesint-shadow-control`), sigla em tinta cheia e **só o ícone** em `primary`.
+- Cápsula grafite escura nos dois temas (`--system-rail-bg`), coluna de 64px. Itens são **caixas quadradas de 40px só com ícone** (`--system-rail-item-size`, ícone 20px `--system-rail-icon-size`, raio de controle); sigla e nome vão no `title`. Inativo `--system-rail-fg` (branco 52%), hover `--system-rail-hover-bg`, ativo `--system-rail-active-bg` (branco 12%) com ícone branco.
 - Regras de domínio ativo (não derivar da URL etc.) seguem `gesint.mdc`.
 
 ### Sidebar

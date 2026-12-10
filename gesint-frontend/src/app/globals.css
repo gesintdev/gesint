@@ -305,11 +305,11 @@
     */
     --sidebar-width: 16rem; /* 256px */
     --sidebar-collapsed: 3.875rem;
-    --system-rail-width: 3.875rem; /* 62px — coluna externa (inset + cápsula + gap) */
+    --system-rail-width: 4rem; /* 64px — coluna externa (inset + cápsula + gap) */
     --system-rail-pad: 0.375rem; /* 6px — folga inferior/esquerda da cápsula */
     /* Topo alinhado à toolbar do menu (busca): mesmo pad-y da search */
     --system-rail-pad-top: var(--sidebar-toolbar-pad-y);
-    --system-rail-gap: 0.125rem; /* 2px — espaço entre cápsula e barra de menus */
+    --system-rail-gap: 0.25rem; /* 4px — espaço entre cápsula e barra de menus */
     --system-rail-radius: var(--radius-gesint-card); /* 6px — padrão de card do sistema */
     /* Centro da cápsula (não da coluna) — alinha o G do header com os ícones do rail */
     --system-rail-track-center-x: calc(
@@ -345,6 +345,7 @@
     --gesint-tracking-caps: 0.04em;
     --gesint-control-font-size: var(--gesint-control-font-size-base);
     --gesint-font-menu: 0.875rem; /* 14px */
+    --sidebar-nav-font-size: 0.9375rem; /* 15px — menu lateral, como o modelo de referência */
     --gesint-font-tab: 0.875rem; /* 14px */
     --gesint-font-subtab: 0.75rem; /* 12px — abas de visualização */
     --gesint-font-label: 0.75rem; /* 12px — rótulo de campo, medium */
@@ -382,29 +383,37 @@
     --sidebar-border: transparent; /* a moldura não tem divisórias: a tela recortada separa as áreas */
     --sidebar-fg: var(--color-base-content);
     --sidebar-muted: var(--gesint-content-muted);
+    --sidebar-nav-fg: var(--gesint-gray-600); /* texto do item inativo do menu lateral */
     --sidebar-accent: var(--color-base-100);
     --sidebar-active-fg: var(--color-base-content);
 
     /* Rail de domínios (DP / RH) — largura fixa, não retrai com o sidebar */
-    --system-rail-bg: var(--gesint-gray-150);
-    --system-rail-border: var(--gesint-border-subtle);
-    --system-rail-fg: var(--gesint-content-muted);
-    --system-rail-active-bg: var(--color-base-100);
-    --system-rail-active-fg: var(--color-base-content);
+    /* Cápsula grafite escura nos dois temas; ícones claros, caixa quadrada no ativo. */
+    --system-rail-bg: var(--gesint-gray-900);
+    --system-rail-border: rgb(255 255 255 / 0.08);
+    --system-rail-fg: rgb(255 255 255 / 0.52);
+    --system-rail-hover-bg: rgb(255 255 255 / 0.07);
+    --system-rail-hover-fg: rgb(255 255 255 / 0.88);
+    --system-rail-active-bg: rgb(255 255 255 / 0.12);
+    --system-rail-active-fg: #fff;
+    --system-rail-item-size: 2.5rem; /* 40px — caixa do item */
+    --system-rail-icon-size: 1.25rem; /* 20px */
 
-    /* Altura dos itens do menu lateral — igual aos controles (--gesint-control-h) */
-    --sidebar-nav-item-h: var(--gesint-control-h-base);
+    /* Itens do menu lateral: 36px, mais arejados que os controles (modelo de referência). */
+    --sidebar-nav-item-h: 2.25rem;
+    /* Controles da casca (busca do menu, recolher, abas do workspace) seguem a altura de controle. */
+    --gesint-shell-control-h: var(--gesint-control-h-base);
     --sidebar-nav-section-h: 1.25rem;
     /* Toolbar search/collapse e tabbar do workspace compartilham padding e altura (30 + 5*2 = 40px) */
     --sidebar-toolbar-pad-y: 0.3125rem;
     --workspace-toolbar-pad-x: 0.375rem;
-    --sidebar-toolbar-h: calc(var(--sidebar-nav-item-h) + (var(--sidebar-toolbar-pad-y) * 2));
+    --sidebar-toolbar-h: calc(var(--gesint-shell-control-h) + (var(--sidebar-toolbar-pad-y) * 2));
     --gesint-tab-height: 1.75rem; /* 28px — botões do header do ClickUp */
     /* Inset do ícone: centro = meio do painel colapsado (borda 1px inclusa) */
     --sidebar-nav-pad-x: 2px; /* .sidebar-nav padding-inline */
     --sidebar-nav-list-pad-x: 0.375rem; /* ul px-(--sidebar-nav-list-pad-x) */
     --sidebar-nav-outer-x: calc(var(--sidebar-nav-pad-x) + var(--sidebar-nav-list-pad-x));
-    --sidebar-nav-icon-col: 1rem; /* 16px — igual ao size-4 dos ícones */
+    --sidebar-nav-icon-col: 1.25rem; /* 20px — ícone do menu lateral */
     --sidebar-nav-item-border: 1px;
     --sidebar-nav-item-pl: calc(
         (var(--sidebar-collapsed) / 2) - var(--sidebar-nav-outer-x) - var(--sidebar-nav-item-border) -
@@ -433,9 +442,8 @@
     --sidebar-accent: color-mix(in srgb, var(--color-base-content) 8%, transparent);
     --sidebar-border: transparent;
     --sidebar-bg: var(--gesint-chrome);
-    --system-rail-bg: oklch(11% 0.004 260);
-    --system-rail-active-bg: color-mix(in srgb, var(--color-base-content) 12%, transparent);
-    --system-rail-active-fg: color-mix(in srgb, var(--color-base-content) 95%, transparent);
+    --sidebar-nav-fg: var(--gesint-content-muted);
+    --system-rail-bg: oklch(10.5% 0.004 260);
 }
 
 /* ──────────────────────────────────────────────
@@ -1547,7 +1555,7 @@ aside[data-collapsed="true"] .nav-section-abbr,
     min-height: var(--sidebar-nav-item-h);
     grid-template-columns: var(--sidebar-nav-icon-col) minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.625rem;
     /* Pad vertical 0: altura fixa + align-items centra ícone/texto/chevron */
     padding: 0 0.625rem 0 var(--sidebar-nav-item-pl);
     border: var(--sidebar-nav-item-border) solid transparent;
@@ -1556,12 +1564,12 @@ aside[data-collapsed="true"] .nav-section-abbr,
     background: transparent;
     border-radius: var(--gesint-control-radius);
     font: inherit;
-    font-size: var(--gesint-font-menu);
+    font-size: var(--sidebar-nav-font-size);
     font-weight: var(--gesint-font-weight-medium);
     /* Folga real do g/ç/y fica no rótulo (span.sidebar-copy), não na linha de 30px. */
     line-height: 1.25;
     text-align: left;
-    color: var(--gesint-content-muted);
+    color: var(--sidebar-nav-fg);
     cursor: pointer;
     --nav-icon-color: var(--gesint-content-subtle);
     transition:
@@ -1578,12 +1586,18 @@ aside[data-collapsed="true"] .nav-section-abbr,
     transition: color 0.13s ease;
 }
 
-/* SVGs sem baseline — tamanho vem do Tailwind (ícone size-4 = coluna) */
+/* SVGs sem baseline. O ícone principal do item ocupa a coluna inteira (20px), acima do size-4 da tela. */
 .nav-item > svg,
 .nav-item__main > svg {
     display: block;
     flex-shrink: 0;
     overflow: visible;
+}
+
+.nav-item > svg.gesint-icon:first-child,
+.nav-item__main > svg.gesint-icon:first-child {
+    width: var(--sidebar-nav-icon-col);
+    height: var(--sidebar-nav-icon-col);
 }
 
 /*
@@ -1793,92 +1807,61 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     flex-direction: column;
 }
 
-/* Rail de domínios — item dentro da cápsula (ClickUp: menor e mais quadrado) */
+/* Rail de domínios — caixa quadrada só com ícone (a sigla vai para o título/tooltip). */
 .system-rail-item {
     display: flex;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    flex-direction: column;
+    width: var(--system-rail-item-size);
+    height: var(--system-rail-item-size);
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    gap: 0.25rem;
-    /* 40px — ícone 16 + sigla; mais quadrado que o antigo 52px */
-    min-height: 2.5rem;
-    padding: 0.3125rem 0.125rem;
-    border: 1px solid transparent;
-    border-radius: var(--system-rail-radius); /* mesmo raio da cápsula do rail */
+    align-self: center;
+    border: 0;
+    border-radius: var(--gesint-control-radius);
     background: transparent;
     color: var(--system-rail-fg);
     cursor: pointer;
     transition:
         background 0.15s ease,
-        color 0.15s ease,
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
+        color 0.15s ease;
+}
+
+.system-rail-item > svg {
+    width: var(--system-rail-icon-size);
+    height: var(--system-rail-icon-size);
 }
 
 .system-rail-item:hover {
-    background: color-mix(in srgb, var(--color-base-content) 6%, transparent);
-    color: var(--color-base-content);
+    background: var(--system-rail-hover-bg);
+    color: var(--system-rail-hover-fg);
 }
 
-/* Ativo: cartão claro em relevo (como o item ativo da sidebar); ícone na cor da marca. */
-.system-rail-item--active {
-    border-color: var(--gesint-border);
+.system-rail-item--active,
+.system-rail-item--active:hover {
     background: var(--system-rail-active-bg);
     color: var(--system-rail-active-fg);
-    box-shadow: var(--gesint-shadow-control);
 }
 
-.system-rail-item--active > svg {
-    color: var(--color-primary);
-}
-
-[data-theme="dark"] .system-rail-item--active {
-    border-color: color-mix(in srgb, var(--color-base-content) 10%, transparent);
-    background: var(--system-rail-active-bg);
-    color: var(--system-rail-active-fg);
-    box-shadow: var(--gesint-shadow-control);
-}
-
-.system-rail-item--active .system-rail-acronym {
-    color: inherit;
-}
-
-.system-rail-item--icon-only {
-    gap: 0;
-    min-height: 2rem;
-    padding-block: 0.375rem;
-}
-
-.system-rail-acronym {
-    max-width: 100%;
-    overflow: hidden;
-    font-size: 0.5625rem; /* 9px */
-    font-weight: var(--gesint-font-weight-strong);
-    letter-spacing: 0.04em;
-    line-height: 1;
-    text-overflow: ellipsis;
-    text-transform: uppercase;
-    white-space: nowrap;
+.system-rail-item:focus-visible {
+    outline: 2px solid rgb(255 255 255 / 0.5);
+    outline-offset: 1px;
 }
 
 /* Busca menu / collapse sidebar / busca global — mesma altura do .nav-item */
 .gesint-field.sidebar-shell-control {
-    height: var(--sidebar-nav-item-h);
-    min-height: var(--sidebar-nav-item-h);
-    max-height: var(--sidebar-nav-item-h);
+    height: var(--gesint-shell-control-h);
+    min-height: var(--gesint-shell-control-h);
+    max-height: var(--gesint-shell-control-h);
     line-height: 1.25;
 }
 
 .sidebar-collapse-trigger.sidebar-shell-control {
     display: inline-flex;
-    width: var(--sidebar-nav-item-h);
-    min-width: var(--sidebar-nav-item-h);
-    height: var(--sidebar-nav-item-h);
-    min-height: var(--sidebar-nav-item-h);
-    max-height: var(--sidebar-nav-item-h);
+    width: var(--gesint-shell-control-h);
+    min-width: var(--gesint-shell-control-h);
+    height: var(--gesint-shell-control-h);
+    min-height: var(--gesint-shell-control-h);
+    max-height: var(--gesint-shell-control-h);
 }
 
 /* Recolher menu — estilo (dimensões via .sidebar-shell-control) */
@@ -2595,7 +2578,7 @@ aside[data-collapsed="true"] .sidebar-group-actions {
 .nav-item-child {
     /* Mesma coluna de ícone; indent já vem do tree-gap + fio */
     padding-left: 0.5rem;
-    font-size: var(--gesint-font-menu); /* ClickUp: subitens no mesmo tamanho do pai */
+    font-size: var(--sidebar-nav-font-size); /* subitens no mesmo tamanho do pai */
 }
 
 .nav-route-tree--embedded .nav-section-label {
@@ -4551,10 +4534,10 @@ html.gesint-workspace-active body {
     --tab-tray-radius: calc(var(--gesint-tab-radius) + var(--tab-tray-pad));
     --tab-tray-bg: var(--gesint-surface-sunken);
     /* A bandeja tem a altura de uma aba solta (30px); o que fica dentro encolhe pelo respiro. */
-    --tab-tray-inner-h: calc(var(--sidebar-nav-item-h) - 2 * var(--tab-tray-pad));
+    --tab-tray-inner-h: calc(var(--gesint-shell-control-h) - 2 * var(--tab-tray-pad));
     box-sizing: border-box;
     align-self: center;
-    height: var(--sidebar-nav-item-h);
+    height: var(--gesint-shell-control-h);
     padding-block: var(--tab-tray-pad);
     background: var(--tab-tray-bg);
 }
@@ -4626,7 +4609,7 @@ html.gesint-workspace-active body {
     flex-shrink: 0;
     align-items: center;
     gap: 0.25rem;
-    height: var(--sidebar-nav-item-h);
+    height: var(--gesint-shell-control-h);
     padding: 0 0.25rem 0 0.3125rem;
     border: 0;
     border-radius: var(--gesint-tab-radius);
@@ -4868,9 +4851,9 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
     display: inline-flex;
     /* Mesma altura do .nav-item (30px) dentro da trilha 40px */
     width: fit-content;
-    height: var(--sidebar-nav-item-h);
-    min-height: var(--sidebar-nav-item-h);
-    max-height: var(--sidebar-nav-item-h);
+    height: var(--gesint-shell-control-h);
+    min-height: var(--gesint-shell-control-h);
+    max-height: var(--gesint-shell-control-h);
     flex-shrink: 0;
     align-items: center;
     gap: 0.375rem;

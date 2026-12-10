@@ -19,7 +19,7 @@ function canAccessAnySettingsRoute(permissions: readonly string[]): boolean {
 
 /**
  * Rail de domínios na ordem do registry de SystemEnum. CFG fica sempre por último.
- * Cápsula no modelo ClickUp: ícones menores e mais quadrados.
+ * Cápsula grafite escura com caixas quadradas só de ícone; sigla e nome ficam no tooltip.
  */
 export function SystemRail() {
     const [mounted, setMounted] = useState(false);
@@ -45,7 +45,7 @@ export function SystemRail() {
             className="system-rail flex h-full w-(--system-rail-width) shrink-0 flex-col overflow-hidden border-0 bg-(--sidebar-bg) pt-(--system-rail-pad-top) ps-(--system-rail-pad) pe-(--system-rail-gap) pb-(--system-rail-pad)"
             aria-label="Dominios do sistema"
         >
-            <div className="system-rail__track flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto rounded-[length:var(--system-rail-radius)] bg-(--system-rail-bg) px-1 pb-1.5 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="system-rail__track flex min-h-0 flex-1 flex-col items-center gap-1.5 overflow-x-hidden overflow-y-auto rounded-[length:var(--system-rail-radius)] bg-(--system-rail-bg) px-1 pb-2 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {systems.map((system) => {
                     const Icon = system.icon;
                     const selected = mounted && !isSettingsMode && system.id === activeSystem;
@@ -53,17 +53,16 @@ export function SystemRail() {
                         <button
                             key={system.id}
                             type="button"
-                            title={system.name}
+                            title={`${system.acronym} · ${system.name}`}
                             aria-label={system.name}
                             aria-current={selected ? "true" : undefined}
                             onClick={() => handleSelect(system.id)}
                             className={clsx(
-                                "system-rail-item rounded-(--system-rail-radius)",
+                                "system-rail-item",
                                 selected && "system-rail-item--active",
                             )}
                         >
-                            <Icon className="size-4 shrink-0" strokeWidth={selected ? 2.25 : 2} />
-                            <span className="system-rail-acronym">{system.acronym}</span>
+                            <Icon className="shrink-0" strokeWidth={selected ? 2.25 : 2} />
                         </button>
                     );
                 })}
@@ -71,7 +70,7 @@ export function SystemRail() {
                 {canOpenSettings ? (
                     <>
                         <div
-                            className="mx-1.5 my-1 h-px shrink-0 bg-(--system-rail-border)"
+                            className="my-0.5 h-px w-6 shrink-0 bg-(--system-rail-border)"
                             aria-hidden
                         />
                         <button
@@ -81,12 +80,11 @@ export function SystemRail() {
                             aria-current={settingsSelected ? "true" : undefined}
                             onClick={handleOpenSettings}
                             className={clsx(
-                                "system-rail-item rounded-(--system-rail-radius)",
+                                "system-rail-item",
                                 settingsSelected && "system-rail-item--active",
                             )}
                         >
-                            <Settings className="size-4 shrink-0" strokeWidth={settingsSelected ? 2.25 : 2} />
-                            <span className="system-rail-acronym">CFG</span>
+                            <Settings className="shrink-0" strokeWidth={settingsSelected ? 2.25 : 2} />
                         </button>
                     </>
                 ) : null}
