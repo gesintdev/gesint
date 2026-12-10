@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
 
 import {
     systemScopeFromEnum,
@@ -37,12 +36,13 @@ export function RouteLinkedProfilesModal({ route, onClose }: RouteLinkedProfiles
         enabled: open && dependsOnProfile,
     });
 
-    const linked = useMemo(() => {
-        if (!route || !dependsOnProfile) return [];
-        return (profilesQuery.data ?? [])
-            .filter((profile) => profileGrantsMenu(profile, route))
-            .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-    }, [dependsOnProfile, profilesQuery.data, route]);
+    // Lista curta (perfis do sistema): filtrar a cada render é barato e evita memo com `route` mutável.
+    const linked =
+        route && dependsOnProfile
+            ? (profilesQuery.data ?? [])
+                  .filter((profile) => profileGrantsMenu(profile, route))
+                  .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+            : [];
 
     const waitingProfiles = dependsOnProfile && profilesQuery.isPending;
 
