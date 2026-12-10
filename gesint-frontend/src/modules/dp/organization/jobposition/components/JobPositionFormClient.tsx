@@ -35,10 +35,10 @@ import type {JobPositionSalaryTableCreateDto} from "@/modules/dp/organization/jo
 import {cboOccupationService} from "@/modules/dp/organization/jobposition/services/cbo-occupation.service";
 import {jobpositionService} from "@/modules/dp/organization/jobposition/services/jobposition.service";
 import {BranchRecordScopeField} from "@/shared/components/crud/BranchRecordScopeField";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
-import {Button} from "@/shared/components/ui/Button";
 import {FormSection} from "@/shared/components/ui/FormSection";
 import {InputSelect, InputSelectAutocomplete, InputString} from "@/shared/components/ui/input/index";
 import {fieldClass, InputFieldChrome} from "@/shared/components/ui/input/InputFieldChrome";
@@ -175,17 +175,10 @@ export function JobPositionFormClient() {
 
     if (isEditing && detailQuery.isError && !saveMutation.isPending) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(
                         detailQuery.error,
                         JOBPOSITION_CLIENT_MESSAGES.JOBPOSITION_LOAD_FAILED,
-                    )}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+                    )} onBack={goToList} />
         );
     }
 

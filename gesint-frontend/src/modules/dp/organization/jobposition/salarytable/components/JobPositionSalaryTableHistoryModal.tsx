@@ -10,6 +10,7 @@ import { JOB_POSITION_SALARY_LEVEL_LABELS } from "@/modules/dp/organization/jobp
 import { jobPositionSalaryTableService } from "@/modules/dp/organization/jobposition/salarytable/services/job-position-salary-table.service";
 import { Button } from "@/shared/components/ui/Button";
 import { DataTable } from "@/shared/components/ui/DataTable";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import { Modal } from "@/shared/components/ui/Modal";
 import { ExceptionCapture } from "@/shared/exceptions";
 import { type TableColumnConfig, TableDataType } from "@/shared/types/table.types";
@@ -116,7 +117,7 @@ export function JobPositionSalaryTableHistoryModal({
             }
             layoutClassName="max-h-[90vh] w-[min(48rem,92vw)] max-w-[min(48rem,92vw)]"
             footer={
-                <div className="flex items-center justify-end gap-2">
+                <LineContainer>
                     {selected ? (
                         <Button type="button" variant="ghost" onClick={() => setSelected(null)}>
                             Voltar
@@ -125,7 +126,7 @@ export function JobPositionSalaryTableHistoryModal({
                     <Button type="button" variant="ghost" onClick={onClose}>
                         Fechar
                     </Button>
-                </div>
+                </LineContainer>
             }
         >
             {historyQuery.isLoading ? (

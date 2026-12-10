@@ -2,8 +2,10 @@ import clsx from "clsx";
 import get from "lodash/get";
 import type { MouseEvent, ReactNode } from "react";
 
+import { CopyButton } from "@/shared/components/ui/CopyButton";
 import { GESINT_SECONDARY_COLOR } from "@/shared/components/ui/input/InputColor";
 import { ProfileAvatar } from "@/shared/components/ui/ProfileAvatar";
+import { preventMultiClickSelection } from "@/shared/lib/dom/prevent-multi-click-selection";
 import { badgeClassForStatus, formatBadgeCellValue, formatCellValue } from "@/shared/lib/table/format-cell-value";
 import { balanceTone } from "@/shared/lib/time/duration-format";
 import { type TableColumnConfig, TableDataType } from "@/shared/types/table.types";
@@ -56,6 +58,19 @@ function alignClass(align?: TableColumnConfig["align"]) {
 function normalizeProfileTags(value: unknown): string[] {
     if (!Array.isArray(value)) return [];
     return value.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+}
+
+/** Texto que o botão de copiar leva — o mesmo que a célula mostra. `null` quando não há o que copiar. */
+function cellCopyText(value: unknown, dataType: TableDataType | undefined, col: TableColumnConfig): string | null {
+    if (value == null || value === "") return null;
+    if (dataType === TableDataType.AVATAR_PROFILE || dataType === TableDataType.EMAIL) return String(value);
+    if (dataType === TableDataType.BADGE) return formatBadgeCellValue(value, col.badgeLabels);
+    if (dataType === TableDataType.COLOR) {
+        const raw = typeof value === "string" ? value.trim() : "";
+        return /^#[0-9A-Fa-f]{6}$/.test(raw) ? raw.toUpperCase() : null;
+    }
+    const formatted = formatCellValue(value, dataType);
+    return formatted === "—" ? null : formatted;
 }
 
 function renderCellContent(
@@ -262,17 +277,24 @@ export function DataTable<T extends object>({
                     ) : (
                         data.map((row, index) => {
                             const key = String(get(row, rowKey) ?? index);
+                            const clickRow = interactive && mode === "click";
+                            const doubleClickRow = interactive && mode === "doubleclick";
                             return (
                                 <tr
                                     key={key}
-                                    onClick={interactive && mode === "click" ? () => handler?.(row) : undefined}
-                                    onDoubleClick={
-                                        interactive && mode === "doubleclick" ? () => handler?.(row) : undefined
-                                    }
-                                    className={clsx(interactive && "cursor-pointer", getRowClassName?.(row))}
+                                    onClick={clickRow ? () => handler?.(row) : undefined}
+                                    onDoubleClick={doubleClickRow ? () => handler?.(row) : undefined}
+                                    onMouseDown={doubleClickRow ? preventMultiClickSelection : undefined}
+                                    className={clsx(
+                                        interactive && "cursor-pointer",
+                                        clickRow && "gesint-table-row--click",
+                                        getRowClassName?.(row),
+                                    )}
                                 >
                                     {columns.map((col) => {
                                         const raw = get(row, col.fieldValue);
+                                        const copyText =
+                                            clickRow && !col.renderCell ? cellCopyText(raw, col.dataType, col) : null;
                                         const isPrimary = col.fieldValue === columns[0]?.fieldValue;
                                         return (
                                             <td
@@ -296,6 +318,11 @@ export function DataTable<T extends object>({
                                                     >
                                                         {col.renderCell(row)}
                                                     </div>
+                                                ) : copyText != null ? (
+                                                    <span className="gesint-table-cell-copy">
+                                                        {renderCellContent(raw, col.dataType, row, col)}
+                                                        <CopyButton value={copyText} label={col.columnName} />
+                                                    </span>
                                                 ) : (
                                                     renderCellContent(raw, col.dataType, row, col)
                                                 )}

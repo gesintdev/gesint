@@ -6,17 +6,28 @@ import { registerTabDirtyGuard } from "@/shared/workspace/dirty-tab-guard";
 import { useWorkspaceTabOptional } from "@/shared/workspace/WorkspaceTabContext";
 
 type CrudFormDirtyContextValue = {
-    setFormDirty: (dirty: boolean) => void;
+    /**
+     * Cada formulário (ou seção com estado próprio) publica com o seu `sourceId`. A aba está suja
+     * enquanto qualquer um deles estiver: um formulário limpo não apaga o aviso de outro.
+     */
+    setFormDirty: (_sourceId: string, _dirty: boolean) => void;
 };
 
 export const CrudFormDirtyContext = createContext<CrudFormDirtyContextValue | null>(null);
 
 export function CrudFormDirtyProvider({ children }: { children: ReactNode }) {
     const workspaceTabCtx = useWorkspaceTabOptional();
-    const [isFormDirty, setIsFormDirty] = useState(false);
+    const [dirtySources, setDirtySources] = useState<ReadonlySet<string>>(() => new Set());
+    const isFormDirty = dirtySources.size > 0;
 
-    const setFormDirty = useCallback((dirty: boolean) => {
-        setIsFormDirty(dirty);
+    const setFormDirty = useCallback((sourceId: string, dirty: boolean) => {
+        setDirtySources((current) => {
+            if (current.has(sourceId) === dirty) return current;
+            const next = new Set(current);
+            if (dirty) next.add(sourceId);
+            else next.delete(sourceId);
+            return next;
+        });
     }, []);
 
     useEffect(() => {

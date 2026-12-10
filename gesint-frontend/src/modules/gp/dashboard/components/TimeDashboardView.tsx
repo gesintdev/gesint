@@ -60,7 +60,7 @@ function DashboardSkeleton() {
                     </div>
                 ))}
             </div>
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid gap-(--gesint-space) lg:grid-cols-3">
                 {Array.from({ length: 3 }).map((_, index) => (
                     <div key={index} className="gesint-dash-panel p-5">
                         <div className="skeleton-stack !gap-4">
@@ -288,7 +288,7 @@ function DashboardBody({
                 />
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+            <div className="grid gap-(--gesint-space) lg:grid-cols-2 2xl:grid-cols-3">
                 <DashboardPanel
                     index={0}
                     title="Horas extras"
@@ -328,7 +328,7 @@ function DashboardBody({
                 </DashboardPanel>
             </div>
 
-            <div className="grid gap-4 xl:grid-cols-12">
+            <div className="grid gap-(--gesint-space) xl:grid-cols-12">
                 <DashboardPanel
                     index={3}
                     className="xl:col-span-8"
@@ -405,7 +405,7 @@ function DashboardBody({
                 </DashboardPanel>
             </div>
 
-            <div className="grid gap-4 xl:grid-cols-12">
+            <div className="grid gap-(--gesint-space) xl:grid-cols-12">
                 <DashboardPanel
                     index={5}
                     className="xl:col-span-8"

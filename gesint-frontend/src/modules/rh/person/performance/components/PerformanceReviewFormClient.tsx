@@ -14,10 +14,10 @@ import { PERFORMANCE_RATING_ITEMS } from "@/modules/rh/person/performance/lib/pe
 import { performanceReviewKeys } from "@/modules/rh/person/performance/performance.query";
 import { performanceReviewService } from "@/modules/rh/person/performance/services/performance-review.service";
 import { CollaboratorPickerField } from "@/shared/components/crud/CollaboratorPickerField";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
-import { Button } from "@/shared/components/ui/Button";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import { InputDate, InputSelect, InputString } from "@/shared/components/ui/input/index";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
@@ -89,17 +89,10 @@ export function PerformanceReviewFormClient() {
 
     if (isEditing && detailQuery.isError) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(
                         detailQuery.error,
                         PERFORMANCE_CLIENT_MESSAGES.PERFORMANCE_LOAD_FAILED,
-                    )}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+                    )} onBack={goToList} />
         );
     }
 

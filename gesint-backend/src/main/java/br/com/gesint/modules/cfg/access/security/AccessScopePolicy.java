@@ -1,11 +1,14 @@
 package br.com.gesint.modules.cfg.access.security;
 
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -19,7 +22,13 @@ import br.com.gesint.core.tenant.MultiTenantProperties;
 import br.com.gesint.core.tenant.TenantContext;
 import br.com.gesint.core.tenant.TenantContextHolder;
 import br.com.gesint.core.tenant.TenantContractedSystemsLookup;
+import br.com.gesint.core.entity.StatusEnum;
 import br.com.gesint.modules.cfg.access.entity.SystemScopeEnum;
+import br.com.gesint.modules.root.entity.Role;
+import br.com.gesint.modules.root.entity.UserRoleAssignment;
+import br.com.gesint.modules.root.repository.RoleRepository;
+import br.com.gesint.modules.root.repository.UserRoleAssignmentRepository;
+import br.com.gesint.modules.root.security.SystemAdminUsers;
 
 /**
  * Escopo de acesso usado no cadastro de perfis:
@@ -44,14 +53,59 @@ public class AccessScopePolicy {
     private final MultiTenantProperties multiTenantProperties;
     private final TenantContractedSystemsLookup contractedSystemsLookup;
     private final CtbSystemAvailability ctbSystemAvailability;
+    private final UserRoleAssignmentRepository assignmentRepository;
+    private final RoleRepository roleRepository;
 
     public AccessScopePolicy(
             MultiTenantProperties multiTenantProperties,
             TenantContractedSystemsLookup contractedSystemsLookup,
-            CtbSystemAvailability ctbSystemAvailability) {
+            CtbSystemAvailability ctbSystemAvailability,
+            UserRoleAssignmentRepository assignmentRepository,
+            RoleRepository roleRepository) {
         this.multiTenantProperties = multiTenantProperties;
         this.contractedSystemsLookup = contractedSystemsLookup;
         this.ctbSystemAvailability = ctbSystemAvailability;
+        this.assignmentRepository = assignmentRepository;
+        this.roleRepository = roleRepository;
+    }
+
+    /**
+     * Sistemas em que o usuario logado tem perfil ativo na filial ativa (vinculo da propria filial
+     * ou de todas). Admin global enxerga todos. E o que limita o que aparece nas listagens de perfis:
+     * perfil de sistema sem acesso nao e listado nem aberto.
+     */
+    public Set<SystemScopeEnum> accessibleSystems() {
+        if (isUnrestricted()) {
+            return EnumSet.allOf(SystemScopeEnum.class);
+        }
+        UUID userId = SystemAdminUsers.currentUserId().orElse(null);
+        if (userId == null) {
+            return EnumSet.noneOf(SystemScopeEnum.class);
+        }
+        UUID activeBranch = BranchContextHolder.getOptional().orElse(null);
+        Set<UUID> roleIds = assignmentRepository.findAllByUserId(userId).stream()
+                .filter(assignment -> assignment.getCompanyId() == null
+                        || activeBranch == null
+                        || activeBranch.equals(assignment.getCompanyId()))
+                .map(UserRoleAssignment::getRoleId)
+                .collect(Collectors.toSet());
+        Set<SystemScopeEnum> systems = EnumSet.noneOf(SystemScopeEnum.class);
+        for (Role role : roleRepository.findAllById(roleIds)) {
+            if (role.getStatus() != StatusEnum.ACTIVE) {
+                continue;
+            }
+            if (role.isGlobalAdmin()) {
+                return EnumSet.allOf(SystemScopeEnum.class);
+            }
+            if (role.getSystem() != null) {
+                systems.add(role.getSystem());
+            }
+        }
+        return systems;
+    }
+
+    public boolean hasSystemAccess(SystemScopeEnum system) {
+        return system != null && accessibleSystems().contains(system);
     }
 
     /** CFG nao e produto comercial; DP/RH/CTB dependem de contrato ACTIVE do cliente. */

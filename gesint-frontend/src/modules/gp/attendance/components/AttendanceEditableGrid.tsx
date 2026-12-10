@@ -48,6 +48,7 @@ import {
 import {TableActionButton} from "@/shared/components/crud/TableActionButton";
 import {ColumnFilterControl} from "@/shared/components/data/ColumnFilterControl";
 import {InputDate} from "@/shared/components/ui/input/InputDate";
+import {preventMultiClickSelection} from "@/shared/lib/dom/prevent-multi-click-selection";
 import {
     isoToDateBr,
     maskDateBr,
@@ -774,6 +775,7 @@ export function AttendanceEditableGrid({
                                 </tr>
                             ) : null}
                             <tr
+                                onMouseDown={preventMultiClickSelection}
                                 className={clsx(
                                     hasPendingAdjustment && "attendance-sheet__row--adjustment",
                                     draftRow && "attendance-sheet__row--draft",

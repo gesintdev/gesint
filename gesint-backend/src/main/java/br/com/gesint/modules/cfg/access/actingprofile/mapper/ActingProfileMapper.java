@@ -40,6 +40,7 @@ public class ActingProfileMapper {
                 .system(entity.getSystem())
                 .dataScope(entity.getDataScope())
                 .scopeRef(entity.getScopeRef())
+                .companyId(entity.getCompanyId())
                 .status(entity.getStatus())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())

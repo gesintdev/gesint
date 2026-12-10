@@ -96,7 +96,7 @@ export function PaymentPeriodFormClient() {
             <div className="flex min-h-0 flex-col gap-2">
                 {error ? <p className="text-sm text-error">{error}</p> : null}
                 <FormSection id="cadastro" title="Competência de pagamentos" bodyClassName="!grid-cols-1">
-                    <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
+                    <div className="flex flex-col gap-(--gesint-space) lg:flex-row lg:items-end">
                         <div className="w-full shrink-0 lg:w-auto lg:min-w-[11rem]">
                             <InputMonth
                                 label="Competência (MM/AAAA)"

@@ -5,6 +5,7 @@ import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react"
 import { useEffect, useRef } from "react";
 
 import { Button } from "@/shared/components/ui/Button";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import { useSystemAlertStore } from "@/shared/system-alert/system-alert.store";
 import type { SystemAlertVariant } from "@/shared/system-alert/system-alert.types";
 
@@ -98,6 +99,7 @@ export function SystemAlertHost() {
                         </button>
                     </div>
                     <div className="gesint-modal-footer">
+                        <LineContainer>
                         {isConfirm ? (
                             <>
                                 <Button variant="ghost" size="sm" onClick={() => handleClose(false)}>
@@ -116,6 +118,7 @@ export function SystemAlertHost() {
                                 {current.dismissLabel}
                             </Button>
                         )}
+                        </LineContainer>
                     </div>
                 </div>
             ) : null}

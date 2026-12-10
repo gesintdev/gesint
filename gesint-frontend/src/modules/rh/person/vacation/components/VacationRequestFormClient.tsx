@@ -31,6 +31,7 @@ import {
 } from "@/modules/rh/person/vacation/schemas/vacation-request.schema";
 import type { VacationPeriodContext } from "@/modules/rh/person/vacation/types/vacation.types";
 import { CollaboratorPickerField } from "@/shared/components/crud/CollaboratorPickerField";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useCrudFormDirty } from "@/shared/components/crud/useCrudFormDirty";
@@ -312,14 +313,7 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
 
     if (!isRh && isEditing && detailQuery.isError) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(detailQuery.error, LEAVE_CLIENT_MESSAGES.LEAVE_LOAD_FAILED)}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(detailQuery.error, LEAVE_CLIENT_MESSAGES.LEAVE_LOAD_FAILED)} onBack={goToList} />
         );
     }
 
@@ -465,7 +459,7 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
                         </p>
                     </>
                 ) : (
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                    <div className="flex flex-col gap-(--gesint-space) sm:flex-row sm:items-end">
                         <InputSelect
                             label="Situação"
                             items={APPROVAL_ITEMS}

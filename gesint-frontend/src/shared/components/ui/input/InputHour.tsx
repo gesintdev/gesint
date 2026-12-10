@@ -12,6 +12,7 @@ import {
     useState,
 } from "react";
 
+import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import { HourPickerPanel } from "@/shared/components/ui/input/HourPickerPanel";
 import type { InputFieldChromeProps } from "@/shared/components/ui/input/input-field.types";
@@ -37,7 +38,7 @@ export function InputHour({
     hint,
     error,
     required,
-    disabled,
+    disabled: disabledProp,
     readOnly,
     id: idProp,
     wrapperClassName,
@@ -45,6 +46,7 @@ export function InputHour({
     sensitivePermission,
     className,
 }: InputHourProps) {
+    const disabled = useFieldDisabled(disabledProp);
     const autoId = useId();
     const id = idProp ?? (label ? label.toLowerCase().replace(/\s+/g, "-") : autoId);
     const rootRef = useRef<HTMLDivElement>(null);

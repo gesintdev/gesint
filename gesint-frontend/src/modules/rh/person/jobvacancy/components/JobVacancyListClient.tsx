@@ -17,10 +17,11 @@ import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { CrudTableActions } from "@/shared/components/crud/CrudTableActions";
 import { QueryPanel } from "@/shared/components/data/DataPanel";
 import { ExceptionCapture } from "@/shared/exceptions";
+import { preventMultiClickSelection } from "@/shared/lib/dom/prevent-multi-click-selection";
 import { badgeClassForStatus, formatBadgeCellValue, formatCellValue } from "@/shared/lib/table/format-cell-value";
 import { sortRowsByCreatedAtDesc } from "@/shared/lib/table/sort-rows-by-created-at";
-import { TableDataType } from "@/shared/types/table.types";
 import { SystemAlert } from "@/shared/system-alert";
+import { TableDataType } from "@/shared/types/table.types";
 
 function publicCareersUrl(row: JobVacancy): string | null {
     if (!row.isPublic || !row.slug?.trim()) return null;
@@ -135,6 +136,7 @@ export function JobVacancyListClient() {
                                                 key={row.id}
                                                 className="cursor-pointer"
                                                 onDoubleClick={() => openDetailTab(row)}
+                                                onMouseDown={preventMultiClickSelection}
                                             >
                                                 {JOB_VACANCY_TABLE_COLUMNS.map((col, index) => (
                                                     <td

@@ -3,6 +3,7 @@ import { Loader2, Search } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import type { InputFieldChromeProps } from "@/shared/components/ui/input/input-field.types";
 import { fieldClass, InputFieldChrome } from "@/shared/components/ui/input/InputFieldChrome";
@@ -44,7 +45,7 @@ export function InputAutocomplete({
     hint,
     error,
     required,
-    disabled,
+    disabled: disabledProp,
     labelFor,
     id: idProp,
     wrapperClassName,
@@ -55,6 +56,7 @@ export function InputAutocomplete({
     trailingAction,
     allowCustomValue = false,
 }: InputAutocompleteProps) {
+    const disabled = useFieldDisabled(disabledProp);
     const autoId = useId();
     const id = idProp ?? (label ? label.toLowerCase().replace(/\s+/g, "-") : autoId);
     const listId = `${id}-listbox`;

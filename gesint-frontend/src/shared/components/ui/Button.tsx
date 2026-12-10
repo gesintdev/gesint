@@ -3,9 +3,11 @@
 import clsx from "clsx";
 import type {ButtonHTMLAttributes, ReactNode} from "react";
 
+import {useFormReadOnly} from "@/shared/components/ui/FormReadOnly";
+
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "outline" | "danger" | "warning" | "success";
 
-type ButtonSize = "sm" | "md" | "lg";
+type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
     variant?: ButtonVariant;
@@ -26,9 +28,11 @@ const variantClass: Record<ButtonVariant, string> = {
 };
 /**
  * sm/md/lg — altura unificada via --gesint-control-h.
+ * xs — ação compacta dentro de painéis (22px), ex.: "Adicionar/Remover todos".
  * lg só aumenta padding e fonte.
  */
 const sizeClass: Record<ButtonSize, string> = {
+    xs: "gesint-btn--xs",
     sm: "gesint-btn--sm",
     md: "",
     lg: "!px-6 !text-base",
@@ -47,6 +51,8 @@ export function Button({
                            ...props
                        }: ButtonProps) {
     const iconOnly = !children && (leftIcon || rightIcon);
+    // Botao de acao dentro de formulario so de consulta fica desativado (ver FormReadOnlyProvider).
+    const formReadOnly = useFormReadOnly();
 
     return (
         <button
@@ -58,7 +64,7 @@ export function Button({
                 iconOnly && "gesint-btn--icon-only",
                 className,
             )}
-            disabled={disabled || loading}
+            disabled={disabled || loading || formReadOnly}
             {...props}
         >
             {loading && <span className="gesint-spinner" aria-hidden/>}

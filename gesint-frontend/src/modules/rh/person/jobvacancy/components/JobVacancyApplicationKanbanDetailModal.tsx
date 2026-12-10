@@ -31,6 +31,7 @@ import {TableActionButton} from "@/shared/components/crud/TableActionButton";
 import {resolveKanbanColumnColor} from "@/shared/components/kanban";
 import {Button} from "@/shared/components/ui/Button";
 import {fieldClass} from "@/shared/components/ui/input/InputFieldChrome";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import {Modal} from "@/shared/components/ui/Modal";
 import {ExceptionCapture} from "@/shared/exceptions";
 import {formatCellValue} from "@/shared/lib/table/format-cell-value";
@@ -452,7 +453,7 @@ export function JobVacancyApplicationKanbanDetailModal({
             subtitle={`${application?.candidateFullName ?? "Candidato"}${currentColumnName ? ` · ${currentColumnName}` : ""}`}
             size="3xl"
             footer={
-                <div className="flex flex-wrap justify-end gap-2">
+                <LineContainer>
                     <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
                         Fechar
                     </Button>
@@ -489,7 +490,7 @@ export function JobVacancyApplicationKanbanDetailModal({
                             Criar Admissão
                         </Button>
                     ) : null}
-                </div>
+                </LineContainer>
             }
         >
                     {application ? (

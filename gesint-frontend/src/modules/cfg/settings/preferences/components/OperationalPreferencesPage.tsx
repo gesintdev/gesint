@@ -2,13 +2,16 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Save } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { NotificationSettingsSection } from "@/modules/cfg/settings/notification/components/NotificationSettingsSection";
 import { notificationKeys } from "@/modules/cfg/settings/notification/notification.query";
 import { notificationSettingsService } from "@/modules/cfg/settings/notification/services/notification.service";
 import { useHasPermission } from "@/shared/auth/permissions";
+import { CrudFormDirtyProvider } from "@/shared/components/crud/CrudFormDirtyContext";
+import { useCrudFormDirty } from "@/shared/components/crud/useCrudFormDirty";
+import { useFormDirtyByComparison } from "@/shared/components/crud/useFormDirtyByComparison";
 import { SettingsPage } from "@/shared/components/layout/SettingsPage";
 import { Button } from "@/shared/components/ui/Button";
 import { ExceptionCapture } from "@/shared/exceptions";
@@ -20,6 +23,14 @@ const DEFAULT_VACATION_DUE_NOTICE_DAYS = 30;
  * Gestão de Ponto › Configurações › Preferências de ponto.
  */
 export function OperationalPreferencesPage() {
+    return (
+        <CrudFormDirtyProvider>
+            <OperationalPreferencesForm />
+        </CrudFormDirtyProvider>
+    );
+}
+
+function OperationalPreferencesForm() {
     const queryClient = useQueryClient();
     const canWrite = useHasPermission("notification:write");
     const [vacationDueNoticeDays, setVacationDueNoticeDays] = useState<number | null>(
@@ -33,6 +44,12 @@ export function OperationalPreferencesPage() {
     useEffect(() => {
         if (query.data) setVacationDueNoticeDays(query.data.vacationDueNoticeDays);
     }, [query.data]);
+
+    const baseline = useMemo(
+        () => (query.data ? { vacationDueNoticeDays: query.data.vacationDueNoticeDays } : null),
+        [query.data],
+    );
+    useCrudFormDirty(useFormDirtyByComparison({ vacationDueNoticeDays }, baseline));
 
     const save = useMutation({
         mutationFn: () =>

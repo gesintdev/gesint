@@ -12,10 +12,10 @@ import {departmentToFormDto, emptyDepartmentForm} from "@/modules/dp/organizatio
 import {departmentService} from "@/modules/dp/organization/department/services/department.service";
 import {BranchRecordScopeField} from "@/shared/components/crud/BranchRecordScopeField";
 import {CollaboratorMultiPickerField} from "@/shared/components/crud/CollaboratorMultiPickerField";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
-import {Button} from "@/shared/components/ui/Button";
 import {FormSection} from "@/shared/components/ui/FormSection";
 import {InputCurrency, InputPhone, InputString} from "@/shared/components/ui/input/index";
 import {fieldClass, InputFieldChrome} from "@/shared/components/ui/input/InputFieldChrome";
@@ -119,17 +119,10 @@ export function DepartmentFormClient() {
 
     if (isEditing && detailQuery.isError && !saveMutation.isPending) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(
                         detailQuery.error,
                         DEPARTMENT_CLIENT_MESSAGES.DEPARTMENT_LOAD_FAILED,
-                    )}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+                    )} onBack={goToList} />
         );
     }
 

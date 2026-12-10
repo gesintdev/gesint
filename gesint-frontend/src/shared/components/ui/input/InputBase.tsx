@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { Loader2 } from "lucide-react";
 import { useId } from "react";
 
+import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import type { InputBaseProps } from "@/shared/components/ui/input/input-field.types";
 import { fieldClass, InputFieldChrome } from "@/shared/components/ui/input/InputFieldChrome";
@@ -13,7 +14,7 @@ export function InputBase({
     hint,
     error,
     required,
-    disabled,
+    disabled: disabledProp,
     readOnly,
     wrapperClassName,
     id: idProp,
@@ -40,6 +41,7 @@ export function InputBase({
     onKeyDown,
     "aria-invalid": ariaInvalid,
 }: InputBaseProps) {
+    const disabled = useFieldDisabled(disabledProp);
     const autoId = useId();
     const id = idProp ?? (label ? label.toLowerCase().replace(/\s+/g, "-") : autoId);
     const showClear = canClearOptionalField({

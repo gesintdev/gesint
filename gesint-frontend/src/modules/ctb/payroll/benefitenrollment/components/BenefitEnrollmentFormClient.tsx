@@ -14,11 +14,11 @@ import {
 } from "@/modules/ctb/payroll/benefitenrollment/lib/benefit-enrollment.mapper";
 import { benefitEnrollmentService } from "@/modules/ctb/payroll/benefitenrollment/services/benefit-enrollment.service";
 import { CollaboratorPickerField } from "@/shared/components/crud/CollaboratorPickerField";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { EntityPickerField } from "@/shared/components/crud/EntityPickerField";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
-import { Button } from "@/shared/components/ui/Button";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import { InputCurrency, InputDate, InputString } from "@/shared/components/ui/input/index";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
@@ -104,17 +104,10 @@ export function BenefitEnrollmentFormClient() {
 
     if (isEditing && detailQuery.isError) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(
                         detailQuery.error,
                         BENEFIT_ENROLLMENT_CLIENT_MESSAGES.BENEFIT_ENROLLMENT_LOAD_FAILED,
-                    )}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+                    )} onBack={goToList} />
         );
     }
 

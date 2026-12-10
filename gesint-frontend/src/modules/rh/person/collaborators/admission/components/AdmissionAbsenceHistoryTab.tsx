@@ -101,7 +101,7 @@ export function AdmissionAbsenceHistoryTab() {
 
     if (admissionQuery.isError) {
         return (
-            <div className="p-5">
+            <div className="p-gesint">
                 <p className="text-sm font-medium text-error">
                     {ExceptionCapture.displayMessage(
                         admissionQuery.error,

@@ -1,8 +1,7 @@
 "use client";
 
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import clsx from "clsx";
-import {Building2, Check, Plus, Trash2} from "lucide-react";
+import {Check, Plus, Trash2} from "lucide-react";
 import {useEffect, useMemo, useState} from "react";
 import {toast} from "sonner";
 
@@ -20,16 +19,14 @@ import {useProfileScopeAccess} from "@/modules/cfg/settings/profile/hooks/usePro
 import {useHasPermission} from "@/shared/auth/permissions";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {Button} from "@/shared/components/ui/Button";
+import {LineContainer} from "@/shared/components/ui/line-container/LineContainer";
+import {PanelColumn, PanelColumnEmpty, PanelColumnList} from "@/shared/components/ui/panel-column/PanelColumn";
+import {SelectableCard} from "@/shared/components/ui/panel-column/SelectableCard";
 import {useActiveBranch} from "@/shared/context/ActiveBranchContext";
 import {ExceptionCapture} from "@/shared/exceptions";
+import {useBranchScopedQueryKey} from "@/shared/hooks/useBranchScopedQueryKey";
+import {preventMultiClickSelection} from "@/shared/lib/dom/prevent-multi-click-selection";
 import {SystemAlert} from "@/shared/system-alert";
-
-const MASTER_ITEM_CLASS =
-    "group flex w-full items-center gap-3 rounded-xl border px-3.5 py-3.5 text-left transition-all duration-200";
-const MASTER_ITEM_ACTIVE_CLASS =
-    "border-primary/35 bg-primary/8 shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-primary)_18%,transparent)]";
-const MASTER_ITEM_IDLE_CLASS =
-    "border-base-content/10 bg-base-100 hover:border-base-content/18 hover:bg-base-100 hover:shadow-sm";
 
 function profileCountLabel(count: number): string {
     if (count === 0) return "Nenhum perfil";
@@ -41,26 +38,11 @@ export function ActingProfileListClient() {
     const canWrite = useHasPermission("actingprofile:write");
     const canDelete = useHasPermission("actingprofile:delete");
     const queryClient = useQueryClient();
+    // Como em Perfis: a filial e a ativa do header; trocar de filial e trocar no header.
     const {branches, activeBranchId} = useActiveBranch();
-    const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
-    const {scopes: availableSystems} = useProfileScopeAccess(selectedBranchId);
+    const {scopes: availableSystems} = useProfileScopeAccess();
     const [selectedSystem, setSelectedSystem] = useState<SystemScope>(ASSIGNABLE_SYSTEM_SCOPES[0] ?? "DP");
     const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (branches.length === 0) {
-            setSelectedBranchId(null);
-            return;
-        }
-        if (selectedBranchId && branches.some((branch) => branch.id === selectedBranchId)) {
-            return;
-        }
-        const fallback =
-            branches.find((branch) => branch.id === activeBranchId) ??
-            branches.find((branch) => branch.headquarters) ??
-            branches[0];
-        setSelectedBranchId(fallback.id);
-    }, [branches, activeBranchId, selectedBranchId]);
 
     useEffect(() => {
         if (availableSystems.length === 0) return;
@@ -68,8 +50,9 @@ export function ActingProfileListClient() {
         setSelectedSystem(availableSystems[0]!);
     }, [availableSystems, selectedSystem]);
 
+    const listQueryKey = useBranchScopedQueryKey(actingProfileKeys.list());
     const listQuery = useQuery({
-        queryKey: actingProfileKeys.list(),
+        queryKey: listQueryKey,
         queryFn: () => actingProfileService.getAll(undefined, true),
     });
 
@@ -115,142 +98,54 @@ export function ActingProfileListClient() {
             ExceptionCapture.handle(err, {fallbackMessage: "Não foi possível excluir o perfil."}),
     });
 
-    const selectedBranch = branches.find((branch) => branch.id === selectedBranchId) ?? null;
+    const activeBranch = branches.find((branch) => branch.id === activeBranchId) ?? null;
 
     return (
         <div className="grid h-full min-h-0 w-full grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,28rem)] lg:overflow-hidden">
-            <div className="grid min-h-0 min-w-0 grid-cols-1 border-b border-base-content/8 lg:h-full lg:grid-cols-3 lg:border-r lg:border-b-0">
-                <div className="flex max-h-52 min-h-0 min-w-0 flex-col border-b border-base-content/8 bg-base-200/25 sm:max-h-64 lg:max-h-none lg:h-full lg:border-r lg:border-b-0">
-                    <div className="shrink-0 px-4 pt-3 pb-2">
-                        <h3 className="text-xs font-semibold tracking-wide text-base-content/70 uppercase">
-                            Filiais
-                        </h3>
-                        <p className="mt-0.5 text-[11px] text-base-content/45">
-                            Contexto da prévia de abrangência
-                        </p>
-                    </div>
-                    <ul className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3 pb-3">
-                        {branches.map((branch) => {
-                            const active = branch.id === selectedBranchId;
-                            return (
-                                <li key={branch.id}>
-                                    <button
-                                        type="button"
-                                        title={branch.name}
-                                        onClick={() => setSelectedBranchId(branch.id)}
-                                        className={clsx(
-                                            MASTER_ITEM_CLASS,
-                                            active ? MASTER_ITEM_ACTIVE_CLASS : MASTER_ITEM_IDLE_CLASS,
-                                        )}
-                                    >
-                                        <span
-                                            className={clsx(
-                                                "flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors",
-                                                active
-                                                    ? "bg-primary text-primary-content shadow-sm"
-                                                    : "bg-base-200 text-base-content/65 group-hover:bg-primary/10 group-hover:text-primary",
-                                            )}
-                                        >
-                                            <Building2 className="size-5" strokeWidth={2} />
-                                        </span>
-                                        <span className="min-w-0 flex-1">
-                                            <span
-                                                className={clsx(
-                                                    "block truncate text-sm font-semibold",
-                                                    active ? "text-primary" : "text-base-content",
-                                                )}
-                                            >
-                                                {branch.name}
-                                            </span>
-                                            {branch.headquarters ? (
-                                                <span className="mt-0.5 text-[11px] font-medium tracking-wide text-base-content/50 uppercase">
-                                                    Matriz
-                                                </span>
-                                            ) : null}
-                                        </span>
-                                    </button>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </div>
-
-                <div className="flex max-h-52 min-h-0 min-w-0 flex-col border-b border-base-content/8 bg-base-200/25 sm:max-h-64 lg:max-h-none lg:h-full lg:border-r lg:border-b-0">
-                    <div className="shrink-0 px-4 pt-3 pb-2">
-                        <h3 className="text-xs font-semibold tracking-wide text-base-content/70 uppercase">
-                            Sistemas
-                        </h3>
-                        <p className="mt-0.5 text-[11px] text-base-content/45">
-                            {selectedBranch
-                                ? `Atrelados à filial: ${selectedBranch.name}`
-                                : "Selecione um sistema"}
-                        </p>
-                    </div>
-                    <ul className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3 pb-3">
+            <div className="grid min-h-0 min-w-0 grid-cols-1 border-b border-base-content/8 lg:h-full lg:grid-cols-2 lg:border-r lg:border-b-0">
+                <PanelColumn
+                    muted
+                    title="Sistemas"
+                    description={activeBranch ? `Atrelados à filial: ${activeBranch.name}` : "Selecione um sistema"}
+                    className="max-h-52 border-b border-base-content/8 sm:max-h-64 lg:h-full lg:max-h-none lg:border-r lg:border-b-0"
+                >
+                    <PanelColumnList>
                         {availableSystems.map((scope) => {
                             const infos = systemScopeInfos(scope);
-                            const Icon = infos.icon;
                             const active = scope === selectedSystem;
                             const count = countBySystem[scope] ?? 0;
                             return (
                                 <li key={scope}>
-                                    <button
-                                        type="button"
-                                        title={systemScopeLabel(scope)}
-                                        onClick={() => {
-                                            setSelectedSystem(scope);
-                                            setSelectedProfileId(null);
-                                        }}
-                                        className={clsx(
-                                            MASTER_ITEM_CLASS,
-                                            active ? MASTER_ITEM_ACTIVE_CLASS : MASTER_ITEM_IDLE_CLASS,
-                                        )}
-                                    >
-                                        <span
-                                            className={clsx(
-                                                "flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors",
-                                                active
-                                                    ? "bg-primary text-primary-content shadow-sm"
-                                                    : "bg-base-200 text-base-content/65 group-hover:bg-primary/10 group-hover:text-primary",
-                                            )}
-                                        >
-                                            <Icon className="size-5" strokeWidth={2} />
-                                        </span>
-                                        <span className="min-w-0 flex-1">
-                                            <span
-                                                className={clsx(
-                                                    "block truncate text-sm font-semibold",
-                                                    active ? "text-primary" : "text-base-content",
-                                                )}
-                                            >
-                                                {infos.name}
-                                            </span>
-                                            <span className="mt-0.5 flex items-center gap-2 text-[11px] text-base-content/50">
+                                    <SelectableCard
+                                        icon={infos.icon}
+                                        hint={systemScopeLabel(scope)}
+                                        title={infos.name}
+                                        meta={
+                                            <>
                                                 <span className="font-medium tracking-wide uppercase">
                                                     {systemScopeShortLabel(scope)}
                                                 </span>
                                                 <span className="text-base-content/25">·</span>
                                                 <span>{profileCountLabel(count)}</span>
-                                            </span>
-                                        </span>
-                                    </button>
+                                            </>
+                                        }
+                                        active={active}
+                                        onSelect={() => {
+                                            setSelectedSystem(scope);
+                                            setSelectedProfileId(null);
+                                        }}
+                                    />
                                 </li>
                             );
                         })}
-                    </ul>
-                </div>
+                    </PanelColumnList>
+                </PanelColumn>
 
-                <div className="flex min-h-64 min-w-0 flex-col bg-base-100 lg:h-full lg:min-h-0">
-                    <div className="flex shrink-0 items-start justify-between gap-2 px-4 pt-3 pb-2">
-                        <div className="min-w-0">
-                            <h3 className="truncate text-xs font-semibold tracking-wide text-base-content/70 uppercase">
-                                Perfis — {systemScopeLabel(selectedSystem)}
-                            </h3>
-                            <p className="mt-0.5 text-[11px] text-base-content/45">
-                                Selecione um perfil para ver a abrangência
-                            </p>
-                        </div>
-                        {canWrite ? (
+                <PanelColumn
+                    title={<>Perfis — {systemScopeLabel(selectedSystem)}</>}
+                    description="Selecione um perfil para ver a abrangência"
+                    action={
+                        canWrite ? (
                             <Button
                                 type="button"
                                 size="sm"
@@ -262,67 +157,48 @@ export function ActingProfileListClient() {
                             >
                                 <Plus className="size-4" />
                             </Button>
-                        ) : null}
-                    </div>
-                    <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-3">
-                        {listQuery.isLoading ? (
-                            <li className="rounded-xl border border-dashed border-base-content/15 px-3 py-4 text-center text-xs text-base-content/50">
-                                Carregando…
-                            </li>
-                        ) : null}
+                        ) : null
+                    }
+                    className="min-h-64 bg-base-100 lg:h-full lg:min-h-0"
+                >
+                    <PanelColumnList>
+                        {listQuery.isLoading
+                            ? [0, 1, 2].map((index) => (
+                                  <li key={index} className="skeleton-shimmer h-14 w-full rounded-(--radius-gesint-card)" />
+                              ))
+                            : null}
                         {!listQuery.isLoading && profilesForSystem.length === 0 ? (
-                            <li className="rounded-xl border border-dashed border-base-content/15 px-3 py-4 text-center text-xs text-base-content/50">
-                                Nenhum perfil de atuação neste sistema.
-                            </li>
+                            <PanelColumnEmpty>Nenhum perfil de atuação neste sistema.</PanelColumnEmpty>
                         ) : null}
                         {profilesForSystem.map((profile) => {
                             const active = profile.id === selectedProfileId;
                             return (
                                 <li key={profile.id}>
-                                    <button
-                                        type="button"
-                                        onClick={() => setSelectedProfileId(profile.id)}
-                                        onDoubleClick={() => {
-                                            if (canWrite) startEdit(profile.id, profile);
-                                        }}
-                                        className={clsx(
-                                            MASTER_ITEM_CLASS,
-                                            active ? MASTER_ITEM_ACTIVE_CLASS : MASTER_ITEM_IDLE_CLASS,
-                                        )}
-                                    >
-                                        <span className="flex min-w-0 flex-1 items-start gap-2">
-                                            <span className="min-w-0 flex-1">
-                                                <span
-                                                    className={clsx(
-                                                        "block truncate text-sm font-semibold",
-                                                        active ? "text-primary" : "text-base-content",
-                                                    )}
-                                                >
-                                                    {profile.name}
-                                                </span>
-                                                {profile.description ? (
-                                                    <span className="mt-0.5 line-clamp-2 text-[11px] text-base-content/50">
-                                                        {profile.description}
-                                                    </span>
-                                                ) : null}
-                                            </span>
-                                            {active ? (
-                                                <Check
-                                                    className="mt-0.5 size-4 shrink-0 text-primary"
-                                                    strokeWidth={2.5}
-                                                    aria-hidden
-                                                />
-                                            ) : null}
-                                        </span>
-                                    </button>
+                                    <SelectableCard
+                                        title={profile.name}
+                                        meta={
+                                            profile.description ? (
+                                                <span className="line-clamp-2">{profile.description}</span>
+                                            ) : null
+                                        }
+                                        trailing={
+                                            active ? (
+                                                <Check className="size-4 shrink-0 text-primary" strokeWidth={2.5} aria-hidden />
+                                            ) : null
+                                        }
+                                        active={active}
+                                        onSelect={() => setSelectedProfileId(profile.id)}
+                                        onOpen={() => startEdit(profile.id, profile)}
+                                        onMouseDown={preventMultiClickSelection}
+                                    />
                                 </li>
                             );
                         })}
-                    </ul>
-                </div>
+                    </PanelColumnList>
+                </PanelColumn>
             </div>
 
-            <div className="flex h-full min-h-0 min-w-0 flex-col bg-base-200/15 px-4 py-3">
+            <div className="flex h-full min-h-0 min-w-0 flex-col gap-gesint bg-base-200/15 p-gesint">
                 {selectedProfile ? (
                     <>
                         <ActingProfileScopeFields
@@ -334,11 +210,11 @@ export function ActingProfileListClient() {
                             disabled
                             showPreview={false}
                             profileName={selectedProfile.name}
-                            branchName={selectedBranch?.name}
+                            branchName={activeBranch?.name}
                             systemLabel={systemScopeShortLabel(selectedSystem)}
                         />
                         {canWrite || canDelete ? (
-                            <div className="mt-3 flex shrink-0 flex-wrap justify-end gap-2 border-t border-base-content/8 pt-3">
+                            <LineContainer className="shrink-0 border-t border-base-content/8 pt-gesint">
                                 {canWrite ? (
                                     <Button
                                         type="button"
@@ -371,11 +247,11 @@ export function ActingProfileListClient() {
                                         Excluir
                                     </Button>
                                 ) : null}
-                            </div>
+                            </LineContainer>
                         ) : null}
                     </>
                 ) : (
-                    <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-base-content/15 px-4 py-8 text-center text-sm text-base-content/50">
+                    <div className="flex flex-1 items-center justify-center rounded-(--radius-gesint-card) border border-dashed border-base-content/15 p-gesint text-center text-sm text-base-content/50">
                         Selecione um perfil na listagem ou cadastre um novo.
                     </div>
                 )}

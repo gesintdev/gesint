@@ -38,6 +38,7 @@ import {
 import {admissionprocessService} from "@/modules/rh/person/collaborators/admission/services/admission-process.service";
 import {collaboratorKeys} from "@/modules/rh/person/collaborators/people/collaborator.query";
 import {storageService} from "@/modules/storage/services/storage.service";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
@@ -47,7 +48,6 @@ import {
     flushPendingAttachments,
     type PendingAttachment,
 } from "@/shared/components/storage/EntityAttachments";
-import {Button} from "@/shared/components/ui/Button";
 import {FormSection} from "@/shared/components/ui/FormSection";
 import {
     InputCheckbox,
@@ -285,17 +285,10 @@ export function AdmissionProcessFormClient({admissionId}: AdmissionProcessFormCl
 
     if (isEditing && detailQuery.isError) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(
                         detailQuery.error,
                         ADMISSION_CLIENT_MESSAGES.ADMISSION_LOAD_FAILED,
-                    )}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+                    )} onBack={goToList} />
         );
     }
 
@@ -314,7 +307,7 @@ export function AdmissionProcessFormClient({admissionId}: AdmissionProcessFormCl
                 description="Tipo de contrato, identificação pessoal e contato do colaborador."
                 bodyClassName="!block"
             >
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
+                <div className="flex flex-col gap-(--gesint-space) lg:flex-row lg:items-stretch">
                     <div className="flex lg:w-44 lg:shrink-0 2xl:w-60">
                         <ProfilePhotoField
                             className="w-full flex-1"

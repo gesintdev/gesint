@@ -27,9 +27,10 @@ import { jobPositionSalaryTableService } from "@/modules/dp/organization/jobposi
 import { useFormDirtyByComparison } from "@/shared/components/crud/useFormDirtyByComparison";
 import { Button } from "@/shared/components/ui/Button";
 import { InputCurrency, InputDate, InputSelect, InputString } from "@/shared/components/ui/input/index";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import { Modal } from "@/shared/components/ui/Modal";
 import { ExceptionCapture } from "@/shared/exceptions";
-import { SystemAlert } from "@/shared/system-alert";
+import {confirmDiscardChanges} from "@/shared/workspace/dirty-tab-guard";
 
 type JobPositionSalaryTableFormModalProps = {
     open: boolean;
@@ -160,16 +161,7 @@ export function JobPositionSalaryTableFormModal({
     };
 
     const requestClose = async () => {
-        if (isDirty) {
-            const confirmed = await SystemAlert.confirm({
-                title: "Alterações não salvas",
-                message: "Os dados não salvos serão perdidos. Deseja continuar?",
-                confirmLabel: "Continuar",
-                cancelLabel: "Cancelar",
-                variant: "warning",
-            });
-            if (!confirmed) return;
-        }
+        if (isDirty && !(await confirmDiscardChanges())) return;
         onClose();
     };
 
@@ -239,14 +231,14 @@ export function JobPositionSalaryTableFormModal({
             subtitle={subtitle}
             layoutClassName="max-h-[90vh] w-[min(44rem,92vw)] max-w-[min(44rem,92vw)]"
             footer={
-                <div className="flex items-center justify-end gap-2">
+                <LineContainer>
                     <Button type="button" variant="ghost" onClick={() => void requestClose()}>
                         Cancelar
                     </Button>
                     <Button type="submit" form={formId} loading={saveMutation.isPending}>
                         {isEditing ? "Criar nova versão" : localDraft ? "Atualizar" : "Cadastrar"}
                     </Button>
-                </div>
+                </LineContainer>
             }
         >
             <form id={formId} onSubmit={handleSubmit}>

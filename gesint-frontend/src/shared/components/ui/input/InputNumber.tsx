@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
 
+import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import type { InputFieldChromeProps } from "@/shared/components/ui/input/input-field.types";
 import { InputBase } from "@/shared/components/ui/input/InputBase";
 import {
@@ -52,7 +53,7 @@ export function InputNumber({
     hint,
     error,
     required,
-    disabled,
+    disabled: disabledProp,
     readOnly,
     wrapperClassName,
     id,
@@ -60,6 +61,7 @@ export function InputNumber({
     sensitive,
     sensitivePermission,
 }: InputNumberProps) {
+    const disabled = useFieldDisabled(disabledProp);
     const maskOpts: MaskNumberOptions = numberMaskOptions({ integer, decimalPlaces, thousandSeparator });
     const toDisplay = (num: number | null | undefined) =>
         maskNumber(numberToMaskInput(num, maskOpts).replace(".", ","), maskOpts);

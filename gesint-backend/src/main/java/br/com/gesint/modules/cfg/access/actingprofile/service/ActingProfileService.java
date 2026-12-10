@@ -3,6 +3,7 @@ package br.com.gesint.modules.cfg.access.actingprofile.service;
 import jakarta.persistence.EntityManager;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -12,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.gesint.core.audit.trail.AuditActionEnum;
 import br.com.gesint.core.audit.trail.AuditTrailEntry;
 import br.com.gesint.core.audit.trail.AuditTrailRecorder;
+import br.com.gesint.core.branch.BranchCatalogScopeApplier;
+import br.com.gesint.core.branch.BranchContextHolder;
 import br.com.gesint.core.entity.StatusEnum;
 import br.com.gesint.core.persistence.EntityCodeIncrementer;
 import br.com.gesint.modules.cfg.access.actingprofile.dto.ActingProfileRequestDto;
@@ -32,30 +35,35 @@ public class ActingProfileService implements IActingProfileService {
     private final AccessScopePolicy accessScopePolicy;
     private final EntityManager entityManager;
     private final AuditTrailRecorder auditTrail;
+    private final BranchCatalogScopeApplier branchCatalogScopeApplier;
 
     public ActingProfileService(
             ActingProfileRepository repository,
             ActingProfileMapper mapper,
             AccessScopePolicy accessScopePolicy,
             EntityManager entityManager,
-            AuditTrailRecorder auditTrail) {
+            AuditTrailRecorder auditTrail,
+            BranchCatalogScopeApplier branchCatalogScopeApplier) {
         this.repository = repository;
         this.mapper = mapper;
         this.accessScopePolicy = accessScopePolicy;
         this.entityManager = entityManager;
         this.auditTrail = auditTrail;
+        this.branchCatalogScopeApplier = branchCatalogScopeApplier;
     }
 
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasAuthority('actingprofile:read')")
     public List<ActingProfileResponseDto> findAll(SystemScopeEnum system, boolean includeInactive) {
+        Set<SystemScopeEnum> accessibleSystems = accessScopePolicy.accessibleSystems();
         List<ActingProfile> profiles = system == null
                 ? repository.findAllByStatusNotOrderByNameAsc(StatusEnum.DELETED)
                 : repository.findAllBySystemAndStatusNotOrderByNameAsc(system, StatusEnum.DELETED);
         return profiles.stream()
                 .filter(profile -> includeInactive || profile.getStatus() == StatusEnum.ACTIVE)
                 .filter(profile -> accessScopePolicy.isSystemContracted(profile.getSystem()))
+                .filter(profile -> accessibleSystems.contains(profile.getSystem()))
                 .map(mapper::toResponse)
                 .toList();
     }
@@ -75,6 +83,8 @@ public class ActingProfileService implements IActingProfileService {
         ActingProfile entity = mapper.toEntity(request);
         entity.setCode(EntityCodeIncrementer.nextCode(entityManager, ActingProfile.class));
         entity.setStatus(StatusEnum.ACTIVE);
+        // Nasce na filial selecionada no header. A edicao mantem a filial original.
+        branchCatalogScopeApplier.apply(entity, BranchContextHolder.getOptional().orElse(null));
         ActingProfile saved = repository.save(entity);
         auditTrail.record(AuditTrailEntry.of(AuditActionEnum.CREATE, saved));
         return mapper.toResponse(saved);
@@ -125,6 +135,7 @@ public class ActingProfileService implements IActingProfileService {
     private ActingProfile findProfile(UUID id) {
         return repository
                 .findByIdAndStatusNot(id, StatusEnum.DELETED)
+                .filter(profile -> accessScopePolicy.hasSystemAccess(profile.getSystem()))
                 .orElseThrow(ActingProfileException::notFound);
     }
 

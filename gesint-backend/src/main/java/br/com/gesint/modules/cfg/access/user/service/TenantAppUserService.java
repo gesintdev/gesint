@@ -10,11 +10,12 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.gesint.core.audit.trail.AuditActionEnum;
 import br.com.gesint.core.audit.trail.AuditTrailEntry;
 import br.com.gesint.core.audit.trail.AuditTrailRecorder;
+import br.com.gesint.core.branch.BranchContextHolder;
 import br.com.gesint.core.branch.BranchException;
 import br.com.gesint.core.mail.AccountAccessMailer;
 import br.com.gesint.core.entity.StatusEnum;
 import br.com.gesint.modules.cfg.access.actingprofile.entity.ActingProfile;
-import br.com.gesint.modules.cfg.access.actingprofile.repository.ActingProfileRepository;
+import br.com.gesint.modules.cfg.access.actingprofile.service.ActingProfileAssignmentLookup;
 import br.com.gesint.modules.cfg.access.entity.SystemScopeEnum;
 import br.com.gesint.modules.dp.organization.company.repository.CompanyRepository;
 import br.com.gesint.modules.cfg.access.user.dto.AppUserRequestDto;
@@ -45,7 +46,7 @@ public class TenantAppUserService implements ITenantAppUserService {
 
     private final AppUserRepository appUserRepository;
     private final RoleRepository roleRepository;
-    private final ActingProfileRepository actingProfileRepository;
+    private final ActingProfileAssignmentLookup actingProfileLookup;
     private final CollaboratorRepository collaboratorRepository;
     private final UserRoleAssignmentRepository assignmentRepository;
     private final UserActingProfileAssignmentRepository actingProfileAssignmentRepository;
@@ -57,7 +58,7 @@ public class TenantAppUserService implements ITenantAppUserService {
     public TenantAppUserService(
         AppUserRepository appUserRepository,
         RoleRepository roleRepository,
-        ActingProfileRepository actingProfileRepository,
+        ActingProfileAssignmentLookup actingProfileLookup,
         CollaboratorRepository collaboratorRepository,
         UserRoleAssignmentRepository assignmentRepository,
         UserActingProfileAssignmentRepository actingProfileAssignmentRepository,
@@ -67,7 +68,7 @@ public class TenantAppUserService implements ITenantAppUserService {
         AccountAccessMailer accountAccessMailer) {
         this.appUserRepository = appUserRepository;
         this.roleRepository = roleRepository;
-        this.actingProfileRepository = actingProfileRepository;
+        this.actingProfileLookup = actingProfileLookup;
         this.collaboratorRepository = collaboratorRepository;
         this.assignmentRepository = assignmentRepository;
         this.actingProfileAssignmentRepository = actingProfileAssignmentRepository;
@@ -82,7 +83,7 @@ public class TenantAppUserService implements ITenantAppUserService {
     @PreAuthorize("hasAuthority('user:read')")
     public List<AppUserResponseDto> findAll() {
         return appUserRepository.findAllByStatusNotOrderByCreatedAtDesc(StatusEnum.DELETED).stream()
-            .filter(user -> !SystemAdminUsers.isSystemAdmin(user))
+            .filter(this::isVisible)
             .map(this::toResponse)
             .toList();
     }
@@ -149,7 +150,7 @@ public class TenantAppUserService implements ITenantAppUserService {
     @Transactional
     @PreAuthorize("hasAuthority('user:write')")
     public AppUserResponseDto update(UUID id, AppUserRequestDto request) {
-        AppUser user = findUser(id);
+        AppUser user = findVisibleUser(id);
         assertMutableUser(user);
         validateUpdate(request, id);
         Collaborator collaborator = resolveActiveCollaborator(request.getCollaboratorId());
@@ -167,7 +168,7 @@ public class TenantAppUserService implements ITenantAppUserService {
     @Transactional
     @PreAuthorize("hasAuthority('user:write')")
     public AppUserResponseDto resetPassword(UUID id) {
-        AppUser user = findUser(id);
+        AppUser user = findVisibleUser(id);
         assertMutableUser(user);
         String plainToken = AccessTokenSupport.generatePlainToken();
         user.setPasswordHash(null);
@@ -184,7 +185,7 @@ public class TenantAppUserService implements ITenantAppUserService {
     @Transactional
     @PreAuthorize("hasAuthority('user:delete')")
     public void delete(UUID id) {
-        AppUser user = findUser(id);
+        AppUser user = findVisibleUser(id);
         assertMutableUser(user);
         user.setStatus(StatusEnum.DELETED);
         appUserRepository.save(user);
@@ -205,10 +206,38 @@ public class TenantAppUserService implements ITenantAppUserService {
 
     private AppUser findVisibleUser(UUID id) {
         AppUser user = findUser(id);
-        if (SystemAdminUsers.isSystemAdmin(user)) {
+        if (!isVisible(user)) {
             throw TenantAppUserException.notFound();
         }
         return user;
+    }
+
+    /**
+     * O cadastro de usuarios nao mostra o admin do sistema, nem o proprio usuario logado (os dados
+     * dele ficam em Meu perfil), nem quem so tem vinculo em outra filial. Usuario sem vinculo
+     * nenhum continua visivel: ainda nao pertence a filial alguma.
+     */
+    private boolean isVisible(AppUser user) {
+        if (SystemAdminUsers.isSystemAdmin(user)) {
+            return false;
+        }
+        UUID currentUserId = SystemAdminUsers.currentUserId().orElse(null);
+        if (user.getId().equals(currentUserId)) {
+            return false;
+        }
+        UUID activeBranch = BranchContextHolder.getOptional().orElse(null);
+        if (activeBranch == null) {
+            return true;
+        }
+        List<UserRoleAssignment> assignments = assignmentRepository.findAllByUserId(user.getId());
+        List<UserActingProfileAssignment> actingAssignments =
+                actingProfileAssignmentRepository.findAllByUserId(user.getId());
+        if (assignments.isEmpty() && actingAssignments.isEmpty()) {
+            return true;
+        }
+        return assignments.stream().anyMatch(a -> a.getCompanyId() == null || activeBranch.equals(a.getCompanyId()))
+                || actingAssignments.stream()
+                        .anyMatch(a -> a.getCompanyId() == null || activeBranch.equals(a.getCompanyId()));
     }
 
     private AppUser findUser(UUID id) {
@@ -417,7 +446,7 @@ public class TenantAppUserService implements ITenantAppUserService {
                     if (profileId == null) {
                         continue;
                     }
-                    ActingProfile profile = loadAssignableActingProfile(profileId, system);
+                    ActingProfile profile = loadAssignableActingProfile(profileId, system, companyId);
                     assignments.add(UserActingProfileAssignment.builder()
                             .userId(user.getId())
                             .actingProfileId(profile.getId())
@@ -483,7 +512,7 @@ public class TenantAppUserService implements ITenantAppUserService {
                 .map(UserActingProfileAssignment::getActingProfileId)
                 .collect(Collectors.toSet());
         Map<UUID, ActingProfile> profilesById = new HashMap<>();
-        actingProfileRepository.findAllById(profileIds).forEach(profile -> profilesById.put(profile.getId(), profile));
+        actingProfileLookup.findAllByIds(profileIds).forEach(profile -> profilesById.put(profile.getId(), profile));
 
         Map<UUID, List<ActingProfile>> profilesByBranch = new LinkedHashMap<>();
         for (UserActingProfileAssignment assignment : assignments) {
@@ -509,12 +538,16 @@ public class TenantAppUserService implements ITenantAppUserService {
         return role;
     }
 
-    private ActingProfile loadAssignableActingProfile(UUID profileId, SystemScopeEnum expectedSystem) {
-        ActingProfile profile = actingProfileRepository
-            .findByIdAndStatusNot(profileId, StatusEnum.DELETED)
-            .filter(p -> p.getStatus() == StatusEnum.ACTIVE)
+    private ActingProfile loadAssignableActingProfile(
+            UUID profileId, SystemScopeEnum expectedSystem, UUID assignmentCompanyId) {
+        ActingProfile profile = actingProfileLookup
+            .findActive(profileId)
             .orElseThrow(TenantAppUserException::invalidActingProfileForSystem);
         if (profile.getSystem() != expectedSystem) {
+            throw TenantAppUserException.invalidActingProfileForSystem();
+        }
+        // Perfil de uma filial so pode ser atribuido nessa filial; o geral (sem filial) vale em todas.
+        if (profile.getCompanyId() != null && !profile.getCompanyId().equals(assignmentCompanyId)) {
             throw TenantAppUserException.invalidActingProfileForSystem();
         }
         return profile;

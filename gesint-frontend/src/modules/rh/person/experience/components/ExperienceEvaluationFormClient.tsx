@@ -2,7 +2,7 @@
 
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import clsx from "clsx";
-import {type SubmitEvent, useEffect, useState} from "react";
+import {type SubmitEvent, useEffect, useMemo, useState} from "react";
 import {toast} from "sonner";
 
 import type {
@@ -21,8 +21,11 @@ import {
     EXPERIENCE_PERIOD_STATUS_LABELS,
 } from "@/modules/rh/person/experience/lib/experience-evaluation.options";
 import {experienceEvaluationService} from "@/modules/rh/person/experience/services/experience-evaluation.service";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
+import {useCrudFormDirty} from "@/shared/components/crud/useCrudFormDirty";
+import {useFormDirtyByComparison} from "@/shared/components/crud/useFormDirtyByComparison";
 import {Button} from "@/shared/components/ui/Button";
 import {FormSection} from "@/shared/components/ui/FormSection";
 import {InputRadio, InputSelect} from "@/shared/components/ui/input";
@@ -120,6 +123,8 @@ export function ExperienceEvaluationFormClient() {
     }, [detailQuery.data]);
 
     const detail = detailQuery.data;
+    const draftsBaseline = useMemo(() => (detail ? draftsFromDetail(detail) : null), [detail]);
+    useCrudFormDirty(useFormDirtyByComparison(drafts, draftsBaseline));
     const submitted = detail?.evaluationStatus === "SUBMITTED";
     const decided = Boolean(detail?.decided);
     const competencies = detail?.competencies ?? [];
@@ -254,17 +259,10 @@ export function ExperienceEvaluationFormClient() {
 
     if (detailQuery.isError || !detail) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(
                         detailQuery.error,
                         EXPERIENCE_CLIENT_MESSAGES.EXPERIENCE_LOAD_FAILED,
-                    )}
-                </p>
-                <Button variant="ghost" className="mt-3" onClick={() => void goToList()}>
-                    Voltar
-                </Button>
-            </div>
+                    )} onBack={() => void goToList()} />
         );
     }
 

@@ -7,6 +7,7 @@ import type {Profile, SystemScope} from "@/modules/cfg/settings/profile/dto/prof
 import {profileKeys} from "@/modules/cfg/settings/profile/profile.query";
 import {profileService} from "@/modules/cfg/settings/profile/services/profile.service";
 import {Button} from "@/shared/components/ui/Button";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import {Modal} from "@/shared/components/ui/Modal";
 
 type ProfileDetailModalProps = {
@@ -34,9 +35,11 @@ export function ProfileDetailModal({open, profile, system, onClose}: ProfileDeta
             subtitle={data?.description || undefined}
             size="md"
             footer={
-                <Button type="button" variant="ghost" className="w-full" onClick={onClose}>
-                    Fechar
-                </Button>
+                <LineContainer>
+                    <Button type="button" variant="ghost" onClick={onClose}>
+                        Fechar
+                    </Button>
+                </LineContainer>
             }
         >
             {data ? (

@@ -18,6 +18,7 @@ import {
 } from "@/modules/cfg/settings/agenda/lib/agenda-calendar.util";
 import {agendaEventService} from "@/modules/cfg/settings/agenda/services/agenda-event.service";
 import {Button} from "@/shared/components/ui/Button";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import {Modal} from "@/shared/components/ui/Modal";
 import {AppException} from "@/shared/exceptions";
 
@@ -78,7 +79,7 @@ export function AgendaModal({open, onClose}: AgendaModalProps) {
                 scroll={false}
                 bodyClassName="flex flex-col overflow-hidden"
                 footer={
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-(--gesint-space)">
                         <Button
                             type="button"
                             variant="outline"
@@ -101,7 +102,7 @@ export function AgendaModal({open, onClose}: AgendaModalProps) {
                             onClick={() => setAnchorDate((prev) => addDays(startOfWorkWeek(prev), 7))}
                         />
                         <p className="text-[13px] font-semibold text-base-content">{workWeekRangeLabel(anchorDate)}</p>
-                        <div className="ms-auto flex items-center gap-2">
+                        <LineContainer>
                             <span className="inline-flex h-9 items-center rounded-lg border border-base-content/10 bg-base-100 px-3 text-xs font-medium text-base-content/70">
                                 Semana de trabalho
                             </span>
@@ -112,7 +113,7 @@ export function AgendaModal({open, onClose}: AgendaModalProps) {
                             >
                                 Novo evento
                             </Button>
-                        </div>
+                        </LineContainer>
                     </div>
                 }
             >

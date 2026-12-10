@@ -17,6 +17,7 @@ import { marked } from "marked";
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import TurndownService from "turndown";
 
+import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
 import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import type { InputFieldChromeProps } from "@/shared/components/ui/input/input-field.types";
 import { fieldClass, InputFieldChrome } from "@/shared/components/ui/input/InputFieldChrome";
@@ -86,7 +87,7 @@ export function InputMarkdown({
     hint,
     error,
     required,
-    disabled,
+    disabled: disabledProp,
     readOnly,
     wrapperClassName,
     sensitive,
@@ -98,6 +99,7 @@ export function InputMarkdown({
     rows = 10,
     className,
 }: InputMarkdownProps) {
+    const disabled = useFieldDisabled(disabledProp);
     const editable = !disabled && !readOnly;
     const minHeight = Math.max(180, rows * 18);
     const lastEmittedRef = useRef((value ?? "").trim());

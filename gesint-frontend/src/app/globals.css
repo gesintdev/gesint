@@ -133,6 +133,9 @@
 }
 
 @theme inline {
+    /* Espaço padrão entre componentes como utilitário: gap-gesint, p-gesint, px-gesint… */
+    --spacing-gesint: var(--gesint-space);
+
     /* Mesma pilha do ClickUp: Segoe UI no Windows, SF Pro no macOS. */
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", roboto, "Helvetica Neue", helvetica, arial, sans-serif;
 
@@ -282,8 +285,15 @@
     --gesint-font-subtab: 0.75rem; /* 12px — abas de visualização */
     --gesint-font-label: 0.6875rem; /* 11px */
     --gesint-field-font-size: 0.8125rem; /* 13px — texto dentro dos inputs */
-    --gesint-field-gap-y: 0.375rem; /* 6px entre linhas de campos */
-    --gesint-field-gap-x: 0.625rem; /* 10px entre colunas de campos */
+    /*
+     * Espaço padrão entre componentes (6px): o mesmo da listagem entre o contêiner e o card.
+     * Vale para campos, KPIs e contêiner -> filhos em todo o conteúdo; sidebar e header têm os seus.
+     */
+    --gesint-space: 0.375rem;
+    /* Tamanho do checkbox/radio do sistema (opções de Ações, árvore de menus do perfil…). */
+    --gesint-checkbox-size: 0.875rem;
+    --gesint-field-gap-y: var(--gesint-space); /* entre linhas de campos */
+    --gesint-field-gap-x: var(--gesint-space); /* entre colunas de campos */
     --gesint-font-section: 0.875rem; /* 14px */
     --gesint-font-page-title: 1.5rem; /* 24px — título de página */
     --gesint-font-step: 0.75rem; /* 12px */
@@ -1062,10 +1072,10 @@ textarea.gesint-control::placeholder {
     flex-shrink: 0;
     align-self: center;
     margin: 0;
-    width: 0.875rem;
-    height: 0.875rem;
-    min-width: 0.875rem;
-    min-height: 0.875rem;
+    width: var(--gesint-checkbox-size);
+    height: var(--gesint-checkbox-size);
+    min-width: var(--gesint-checkbox-size);
+    min-height: var(--gesint-checkbox-size);
 }
 
 .gesint-choice-option__label {
@@ -1295,6 +1305,19 @@ textarea.gesint-control::placeholder {
     font-weight: 450;
 }
 
+/* ─── Size: extra small — ação compacta em painel (22px) ─── */
+.gesint-btn--xs {
+    height: 1.375rem;
+    min-height: 1.375rem;
+    padding: 0 0.5rem;
+    font-size: var(--gesint-font-helper);
+}
+
+.gesint-btn--xs svg {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
 /* ─── Icon-only ─── */
 .gesint-btn--icon-only {
     width: var(--gesint-control-h);
@@ -1305,6 +1328,12 @@ textarea.gesint-control::placeholder {
 .gesint-btn--icon-only.gesint-btn--sm {
     width: var(--gesint-control-h);
     min-width: var(--gesint-control-h);
+    padding: 0;
+}
+
+.gesint-btn--icon-only.gesint-btn--xs {
+    width: 1.375rem;
+    min-width: 1.375rem;
     padding: 0;
 }
 
@@ -1935,6 +1964,30 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     flex-shrink: 0;
 }
 
+/* Assistente: único item da trilha com texto — mesma altura (24px) e cor dos ícones. */
+.surface-header .header-ai-assistant {
+    height: 1.5rem;
+    min-height: 1.5rem;
+    gap: 0.25rem;
+    padding-inline: 0.375rem 0.5rem;
+    border-radius: var(--gesint-control-radius);
+    font-size: var(--gesint-font-helper);
+    color: color-mix(in srgb, var(--color-base-content) 65%, transparent);
+}
+
+.surface-header .header-ai-assistant svg {
+    color: var(--color-primary);
+}
+
+.surface-header .header-ai-assistant:hover:not(:disabled) {
+    color: var(--color-base-content);
+}
+
+.surface-header .header-ai-assistant--open {
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
 .header-toolbar-end .header-user-menu {
     margin-inline-start: 0.25rem; /* respiro antes do avatar, como no ClickUp */
 }
@@ -2462,7 +2515,8 @@ aside[data-collapsed="true"] .sidebar-group-actions {
  * Só com --with-access; sidebar permanece intacto.
  */
 .nav-route-tree--with-access {
-    --profile-access-checkbox: 1rem;
+    /* Mesmo tamanho do checkbox de Ações (token do sistema). */
+    --profile-access-checkbox: var(--gesint-checkbox-size);
 }
 
 .nav-route-tree--with-access.nav-route-tree--embedded .nav-item--with-access {
@@ -2781,6 +2835,45 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
     width: var(--gesint-table-action-size);
     min-width: var(--gesint-table-action-size);
     padding: 0;
+}
+
+/* ─── Copiar dado (CopyButton) ─── */
+.gesint-copy-btn svg {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
+.gesint-copy-btn.gesint-copy-btn--copied {
+    color: var(--color-success);
+}
+
+/* Linha com ação de clique simples: o texto não seleciona; cada valor ganha o botão de copiar no hover. */
+.gesint-table tr.gesint-table-row--click {
+    user-select: none;
+}
+
+.gesint-table-cell-copy {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.25rem;
+    vertical-align: middle;
+}
+
+.gesint-table-cell-copy > :first-child {
+    min-width: 0;
+}
+
+.gesint-table .gesint-table-cell-copy .gesint-copy-btn {
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity 120ms ease;
+}
+
+.gesint-table td:hover .gesint-table-cell-copy .gesint-copy-btn,
+.gesint-table .gesint-table-cell-copy .gesint-copy-btn:focus-visible,
+.gesint-table .gesint-table-cell-copy .gesint-copy-btn--copied {
+    opacity: 1;
 }
 
 .gesint-table .gesint-table-actions .gesint-btn.gesint-table-action-button {
@@ -3446,7 +3539,7 @@ kbd {
     flex: 1;
     overflow-x: hidden;
     overflow-y: auto;
-    padding: 1rem;
+    padding: var(--gesint-space);
 }
 
 .gesint-settings-page__content {
@@ -3454,7 +3547,390 @@ kbd {
     width: 100%;
     max-width: 56rem;
     margin-inline: auto;
-    gap: 1rem;
+    gap: var(--gesint-space);
+}
+
+/* PanelColumn: coluna de painel mestre-detalhe. Todo espaço entre componentes = --gesint-space. */
+.gesint-panel-column {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+}
+
+.gesint-panel-column--muted {
+    background: color-mix(in srgb, var(--color-base-200) 25%, transparent);
+}
+
+.gesint-panel-column__header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: flex-start;
+    gap: var(--gesint-space);
+    padding: var(--gesint-space);
+}
+
+.gesint-panel-column__title {
+    overflow: hidden;
+    font-size: var(--gesint-font-helper);
+    font-weight: var(--gesint-font-weight-strong);
+    letter-spacing: 0.025em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--color-base-content) 70%, transparent);
+}
+
+.gesint-panel-column__description {
+    margin-top: 0.125rem;
+    font-size: var(--gesint-font-label);
+    color: color-mix(in srgb, var(--color-base-content) 45%, transparent);
+}
+
+.gesint-panel-column__body {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--gesint-space);
+    overflow-y: auto;
+    padding: 0 var(--gesint-space) var(--gesint-space);
+}
+
+.gesint-panel-column__empty {
+    padding: var(--gesint-space);
+    border: 1px dashed color-mix(in srgb, var(--color-base-content) 15%, transparent);
+    border-radius: var(--radius-gesint-card);
+    font-size: var(--gesint-font-helper);
+    text-align: center;
+    color: color-mix(in srgb, var(--color-base-content) 50%, transparent);
+}
+
+/* SelectableCard: card de sistema/filial nas colunas. Raio de card (6px). */
+.gesint-selectable-card {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: var(--gesint-space);
+    padding: 0.625rem;
+    border: 1px solid color-mix(in srgb, var(--color-base-content) 10%, transparent);
+    border-radius: var(--radius-gesint-card);
+    background: var(--color-base-100);
+    text-align: left;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.gesint-selectable-card:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--color-base-content) 18%, transparent);
+    box-shadow: var(--shadow-sm, 0 1px 2px rgb(0 0 0 / 0.05));
+}
+
+.gesint-selectable-card:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.gesint-selectable-card--active,
+.gesint-selectable-card--active:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+.gesint-selectable-card__icon {
+    display: flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-gesint-card);
+    background: var(--color-base-200);
+    color: color-mix(in srgb, var(--color-base-content) 65%, transparent);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.gesint-selectable-card:hover:not(:disabled) .gesint-selectable-card__icon {
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-primary);
+}
+
+.gesint-selectable-card--active .gesint-selectable-card__icon,
+.gesint-selectable-card--active:hover:not(:disabled) .gesint-selectable-card__icon {
+    background: var(--color-primary);
+    color: var(--color-primary-content);
+}
+
+.gesint-selectable-card__title {
+    display: block;
+    overflow: hidden;
+    font-size: var(--gesint-font-menu);
+    font-weight: var(--gesint-font-weight-strong);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-base-content);
+}
+
+.gesint-selectable-card--active .gesint-selectable-card__title {
+    color: var(--color-primary);
+}
+
+.gesint-selectable-card__count {
+    display: flex;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: var(--color-base-200);
+    font-size: var(--gesint-font-helper);
+    font-weight: var(--gesint-font-weight-strong);
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, var(--color-base-content) 70%, transparent);
+}
+
+.gesint-selectable-card__count--active {
+    background: var(--color-primary);
+    color: var(--color-primary-content);
+}
+
+.gesint-selectable-card__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    transition: background-color 0.2s ease;
+}
+
+.gesint-selectable-card:hover .gesint-selectable-card__dot {
+    background: color-mix(in srgb, var(--color-base-content) 20%, transparent);
+}
+
+.gesint-selectable-card__dot--active,
+.gesint-selectable-card:hover .gesint-selectable-card__dot--active {
+    background: var(--color-primary);
+}
+
+.gesint-selectable-card__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--gesint-space);
+    margin-top: 0.125rem;
+    font-size: var(--gesint-font-label);
+    color: color-mix(in srgb, var(--color-base-content) 50%, transparent);
+}
+
+/* LineContainer: grupo de botões com o espaço padrão; tamanho pelo conteúdo, à direita por padrão. */
+.gesint-line-container {
+    display: flex;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--gesint-space);
+    width: fit-content;
+    max-width: 100%;
+}
+
+.gesint-line-container--vertical {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.gesint-line-container--nowrap {
+    flex-wrap: nowrap;
+}
+
+.gesint-line-container--start {
+    margin-inline-end: auto;
+}
+
+.gesint-line-container--center {
+    margin-inline: auto;
+}
+
+.gesint-line-container--end {
+    margin-inline-start: auto;
+}
+
+/* Segmented control (SegmentedControl): grupo com borda, divisórias finas, ativo preenchido. */
+.gesint-segmented {
+    display: inline-flex;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--gesint-border);
+    border-radius: var(--gesint-control-radius);
+    background: var(--color-base-100);
+}
+
+.gesint-segmented__item {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    height: 1.5rem; /* 24px — filtro rápido, mais baixo que o controle de 30px */
+    padding-inline: 0.5rem;
+    font-size: var(--gesint-font-helper);
+    font-weight: 400;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--color-base-content) 65%, transparent);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.gesint-segmented__item + .gesint-segmented__item {
+    border-left: 1px solid var(--gesint-border);
+}
+
+.gesint-segmented__item:hover:not(.gesint-segmented__item--active) {
+    color: var(--color-base-content);
+    background: color-mix(in srgb, var(--color-base-content) 4%, transparent);
+}
+
+.gesint-segmented__item:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-primary) 45%, transparent);
+}
+
+/* Ativo: fundo escuro preenchido e texto claro, nos dois temas. */
+.gesint-segmented__item--active {
+    font-weight: 450;
+    color: var(--color-neutral-content);
+    background: var(--color-neutral);
+}
+
+/* No escuro o neutral some no fundo: o ativo ganha um preenchimento claro sobre a superfície. */
+[data-theme="dark"] .gesint-segmented__item--active {
+    color: var(--color-base-content);
+    font-weight: 550;
+    background: color-mix(in srgb, var(--color-base-content) 28%, var(--color-base-100));
+}
+
+/* Minha conta: identidade (avatar + nome) e dados em linha, sem cartão por campo. */
+.gesint-account-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--gesint-border-subtle);
+}
+
+.gesint-account-identity__name {
+    overflow: hidden;
+    font-size: var(--gesint-font-section);
+    font-weight: var(--gesint-font-weight-strong);
+    color: var(--color-base-content);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gesint-account-identity__meta {
+    overflow: hidden;
+    font-size: var(--gesint-font-helper);
+    color: color-mix(in srgb, var(--color-base-content) 55%, transparent);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gesint-account-facts {
+    display: grid;
+    gap: var(--gesint-space);
+    padding-top: 0.75rem;
+    grid-template-columns: 1fr;
+}
+
+@container (min-width: 36rem) {
+    .gesint-account-facts {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .gesint-account-fact + .gesint-account-fact {
+        padding-left: 0.75rem;
+        border-left: 1px solid var(--gesint-border-subtle);
+    }
+}
+
+.gesint-account-fact {
+    min-width: 0;
+}
+
+.gesint-account-fact__label {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: var(--gesint-font-label);
+    color: color-mix(in srgb, var(--color-base-content) 50%, transparent);
+}
+
+.gesint-account-fact__value {
+    overflow: hidden;
+    margin-top: 0.125rem;
+    font-size: var(--gesint-field-font-size);
+    font-weight: 450;
+    color: var(--color-base-content);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gesint-account-fact__value--empty {
+    font-weight: 400;
+    color: color-mix(in srgb, var(--color-base-content) 40%, transparent);
+}
+
+/* Lista de opções com radio (ex.: Abrangência do perfil de atuação): linhas compactas,
+   radio centralizado na altura do texto, espaços pelo token. */
+.gesint-option-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--gesint-border);
+    border-radius: var(--radius-gesint-card);
+    background: var(--color-base-100);
+}
+
+.gesint-option-list__item {
+    display: flex;
+    align-items: center;
+    gap: var(--gesint-space);
+    padding: 0.3125rem var(--gesint-space);
+    border: 1px solid transparent;
+    border-radius: var(--gesint-control-radius);
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.gesint-option-list__item:hover:not(.gesint-option-list__item--active):not(.gesint-option-list__item--disabled) {
+    background: color-mix(in srgb, var(--color-base-content) 4%, transparent);
+}
+
+.gesint-option-list__item--active {
+    border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+}
+
+.gesint-option-list__item--disabled {
+    cursor: not-allowed;
+}
+
+.gesint-option-list__label {
+    display: block;
+    font-size: var(--gesint-control-font-size);
+    font-weight: var(--gesint-font-weight-medium);
+    line-height: 1.3;
+    color: var(--color-base-content);
+}
+
+.gesint-option-list__hint {
+    display: block;
+    font-size: var(--gesint-font-label);
+    line-height: 1.3;
+    color: color-mix(in srgb, var(--color-base-content) 50%, transparent);
+}
+
+.gesint-option-list__extra {
+    padding: var(--gesint-space);
+    border-top: 1px solid var(--gesint-border);
 }
 
 /* Escolha única em cartões (ChoiceCardGroup): colunas pela largura do contêiner */
@@ -3632,10 +4108,10 @@ kbd {
     min-height: 0;
     flex: 1;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--gesint-space);
     overflow-x: hidden;
     overflow-y: auto;
-    padding: 0.5rem;
+    padding: var(--gesint-space);
 }
 
 /* Paginação da listagem — mesma altura da faixa de ações, presa ao fim do painel. */
@@ -4591,7 +5067,7 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: var(--gesint-space);
     border-top: 1px solid var(--gesint-border-subtle);
     padding: 1rem 1.25rem;
 }
@@ -5278,16 +5754,10 @@ html:has(.login-page) body {
 .gesint-dash__inner {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--gesint-space);
     max-width: 112rem;
     margin: 0 auto;
-    padding: 1rem 1.25rem;
-}
-
-@media (max-width: 640px) {
-    .gesint-dash__inner {
-        padding: 1rem;
-    }
+    padding: var(--gesint-space);
 }
 
 .gesint-dash-title {
@@ -5409,7 +5879,7 @@ html:has(.login-page) body {
 /* KPIs */
 .gesint-dash-kpis {
     display: grid;
-    gap: 1rem;
+    gap: var(--gesint-space);
     grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr));
 }
 
@@ -6972,7 +7442,7 @@ html:has(.login-page) body {
 /* -- Kanban board (shared) ----------------------------------------- */
 .gesint-kanban-board {
     display: flex;
-    gap: 0.75rem;
+    gap: var(--gesint-space);
     align-items: stretch;
     min-width: 0;
     min-height: 0;
@@ -6981,7 +7451,7 @@ html:has(.login-page) body {
     height: 100%;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 0.75rem;
+    padding: var(--gesint-space);
     -webkit-overflow-scrolling: touch;
 }
 
@@ -7559,7 +8029,7 @@ html.gesint-workspace-active .font-bold {
     min-height: 0;
     flex: 1;
     overflow: auto;
-    padding: 1rem;
+    padding: var(--gesint-space);
     background: var(--color-page);
 }
 

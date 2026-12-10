@@ -39,7 +39,7 @@ export function AdmissionDependentsField({ dependents, onChange }: AdmissionDepe
                 const showLabels = index === 0;
                 const isLast = index === rows.length - 1;
                 return (
-                    <div key={`dependent-${index}`} className="flex flex-col gap-2 lg:flex-row lg:items-end">
+                    <div key={`dependent-${index}`} className="flex flex-col gap-(--gesint-space) lg:flex-row lg:items-end">
                         <InputString
                             label={showLabels ? "Nome" : undefined}
                             placeholder={showLabels ? undefined : "Nome"}

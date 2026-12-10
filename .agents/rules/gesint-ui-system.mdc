@@ -148,7 +148,7 @@ Exceção: `.crud-page-card` (painel da página CRUD) não tem raio — encosta 
 
 ### Topbar
 - Fundo `base-100`, borda inferior sutil.
-- **Trilha de ícones** (`.header-actions-trail`): Agenda, Ponto, Notificações, Busca e Assistente IA — todos `gesint-btn--icon-only` **24×24**, traço **2.25**, cor `base-content 55%`, gap 2px, **sem** divisórias internas e **sem** pílula com texto (rótulo só em `title`/`aria-label`). O sino Lucide mantém 16px com `translateY(0.8px)` (`.header-notifications-bell`) só para correção óptica. Filial (se houver) fica à esquerda da trilha; avatar fecha à direita com leve respiro.
+- **Trilha de ícones** (`.header-actions-trail`): Agenda, Ponto, Notificações e Busca — todos `gesint-btn--icon-only` **24×24**, traço **2.25**, cor `base-content 55%`, gap 2px, **sem** divisórias internas. O **Assistente** é a exceção: ícone + rótulo "Assistente" (`.header-ai-assistant`, `Button` ghost, mesma altura de 24px, texto 12px). O sino Lucide mantém 16px com `translateY(0.8px)` (`.header-notifications-bell`) só para correção óptica. Filial (se houver) fica à esquerda da trilha; avatar fecha à direita com leve respiro.
 - **Menu da conta** (`HeaderUserMenu`, modelo ClickUp): último item — avatar 24px (placa clara + iniciais escuras / contraste alto no dark) + seta 10px. Dropdown `.header-user-menu__dropdown` de 288px: cabeçalho com avatar, nome 14px e e-mail 12px; itens 28px 14/400 com ícone 16px; divisórias 1px; "Sair da conta" em `error`. A sidebar não tem mais bloco de usuário.
 
 ---
@@ -173,7 +173,7 @@ Altura `--gesint-control-h` (**30px**, mesma do `.nav-item`/aba; padding 0 7px).
 - Labels `.gesint-label`: 11px/400 (`--gesint-font-label`), `margin-bottom` 3px; hint via `--gesint-font-helper`; erro `.gesint-error-text`.
 - Selects/autocomplete: só `InputSelect`, `InputSelectAutocomplete`, `InputAutocomplete`.
 - Checkbox: só `InputCheckbox`. Em lista de opções (ex.: ações de um perfil) use `variant="option"`: caixa `.gesint-choice-option` (mesmo visual do `InputRadio`), realçada quando marcada, com `description` opcional embaixo do rótulo. Não remontar esse visual com `className` na tela.
-- **Seções** `.gesint-form-section` (via `FormSection`): card `base-100` raio 6px (`--radius-gesint-card`), `shadow-sm`; cabeçalho neutro (`base-content 1.5%`) com **marcador primário de 3px à esquerda**; **só o título** no header (`--gesint-font-section` / 550 em `base-content`, não azul) — `description` fica na API mas **não renderiza** por enquanto; corpo com padding 16px. Espaço entre campos **só pelos tokens** `--gesint-field-gap-y` (6px) e `--gesint-field-gap-x` (10px): a regra `.gesint-form-section__body .grid` sobrepõe os `gap-*` do Tailwind. Seção com foco interno ganha borda primária suave + `shadow-md`.
+- **Seções** `.gesint-form-section` (via `FormSection`): card `base-100` raio 6px (`--radius-gesint-card`), `shadow-sm`; cabeçalho neutro (`base-content 1.5%`) com **marcador primário de 3px à esquerda**; **só o título** no header (`--gesint-font-section` / 550 em `base-content`, não azul) — `description` fica na API mas **não renderiza** por enquanto; corpo com padding 16px. Espaço entre campos **só pelos tokens** `--gesint-field-gap-y` e `--gesint-field-gap-x` (ambos = `--gesint-space`, 6px): a regra `.gesint-form-section__body .grid` sobrepõe os `gap-*` do Tailwind. Seção com foco interno ganha borda primária suave + `shadow-md`.
 - Ações do cadastro ficam na faixa superior (`.crud-list-toolbar` dentro de `CrudFormShell`), igual à listagem. O shell já desenha Cancelar, Cancelar e Fechar, Novo cadastro e Salvar/Cadastrar. A tela passa `submitting` e, se precisar, `crudActions` (`false` esconde, objeto parcial troca rótulo ou clique) e `otherActions` para botões daquela tela. `header` é só conteúdo extra. Não repetir esses botões em cada formulário. A paginação da listagem usa a altura `--gesint-shell-footer-h`.
 
 ---
@@ -200,7 +200,7 @@ Escolha o tom pelo significado (ativo/concluído = success; pendente = warning; 
 
 Um único `DashboardView` atende DP, RH e CTB (filtro em `dashboard-system.util.ts`). Padrões:
 
-- Container `.gesint-dash` (fundo `--color-page`, `max-width 112rem`, padding e gap 16px).
+- Container `.gesint-dash` (fundo `--color-page`, `max-width 112rem`, padding e gap `--gesint-space`; grade de KPIs e de painéis com o mesmo gap).
 - **Cabeçalho de página**: título (`.gesint-dash-title`), subtítulo com indicador "ao vivo" (`.gesint-dash-live`) + "Atualizado às HH:mm · N módulos", botão primário "Atualizar" à direita.
 - **KPIs** `.gesint-dash-kpi` em grid `auto-fit minmax(14.5rem, 1fr)`: rótulo + ícone (quadrado 36px, `primary 10%`), valor 28px/550 com contagem animada (`AnimatedNumber`), dica com ícone no tom (`data-tone`). Hover: sobe 2px + filete primário inferior.
 - **Painéis** `Panel` / `.gesint-dash-panel`: cabeçalho (título 14px/550 + subtítulo 12px + ação à direita), corpo com padding 16px.
@@ -275,6 +275,7 @@ A casca do Gesint tem as mesmas áreas do ClickUp e usa **as mesmas medidas**, t
 | Descrição + ações da listagem e ações do cadastro ↔ toolbar | faixa com botões **30px** | `.crud-list-toolbar` |
 | Linha de tabela | 36px (`td` height), células 14px | `--gesint-table-cell-py`, `--gesint-table-action-button-size` |
 | Controle (input/botão) | 30px; botão 14px, texto do input 13px, label 11px | `--gesint-control-h` |
+| Espaço entre componentes (contêiner → filhos, seções, KPIs, campos) | 6px — o mesmo da listagem | `--gesint-space` |
 | Card/painel/seção | padding 16px | — |
 | Menu da conta ↔ avatar do ClickUp | botão 44×32, avatar 24px, dropdown 288px, itens 28px | `HeaderUserMenu` |
 | Login (fora do ClickUp) | campos e botão 36px, título 24px, label 12px | `.gesint-field--login`, `.login-submit` |
@@ -303,3 +304,15 @@ Não usar `zoom` nem `transform: scale`, nem reintroduzir media query de "escala
 - `<LoginShell>` dentro de página de `(auth)`.
 - Número/nome/data fictícios em tela; dependência nova de gráficos sem aprovação.
 - Hex direto em `.tsx`; nova família de ícones; `<select>` nativo.
+
+## Espaçamento padrão e filtros rápidos
+
+- **`--gesint-space` (6px)** é o espaço padrão do conteúdo, igual ao da listagem entre o contêiner e o card: padding e gap do corpo do cadastro (`.crud-form-shell__body`), da página de configurações, do dashboard, das grades de KPIs/painéis, do kanban e entre campos. Sidebar e header têm tokens próprios e não usam este.
+- **Em `.tsx`, use o utilitário do token**: `gap-gesint`, `p-gesint`, `px-gesint`, `pt-gesint`, `mb-gesint`… (alias `--spacing-gesint` em `@theme`). Não escrever `gap-1.5`, `p-3`, `space-y-3`, `px-4 pt-3` para espaço entre componentes ou padding de contêiner; o espaço interno de um controle (linha de lista, chip) segue a escala do componente.
+- **Painel mestre-detalhe** (Sistemas | Perfis | Ações; Filiais | Sistemas | …): `PanelColumn` + `PanelColumnList`/`PanelColumnBody`/`PanelColumnEmpty` e `SelectableCard` (+ `SelectableCardCount`) de `shared/components/ui/panel-column`. Cabeçalho, lista e cards já vêm com o token e raio de card (6px). Usado em Usuários, Perfis (Menus e Ações) e Atuações; não remontar colunas com classes soltas.
+- **Ação compacta dentro de painel** (ex.: Adicionar/Remover todos na árvore de menus): `Button size="xs"` (22px, ícone 14px). Toolbars, rodapés e formulários continuam com `sm`/`md`.
+- **Tamanho do checkbox/radio**: `--gesint-checkbox-size` (14px), o mesmo em todo lugar (opções de Ações, árvore de menus do perfil). Não fixar outro tamanho por tela; o `checkbox-xs` do DaisyUI sozinho dá 16px.
+- **Lista de opções com radio** (ex.: Abrangência): `.gesint-option-list` / `__item` / `__label` / `__hint`: linha compacta, `radio-xs` centralizado na altura do texto, borda e raio de card.
+- **Erro ao carregar o registro no cadastro**: `CrudFormLoadError` (`shared/components/crud`), com mensagem e "Voltar".
+- **Grupo de botões**: sempre `LineContainer` (`shared/components/ui/line-container`). O espaço entre botões é `--gesint-space`, o grupo tem o tamanho dos botões e é horizontal por padrão. Props: `direction` (`horizontal` | `vertical`), `align` (`start` | `center` | `end`, padrão **end**), `wrap` (padrão `true`), `className`. Toolbar da listagem e do cadastro, rodapé do `Modal` e do `SystemAlert` já usam. Em modais, alertas e afins, as ações ficam **à direita**; conteúdo de apoio (texto, Excluir) fica à esquerda, fora do grupo.
+- **Filtro rápido de listagem** (escolha única, poucas opções) usa `SegmentedControl` (`.gesint-segmented`, itens de 24px, texto 12px): grupo com borda, itens ícone + texto separados por divisória fina, item ativo preenchido (`neutral` no claro; preenchimento claro sobre a superfície no escuro). Não usar chips arredondados para isso.

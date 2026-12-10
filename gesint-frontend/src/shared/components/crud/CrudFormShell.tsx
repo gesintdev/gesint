@@ -5,6 +5,8 @@ import type {ReactNode, SubmitEvent} from "react";
 
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {Button, type ButtonVariant} from "@/shared/components/ui/Button";
+import {FormReadOnlyProvider} from "@/shared/components/ui/FormReadOnly";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 
 export type TAction = {
     type?: "submit" | "reset" | "button";
@@ -73,8 +75,9 @@ export function CrudFormShell({
     otherActions,
     submitting,
 }: CrudFormShellProps) {
-    const {isEditing, goToList, cancelAndClose, startCreate} = useCrudScreen();
-    const overrides = crudActions ?? {};
+    const {isEditing, readOnly, goToList, cancelAndClose, startCreate} = useCrudScreen();
+    // Consulta: sem Novo cadastro e sem Salvar, por mais que a tela peca.
+    const overrides: CrudActions = readOnly ? {...crudActions, new: false, save: false} : (crudActions ?? {});
 
     const cancel = pickAction(
         {type: "button", variant: "ghost", label: "Cancelar", onClick: () => void goToList()},
@@ -102,8 +105,9 @@ export function CrudFormShell({
 
     return (
         <form id={formId} onSubmit={onSubmit} className={clsx("crud-form-shell", className)}>
-            <div className="crud-list-toolbar flex flex-wrap items-center justify-end gap-2 border-b px-4 py-1.5">
+            <div className="crud-list-toolbar flex flex-wrap items-center justify-end gap-(--gesint-space) border-b px-4 py-1.5">
                 {header}
+                <LineContainer>
                 {cancel !== false ? <ToolbarButton key="cancel" action={cancel}/> : null}
                 {cancelAndCloseAction !== false ? (
                     <ToolbarButton key="cancel-and-close" action={cancelAndCloseAction}/>
@@ -113,8 +117,11 @@ export function CrudFormShell({
                     <ToolbarButton key={`${action.label ?? "acao"}-${index}`} action={action}/>
                 ))}
                 {save !== false ? <ToolbarButton action={save}/> : null}
+                </LineContainer>
             </div>
-            <div className={clsx("crud-form-shell__body", bodyClassName)}>{children}</div>
+            <div className={clsx("crud-form-shell__body", bodyClassName)}>
+                <FormReadOnlyProvider readOnly={readOnly}>{children}</FormReadOnlyProvider>
+            </div>
         </form>
     );
 }

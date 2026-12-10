@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { collaboratorService } from "@/modules/rh/person/collaborators/people/services/collaborator.service";
+import { useFormReadOnly } from "@/shared/components/ui/FormReadOnly";
 import { InputAutocomplete } from "@/shared/components/ui/input/index";
 
 type SelectedCollaborator = {
@@ -31,6 +32,7 @@ export function CollaboratorMultiPickerField({
 }: CollaboratorMultiPickerFieldProps) {
     const [selected, setSelected] = useState<SelectedCollaborator[]>([]);
     const [loadingLabels, setLoadingLabels] = useState(false);
+    const readOnly = useFormReadOnly();
 
     useEffect(() => {
         const ids = selectedIds.filter(Boolean);
@@ -105,6 +107,8 @@ export function CollaboratorMultiPickerField({
                             <span className="gesint-value-chip__label">{item.label}</span>
                             <button
                                 type="button"
+                                disabled={readOnly}
+                                hidden={readOnly}
                                 className="gesint-value-chip__remove"
                                 aria-label={`Remover ${item.label}`}
                                 onClick={() => removeCollaborator(item.id)}

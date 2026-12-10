@@ -26,6 +26,7 @@ import {
     InputString,
     type SelectItem,
 } from "@/shared/components/ui/input/index";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import { Modal } from "@/shared/components/ui/Modal";
 import { ExceptionCapture } from "@/shared/exceptions";
 
@@ -308,7 +309,7 @@ export function HireProposalModal({
             size="xl"
             closeDisabled={hireMutation.isPending}
             footer={
-                <div className="flex flex-wrap justify-end gap-2">
+                <LineContainer>
                     <Button
                         type="button"
                         variant="ghost"
@@ -351,7 +352,7 @@ export function HireProposalModal({
                     >
                         Confirmar contratação
                     </Button>
-                </div>
+                </LineContainer>
             }
         >
                     {previewQuery.isLoading ? (

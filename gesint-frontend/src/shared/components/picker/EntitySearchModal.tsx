@@ -5,6 +5,7 @@ import {Button} from "@/shared/components/ui/Button";
 import {DataTable} from "@/shared/components/ui/DataTable";
 import {InputString} from "@/shared/components/ui/input/InputString";
 import type {SelectItem} from "@/shared/components/ui/input/select-item.types";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import {Modal} from "@/shared/components/ui/Modal";
 import {ExceptionCapture} from "@/shared/exceptions/exception-capture";
 import type {
@@ -120,7 +121,7 @@ export function EntitySearchModal<T extends object>({
                                 ? "Nenhum resultado"
                                 : "Nenhuma busca executada"}
                     </p>
-                    <div className="flex items-center gap-2">
+                    <LineContainer wrap={false}>
                         <Button
                             type="button"
                             variant="ghost"
@@ -144,7 +145,7 @@ export function EntitySearchModal<T extends object>({
                         <Button type="button" variant="ghost" size="sm" onClick={onClose}>
                             Cancelar
                         </Button>
-                    </div>
+                    </LineContainer>
                 </div>
             }
         >

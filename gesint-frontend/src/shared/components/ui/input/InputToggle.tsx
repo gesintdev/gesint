@@ -3,6 +3,8 @@
 import clsx from "clsx";
 import { type ReactNode, useId } from "react";
 
+import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
+
 export type InputToggleProps = {
     checked: boolean;
     onCheckedChange: (_checked: boolean) => void;
@@ -25,10 +27,11 @@ export function InputToggle({
     onCheckedChange,
     label,
     description,
-    disabled = false,
+    disabled: disabledProp = false,
     className,
     children,
 }: InputToggleProps) {
+    const disabled = useFieldDisabled(disabledProp);
     const id = useId();
     const descriptionId = description ? `${id}-description` : undefined;
     return (

@@ -13,8 +13,8 @@ import { OCCUPATIONAL_EXAM_CLIENT_MESSAGES } from "@/modules/dp/occupational-exa
 import { useHasPermission } from "@/shared/auth/permissions";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { Button } from "@/shared/components/ui/Button";
-import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { DataTable } from "@/shared/components/ui/DataTable";
+import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { ExceptionCapture } from "@/shared/exceptions";
 import { type TableColumnConfig, TableDataType } from "@/shared/types/table.types";
 
@@ -78,7 +78,7 @@ export function JobPositionExamRequirementTab() {
 
     if (requirementsQuery.isError) {
         return (
-            <div className="p-5">
+            <div className="p-gesint">
                 <p className="text-sm font-medium text-error">
                     {ExceptionCapture.displayMessage(
                         requirementsQuery.error,

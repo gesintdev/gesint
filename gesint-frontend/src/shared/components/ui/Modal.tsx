@@ -5,7 +5,9 @@ import {type ReactNode, type Ref, type SyntheticEvent, useEffect, useId, useRef,
 import {createPortal} from "react-dom";
 
 import {Button, type ButtonProps} from "@/shared/components/ui/Button";
+import {FormReadOnlyProvider} from "@/shared/components/ui/FormReadOnly";
 import {PopoverPortalProvider} from "@/shared/components/ui/input/popover-portal";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import {ModalHeader} from "@/shared/components/ui/ModalHeader";
 
 export type ModalSize = "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "full" | "screen";
@@ -139,6 +141,8 @@ export function Modal({
                 )}
                 onClick={(event) => event.stopPropagation()}
             >
+                {/* Fechar e rodape sempre respondem, mesmo aberto de um formulario so de consulta. */}
+                <FormReadOnlyProvider readOnly={false}>
                 {title != null ? (
                     <ModalHeader
                         title={<span id={titleId}>{title}</span>}
@@ -149,6 +153,7 @@ export function Modal({
                         closeDisabled={closeDisabled}
                     />
                 ) : null}
+                </FormReadOnlyProvider>
                 <div
                     className={clsx(
                         "min-h-0 flex-1",
@@ -159,12 +164,14 @@ export function Modal({
                 >
                     {children}
                 </div>
+                <FormReadOnlyProvider readOnly={false}>
                 {footer ? (
                     <div className="relative z-10 shrink-0 border-t border-base-content/8 bg-base-100 px-4 py-3">
                         {footer}
                     </div>
                 ) : actions?.length ? (
-                    <div className="modal-action relative z-10 mt-0 shrink-0 border-t border-base-content/8 bg-base-100 px-4 py-3">
+                    <div className="relative z-10 shrink-0 border-t border-base-content/8 bg-base-100 px-4 py-3">
+                        <LineContainer>
                         {actions.map((action) => (
                             <Button
                                 key={action.title}
@@ -179,8 +186,10 @@ export function Modal({
                                 {action.title}
                             </Button>
                         ))}
+                        </LineContainer>
                     </div>
                 ) : null}
+                </FormReadOnlyProvider>
             </div>
             </PopoverPortalProvider>
             <button type="button" className="modal-backdrop" aria-label="Fechar" onClick={requestClose}/>

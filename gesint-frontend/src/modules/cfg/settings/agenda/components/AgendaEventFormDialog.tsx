@@ -2,7 +2,7 @@
 
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {Calendar, Check, MapPin} from "lucide-react";
-import {useEffect, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {toast} from "sonner";
 
 import {agendaKeys} from "@/modules/cfg/settings/agenda/agenda.query";
@@ -13,10 +13,13 @@ import {
     offsetIsoToLocalDatetime,
 } from "@/modules/cfg/settings/agenda/lib/agenda-calendar.util";
 import {agendaEventService} from "@/modules/cfg/settings/agenda/services/agenda-event.service";
+import {useFormDirtyByComparison} from "@/shared/components/crud/useFormDirtyByComparison";
 import {Button} from "@/shared/components/ui/Button";
 import {InputDatetime, InputMarkdown, InputString} from "@/shared/components/ui/input/index";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import {Modal} from "@/shared/components/ui/Modal";
 import {AppException, ExceptionCapture} from "@/shared/exceptions";
+import {confirmDiscardChanges} from "@/shared/workspace/dirty-tab-guard";
 
 type AgendaEventFormDialogProps = {
     open: boolean;
@@ -141,10 +144,20 @@ export function AgendaEventFormDialog({
 
     const busy = saveMutation.isPending || deleteMutation.isPending;
 
+    const baseline = useMemo(
+        () => (open ? (event ? fromEvent(event) : emptyForm(initialSlotStart)) : null),
+        [event, initialSlotStart, open],
+    );
+    const isDirty = useFormDirtyByComparison(form, baseline);
+    const requestClose = async () => {
+        if (isDirty && !(await confirmDiscardChanges())) return;
+        onClose();
+    };
+
     return (
         <Modal
             open={open}
-            onClose={onClose}
+            onClose={() => void requestClose()}
             title={isEditing ? "Editar evento" : "Novo evento"}
             icon={<Calendar className="size-4" strokeWidth={2} />}
             size="lg"
@@ -165,8 +178,8 @@ export function AgendaEventFormDialog({
                             </Button>
                         ) : null}
                     </div>
-                    <div className="flex items-center gap-2">
-                        <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
+                    <LineContainer>
+                        <Button type="button" variant="outline" onClick={() => void requestClose()} disabled={busy}>
                             Cancelar
                         </Button>
                         <Button
@@ -181,7 +194,7 @@ export function AgendaEventFormDialog({
                         >
                             Salvar
                         </Button>
-                    </div>
+                    </LineContainer>
                 </div>
             }
         >

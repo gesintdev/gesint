@@ -13,10 +13,10 @@ import {
     keyFromColumnName,
 } from "@/modules/cfg/settings/admissionprocesskanban/lib/admission-process-kanban-column.mapper";
 import { admissionProcessKanbanColumnService } from "@/modules/cfg/settings/admissionprocesskanban/services/admission-process-kanban-column.service";
+import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
-import { Button } from "@/shared/components/ui/Button";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import {
     InputCheckbox,
@@ -139,14 +139,7 @@ export function AdmissionProcessKanbanColumnFormClient() {
 
     if (isEditing && detailQuery.isError) {
         return (
-            <div className="p-5">
-                <p className="text-sm font-medium text-error">
-                    {ExceptionCapture.displayMessage(detailQuery.error, "Não foi possível carregar a coluna.")}
-                </p>
-                <Button variant="ghost" size="sm" className="mt-3" onClick={goToList}>
-                    Voltar
-                </Button>
-            </div>
+            <CrudFormLoadError message={ExceptionCapture.displayMessage(detailQuery.error, "Não foi possível carregar a coluna.")} onBack={goToList} />
         );
     }
 

@@ -4,9 +4,10 @@ import clsx from "clsx";
 import { CalendarDays } from "lucide-react";
 import { useId, useRef } from "react";
 
+import { useFieldDisabled } from "@/shared/components/ui/FormReadOnly";
+import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import type { InputFieldChromeProps } from "@/shared/components/ui/input/input-field.types";
 import { fieldClass, InputFieldChrome } from "@/shared/components/ui/input/InputFieldChrome";
-import { canClearOptionalField, FieldClearButton } from "@/shared/components/ui/input/FieldClearButton";
 import { MonthPickerPanel } from "@/shared/components/ui/input/MonthPickerPanel";
 import { useClickOutside } from "@/shared/components/ui/input/use-listbox-keyboard";
 import { useMonthField } from "@/shared/components/ui/input/useMonthField";
@@ -28,7 +29,7 @@ export function InputMonth({
     hint,
     error,
     required,
-    disabled,
+    disabled: disabledProp,
     readOnly,
     id: idProp,
     wrapperClassName,
@@ -36,6 +37,7 @@ export function InputMonth({
     sensitivePermission,
     className,
 }: InputMonthProps) {
+    const disabled = useFieldDisabled(disabledProp);
     const autoId = useId();
     const id = idProp ?? (label ? label.toLowerCase().replace(/\s+/g, "-") : autoId);
     const rootRef = useRef<HTMLDivElement>(null);

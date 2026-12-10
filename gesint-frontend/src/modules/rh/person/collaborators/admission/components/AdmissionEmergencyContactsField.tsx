@@ -42,7 +42,7 @@ export function AdmissionEmergencyContactsField({ contacts, onChange }: Admissio
                 const showLabels = index === 0;
                 const isLastRow = index === contacts.length - 1;
                 return (
-                    <div key={`emergency-contact-${index}`} className="flex flex-col gap-2 lg:flex-row lg:items-end">
+                    <div key={`emergency-contact-${index}`} className="flex flex-col gap-(--gesint-space) lg:flex-row lg:items-end">
                         <InputString
                             label={showLabels ? "Nome do contato" : undefined}
                             placeholder={showLabels ? undefined : "Nome do contato"}

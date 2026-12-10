@@ -259,7 +259,7 @@ export function DevelopmentPlanFormClient() {
     };
 
     if (isEditing && detailQuery.isLoading) {
-        return <div className="p-5"><div className="skeleton-shimmer h-12 w-full" /></div>;
+        return <div className="p-gesint"><div className="skeleton-shimmer h-12 w-full" /></div>;
     }
 
     return (

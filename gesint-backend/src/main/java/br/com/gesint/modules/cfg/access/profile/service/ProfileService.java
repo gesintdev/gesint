@@ -64,6 +64,7 @@ public class ProfileService implements IProfileService {
     @Transactional(readOnly = true)
     @PreAuthorize("hasAuthority('role:read')")
     public List<ProfileResponseDto> findAll(SystemScopeEnum system, boolean includeInactive) {
+        Set<SystemScopeEnum> accessibleSystems = accessScopePolicy.accessibleSystems();
         List<Role> roles = system == null
                 ? roleRepository.findAllProfilesWithPermissions(LISTABLE_TYPES, StatusEnum.DELETED)
                 : roleRepository.findAllProfilesWithPermissionsBySystem(system, LISTABLE_TYPES, StatusEnum.DELETED);
@@ -71,6 +72,8 @@ public class ProfileService implements IProfileService {
                 .filter(role -> includeInactive || role.getStatus() == StatusEnum.ACTIVE)
                 // Perfis de sistemas nao contratados ficam fora da listagem ate a venda do modulo.
                 .filter(role -> accessScopePolicy.isSystemContracted(role.getSystem()))
+                // Perfil de sistema em que o usuario nao tem acesso na filial ativa nao aparece.
+                .filter(role -> accessibleSystems.contains(role.getSystem()))
                 .map(mapper::toResponse)
                 .toList();
     }
@@ -224,6 +227,7 @@ public class ProfileService implements IProfileService {
         return roleRepository
                 .findByIdWithPermissions(id, StatusEnum.DELETED)
                 .filter(Role::isAssignableProfile)
+                .filter(role -> accessScopePolicy.hasSystemAccess(role.getSystem()))
                 .orElseThrow(ProfileException::notFound);
     }
 

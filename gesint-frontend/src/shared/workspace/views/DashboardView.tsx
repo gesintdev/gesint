@@ -153,7 +153,7 @@ function DashboardSkeleton() {
                     </div>
                 ))}
             </div>
-            <div className="grid gap-4 xl:grid-cols-12">
+            <div className="grid gap-(--gesint-space) xl:grid-cols-12">
                 <div className="gesint-dash-panel p-5 xl:col-span-8">
                     <div className="skeleton-stack !gap-4">
                         <div className="skeleton-shimmer h-4 w-36" />
@@ -619,7 +619,7 @@ function DashboardContent({ data, showPeopleCharts }: { data: DashboardSummary; 
                     ))}
                 </div>
             ) : null}
-            <div className="grid gap-4 xl:grid-cols-12">
+            <div className="grid gap-(--gesint-space) xl:grid-cols-12">
                 <DashboardPanel
                     index={1}
                     title="Movimentação"
@@ -640,7 +640,7 @@ function DashboardContent({ data, showPeopleCharts }: { data: DashboardSummary; 
                 <ModuleHealthPanel moduleHealth={data.moduleHealth} index={2} />
             </div>
             {showPeopleCharts ? (
-                <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+                <div className="grid gap-(--gesint-space) lg:grid-cols-2 2xl:grid-cols-3">
                     <StackedDistributionPanel
                         index={3}
                         title="Admissões por status"

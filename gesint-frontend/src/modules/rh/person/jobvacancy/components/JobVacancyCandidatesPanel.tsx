@@ -3,7 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Eye } from "lucide-react";
 import { useMemo, useState } from "react";
-import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 
 import { admissionProcessKanbanColumnKeys } from "@/modules/cfg/settings/admissionprocesskanban/admission-process-kanban-column.query";
 import { admissionProcessKanbanColumnService } from "@/modules/cfg/settings/admissionprocesskanban/services/admission-process-kanban-column.service";
@@ -17,8 +16,10 @@ import type { JobVacancyApplication } from "@/modules/rh/person/jobvacancyapplic
 import { jobVacancyApplicationKeys } from "@/modules/rh/person/jobvacancyapplication/job-vacancy-application.query";
 import { jobVacancyApplicationService } from "@/modules/rh/person/jobvacancyapplication/services/job-vacancy-application.service";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
+import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { ExceptionCapture } from "@/shared/exceptions";
-import { formatCpf, formatCellValue } from "@/shared/lib/table/format-cell-value";
+import { preventMultiClickSelection } from "@/shared/lib/dom/prevent-multi-click-selection";
+import { formatCellValue,formatCpf } from "@/shared/lib/table/format-cell-value";
 import { TableDataType } from "@/shared/types/table.types";
 
 type JobVacancyCandidatesPanelProps = {
@@ -124,6 +125,7 @@ export function JobVacancyCandidatesPanel({ jobVacancyId }: JobVacancyCandidates
                             key={row.id}
                             className="job-vacancy-candidates-grid__row"
                             onDoubleClick={() => openAnalysis(row)}
+                            onMouseDown={preventMultiClickSelection}
                         >
                             <div className="min-w-0 truncate text-xs font-semibold text-base-content">
                                 {row.candidateFullName ?? "—"}

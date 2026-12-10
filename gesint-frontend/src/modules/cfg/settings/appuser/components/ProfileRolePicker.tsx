@@ -60,7 +60,7 @@ export function ProfileRolePicker({
     if (loading) {
         return (
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                {label ? <p className="gesint-field__label mb-1.5">{label}</p> : null}
+                {label ? <p className="gesint-field__label mb-gesint">{label}</p> : null}
                 <div className="skeleton-shimmer h-30 w-full rounded-lg"/>
             </div>
         );
@@ -71,8 +71,8 @@ export function ProfileRolePicker({
     return (
         <>
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                {label ? <p className="gesint-field__label mb-1.5 shrink-0">{label}</p> : null}
-                <label className="gesint-field mb-2 w-full shrink-0 text-sm!">
+                {label ? <p className="gesint-field__label mb-gesint shrink-0">{label}</p> : null}
+                <label className="gesint-field mb-gesint w-full shrink-0 text-sm!">
                     <Search className="size-3.5 shrink-0 text-base-content/40" strokeWidth={2}/>
                     <input
                         type="search"
@@ -85,7 +85,7 @@ export function ProfileRolePicker({
                 </label>
                 <ul
                     className={clsx(
-                        "flex min-h-9 flex-col gap-1.5 overflow-y-auto rounded-lg border border-base-content/8 p-1.5",
+                        "flex min-h-9 flex-col gap-gesint overflow-y-auto rounded-lg border border-base-content/8 p-gesint",
                         fillHeight ? "min-h-0 flex-1" : "max-h-48",
                     )}
                 >

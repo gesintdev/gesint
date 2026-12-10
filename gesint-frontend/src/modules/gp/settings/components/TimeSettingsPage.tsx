@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BellRing, Save } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { attendanceSettingsKeys } from "@/modules/gp/attendance/attendance.query";
@@ -11,6 +11,9 @@ import { attendancerecordService } from "@/modules/gp/attendance/services/attend
 import { invalidateTimeQueries } from "@/modules/gp/shared/lib/invalidate-time-queries";
 import { timeManagementService } from "@/modules/gp/shared/services/time-management.service";
 import { useHasPermission } from "@/shared/auth/permissions";
+import { CrudFormDirtyProvider } from "@/shared/components/crud/CrudFormDirtyContext";
+import { useCrudFormDirty } from "@/shared/components/crud/useCrudFormDirty";
+import { useFormDirtyByComparison } from "@/shared/components/crud/useFormDirtyByComparison";
 import { SettingsPage } from "@/shared/components/layout/SettingsPage";
 import { Button } from "@/shared/components/ui/Button";
 import { FormSection } from "@/shared/components/ui/FormSection";
@@ -37,6 +40,15 @@ const DEFAULTS: AttendanceSettings = {
  * CFG (são usadas pelo sistema inteiro); aqui só se decide como o ponto é apurado e avisado.
  */
 export function TimeSettingsPage() {
+    // Fora de CrudScreen: o provider liga as alterações não salvas ao aviso de fechar a aba.
+    return (
+        <CrudFormDirtyProvider>
+            <TimeSettingsForm />
+        </CrudFormDirtyProvider>
+    );
+}
+
+function TimeSettingsForm() {
     const queryClient = useQueryClient();
     const canWrite = useHasPermission("attendancesettings:write");
     const [form, setForm] = useState<AttendanceSettings>(DEFAULTS);
@@ -48,6 +60,9 @@ export function TimeSettingsPage() {
     useEffect(() => {
         if (query.data) setForm({ ...DEFAULTS, ...query.data });
     }, [query.data]);
+
+    const baseline = useMemo(() => (query.data ? { ...DEFAULTS, ...query.data } : null), [query.data]);
+    useCrudFormDirty(useFormDirtyByComparison(form, baseline));
 
     const set = <K extends keyof AttendanceSettings>(key: K, value: AttendanceSettings[K]) =>
         setForm((current) => ({ ...current, [key]: value }));

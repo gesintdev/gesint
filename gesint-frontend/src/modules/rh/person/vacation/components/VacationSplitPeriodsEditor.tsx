@@ -81,7 +81,7 @@ export function VacationSplitPeriodsEditor({
                     const showSplitHints = !isContractRecess && activePeriods.length > 1;
                     return (
                         <div key={index} className="grid gap-1">
-                            <div className="flex flex-col gap-2 lg:flex-row lg:items-end">
+                            <div className="flex flex-col gap-(--gesint-space) lg:flex-row lg:items-end">
                                 <div className="flex w-full shrink-0 flex-col justify-end lg:w-10">
                                     {showLabels ? <FieldLabelSpacer /> : null}
                                     <span

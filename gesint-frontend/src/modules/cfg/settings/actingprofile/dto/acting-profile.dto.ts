@@ -14,6 +14,8 @@ export type ActingProfile = {
     system: SystemScope;
     dataScope: DataScope;
     scopeRef?: string | null;
+    /** Filial do perfil; nulo quando vale para todas as filiais. */
+    companyId?: string | null;
     status?: ActingProfileStatus;
     createdAt?: string;
     updatedAt?: string;

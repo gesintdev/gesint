@@ -24,6 +24,7 @@ import { CrudFormDirtyProvider } from "@/shared/components/crud/CrudFormDirtyCon
 import { QueryRefreshButton } from "@/shared/components/data/QueryRefreshButton";
 import { QueryRefreshHostProvider } from "@/shared/components/data/QueryRefreshContext";
 import { Button } from "@/shared/components/ui/Button";
+import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import { useActiveBranch } from "@/shared/context/ActiveBranchContext";
 import { useOptionalActiveSystem } from "@/shared/context/ActiveSystemContext";
 import { confirmDiscardUnsavedChanges } from "@/shared/workspace/dirty-tab-guard";
@@ -42,6 +43,7 @@ import { useWorkspaceTabOptional } from "@/shared/workspace/WorkspaceTabContext"
 
 export const CRUD_TAB_LIST = "list";
 export const CRUD_TAB_FORM = "form";
+const READ_ONLY_FORM_TAB_LABEL = "Visualizar";
 
 export type CrudExtraTab = {
     id: string;
@@ -74,6 +76,11 @@ type CrudScreenContextValue = {
     activeTab: string;
     editingId: string | null;
     isEditing: boolean;
+    /**
+     * Quem tem só a leitura do menu abre o registro para consulta: campos e botões do formulário
+     * ficam desativados e o Salvar / Novo cadastro somem (ver CrudFormShell).
+     */
+    readOnly: boolean;
     /** Volta à listagem com confirmação se houver alterações não salvas (cancelar, etc.). */
     goToList: () => void | Promise<void>;
     /**
@@ -110,6 +117,11 @@ export function useCrudScreen(): CrudScreenContextValue {
     const ctx = useContext(CrudScreenContext);
     if (!ctx) throw new Error("useCrudScreen deve ser usado dentro de CrudScreen");
     return ctx;
+}
+
+/** Igual a {@link useCrudScreen}, mas devolve null fora de um CrudScreen. */
+export function useCrudScreenOptional(): CrudScreenContextValue | null {
+    return useContext(CrudScreenContext);
 }
 
 /** Escopo aninhado de CRUD (ex.: formulário de outro módulo dentro de uma aba extra). */
@@ -195,7 +207,7 @@ function CrudListToolbarActions({
     onStartCreate: () => void | Promise<void>;
 }) {
     return (
-        <div className="flex shrink-0 items-center gap-2">
+        <LineContainer wrap={false}>
             <QueryRefreshButton />
             {showListToFormButton && canWrite ? (
                 <Button
@@ -207,7 +219,7 @@ function CrudListToolbarActions({
             ) : (
                 listPrimaryAction
             )}
-        </div>
+        </LineContainer>
     );
 }
 
@@ -272,8 +284,9 @@ export function CrudScreen({
     const isEditing = editingId != null;
     const workspaceRoute = workspaceTabCtx ? findRouteById(workspaceTabCtx.tab.routeId) : undefined;
     const canWrite = canWriteRoute(workspaceRoute, permissions, writePermission);
-    const formSessionActive =
-        canWrite && (formSessionLatched || isEditing || activeTab === CRUD_TAB_FORM);
+    const formSessionActive = canWrite
+        ? formSessionLatched || isEditing || activeTab === CRUD_TAB_FORM
+        : isEditing;
     useLayoutEffect(() => {
         if (!canWrite) return;
         if (isEditing || activeTab === CRUD_TAB_FORM) {
@@ -291,7 +304,9 @@ export function CrudScreen({
             if (crud.titleSuffix) setTitleSuffix(tabId, crud.titleSuffix);
             else clearTitleSuffix(tabId);
             // URL so espelha edit/new na aba de listagem do modulo; abas de registro mantem o modelo proprio.
-            if (isListInstance) {
+            // Aba em segundo plano (ex.: todas voltam para a listagem ao trocar de filial) nao mexe na
+            // URL: ela e sempre da aba ativa.
+            if (isListInstance && useWorkspaceStore.getState().activeTabId === tabId) {
                 syncCrudUrl(tabId, { editingId: crud.editingId, isNew: crud.isNew }, history);
             }
         },
@@ -318,11 +333,11 @@ export function CrudScreen({
             { id: CRUD_TAB_LIST, label: listTabLabel },
             ...visibleExtraTabs.filter((t) => t.placement === "afterList").map(toItem),
         ];
-        const showFormTab = canWrite && (!editOnly || isEditing || activeTab === CRUD_TAB_FORM);
+        const showFormTab = canWrite ? !editOnly || isEditing || activeTab === CRUD_TAB_FORM : isEditing;
         if (showFormTab) {
             items.push({
                 id: CRUD_TAB_FORM,
-                label: isEditing ? formTabLabelEdit : formTabLabel,
+                label: !canWrite ? READ_ONLY_FORM_TAB_LABEL : isEditing ? formTabLabelEdit : formTabLabel,
             });
         }
         items.push(
@@ -371,7 +386,7 @@ export function CrudScreen({
     }, [canWrite, confirmDiscardFormChanges, editOnly, formSessionActive, syncWorkspace]);
     const startEdit = useCallback(
         async (id: string, record?: object, options?: { skipDirtyCheck?: boolean; history?: WorkspaceHistoryMode }) => {
-            if (!canWrite) return;
+            // Sem escrita o registro abre do mesmo jeito, so para consulta (readOnly).
             if (
                 !options?.skipDirtyCheck &&
                 editingId !== id &&
@@ -393,7 +408,7 @@ export function CrudScreen({
                 options?.history ?? "push",
             );
         },
-        [canWrite, confirmDiscardFormChanges, crudConfig, editingId, syncWorkspace],
+        [confirmDiscardFormChanges, crudConfig, editingId, syncWorkspace],
     );
     const showSavedRecord = useCallback(
         (id: string, record?: object) => startEdit(id, record, { skipDirtyCheck: true, history: "replace" }),
@@ -484,10 +499,10 @@ export function CrudScreen({
     }, [activeBranchId, resetToList]);
 
     useEffect(() => {
-        if (!canWrite && activeTab === CRUD_TAB_FORM) {
+        if (!canWrite && !isEditing && activeTab === CRUD_TAB_FORM) {
             setActiveTab(CRUD_TAB_LIST);
         }
-    }, [activeTab, canWrite]);
+    }, [activeTab, canWrite, isEditing]);
 
     // Abas extras chegam depois da montagem, entao a aba inicial e escolhida quando elas aparecem.
     // Roda uma vez so: sem isso, cada clique em Listagem seria desfeito pelo proprio efeito.
@@ -516,14 +531,15 @@ export function CrudScreen({
         // para Listagem daria bounce) ou a ultima aba extra tendo sumido, por troca de sistema ou de
         // permissao. So o segundo caso precisa de fallback, e o ref distingue os dois.
         if (visibleExtraTabs.length === 0 && !hadExtraTabsRef.current) return;
-        setActiveTab(isEditing && canWrite ? CRUD_TAB_FORM : CRUD_TAB_LIST);
-    }, [activeTab, canWrite, isEditing, visibleExtraTabs]);
+        setActiveTab(isEditing ? CRUD_TAB_FORM : CRUD_TAB_LIST);
+    }, [activeTab, isEditing, visibleExtraTabs]);
 
     const ctx = useMemo(
         () => ({
             activeTab,
             editingId,
             isEditing,
+            readOnly: !canWrite,
             goToList,
             cancelAndClose,
             showSavedRecord,
@@ -534,6 +550,7 @@ export function CrudScreen({
         }),
         [
             activeTab,
+            canWrite,
             cancelAndClose,
             editingId,
             goToForm,
@@ -576,7 +593,7 @@ export function CrudScreen({
                                                 return;
                                             }
                                             if (tab.id === CRUD_TAB_FORM) {
-                                                if (!canWrite) return;
+                                                if (!canWrite && !editingId) return;
                                                 if (editOnly && !editingId) return;
                                                 void (async () => {
                                                     await goToTab(CRUD_TAB_FORM);

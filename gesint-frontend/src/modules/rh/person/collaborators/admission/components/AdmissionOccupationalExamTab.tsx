@@ -18,10 +18,10 @@ import { useHasPermission } from "@/shared/auth/permissions";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { TableActionButton } from "@/shared/components/crud/TableActionButton";
 import { Button } from "@/shared/components/ui/Button";
-import { SystemAlert } from "@/shared/system-alert";
-import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { DataTable } from "@/shared/components/ui/DataTable";
+import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { ExceptionCapture } from "@/shared/exceptions";
+import { SystemAlert } from "@/shared/system-alert";
 
 const ADMISSION_EXAM_COLUMNS = OCCUPATIONAL_EXAM_TABLE_COLUMNS.filter(
     (column) => column.id !== "collaboratorName",
@@ -116,7 +116,7 @@ export function AdmissionOccupationalExamTab() {
 
     if (admissionQuery.isError) {
         return (
-            <div className="p-5">
+            <div className="p-gesint">
                 <p className="text-sm font-medium text-error">
                     {ExceptionCapture.displayMessage(
                         admissionQuery.error,
