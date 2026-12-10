@@ -67,7 +67,6 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
         ...emptyVacationForm(),
         approved: !isRh,
     }));
-    const [error, setError] = useState<string | null>(null);
     const [fieldErrors, setFieldErrors] = useState<Partial<Record<FormField, string>>>({});
     const [periodContext, setPeriodContext] = useState<VacationPeriodContext | null>(null);
     const [periodLoading, setPeriodLoading] = useState(false);
@@ -109,7 +108,6 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
         if (!isEditing) {
             setForm(emptyVacationForm());
             setAcquisitionOverride(null);
-            setError(null);
             setFieldErrors({});
             setPeriodContext(null);
             return;
@@ -119,7 +117,6 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
             const next = leaveToVacationForm(detailQuery.data);
             setForm(next);
             setAcquisitionOverride(next.acquisitionPeriodStart?.trim() || null);
-            setError(null);
             setFieldErrors({});
         }
     }, [detailQuery.data, isEditing, isRh]);
@@ -248,8 +245,8 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
             }
         },
         onError: (err: unknown) => {
-            const ex = ExceptionCapture.handle(err, { fallbackMessage: LEAVE_CLIENT_MESSAGES.LEAVE_SAVE_FAILED });
-            setError(ex.displayMessage);
+            // ExceptionCapture já exibe o toast com a mensagem amigável.
+            ExceptionCapture.handle(err, { fallbackMessage: LEAVE_CLIENT_MESSAGES.LEAVE_SAVE_FAILED });
         },
     });
     const update = <K extends keyof VacationFormState>(field: K, value: VacationFormState[K]) => {
@@ -273,11 +270,10 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
     };
     const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setError(null);
         const parsed = vacationRequestFormSchema.safeParse(form);
         if (!parsed.success) {
             setFieldErrors(mapZodFieldErrors<FormField>(parsed.error));
-            setError("Verifique os campos destacados.");
+            toast.error("Verifique os campos destacados.");
             return;
         }
         if (periodContext?.contractType === "PJ") {
@@ -490,7 +486,6 @@ export function VacationRequestFormClient({ mode = "dp" }: VacationRequestFormCl
                     ) : null}
                 </div>
             ) : null}
-            {error ? <p className="text-sm font-medium text-error">{error}</p> : null}
         </CrudFormShell>
     );
 }
