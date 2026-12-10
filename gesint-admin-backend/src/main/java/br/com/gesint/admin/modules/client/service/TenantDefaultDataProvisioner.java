@@ -104,8 +104,8 @@ public class TenantDefaultDataProvisioner {
                 )
                 SELECT
                     gen_random_uuid(),
-                    ROW_NUMBER() OVER (ORDER BY d.display_order),
-                    d.status,
+                    ROW_NUMBER() OVER (ORDER BY d.display_order)::integer,
+                    d.status::gesint_types.status_enum,
                     d.column_key,
                     d.name,
                     d.display_order,
