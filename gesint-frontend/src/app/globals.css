@@ -588,6 +588,11 @@ body {
     background: var(--gesint-chrome);
 }
 
+/* Raiz da casca: tudo o que fica atrás da tela recortada é moldura (inclusive os cantos arredondados). */
+.gesint-shell {
+    background: var(--gesint-chrome);
+}
+
 .gesint-shell-topbar {
     background: var(--gesint-chrome);
 }

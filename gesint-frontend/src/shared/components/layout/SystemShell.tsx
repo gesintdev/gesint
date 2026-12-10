@@ -73,7 +73,7 @@ export function SystemShell({
     }
 
     return (
-        <div className="flex h-dvh flex-col overflow-hidden">
+        <div className="gesint-shell flex h-dvh flex-col overflow-hidden">
             {/*
               ActiveSystemProvider e WorkspaceNavigationProvider hidratam no mesmo Suspense
               que a Sidebar/header (useSearchParams + preferencias de sistema).
