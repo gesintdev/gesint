@@ -77,10 +77,13 @@ export function VacationPeriodSummary({
     onAcquisitionPeriodChange,
 }: Props) {
     const [selectorOpen, setSelectorOpen] = useState(false);
+    const hireDate = context?.hireDate;
+    const contractType = context?.contractType;
+    const unjustifiedAbsences = context?.unjustifiedAbsences;
     const periodOptions = useMemo(() => {
-        if (!context?.hireDate || context.contractType !== "CLT") return [];
-        return listAcquisitionPeriodOptions(context.hireDate, context.unjustifiedAbsences);
-    }, [context?.contractType, context?.hireDate, context?.unjustifiedAbsences]);
+        if (!hireDate || contractType !== "CLT") return [];
+        return listAcquisitionPeriodOptions(hireDate, unjustifiedAbsences ?? 0);
+    }, [contractType, hireDate, unjustifiedAbsences]);
 
     const periodLabel =
         context?.periodIndex != null && context.periodIndex > 0

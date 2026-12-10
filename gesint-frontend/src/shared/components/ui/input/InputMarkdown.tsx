@@ -5,7 +5,7 @@ import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import clsx from "clsx";
 import { marked } from "marked";
-import { type ReactNode, useEffect, useMemo, useRef } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import TurndownService from "turndown";
 
 import {
@@ -103,10 +103,11 @@ export function InputMarkdown({
     const editable = !disabled && !readOnly;
     const minHeight = Math.max(180, rows * 18);
     const lastEmittedRef = useRef((value ?? "").trim());
-    const valueRef = useRef(value);
     const onValueChangeRef = useRef(onValueChange);
-    valueRef.current = value;
-    onValueChangeRef.current = onValueChange;
+    // Último callback sempre à mão para os eventos do editor, sem escrever ref na renderização.
+    useLayoutEffect(() => {
+        onValueChangeRef.current = onValueChange;
+    });
 
     const emitMarkdown = (next: string) => {
         lastEmittedRef.current = next;
@@ -138,8 +139,8 @@ export function InputMarkdown({
     const editor = useEditor(
         {
             extensions,
-            // useEditor só aplica content na criação; valueRef evita fechar sobre value stale.
-            content: markdownToHtml(valueRef.current) || "",
+            // useEditor só aplica content na criação (e quando as deps recriam o editor).
+            content: markdownToHtml(value) || "",
             editable,
             immediatelyRender: false,
             shouldRerenderOnTransaction: false,

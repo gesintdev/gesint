@@ -103,12 +103,12 @@ export function moduleCoveredBySystemAdmin(
     granted: readonly string[],
     permission: string,
 ): boolean {
-    const module = permission.includes(":") ? permission.slice(0, permission.indexOf(":")) : permission;
-    if (!module || EXPLICIT_GRANT_ONLY_MODULES.has(module)) return false;
+    const moduleKey = permission.includes(":") ? permission.slice(0, permission.indexOf(":")) : permission;
+    if (!moduleKey || EXPLICIT_GRANT_ONLY_MODULES.has(moduleKey)) return false;
     for (const authority of granted) {
         const system = systemFromAdminMarker(authority);
         if (!system) continue;
-        if (MODULES_BY_SYSTEM[system]?.has(module)) return true;
+        if (MODULES_BY_SYSTEM[system]?.has(moduleKey)) return true;
     }
     return false;
 }
