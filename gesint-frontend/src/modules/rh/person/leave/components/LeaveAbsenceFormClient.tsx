@@ -60,7 +60,6 @@ export function LeaveAbsenceFormClient() {
     const queryClient = useQueryClient();
     const canViewSensitive = useHasPermission("leave:sensitive");
     const [form, setForm] = useState<LeaveRequestCreateDto & { notes?: string }>(emptyLeaveRequestForm);
-    const [error, setError] = useState<string | null>(null);
     const [fieldErrors, setFieldErrors] = useState<Partial<Record<LeaveFormField, string>>>({});
     const [pendingAttachments, setPendingAttachments] = useState<PendingAttachment[]>([]);
     const { items: documentTypeItems } = useDocumentTypeItems("LEAVE");
@@ -89,7 +88,6 @@ export function LeaveAbsenceFormClient() {
                 }
             }
             setForm(next);
-            setError(null);
             setFieldErrors({});
             clearPendingAttachments();
             return;
@@ -97,7 +95,6 @@ export function LeaveAbsenceFormClient() {
 
         if (detailQuery.data) {
             setForm(leaverequestToFormDto(detailQuery.data));
-            setError(null);
             setFieldErrors({});
             clearPendingAttachments();
         }
@@ -143,8 +140,8 @@ export function LeaveAbsenceFormClient() {
             void showSavedRecord(savedId);
         },
         onError: (err: unknown) => {
-            const ex = ExceptionCapture.handle(err, { fallbackMessage: LEAVE_CLIENT_MESSAGES.LEAVE_SAVE_FAILED });
-            setError(ex.displayMessage);
+            // ExceptionCapture já exibe o toast com a mensagem amigável.
+            ExceptionCapture.handle(err, { fallbackMessage: LEAVE_CLIENT_MESSAGES.LEAVE_SAVE_FAILED });
         },
     });
     const update = <K extends LeaveFormField>(field: K, value: (LeaveRequestCreateDto & { notes?: string })[K]) => {
@@ -174,7 +171,6 @@ export function LeaveAbsenceFormClient() {
     };
     const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setError(null);
         const durationDays = inclusiveDays(form.startDate, form.endDate);
         const payload: LeaveRequestCreateDto & { notes?: string } = {
             ...form,
@@ -187,7 +183,7 @@ export function LeaveAbsenceFormClient() {
         const parsed = leaveAbsenceFormSchema.safeParse(payload);
         if (!parsed.success) {
             setFieldErrors(mapZodFieldErrors<LeaveFormField>(parsed.error));
-            setError("Verifique os campos destacados.");
+            toast.error("Verifique os campos destacados.");
             return;
         }
         setFieldErrors({});
@@ -378,7 +374,6 @@ export function LeaveAbsenceFormClient() {
                     onPendingAttachmentsChange={setPendingAttachments}
                 />
             </FormSection>
-            {error ? <p className="text-sm font-medium text-error">{error}</p> : null}
         </CrudFormShell>
     );
 }

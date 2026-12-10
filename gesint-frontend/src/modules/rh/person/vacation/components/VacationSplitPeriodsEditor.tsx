@@ -168,7 +168,7 @@ export function VacationSplitPeriodsEditor({
                 })}
             </div>
             {splitCheck && !splitCheck.valid ? <p className="text-xs text-warning">{splitCheck.message}</p> : null}
-            {fieldError ? <p className="text-sm font-medium text-error">{fieldError}</p> : null}
+            {fieldError ? <p className="gesint-error-text">{fieldError}</p> : null}
         </div>
     );
 }
