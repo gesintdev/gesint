@@ -9,27 +9,11 @@ import { LineContainer } from "@/shared/components/ui/line-container/LineContain
 import { useSystemAlertStore } from "@/shared/system-alert/system-alert.store";
 import type { SystemAlertVariant } from "@/shared/system-alert/system-alert.types";
 
-const VARIANT_META: Record<SystemAlertVariant, { icon: typeof Info; bannerClass: string; iconClass: string }> = {
-    warning: {
-        icon: AlertTriangle,
-        bannerClass: "gesint-alert-banner--warning",
-        iconClass: "gesint-alert-icon--warning",
-    },
-    success: {
-        icon: CheckCircle2,
-        bannerClass: "gesint-alert-banner--success",
-        iconClass: "gesint-alert-icon--success",
-    },
-    info: {
-        icon: Info,
-        bannerClass: "gesint-alert-banner--info",
-        iconClass: "gesint-alert-icon--info",
-    },
-    error: {
-        icon: AlertCircle,
-        bannerClass: "gesint-alert-banner--error",
-        iconClass: "gesint-alert-icon--error",
-    },
+const VARIANT_META: Record<SystemAlertVariant, { icon: typeof Info; toneClass: string }> = {
+    warning: { icon: AlertTriangle, toneClass: "gesint-alert-dialog--warning" },
+    success: { icon: CheckCircle2, toneClass: "gesint-alert-dialog--success" },
+    info: { icon: Info, toneClass: "gesint-alert-dialog--info" },
+    error: { icon: AlertCircle, toneClass: "gesint-alert-dialog--error" },
 };
 
 export function SystemAlertHost() {
@@ -74,50 +58,55 @@ export function SystemAlertHost() {
             }}
         >
             {current && meta ? (
-                <div className="gesint-modal-panel">
-                    <div className={clsx("gesint-alert-banner relative", meta.bannerClass)}>
-                        <span className={clsx("gesint-alert-icon", meta.iconClass)}>
+                <div
+                    className={clsx("gesint-modal-panel gesint-alert-dialog", meta.toneClass)}
+                    // Foco inicial no cartão (sem anel visível); Tab segue para o X e as ações.
+                    tabIndex={-1}
+                    autoFocus
+                >
+                    <div className="gesint-alert-dialog__body">
+                        <span className="gesint-alert-dialog__icon">
                             <Icon className="size-5" strokeWidth={2} />
                         </span>
-                        <div className="min-w-0 flex-1 pe-8">
-                            <h3 id="system-alert-title" className="font-semibold text-base-content">
+                        <div className="gesint-alert-dialog__content">
+                            <h3 id="system-alert-title" className="gesint-alert-dialog__title">
                                 {current.title}
                             </h3>
                             {current.message ? (
-                                <p id="system-alert-message" className="mt-1 text-sm text-base-content/75">
+                                <p id="system-alert-message" className="gesint-alert-dialog__message">
                                     {current.message}
                                 </p>
                             ) : null}
                         </div>
                         <button
                             type="button"
-                            className="gesint-btn gesint-btn--ghost gesint-btn--icon-only gesint-btn--sm absolute top-3 right-3"
+                            className="gesint-btn gesint-btn--ghost gesint-btn--icon-only gesint-btn--sm gesint-alert-dialog__close"
                             aria-label="Fechar"
                             onClick={() => handleClose(false)}
                         >
                             <X className="size-4" />
                         </button>
                     </div>
-                    <div className="gesint-modal-footer">
+                    <div className="gesint-alert-dialog__actions">
                         <LineContainer>
-                        {isConfirm ? (
-                            <>
-                                <Button variant="ghost" size="sm" onClick={() => handleClose(false)}>
-                                    {current.cancelLabel}
+                            {isConfirm ? (
+                                <>
+                                    <Button variant="outline" size="sm" onClick={() => handleClose(false)}>
+                                        {current.cancelLabel}
+                                    </Button>
+                                    <Button
+                                        variant={current.destructive ? "danger" : "primary"}
+                                        size="sm"
+                                        onClick={() => handleClose(true)}
+                                    >
+                                        {current.confirmLabel}
+                                    </Button>
+                                </>
+                            ) : (
+                                <Button variant="primary" size="sm" onClick={() => handleClose(true)}>
+                                    {current.dismissLabel}
                                 </Button>
-                                <Button
-                                    variant={current.destructive ? "danger" : "primary"}
-                                    size="sm"
-                                    onClick={() => handleClose(true)}
-                                >
-                                    {current.confirmLabel}
-                                </Button>
-                            </>
-                        ) : (
-                            <Button variant="primary" size="sm" onClick={() => handleClose(true)}>
-                                {current.dismissLabel}
-                            </Button>
-                        )}
+                            )}
                         </LineContainer>
                     </div>
                 </div>

@@ -149,6 +149,7 @@
         inset 0 1px 0 color-mix(in srgb, white 18%, transparent),
         inset 0 -1px 0 color-mix(in srgb, black 12%, transparent);
     /* Véu atrás de modais (tinta grafite) */
+    --gesint-surface-elevated: var(--color-base-100);
     --gesint-backdrop: color-mix(in srgb, var(--gesint-gray-900) 38%, transparent);
     /* Anel de foco (3px, primário translúcido) */
     --gesint-focus-ring: 0 0 0 3px color-mix(in srgb, var(--gesint-primary) 18%, transparent);
@@ -187,6 +188,7 @@
         0 1px 2px color-mix(in srgb, black 35%, transparent),
         inset 0 1px 0 color-mix(in srgb, white 16%, transparent);
     --gesint-focus-ring: 0 0 0 3px color-mix(in srgb, var(--gesint-primary-light) 22%, transparent);
+    --gesint-surface-elevated: oklch(25% 0.005 260); /* cinza elevado, não preto */
     --gesint-backdrop: rgb(0 0 0 / 0.66);
 }
 
@@ -5261,6 +5263,81 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
     color: var(--gesint-error);
 }
 
+/*
+ * Diálogo de alerta (SystemAlert): cartão limpo, sem faixa colorida. Ícone pequeno no tom
+ * alinhado ao título, descrição secundária, X no canto e ações à direita no próprio cartão.
+ */
+.gesint-alert-dialog {
+    --alert-tone: var(--color-info);
+    max-width: 30rem;
+    background: var(--gesint-surface-elevated);
+    outline: none;
+}
+
+.gesint-alert-dialog--warning {
+    --alert-tone: var(--color-warning);
+}
+
+.gesint-alert-dialog--success {
+    --alert-tone: var(--color-success);
+}
+
+.gesint-alert-dialog--info {
+    --alert-tone: var(--color-info);
+}
+
+.gesint-alert-dialog--error {
+    --alert-tone: var(--color-error);
+}
+
+.gesint-alert-dialog__body {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.25rem 3rem 0 1.25rem;
+}
+
+.gesint-alert-dialog__icon {
+    display: flex;
+    flex-shrink: 0;
+    /* Ícone de 20px na altura da primeira linha do título (15px × 1.35 ≈ 20px). */
+    color: var(--alert-tone);
+}
+
+.gesint-alert-dialog__content {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.gesint-alert-dialog__title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: var(--gesint-font-weight-strong);
+    line-height: 1.35;
+    letter-spacing: var(--gesint-tracking-snug);
+    color: var(--color-base-content);
+}
+
+.gesint-alert-dialog__message {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--gesint-content-muted);
+}
+
+.gesint-alert-dialog__close {
+    position: absolute;
+    top: 0.875rem;
+    right: 0.875rem;
+}
+
+.gesint-alert-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: 1.25rem;
+}
+
 .gesint-modal-footer {
     display: flex;
     flex-wrap: wrap;
@@ -7876,50 +7953,119 @@ html:has(.login-page) body {
 }
 
 /*
- * Toast: cartão neutro (base-100, contorno, sombra longa) com o ícone na cor do status,
- * como os alertas em cartão dos modelos. Variáveis do Sonner apontadas para os tokens.
+ * Toast (Sonner): cartão com degradê leve do tom do status no canto, ícone em medalhão
+ * redondo com sombra do tom, título forte e descrição opcional em tom secundário.
+ * Superfície elevada do sistema (cinza no escuro, não preto): `--gesint-surface-elevated`.
+ * Seletores com o toaster + tema para vencer as variáveis que o Sonner injeta por tema.
  */
-.gesint-toast-top-layer [data-sonner-toaster] {
-    --normal-bg: var(--color-base-100);
-    --normal-border: var(--gesint-border);
-    --normal-text: var(--color-base-content);
-    --border-radius: var(--radius-gesint-card);
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] {
+    --width: 380px;
+    --border-radius: var(--radius-gesint-card-lg);
     font-family: var(--font-sans);
 }
 
-.gesint-toast-top-layer [data-sonner-toast][data-styled="true"] {
-    gap: 0.625rem;
-    padding: 0.75rem 0.875rem;
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] {
+    --toast-tone: var(--gesint-content-subtle);
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.875rem 2.5rem 0.875rem 0.875rem;
+    border: 1px solid color-mix(in srgb, var(--toast-tone) 16%, var(--gesint-border));
+    border-radius: var(--radius-gesint-card-lg);
+    background:
+        linear-gradient(
+            105deg,
+            color-mix(in srgb, var(--toast-tone) 11%, transparent) 0%,
+            color-mix(in srgb, var(--toast-tone) 3%, transparent) 45%,
+            transparent 75%
+        ),
+        var(--gesint-surface-elevated);
     box-shadow: var(--gesint-shadow-lg);
+    color: var(--color-base-content);
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"][data-type="success"] {
+    --toast-tone: var(--color-success);
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"][data-type="error"] {
+    --toast-tone: var(--color-error);
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"][data-type="warning"] {
+    --toast-tone: var(--color-warning);
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"][data-type="info"],
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"][data-type="loading"] {
+    --toast-tone: var(--color-primary);
+}
+
+/* Medalhão do ícone */
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-icon] {
+    display: flex;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--toast-tone) 14%, var(--gesint-border-subtle));
+    border-radius: 9999px;
+    background: var(--gesint-surface-elevated);
+    box-shadow: 0 3px 8px -2px color-mix(in srgb, var(--toast-tone) 35%, transparent);
+    color: var(--toast-tone);
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-icon] > * {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-content] {
+    gap: 0.125rem;
+    align-self: center;
+    min-width: 0;
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-title] {
+    font-size: 0.875rem;
+    font-weight: var(--gesint-font-weight-strong);
+    line-height: 1.35;
+    letter-spacing: var(--gesint-tracking-snug);
+    color: var(--color-base-content);
+}
+
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-description] {
     font-size: 0.8125rem;
-    font-weight: var(--gesint-font-weight-medium);
-}
-
-.gesint-toast-top-layer [data-sonner-toast] [data-description] {
     font-weight: var(--gesint-font-weight-regular);
+    line-height: 1.45;
     color: var(--gesint-content-muted);
 }
 
-.gesint-toast-top-layer [data-sonner-toast][data-type="success"] [data-icon] {
-    color: var(--color-success);
+/* Fechar: X discreto no canto superior direito, dentro do cartão. */
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-close-button] {
+    top: 0.625rem;
+    right: 0.625rem;
+    left: auto;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0;
+    border-radius: var(--gesint-tab-radius);
+    background: transparent;
+    color: var(--gesint-content-subtle);
+    transform: none;
+    opacity: 1;
 }
 
-.gesint-toast-top-layer [data-sonner-toast][data-type="error"] [data-icon] {
-    color: var(--color-error);
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-close-button]:hover {
+    background: color-mix(in srgb, var(--color-base-content) 7%, transparent);
+    color: var(--color-base-content);
 }
 
-.gesint-toast-top-layer [data-sonner-toast][data-type="warning"] [data-icon] {
-    color: var(--color-warning);
-}
-
-.gesint-toast-top-layer [data-sonner-toast][data-type="info"] [data-icon] {
-    color: var(--color-primary);
-}
-
-.gesint-toast-top-layer [data-sonner-toast] [data-close-button] {
-    border-color: var(--gesint-border);
-    background: var(--color-base-100);
-    color: var(--gesint-content-muted);
+.gesint-toast-top-layer [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled="true"] [data-close-button] svg {
+    width: 0.875rem;
+    height: 0.875rem;
 }
 
 /* ──────────────────────────────────────────────
