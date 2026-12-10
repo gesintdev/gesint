@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.111.28",
+      "hash": "0d18cbfe",
+      "date": "2026-12-10T17:39:24-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (novo layout visual do Client)",
+      "body": "**Commits incluídos**\n\n- Troca os ícones por Hugeicons (free) e aplica o novo layout visual no Client.\n- Refina toasts, tabelas e menus de contexto no novo layout e atualiza o padrão visual documentado.\n- Pinta a raiz da casca com a cor da moldura para não aparecer quina atrás da tela recortada.\n- Rail de sistemas grafite com caixas só de ícone e menu lateral mais arejado (36px, 15px, ícones 20px).\n- Fecha o cartão ativo dentro da coluna no menu recolhido e reduz a fonte do menu lateral para 14px.\n- Itens do menu lateral passam a ter a altura da aba do workspace (token compartilhado) e fonte de 13px.\n- Corrige a quina da busca global, rola a trilha de abas com a roda do mouse e reduz a fonte das grids para 12px.\n- No rail de sistemas, o ícone dá lugar à sigla no hover com transição suave.\n- Centraliza a sigla do rail e troca a transição ícone/sigla por um desfoque em fumaça, sem salto.\n- Foco dos campos vira só a borda em grafite, sem o halo azul.\n- Troca ícones de contorno preenchido por versões só de traço e alinha ao topo os títulos da grade do Histórico de ponto.\n- Toasts em cartão com degradê do tom e ícone em medalhão; diálogo de alerta em cartão limpo com ações à direita; superfície elevada cinza no escuro.\n- Toasts usam os ícones do sistema e alinham o medalhão à primeira linha do título.\n- Modal de token de acesso no padrão do alerta, com o cartão extraído para AlertDialogPanel.\n- Cadastro de férias avisa a validação por toast em vez de texto no rodapé.\n- Afastamentos avisam a validação por toast e as mensagens de erro de campo usam uma classe única (11px).\n- Remove @tiptap/extension-link, que não é importado e já vem pelo starter-kit.\n- chore: ordena imports e exports apontados pelo eslint (simple-import-sort).",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.27",
       "hash": "943d9fbd",
       "date": "2026-12-10T11:57:05-03:00",
