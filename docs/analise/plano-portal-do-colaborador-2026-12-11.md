@@ -1,28 +1,37 @@
-# Plano — Gesint Ponto (plataforma do colaborador)
+# Plano — Portal do Colaborador
 
-Data: 2026-12-11 · Status: **aprovado** · Fase em andamento: 0 e 1
+Data: 2026-12-11 · Status: **aprovado** · Fase em andamento: 0 e 1 implementadas, 2 a seguir
 
-Este documento é a fonte de verdade do projeto Gesint Ponto. Qualquer agente ou pessoa que for
+Este documento é a fonte de verdade do Portal do Colaborador. Qualquer agente ou pessoa que for
 implementar uma fase deve ler o documento inteiro antes de começar, seguir as decisões fechadas
 sem reabri-las e manter as regras gerais do repositório (`AGENTS.md` e `.agents/rules/*.mdc`).
+As regras que valem depois de pronto ficam em `docs/modulos/portal-do-colaborador.md`.
+
+> Histórico: o projeto começou como "Gesint Ponto" (só ponto, em `/ponto`). Em 2026-12-11 virou o
+> Portal do Colaborador: o ponto é um dos módulos. Tabelas, rotas e tokens da fase 1 já nasceram
+> com nomes de portal e não mudaram.
 
 ---
 
 ## 1. Objetivo
 
-Dar ao colaborador uma plataforma própria para **registrar** o ponto, **acompanhar** os seus
-registros e **solicitar ajustes**, sem depender de e-mail e sem ser usuário do ERP.
+Dar ao colaborador um portal próprio, sem depender de e-mail e sem ser usuário do ERP, onde ele vê
+o que a empresa registra sobre ele. É o diferencial de **transparência** do Gesint.
 
-- Endereço: `https://www.gesint.com.br/ponto`, servido pelo `gesint-site`.
-- Nome do produto (só em texto de tela): **Gesint Ponto**.
+- Endereço: `https://www.gesint.com.br/colaborador`, servido pelo `gesint-site`.
+- Nome do produto (só em texto de tela): **Portal do Colaborador**.
+- Módulos, por sistema contratado pela empresa:
+  - **GP**: registrar o ponto, acompanhar os registros e solicitar ajustes (primeiro módulo);
+  - **RH**: férias, afastamentos, dados cadastrais;
+  - **DP**: holerites, informe de rendimentos.
 - Público: inclui colaboradores idosos e pessoas com pouca familiaridade com tecnologia. Toda
   decisão de UX parte disso: poucos campos, teclado numérico, linguagem simples.
 
-A plataforma substitui:
+O portal substitui:
 
 - a página pública `https://{slug}.gesint.com.br/ponto` do `gesint-frontend`;
 - o aplicativo mobile antigo (Gesint Tick / gommo-tick), que **não volta**. Um app novo será
-  construído no futuro como "a mesma plataforma em forma de app", consumindo a mesma API.
+  construído no futuro como "o mesmo portal em forma de app", consumindo a mesma API.
 
 ---
 
@@ -30,10 +39,10 @@ A plataforma substitui:
 
 | # | Decisão |
 |---|---|
-| D1 | A UI fica no `gesint-site` (`/ponto`), com login **separado** do hub de acesso do site. |
+| D1 | A UI fica no `gesint-site` (`/colaborador`), com login **separado** do hub de acesso do site. |
 | D2 | Toda regra, dado e autenticação ficam no `gesint-backend`. O site só renderiza e repassa chamadas (BFF). Nenhum backend novo. |
 | D3 | A API é agnóstica de cliente: serve o site hoje e o app amanhã sem mudança. |
-| D4 | A empresa é identificada pelo **código da empresa** (hoje `admin.client.mobile_login_code`, renomeado para `company_code` na fase 0). Não há busca entre empresas nem índice central de CPF. |
+| D4 | A empresa é identificada pelo **código da empresa** (`admin.client.company_code`, antes `mobile_login_code`). Não há busca entre empresas nem índice central de CPF. |
 | D5 | O código da empresa trafega no header `X-Tenant-Slug`, que o `TenantResolver` já resolve por esse código antes de tentar o slug. |
 | D6 | Primeiro acesso: código da empresa + código do colaborador + data de nascimento → define o PIN. |
 | D7 | Login do dia a dia: código da empresa (lembrado no aparelho) + CPF + PIN. |
@@ -45,6 +54,9 @@ A plataforma substitui:
 | D13 | A conta do colaborador fica **no schema da empresa**, isolada de `app_user` e de `candidate_account`. |
 | D14 | Nada novo leva o nome "mobile". Nomes existentes com "mobile" são renomeados ou removidos (ver §4). |
 | D15 | Cada implementação tem a sua própria branch (ver §5). |
+| D16 | **Reaproveitar API antes de criar.** O portal consome o backend e as APIs do Client que já existem sempre que cobrem a necessidade. Ordem de escolha em §4.1. |
+| D17 | O `collaboratorId` vem sempre do token do portal, nunca da requisição. Cada colaborador vê só os próprios dados. |
+| D18 | Um módulo só aparece se a empresa contratou o sistema dele. Só entra no portal o que já é definitivo para o colaborador (holerite de folha fechada, férias aprovadas, marcação registrada). |
 
 ---
 
@@ -59,24 +71,52 @@ A plataforma substitui:
 
 ---
 
-## 4. Nomenclatura
+## 4. Nomenclatura e organização
 
 - Identificadores, colunas, tabelas, migrations e testes em inglês. Texto de tela em português.
-- Módulo do backend: `br.com.gesint.modules.gp.collaboratorportal`. Classes com prefixo
-  `CollaboratorPortal`.
+- Backend: pacote `br.com.gesint.modules.collaboratorportal` (no topo, como
+  `modules.careers.candidateportal`). Classes com prefixo `CollaboratorPortal`.
+  - Raiz: núcleo de acesso (`auth/`, `entity/`, `repository/`, `service/`, `controller/`, `dto/`,
+    `exception/`, `lib/`).
+  - Um subpacote por sistema quando ele entrar no portal: `gp/`, `rh/`, `dp/`, cada um com
+    `controller/`, `service/` e `dto/` próprios.
+- Frontend do ERP: `gesint-frontend/src/modules/collaboratorportal/`.
 - Tabelas: `collaborator_portal_account`, `collaborator_portal_session`.
 - Rotas: `/api/v1/public/collaborator-portal/**` (sem token) e `/api/v1/collaborator-portal/**`
-  (com token).
+  (com token), mais as rotas existentes do Client liberadas ao portal (§4.1).
 - Proibido criar nome novo com "mobile". Inventário do que existe hoje e destino:
 
 | Item atual | Destino | Fase |
 |---|---|---|
-| `admin.client.mobile_login_code`, `MobileLoginCodeGenerator`, `mobileLoginCode` (admin) | `company_code`, `CompanyCodeGenerator`, `companyCode` | 0 |
-| `AdminClientLookup.findByMobileLoginCode`, `findMobileLoginCodeByClientId`, `TenantResolver.resolveByMobileLoginCode`, `TenantInfoResponseDto.mobileLoginCode` | `findByCompanyCode`, `findCompanyCodeByClientId`, `resolveByCompanyCode`, `companyCode` | 0 |
+| `admin.client.mobile_login_code`, `MobileLoginCodeGenerator`, `mobileLoginCode` (admin) | `company_code`, `CompanyCodeGenerator`, `companyCode` | 0 (feito) |
+| `AdminClientLookup.findByMobileLoginCode`, `findMobileLoginCodeByClientId`, `TenantResolver.resolveByMobileLoginCode`, `TenantInfoResponseDto.mobileLoginCode` | `findByCompanyCode`, `findCompanyCodeByClientId`, `resolveByCompanyCode`, `companyCode` | 0 (feito) |
 | `AttendanceSourceEnum.MOBILE`, `AttendanceOccurrenceOriginEnum.MOBILE` (colunas varchar) | `COLLABORATOR_PORTAL`, com `UPDATE` dos registros em todos os schemas | 2 |
-| `AttendanceRecordService.mobileContext/mobileRecords/mobileSubmissions`, `AttendanceMobileContextResponseDto` | Métodos por colaborador usados pelo portal; os antigos são removidos | 2 e 4 |
-| `GET /api/v1/attendance-records/mobile/*`, `GET /api/v1/notifications/mobile` | Removidos | 4 |
+| `GET /api/v1/attendance-records/mobile/context|records|submissions`, `AttendanceMobileContextResponseDto`, métodos `mobile*` do service | Reaproveitados e renomeados para `/attendance-records/me/...`, `AttendanceSelfContextResponseDto`, métodos `self*` (§9) | 2 |
+| `GET /api/v1/notifications/mobile` | Avaliar na fase 2: reaproveitar como `/notifications/me` se servir ao portal; senão remover | 2 e 4 |
 | `AccountMobileAccessSection` (gesint-frontend) | Removida | 4 |
+
+### 4.1 Reaproveitar APIs existentes (D16)
+
+O token do portal (`ROLE_COLLABORATOR`) é recusado em todo o ERP, exceto nas rotas liberadas de
+forma explícita. Para cada necessidade do portal, nesta ordem:
+
+1. **Já existe endpoint do Client "do próprio usuário"** (resolve o colaborador de quem está logado
+   e não recebe `collaboratorId`, como `/attendance-records/mobile/*`, `POST /clock`,
+   `POST /submissions`): reaproveitar a rota.
+   - A resolução do colaborador atual passa a aceitar o principal do portal.
+   - A rota entra numa lista explícita em `CollaboratorPortalSecurity` (`SHARED_PATHS`), lida pelo
+     `JwtAuthenticationFilter` e pelo `SecurityConfig`.
+   - Nenhum `@PreAuthorize` de permissão do ERP (como `attendance:read`) pode estar nessa rota. Se
+     estiver, ela não é "do próprio usuário".
+2. **Existe endpoint, mas é do RH** (exige permissão ou recebe `collaboratorId`): não liberar. O
+   portal ganha uma rota fina em `/api/v1/collaborator-portal/<sistema>/...` que chama o **mesmo
+   service** com o `collaboratorId` do token. A regra de negócio não é copiada; quando o método do
+   service resolve o colaborador sozinho, extrair uma versão que recebe o id.
+3. **Nada cobre**: rota nova no subpacote do sistema, documentada em
+   `docs/modulos/portal-do-colaborador.md`.
+
+Toda rota liberada ou criada tem teste de integração com token do portal: dono acessa, outro
+colaborador não vê, token do ERP sem vínculo não quebra.
 
 ---
 
@@ -87,13 +127,14 @@ Cada fase (ou etapa) tem a sua branch. Merge em `develop` com commit
 
 | Ordem | Branch | Base | Pode ir para produção quando |
 |---|---|---|---|
-| — | `docs/gesint-ponto-plan` | `develop` | a qualquer momento |
+| — | `docs/collaborator-portal-plan` | `develop` | a qualquer momento |
 | 0a | `refactor/company-code-expand` | `develop` | a qualquer momento |
 | 0b | `refactor/company-code-contract` | `0a` | **depois** que 0a estiver em produção |
-| 1 | `feat/gesint-ponto-access` | `0b` | depois de 0b |
-| 2 | `feat/gesint-ponto-attendance-api` | `1` | depois de 1 |
-| 3 | `feat/gesint-ponto-site` | `2` | depois de 2 |
-| 4 | `chore/gesint-ponto-legacy-cleanup` | `3` | depois que o site estiver no ar e validado |
+| 1 | `feat/collaborator-portal-access` | `0b` | depois de 0b |
+| 2 | `feat/collaborator-portal-attendance` | `1` | depois de 1 |
+| 3 | `feat/collaborator-portal-site` | `2` | depois de 2 |
+| 4 | `chore/collaborator-portal-legacy-cleanup` | `3` | depois que o site estiver no ar e validado |
+| 5+ | `feat/collaborator-portal-<sistema>` (rh, dp) | `develop` | um por sistema, depois da fase 3 |
 
 Deploy no Coolify sempre um app por vez, na ordem de `.agents/rules/gesint.mdc`:
 `gesint-backend` → `gesint-admin-backend` → `gesint-frontend` → `gesint-admin-frontend` → `gesint-site`.
@@ -110,10 +151,11 @@ Admissão aprovada (ERP)
   └─ código do colaborador gerado (já existe)
 Entrega ao colaborador (RH): código da empresa + código do colaborador + endereço
   └─ presencial na fase 1; e-mail/WhatsApp ficam em aberto (§12)
-Primeiro acesso em www.gesint.com.br/ponto
+Primeiro acesso em www.gesint.com.br/colaborador
   └─ código da empresa + código do colaborador + data de nascimento → define PIN → entra
 Dia a dia
-  └─ [código da empresa lembrado] + CPF + PIN → bater ponto, histórico, ajustes
+  └─ [código da empresa lembrado] + CPF + PIN → início com os módulos contratados
+     (bater ponto, histórico, ajustes; depois férias, holerites...)
 Esqueceu o PIN
   └─ RH: "Redefinir acesso" no ERP → volta ao primeiro acesso
 Desligado / inativo
@@ -156,7 +198,7 @@ Por isso a troca é feita em duas etapas (expand/contract).
 
 ---
 
-## 8. Fase 1 — acesso do colaborador (`feat/gesint-ponto-access`)
+## 8. Fase 1 — acesso do colaborador (`feat/collaborator-portal-access`)
 
 ### 8.1 Banco (Client, `gesint-backend`)
 
@@ -307,7 +349,7 @@ Redefinir acesso (ERP)
 
 ### 8.6 ERP (`gesint-frontend`)
 
-No cadastro do colaborador (`CollaboratorFormClient`), bloco "Gesint Ponto": situação
+No cadastro do colaborador (`CollaboratorFormClient`), bloco "Portal do Colaborador": situação
 ("Aguardando primeiro acesso", "Ativo desde …", "Bloqueado até …"), último acesso, número de
 aparelhos, código da empresa e código do colaborador para o RH entregar, e o botão
 "Redefinir acesso" com confirmação em `Modal`. Segue `gesint-ui-system.mdc`, feedback de erro por
@@ -315,7 +357,7 @@ toast/`SystemAlert` e conferência rodando o app nos temas claro e escuro.
 
 ### 8.7 Arquivos
 
-Novo módulo `gesint-backend/.../modules/gp/collaboratorportal/`:
+Novo módulo `gesint-backend/.../modules/collaboratorportal/`:
 
 - `auth/` `CollaboratorPortalSecurity`, `CollaboratorPortalPrincipal`, `CollaboratorPortalRateLimiter`
 - `entity/` `CollaboratorPortalAccount`, `CollaboratorPortalSession`, `CollaboratorPortalSessionRevokeReason`
@@ -336,7 +378,7 @@ Alterados: `JwtService`, `JwtAuthenticationFilter`, `SecurityConfig`, `Collabora
 Novo: `core/tenant/TenantCompanyCodeResolver` (código da empresa do tenant atual, usado pelo login do
 ERP e pelo portal).
 
-Frontend do ERP: `src/modules/gp/collaboratorportal/` (dto, service, query, `CollaboratorPortalAccessSection`)
+Frontend do ERP: `src/modules/collaboratorportal/` (dto, service, query, `CollaboratorPortalAccessSection`)
 usado em `CollaboratorFormClient`; `DetailField` virou componente compartilhado em `shared/components/ui`.
 
 ### 8.8 Testes
@@ -352,13 +394,12 @@ usado em `CollaboratorFormClient`; `DetailField` virou componente compartilhado 
 
 ### 8.9 Documentação
 
-- `docs/modulos/gestao-de-ponto.md`: seção "Gesint Ponto — acesso do colaborador" com as regras de
-  §8.5.
+- `docs/modulos/portal-do-colaborador.md`: acesso (regras de §8.5) e a regra de reaproveitar APIs (§4.1);
+  `gestao-de-ponto.md` só aponta para ele.
 
----
 ### 8.10 Situação
 
-Fase 1 implementada na branch `feat/gesint-ponto-access` (commit `c1fcb8e9`). Notas da implementação:
+Fase 1 implementada na branch `feat/collaborator-portal-access` (commits `c1fcb8e9` e `0d9aff57`, este com a mudança de pacote para o portal). Notas da implementação:
 
 - Com multiempresa desligado (`gesint.multi-tenant.enabled=false`, como nos testes de integração) o
   portal funciona sem empresa: `/company` não é exigido e a sessão fica no schema `public`.
@@ -368,43 +409,65 @@ Fase 1 implementada na branch `feat/gesint-ponto-access` (commit `c1fcb8e9`). No
   de auditoria (`@NotAudited`); ficam auditados a conta, o status e `pin_set_at` (quando o PIN foi definido ou apagado).
 - No ERP, "Redefinir acesso" fica desabilitado enquanto o acesso está "Aguardando primeiro acesso".
 
+---
 
-## 9. Fase 2 — API de ponto do portal (`feat/gesint-ponto-attendance-api`)
+## 9. Fase 2 — ponto no portal (`feat/collaborator-portal-attendance`)
 
-- Endpoints em `/api/v1/collaborator-portal/me/...`: contexto do dia (escala, batidas de hoje,
-  próxima batida), registros por período, bater ponto (multipart com selfie; geolocalização
-  conforme configuração da empresa), solicitações de ajuste (listar e criar).
-- Reaproveitar `AttendanceRecordService` (`clockForCollaborator`, `createAdjustmentRequest`,
-  consultas) recebendo o `collaboratorId` do token. Extrair os métodos que hoje resolvem o
-  colaborador por `AppUser` (`resolveCurrentCollaboratorId`) para versões que recebem o id.
+Primeiro módulo do portal, aplicando §4.1. Endpoints existentes do Client que já são "do próprio
+usuário" (`AttendanceRecordController`, todos com `isAuthenticated()` e
+`resolveCurrentCollaboratorId()`):
+
+| Hoje | Destino | Como |
+|---|---|---|
+| `GET /attendance-records/mobile/context` | `GET /attendance-records/me/context` | reaproveitado (§4.1, item 1) |
+| `GET /attendance-records/mobile/records` | `GET /attendance-records/me/records` | reaproveitado |
+| `GET /attendance-records/mobile/submissions` | `GET /attendance-records/me/submissions` | reaproveitado |
+| `POST /attendance-records/clock` | igual | reaproveitado; selfie obrigatória (D12) quando a origem for o portal |
+| `POST /attendance-records/submissions` | igual | reaproveitado |
+
+- `resolveCurrentCollaboratorId()` passa a aceitar o principal do portal (devolve
+  `CollaboratorPortalPrincipal.collaboratorId()`), além do usuário do ERP vinculado a colaborador.
+- As rotas acima entram em `CollaboratorPortalSecurity.SHARED_PATHS`. Fora delas e de
+  `/api/v1/collaborator-portal/**`, o token do portal continua recusado.
+- Conferir no `BranchScopeAspect` que o token do portal (sem `X-Branch-Id`) não fica sem filial
+  onde a filial for obrigatória.
+- Rota nova só para o que não existe (ex.: espelho do mês para o colaborador, se o atual for só do
+  RH), em `modules/collaboratorportal/gp/`.
 - `AttendanceSourceEnum.MOBILE` e `AttendanceOccurrenceOriginEnum.MOBILE` → `COLLABORATOR_PORTAL`,
   com migration que atualiza os registros em `public` e em todos os tenants.
+- `/me` do portal passa a devolver os módulos disponíveis (sistemas contratados, D18).
 - Notificação de aprovação/recusa de ajuste para o colaborador sem `app_user` (hoje vai para o
-  usuário do ERP vinculado). Conferir `SystemNotificationService` e criar o destino por
-  colaborador.
-- Atualizar `docs/modulos/gestao-de-ponto.md`.
+  usuário do ERP vinculado). Conferir `SystemNotificationService` e `/notifications/mobile`.
+- Atualizar `docs/modulos/portal-do-colaborador.md` e `docs/modulos/gestao-de-ponto.md`.
 
-## 10. Fase 3 — telas no site (`feat/gesint-ponto-site`)
+## 10. Fase 3 — telas no site (`feat/collaborator-portal-site`)
 
-- Rotas em `gesint-site/src/app/ponto/**` e handlers de servidor que chamam o `gesint-backend`
-  (BFF). Tokens em cookie `httpOnly`, `Secure`, `SameSite=Lax`, separado do cookie do hub.
+- Rotas em `gesint-site/src/app/colaborador/**` e handlers de servidor que chamam o
+  `gesint-backend` (BFF). Tokens em cookie `httpOnly`, `Secure`, `SameSite=Lax`, separado do
+  cookie do hub.
 - Toda chamada ao backend envia `X-Tenant-Slug` e `X-Forwarded-For` com o IP real do colaborador.
 - Telas: código da empresa (lembrado no aparelho), login (CPF + PIN com teclado numérico grande),
-  primeiro acesso, início (bater ponto com câmera), histórico, ajustes, meus aparelhos, trocar PIN.
-- Link "Gesint Ponto" no site.
+  primeiro acesso, início com os módulos disponíveis, ponto (bater com câmera, histórico, ajustes),
+  meus aparelhos, trocar PIN.
+- Link "Portal do Colaborador" no site.
 - Atualizar `.agents/rules/gesint.mdc` (regra 4 do site institucional: o ponto público passa a
-  morar no site) e as variáveis de ambiente do `gesint-site` no Coolify.
+  morar no portal do site) e as variáveis de ambiente do `gesint-site` no Coolify.
 
-## 11. Fase 4 — limpeza (`chore/gesint-ponto-legacy-cleanup`)
+## 11. Fase 4 — limpeza (`chore/collaborator-portal-legacy-cleanup`)
 
 - Remover `/api/v1/public/ponto` (`PublicPontoController`, `PublicPontoService` e DTOs) e a página
-  `(public)/ponto` do `gesint-frontend` (redirecionar para `https://www.gesint.com.br/ponto`).
-- Remover `/api/v1/attendance-records/mobile/*`, `/api/v1/notifications/mobile`,
-  `AttendanceMobileContextResponseDto`, `AccountMobileAccessSection` e o login do ERP por código da
-  empresa em `AuthService` (fluxo do app antigo), se nada mais usar.
+  `(public)/ponto` do `gesint-frontend` (redirecionar para `https://www.gesint.com.br/colaborador`).
+- Remover `AccountMobileAccessSection`, `/notifications/mobile` se não foi reaproveitado, e o login
+  do ERP por código da empresa em `AuthService` (fluxo do app antigo), se nada mais usar.
 - Atualizar o assistente (`ClockAccessCodeAssistant`, base de conhecimento) e os documentos.
 
-## 12. Em aberto
+## 12. Fases seguintes — outros sistemas
+
+Um sistema por branch (`feat/collaborator-portal-rh`, `feat/collaborator-portal-dp`), sempre com
+§4.1. Candidatos: férias e afastamentos (RH), holerites e informe de rendimentos (DP). Antes de
+cada um, listar os endpoints existentes do sistema e classificar em item 1, 2 ou 3 de §4.1.
+
+## 13. Em aberto
 
 - Envio do código ao colaborador por e-mail ou WhatsApp (na fase 1 a entrega é presencial, com os
   dados exibidos no cadastro do colaborador).
