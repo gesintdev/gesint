@@ -5,125 +5,23 @@ import { toast } from "sonner";
 
 import { useAccountPreferences } from "@/modules/cfg/account/hooks/useAccountPreferences";
 import type { PdfDeliveryMode } from "@/modules/cfg/account/services/account.service";
-import { SystemEnum } from "@/modules/root/enum/SystemEnum";
-import { ReportCatalogCard, type ReportCatalogItem } from "@/modules/shared/reports/components/ReportCatalogCard";
+import { ReportCatalogCard } from "@/modules/shared/reports/components/ReportCatalogCard";
 import {
-    type PeriodReportFilter,
-    type ReportKey,
-    reportService,
-} from "@/modules/shared/reports/services/report.service";
+    REPORT_API_SYSTEMS,
+    REPORT_SYSTEM_NAMES,
+    type ReportDefinition,
+    REPORTS_BY_SYSTEM,
+    type ReportSystem,
+} from "@/modules/shared/reports/config/report-catalog";
+import { type PeriodReportFilter, reportService } from "@/modules/shared/reports/services/report.service";
 import { hasPermission, usePermissionsForSystem } from "@/shared/auth/permissions";
-import {
-    BarChart3,
-    CalendarOff,
-    Clock3,
-    FileChartColumn,
-    Filter,
-    Lightbulb,
-    Search,
-    Sparkles,
-    Stethoscope,
-    UserRoundPlus,
-    Users,
-    X,
-} from "@/shared/components/icons";
+import { CollaboratorPickerField } from "@/shared/components/crud/CollaboratorPickerField";
+import { BarChart3, FileChartColumn, Filter, Lightbulb, Search, X } from "@/shared/components/icons";
 import { WorkspaceHeroArt, WorkspaceHeroPage } from "@/shared/components/layout/WorkspaceHeroPage";
 import { Button } from "@/shared/components/ui/Button";
 import { InputDate } from "@/shared/components/ui/input/InputDate";
 import { InputString } from "@/shared/components/ui/input/InputString";
 import { closeReservedPdfWindow, deliverPdf, reservePdfWindow } from "@/shared/lib/pdf/pdf-delivery";
-
-type ReportDefinition = ReportCatalogItem & {
-    reportKey?: ReportKey;
-    permission: string;
-    filename: (_filter?: PeriodReportFilter) => string;
-    requiresPeriod?: boolean;
-};
-
-type ReportSystem = SystemEnum.DP | SystemEnum.RH;
-
-const DP_REPORTS: ReportDefinition[] = [
-    {
-        id: "employee-roster",
-        reportKey: "EMPLOYEE_ROSTER",
-        title: "Cadastro de Colaboradores",
-        description: "Lista completa de colaboradores com dados cadastrais.",
-        category: "Colaboradores",
-        permission: "collaborator:export",
-        filename: () => "relatorio-funcionarios.pdf",
-        icon: Users,
-    },
-    {
-        id: "time-sheet",
-        title: "Espelho de Ponto",
-        description: "Detalhamento das marcações de ponto dos colaboradores.",
-        category: "Ponto",
-        permission: "attendance:read",
-        filename: () => "espelho-ponto.pdf",
-        icon: Clock3,
-        development: true,
-    },
-    {
-        id: "occupational-exams",
-        title: "Exames Ocupacionais",
-        description: "Relação de exames realizados no período selecionado.",
-        category: "SST",
-        permission: "occupationalexam:read",
-        filename: () => "exames-ocupacionais.pdf",
-        icon: Stethoscope,
-        development: true,
-    },
-    {
-        id: "leaves",
-        reportKey: "LEAVES",
-        title: "Relatório de Afastamentos",
-        description: "Lista de afastamentos por período, sem exposição de dados médicos.",
-        category: "Afastamentos",
-        permission: "leave:export",
-        filename: (filter) => `afastamentos-${filter?.startDate}-a-${filter?.endDate}.pdf`,
-        icon: CalendarOff,
-        requiresPeriod: true,
-    },
-];
-
-const RH_REPORTS: ReportDefinition[] = [
-    {
-        id: "people-movements",
-        reportKey: "ADMISSIONS",
-        title: "Movimentações de Pessoal",
-        description: "Admissões previstas e concluídas, organizadas por cargo e departamento.",
-        category: "Admissão e demissão",
-        permission: "admission:export",
-        filename: (filter) => `admissoes-${filter?.startDate}-a-${filter?.endDate}.pdf`,
-        icon: UserRoundPlus,
-        requiresPeriod: true,
-    },
-    {
-        id: "development-plan",
-        title: "Plano de Desenvolvimento",
-        description: "Acompanhamento dos planos de desenvolvimento dos colaboradores.",
-        category: "PDI",
-        permission: "developmentplan:read",
-        filename: () => "planos-desenvolvimento.pdf",
-        icon: Sparkles,
-        development: true,
-    },
-    {
-        id: "indicator-summary",
-        title: "Resumo de Indicadores",
-        description: "Principais indicadores operacionais de Recursos Humanos.",
-        category: "Indicadores",
-        permission: "dashboard:read",
-        filename: () => "resumo-indicadores.pdf",
-        icon: BarChart3,
-        development: true,
-    },
-];
-
-const REPORTS_BY_SYSTEM: Record<ReportSystem, ReportDefinition[]> = {
-    [SystemEnum.DP]: DP_REPORTS,
-    [SystemEnum.RH]: RH_REPORTS,
-};
 
 function todayIso(): string {
     const today = new Date();
@@ -161,14 +59,15 @@ export function ReportsWorkspacePage({ system }: { system: ReportSystem }) {
         });
     }, [permissions, query, system]);
 
-    const systemName = system === SystemEnum.RH ? "Recursos Humanos" : "Departamento Pessoal";
+    const systemName = REPORT_SYSTEM_NAMES[system];
+    const hasCollaboratorFilter = REPORTS_BY_SYSTEM[system].some((report) => report.supportsCollaborator);
     const idPrefix = `${system}-reports`;
 
     const periodIsValid = (period: PeriodReportFilter) =>
         Boolean(period.startDate && period.endDate && period.endDate >= period.startDate);
 
     const generate = async (report: ReportDefinition, mode: PdfDeliveryMode) => {
-        if (!report.reportKey || report.development) return;
+        if (report.development) return;
         if (report.requiresPeriod && !periodIsValid(appliedPeriod)) {
             toast.error("Informe um período válido");
             return;
@@ -178,8 +77,14 @@ export function ReportsWorkspacePage({ system }: { system: ReportSystem }) {
         try {
             popup = reservePdfWindow(mode);
             setGenerating(report.id);
-            const filter = report.requiresPeriod ? appliedPeriod : undefined;
-            const blob = await reportService.generate(report.reportKey, filter);
+            const filter = report.requiresPeriod
+                ? {
+                      startDate: appliedPeriod.startDate,
+                      endDate: appliedPeriod.endDate,
+                      collaboratorId: report.supportsCollaborator ? appliedPeriod.collaboratorId : undefined,
+                  }
+                : undefined;
+            const blob = await reportService.generate(REPORT_API_SYSTEMS[system], report.key, filter);
             deliverPdf(blob, mode, report.filename(filter), popup);
             toast.success(mode === "DOWNLOAD" ? "Relatório baixado" : "Relatório aberto em nova aba");
         } catch (error) {
@@ -204,7 +109,7 @@ export function ReportsWorkspacePage({ system }: { system: ReportSystem }) {
     };
 
     const clearFilters = () => {
-        const initialPeriod = { startDate: monthStartIso(), endDate: todayIso() };
+        const initialPeriod: PeriodReportFilter = { startDate: monthStartIso(), endDate: todayIso() };
         setDraftPeriod(initialPeriod);
         setAppliedPeriod(initialPeriod);
     };
@@ -236,7 +141,13 @@ export function ReportsWorkspacePage({ system }: { system: ReportSystem }) {
                     </div>
 
                     <div className="gesint-report-filters__body">
-                        <div className="gesint-report-filters__fields">
+                        <div
+                            className={
+                                hasCollaboratorFilter
+                                    ? "gesint-report-filters__fields gesint-report-filters__fields--with-collaborator"
+                                    : "gesint-report-filters__fields"
+                            }
+                        >
                             <InputDate
                                 label="Data inicial"
                                 value={draftPeriod.startDate}
@@ -251,6 +162,15 @@ export function ReportsWorkspacePage({ system }: { system: ReportSystem }) {
                                 min={draftPeriod.startDate || undefined}
                                 onValueChange={(endDate) => setDraftPeriod((current) => ({ ...current, endDate }))}
                             />
+                            {hasCollaboratorFilter && (
+                                <CollaboratorPickerField
+                                    hint=""
+                                    value={draftPeriod.collaboratorId ?? ""}
+                                    onValueChange={(collaboratorId) =>
+                                        setDraftPeriod((current) => ({ ...current, collaboratorId }))
+                                    }
+                                />
+                            )}
                         </div>
 
                         <div className="gesint-report-filters__actions">

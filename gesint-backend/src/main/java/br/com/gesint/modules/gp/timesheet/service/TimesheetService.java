@@ -29,7 +29,8 @@ import br.com.gesint.modules.gp.timesheet.dto.TimesheetActionRequestDto;
 import br.com.gesint.modules.gp.timesheet.dto.TimesheetResponseDto;
 import br.com.gesint.modules.gp.timesheet.entity.AttendanceTimesheet;
 import br.com.gesint.modules.gp.timesheet.entity.TimesheetClosingStatusEnum;
-import br.com.gesint.modules.gp.timesheet.pdf.TimesheetPdfRenderer;
+import br.com.gesint.core.report.PdfReportRenderer;
+import br.com.gesint.modules.gp.timesheet.pdf.TimesheetDocumentBuilder;
 import br.com.gesint.modules.gp.timesheet.repository.AttendanceTimesheetRepository;
 
 @Service
@@ -37,13 +38,13 @@ public class TimesheetService implements ITimesheetService {
 
     private final AttendanceEvaluationService evaluationService;
     private final AttendanceTimesheetRepository repository;
-    private final TimesheetPdfRenderer pdfRenderer;
+    private final PdfReportRenderer pdfRenderer;
     private final AuditTrailRecorder auditTrail;
 
     public TimesheetService(
             AttendanceEvaluationService evaluationService,
             AttendanceTimesheetRepository repository,
-            TimesheetPdfRenderer pdfRenderer,
+            PdfReportRenderer pdfRenderer,
             AuditTrailRecorder auditTrail) {
         this.evaluationService = evaluationService;
         this.repository = repository;
@@ -171,7 +172,8 @@ public class TimesheetService implements ITimesheetService {
     public byte[] pdf(UUID collaboratorId, LocalDate from, LocalDate to) {
         LocalDate[] period = period(from, to);
         TimesheetResponseDto.Detail detail = buildDetail(collaboratorId, period);
-        byte[] pdf = pdfRenderer.render(detail, evaluationService.companyFor(collaboratorId));
+        byte[] pdf = pdfRenderer.render(
+                TimesheetDocumentBuilder.build(detail, evaluationService.companyFor(collaboratorId)));
         auditTrail.recordIsolated(AuditTrailEntry.of(AuditActionEnum.EXPORT, AttendanceTimesheet.class, collaboratorId)
                 .detail("Espelho de ponto " + period[0] + " a " + period[1]));
         return pdf;
@@ -193,16 +195,44 @@ public class TimesheetService implements ITimesheetService {
         return repository.existsClosedCovering(collaboratorId, date, TimesheetClosingStatusEnum.CLOSED, StatusEnum.DELETED);
     }
 
-    private TimesheetResponseDto.Detail buildDetail(UUID collaboratorId, LocalDate[] period) {
+    /**
+     * Espelhos de varios colaboradores com uma unica apuracao (relatorio em lote do GP). Sem
+     * {@code @PreAuthorize}: quem chama ja checou a permissao do relatorio.
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<TimesheetResponseDto.Detail> details(LocalDate from, LocalDate to, List<UUID> collaboratorIds) {
+        LocalDate[] period = period(from, to);
         TimeTrackingSettings settings = evaluationService.settings();
+        List<TimesheetResponseDto.Detail> details = new ArrayList<>();
+        for (CollaboratorPeriodEvaluation full : evaluateWithBank(period, collaboratorIds, settings)) {
+            details.add(toDetail(full, period, settings));
+        }
+        return details;
+    }
+
+    private List<CollaboratorPeriodEvaluation> evaluateWithBank(
+            LocalDate[] period, List<UUID> collaboratorIds, TimeTrackingSettings settings) {
         LocalDate accrualStart = settings.getHourBankStartDate();
         boolean bank = settings.isHourBankEnabled();
         LocalDate evaluationStart = bank && accrualStart.isBefore(period[0]) ? accrualStart : period[0];
-        CollaboratorPeriodEvaluation full = evaluationService
-                .evaluate(evaluationStart, period[1], List.of(collaboratorId), settings)
+        return evaluationService.evaluate(evaluationStart, period[1], collaboratorIds, settings);
+    }
+
+    private TimesheetResponseDto.Detail buildDetail(UUID collaboratorId, LocalDate[] period) {
+        TimeTrackingSettings settings = evaluationService.settings();
+        CollaboratorPeriodEvaluation full = evaluateWithBank(period, List.of(collaboratorId), settings)
                 .stream()
                 .findFirst()
                 .orElseThrow(AttendanceRecordException::notFound);
+        return toDetail(full, period, settings);
+    }
+
+    private TimesheetResponseDto.Detail toDetail(
+            CollaboratorPeriodEvaluation full, LocalDate[] period, TimeTrackingSettings settings) {
+        UUID collaboratorId = full.getCollaboratorId();
+        LocalDate accrualStart = settings.getHourBankStartDate();
+        boolean bank = settings.isHourBankEnabled();
         int previous = 0;
         List<AttendanceDayEvaluation> days = new ArrayList<>();
         for (AttendanceDayEvaluation day : full.getDays()) {

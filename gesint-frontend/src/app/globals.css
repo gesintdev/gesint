@@ -421,8 +421,14 @@
     --sidebar-nav-outer-x: calc(var(--sidebar-nav-pad-x) + var(--sidebar-nav-list-pad-x));
     --sidebar-nav-icon-col: 1.25rem; /* 20px — ícone do menu lateral */
     --sidebar-nav-item-border: 1px;
+    /* Faixa visível do menu recolhido: do fim da cápsula do rail até a tela. O vão do rail
+     * (--system-rail-gap) tem a cor do menu, então a faixa começa nele e o centro dos ícones
+     * fica nela, não só nos 62px do painel. */
+    --sidebar-collapsed-track: calc(var(--sidebar-collapsed) + var(--system-rail-gap));
+    /* Centro da faixa medido a partir da borda esquerda do painel. */
+    --sidebar-collapsed-center: calc((var(--sidebar-collapsed-track) / 2) - var(--system-rail-gap));
     --sidebar-nav-item-pl: calc(
-        (var(--sidebar-collapsed) / 2) - var(--sidebar-nav-outer-x) - var(--sidebar-nav-item-border) -
+        var(--sidebar-collapsed-center) - var(--sidebar-nav-outer-x) - var(--sidebar-nav-item-border) -
             (var(--sidebar-nav-icon-col) / 2)
     );
     /* Eixo vertical do ícone (relativo ao .nav-item / ul), para a guia da árvore */
@@ -1739,7 +1745,7 @@ textarea.gesint-control::placeholder {
     z-index: 2;
     box-sizing: border-box;
     display: flex;
-    width: var(--sidebar-collapsed);
+    width: calc(var(--sidebar-collapsed-center) * 2);
     height: var(--sidebar-nav-section-h);
     align-items: center;
     justify-content: center;
@@ -1884,13 +1890,13 @@ aside[data-collapsed="true"] .sidebar-copy,
 }
 
 /*
- * Recolhido: o item vira uma caixa da largura útil da coluna estreita (62 − 2×8 = 46px),
+ * Recolhido: o item vira uma caixa centrada na faixa visível (borda esquerda fixa, 42px),
  * com o ícone no centro. Sem isso o item mantém a largura do menu aberto e o cartão
  * ativo aparece cortado na borda direita.
  */
 .sidebar-routes-panel--collapsed .nav-item {
     position: relative;
-    max-width: calc(var(--sidebar-collapsed) - 2 * var(--sidebar-nav-outer-x));
+    max-width: calc(2 * (var(--sidebar-collapsed-center) - var(--sidebar-nav-outer-x)));
     padding-right: 0;
     overflow: hidden;
 }
@@ -1947,10 +1953,10 @@ aside[data-collapsed="true"] .sidebar-copy,
 .sidebar-toolbar--collapsed,
 aside[data-collapsed="true"] .sidebar-toolbar,
 .sidebar-routes-panel--collapsed .sidebar-toolbar {
-    width: var(--sidebar-collapsed);
+    width: calc(var(--sidebar-collapsed-center) * 2);
     justify-content: center;
     gap: 0;
-    /* Sem pad lateral: o > fica no centro real da coluna (borda inclusa) */
+    /* Sem pad lateral: o > fica no centro da faixa visível, alinhado aos ícones */
     padding-inline: 0;
 }
 
@@ -8138,8 +8144,15 @@ html:has(.login-page) body {
     pointer-events: none;
 }
 
+/*
+ * Sempre com layout, mesmo fora da top layer: o Sonner mede a altura do toast ao montar,
+ * antes do showPopover(). Com display:none a medida dava 0 e, no hover (pilha expandida),
+ * o cartão encolhia e o conteúdo vazava para fora dele.
+ */
+.gesint-toast-top-layer,
 .gesint-toast-top-layer:popover-open {
     display: block;
+    z-index: 2147483000;
 }
 
 .gesint-toast-top-layer [data-sonner-toaster] {
@@ -8695,10 +8708,9 @@ html.gesint-workspace-active .font-bold {
 .gesint-hero-page__inner {
     display: flex;
     width: 100%;
-    max-width: 96rem;
-    margin-inline: auto;
     flex-direction: column;
-    gap: 0.875rem;
+    /* Mesmo ritmo do cadastro (.crud-form-shell__body): 8px entre blocos, largura total. */
+    gap: var(--gesint-space);
 }
 
 .gesint-hero-page__hero {
@@ -8854,34 +8866,36 @@ html.gesint-workspace-active .font-bold {
     box-shadow: var(--gesint-shadow-md);
 }
 
+/* Blocos no padrão da FormSection: cabeçalho 12px/16px com divisória e corpo 16px. */
 .gesint-report-filters,
 .gesint-report-catalog {
-    border: 1px solid var(--gesint-border-subtle);
+    border: 1px solid var(--gesint-border);
     border-radius: var(--radius-gesint-card);
     background: var(--color-base-100);
-    box-shadow: var(--gesint-shadow-sm);
+    box-shadow: var(--gesint-shadow-xs);
 }
 
 .gesint-report-filters__heading {
     display: flex;
-    align-items: flex-start;
-    gap: 0.625rem;
-    padding: 0.75rem 1rem 0.625rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--gesint-border-subtle);
 }
 
 .gesint-report-filters__heading h2,
 .gesint-report-catalog__heading h2 {
     color: var(--color-base-content);
-    font-size: 0.8125rem;
-    font-weight: 550;
-    line-height: 1.35;
+    font-size: var(--gesint-font-section);
+    font-weight: var(--gesint-font-weight-strong);
+    letter-spacing: var(--gesint-tracking-snug);
 }
 
 .gesint-report-filters__heading p,
 .gesint-report-catalog__heading p {
-    margin-top: 0.1rem;
-    color: color-mix(in srgb, var(--color-base-content) 48%, transparent);
-    font-size: 0.6875rem;
+    margin-top: 0.125rem;
+    color: var(--gesint-content-muted);
+    font-size: var(--gesint-font-helper);
     line-height: 1.45;
 }
 
@@ -8903,15 +8917,20 @@ html.gesint-workspace-active .font-bold {
     align-items: flex-end;
     justify-content: space-between;
     gap: 1rem;
-    border-top: 1px solid var(--gesint-border-subtle);
-    padding: 0.75rem 1rem 0.875rem;
+    padding: 1rem;
 }
 
 .gesint-report-filters__fields {
     display: grid;
     width: min(100%, 34rem);
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    gap: var(--gesint-field-gap-y) var(--gesint-field-gap-x);
+}
+
+/* Datas + colaborador (relatórios do GP). */
+.gesint-report-filters__fields--with-collaborator {
+    width: min(100%, 60rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 2fr);
 }
 
 .gesint-report-filters__actions {
@@ -8920,23 +8939,20 @@ html.gesint-workspace-active .font-bold {
     gap: 0.5rem;
 }
 
-.gesint-report-catalog {
-    padding: 0.75rem;
-}
-
 .gesint-report-catalog__heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 0 0.125rem 0.75rem;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--gesint-border-subtle);
 }
 
 .gesint-report-catalog__title {
     display: flex;
     min-width: 0;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.75rem;
 }
 
 .gesint-report-catalog__search {
@@ -8946,7 +8962,8 @@ html.gesint-workspace-active .font-bold {
 .gesint-report-catalog__grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.625rem;
+    gap: var(--gesint-space);
+    padding: 1rem;
 }
 
 .gesint-report-card {
@@ -9084,10 +9101,10 @@ html.gesint-workspace-active .font-bold {
 .gesint-report-tip {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.75rem;
     border: 1px solid color-mix(in srgb, var(--gesint-primary) 13%, var(--gesint-border-subtle));
     border-radius: var(--radius-gesint-card);
-    padding: 0.625rem 0.875rem;
+    padding: 0.75rem 1rem;
     background: color-mix(in srgb, var(--gesint-primary) 4%, var(--color-base-100));
     color: color-mix(in srgb, var(--color-base-content) 54%, transparent);
     font-size: 0.6875rem;
@@ -9130,6 +9147,14 @@ html.gesint-workspace-active .font-bold {
         width: 100%;
     }
 
+    .gesint-report-filters__fields--with-collaborator {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gesint-report-filters__fields--with-collaborator > :last-child {
+        grid-column: 1 / -1;
+    }
+
     .gesint-report-filters__actions {
         justify-content: flex-end;
     }
@@ -9137,7 +9162,7 @@ html.gesint-workspace-active .font-bold {
 
 @media (max-width: 639px) {
     .gesint-hero-page {
-        padding: 0.75rem;
+        padding: var(--gesint-space);
     }
 
     .gesint-hero-page__hero {
@@ -9199,27 +9224,26 @@ html.gesint-workspace-active .font-bold {
 .gesint-import-list {
     display: flex;
     flex-direction: column;
-    gap: 1.125rem;
+    gap: var(--gesint-space);
 }
 
 .gesint-import-empty {
-    border: 1px solid var(--gesint-border-subtle);
+    border: 1px solid var(--gesint-border);
     border-radius: var(--radius-gesint-card);
     background: var(--color-base-100);
-    padding: 1.5rem;
+    padding: 1rem;
     color: color-mix(in srgb, var(--color-base-content) 55%, transparent);
     font-size: 0.8125rem;
 }
 
+/* Card de entidade no padrão da FormSection: cabeçalho com divisória e corpo 16px. */
 .gesint-import-entity {
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
     border: 1px solid var(--gesint-border);
     border-radius: var(--radius-gesint-card);
     background: var(--color-base-100);
-    box-shadow: var(--gesint-shadow-sm);
-    padding: 1rem 1.125rem 1.125rem;
+    box-shadow: var(--gesint-shadow-xs);
 }
 
 [data-theme="dark"] .gesint-import-entity {
@@ -9229,8 +9253,10 @@ html.gesint-workspace-active .font-bold {
 .gesint-import-entity__header {
     display: flex;
     min-width: 0;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--gesint-border-subtle);
 }
 
 .gesint-import-entity__icon,
@@ -9251,24 +9277,24 @@ html.gesint-workspace-active .font-bold {
 
 .gesint-import-entity__title {
     color: var(--color-base-content);
-    font-size: 0.9375rem;
-    font-weight: 550;
-    letter-spacing: -0.02em;
-    line-height: 1.3;
+    font-size: var(--gesint-font-section);
+    font-weight: var(--gesint-font-weight-strong);
+    letter-spacing: var(--gesint-tracking-snug);
 }
 
 .gesint-import-entity__subtitle,
 .gesint-import-mode__description {
-    margin-top: 0.15rem;
-    color: color-mix(in srgb, var(--color-base-content) 55%, transparent);
-    font-size: 0.75rem;
+    margin-top: 0.125rem;
+    color: var(--gesint-content-muted);
+    font-size: var(--gesint-font-helper);
     line-height: 1.45;
 }
 
 .gesint-import-entity__modes {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    gap: var(--gesint-space);
+    padding: 1rem;
 }
 
 .gesint-import-mode {

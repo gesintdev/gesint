@@ -78,6 +78,7 @@ const MODULE_LABELS: Record<string, string> = {
     medicalclinic: "Clínicas médicas",
     occupationalphysician: "Médicos ocupacionais",
     dpreport: "Relatórios do DP",
+    gpreport: "Relatórios do ponto",
     rhreport: "Relatórios do RH",
     dataimport: "Importação Excel",
     attendancerequest: "Solicitações de ajuste",

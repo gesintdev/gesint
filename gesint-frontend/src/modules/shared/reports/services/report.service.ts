@@ -1,24 +1,26 @@
 import { apiFetchBlob } from "@/shared/lib/api.client";
 
-export type ReportKey = "EMPLOYEE_ROSTER" | "ADMISSIONS" | "LEAVES";
+/** Sistema no endpoint do catálogo de relatórios do backend. */
+export type ReportApiSystem = "dp" | "rh" | "gp";
 
 export type PeriodReportFilter = {
     startDate: string;
     endDate: string;
-};
-
-const REPORT_PATHS: Record<ReportKey, string> = {
-    EMPLOYEE_ROSTER: "/api/v1/reports/dp/employees",
-    ADMISSIONS: "/api/v1/reports/rh/admissions",
-    LEAVES: "/api/v1/reports/rh/leaves",
+    /** Só nos relatórios que aceitam um colaborador. Vazio = todos. */
+    collaboratorId?: string;
 };
 
 class ReportService {
-    generate(key: ReportKey, filter?: PeriodReportFilter): Promise<Blob> {
-        const search = filter
-            ? `?startDate=${encodeURIComponent(filter.startDate)}&endDate=${encodeURIComponent(filter.endDate)}`
-            : "";
-        return apiFetchBlob(`${REPORT_PATHS[key]}${search}`);
+    /** PDF de um relatório do catálogo: `/api/v1/reports/{sistema}/{relatório}`. */
+    generate(system: ReportApiSystem, key: string, filter?: PeriodReportFilter): Promise<Blob> {
+        const params = new URLSearchParams();
+        if (filter) {
+            params.set("startDate", filter.startDate);
+            params.set("endDate", filter.endDate);
+            if (filter.collaboratorId) params.set("collaboratorId", filter.collaboratorId);
+        }
+        const search = params.size > 0 ? `?${params.toString()}` : "";
+        return apiFetchBlob(`/api/v1/reports/${system}/${encodeURIComponent(key)}${search}`);
     }
 }
 

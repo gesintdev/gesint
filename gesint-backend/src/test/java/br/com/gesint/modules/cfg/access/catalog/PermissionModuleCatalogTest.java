@@ -83,11 +83,12 @@ class PermissionModuleCatalogTest {
     @Test
     void pontoViveSoNaGestaoDePonto() {
         assertThat(PermissionModuleCatalog.modulesFor(SystemScopeEnum.PONTO))
-                .contains("attendance", "hourbank", "timesheet");
+                .contains("attendance", "hourbank", "timesheet", "gpreport");
         assertThat(PermissionModuleCatalog.modulesFor(SystemScopeEnum.DP)).doesNotContain("attendance");
         assertThat(PermissionModuleCatalog.modulesFor(SystemScopeEnum.CFG)).doesNotContain("attendance");
         assertThat(PermissionModuleCatalog.systemForModule("attendance")).isEqualTo(SystemScopeEnum.PONTO);
         assertThat(PermissionModuleCatalog.systemForModule("hourbank")).isEqualTo(SystemScopeEnum.PONTO);
         assertThat(PermissionModuleCatalog.systemForModule("timesheet")).isEqualTo(SystemScopeEnum.PONTO);
+        assertThat(PermissionModuleCatalog.systemForModule("gpreport")).isEqualTo(SystemScopeEnum.PONTO);
     }
 }

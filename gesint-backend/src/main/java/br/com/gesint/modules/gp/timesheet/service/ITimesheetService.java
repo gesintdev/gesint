@@ -1,6 +1,7 @@
 package br.com.gesint.modules.gp.timesheet.service;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import br.com.gesint.modules.gp.timesheet.dto.TimesheetActionRequestDto;
@@ -20,4 +21,6 @@ public interface ITimesheetService {
     String filename(UUID collaboratorId, LocalDate from, LocalDate to);
 
     boolean isClosed(UUID collaboratorId, LocalDate date);
+
+    List<TimesheetResponseDto.Detail> details(LocalDate from, LocalDate to, List<UUID> collaboratorIds);
 }
