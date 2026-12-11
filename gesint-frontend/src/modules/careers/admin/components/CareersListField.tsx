@@ -11,6 +11,10 @@ type ListFieldDef = {
     placeholder?: string;
     multiline?: boolean;
     image?: boolean;
+    /** Proporção do cartão de imagem (CSS `aspect-ratio`). */
+    imageAspectRatio?: string;
+    /** Classe do cartão de imagem (ex.: largura máxima de foto quadrada). */
+    imageClassName?: string;
 };
 
 type CareersListFieldProps = {
@@ -49,6 +53,8 @@ export function CareersListField({ label, items, fields, addLabel, max = 12, dis
                             <CareersImageField
                                 key={field.key}
                                 label={field.label}
+                                aspectRatio={field.imageAspectRatio}
+                                cardClassName={field.imageClassName}
                                 value={item[field.key]}
                                 disabled={disabled}
                                 onChange={(objectId) => update(index, field.key, objectId)}

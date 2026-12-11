@@ -168,6 +168,7 @@ export function InputHour({
                         ref={panelRef}
                         anchorRef={rootRef}
                         value={value}
+                        onCancel={() => setOpen(false)}
                         onPick={(time) => {
                             setLocalError(undefined);
                             onValueChange(time);

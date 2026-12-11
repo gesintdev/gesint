@@ -96,13 +96,25 @@ export function toOffsetIso(date: Date) {
     return date.toISOString();
 }
 
-export function workWeekQueryBounds(anchor: Date) {
-    const monday = startOfWorkWeek(anchor);
-    const saturday = addDays(monday, 5);
+/**
+ * Intervalo consultado na agenda: a grade do mês visível (pontos dos dias com evento e lista do dia no celular)
+ * somada à semana completa da data âncora (grade semanal), que pode cair fora do mês visível.
+ */
+export function agendaQueryBounds(anchor: Date, visibleMonth: Date) {
+    const matrix = monthMatrix(visibleMonth.getFullYear(), visibleMonth.getMonth());
+    const monthStart = matrix[0][0];
+    const monthEnd = addDays(matrix[matrix.length - 1][6], 1);
+    const weekStart = startOfWorkWeek(anchor);
+    const weekEnd = addDays(weekStart, 7);
     return {
-        from: toOffsetIso(monday),
-        to: toOffsetIso(saturday),
+        from: toOffsetIso(weekStart < monthStart ? weekStart : monthStart),
+        to: toOffsetIso(weekEnd > monthEnd ? weekEnd : monthEnd),
     };
+}
+
+/** "Quinta-feira, 11 de Dezembro" — título do dia na lista do celular. */
+export function dayLongLabel(date: Date) {
+    return `${WEEKDAY_LONG[date.getDay()]}, ${date.getDate()} de ${MONTH_LONG[date.getMonth()]}`;
 }
 
 export function pad2(value: number) {
