@@ -782,25 +782,20 @@ export function ProfileFormClient() {
             onSubmit={handleSubmit}
             bodyClassName="!flex !min-h-0 !flex-1 !flex-col !overflow-hidden"
             submitting={saveMutation.isPending}
-            crudActions={
-                isSystemAdminProfile
-                    ? {
-                        cancel: {label: "Voltar", onClick: handleCancel},
-                        new: false,
-                        save: false,
-                    }
+            crudActions={{
+                cancel: {onClick: handleCancel},
+                new: {onClick: handleNewCadastro},
+                // Perfil administrativo é só consulta: sem Salvar, mas com Cancelar e Novo cadastro.
+                save: isSystemAdminProfile
+                    ? false
                     : {
-                        cancel: {onClick: handleCancel},
-                        new: {onClick: handleNewCadastro},
-                        save: {
-                            label: isEditing
-                                ? "Salvar perfil"
-                                : drafts.filter((draft) => draft.name.trim()).length > 1
-                                    ? "Salvar perfis"
-                                    : "Salvar perfil",
-                        },
-                    }
-            }
+                        label: isEditing
+                            ? "Salvar perfil"
+                            : drafts.filter((draft) => draft.name.trim()).length > 1
+                                ? "Salvar perfis"
+                                : "Salvar perfil",
+                    },
+            }}
         >
             <FormSection
                 id="permissoes"
