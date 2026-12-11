@@ -226,8 +226,8 @@ diferente do gravado indica reuso: a sessão é revogada com `REUSE_DETECTED` e 
 - Empresa por requisição: o cliente sempre manda `X-Tenant-Slug` com o código da empresa (login
   e primeiro acesso) ou com o `tenantSlug` devolvido no login (demais chamadas). O
   `TenantResolutionFilter` não muda.
-- Limite por IP (`CollaboratorPortalRateLimiter`, em memória): 20 tentativas de login ou primeiro
-  acesso a cada 15 minutos por IP → 429. IP via `ClientAddressResolver` (primeiro valor de
+- Limite por IP (`CollaboratorPortalRateLimiter`, em memória): 30 **falhas** de login ou primeiro
+  acesso a cada 15 minutos por IP → 429 (acertos não contam). IP via `ClientAddressResolver` (primeiro valor de
   `X-Forwarded-For`). Na fase 3 o site **deve** repassar o IP real do colaborador nesse header.
   Reforço opcional de infraestrutura: regra de rate limit na Cloudflare para o mesmo caminho.
 
@@ -247,7 +247,7 @@ Com token (`/api/v1/collaborator-portal`):
 | Método | Caminho | Corpo | Resposta |
 |---|---|---|---|
 | POST | `/auth/logout` | — | 204, revoga a sessão atual (`LOGOUT`) |
-| GET | `/me` | — | `{ collaboratorId, name, socialName, photoObjectId, jobPositionName, companyName }` |
+| GET | `/me` | — | `{ collaboratorId, name, socialName, photoObjectId, companyName }` |
 | PUT | `/me/pin` | `{ currentPin, newPin }` | 204, revoga as outras sessões (`PIN_CHANGED`) |
 | GET | `/me/sessions` | — | lista `{ id, deviceLabel, createdAt, lastUsedAt, current }` |
 | DELETE | `/me/sessions/{id}` | — | 204 (`USER_REVOKED`) |
@@ -260,7 +260,7 @@ ERP (`/api/v1/collaborators/{id}/portal-access`):
 | Método | Caminho | Permissão | Resposta |
 |---|---|---|---|
 | GET | `/portal-access` | `collaborator:read` | `{ status: NOT_ACTIVATED \| ACTIVE \| LOCKED, pinSetAt, lastLoginAt, activeSessions, lockedUntil, companyCode, collaboratorCode }` |
-| POST | `/portal-access/reset` | `collaborator:write` | 204 |
+| POST | `/portal-access/reset` | `collaborator:write` | 200, mesmo corpo do GET (já atualizado) |
 
 ### 8.5 Regras
 
@@ -324,14 +324,20 @@ Novo módulo `gesint-backend/.../modules/gp/collaboratorportal/`:
 - `exception/` `CollaboratorPortalException`, `CollaboratorPortalExceptions`
 - `lib/` `CollaboratorPortalPinPolicy`
 - `service/` `CollaboratorPortalAuthService`, `CollaboratorPortalSessionService`,
-  `CollaboratorPortalAccountService`, `CollaboratorPortalAccessService` (ERP)
+  `CollaboratorPortalAccessService` (ERP)
 - `controller/` `CollaboratorPortalPublicController`, `CollaboratorPortalController`
 
-Alterados: `JwtService`, `JwtAuthenticationFilter`, `SecurityConfig`, `CollaboratorController`
-(ou controller dedicado em `rh/person/collaborators/people`), `CollaboratorRepository` (busca por
-CPF normalizado e por código), `TenantSchemaTableCatalog` (admin),
-`scripts/dev/seed-tenant-empresa-a.sql`, `CollaboratorFormClient` e o service/dto do colaborador
-no frontend.
+Também: `controller/CollaboratorPortalAccessController` (rotas do RH em
+`/api/v1/collaborators/{id}/portal-access`).
+
+Alterados: `JwtService`, `JwtAuthenticationFilter`, `SecurityConfig`, `CollaboratorRepository`
+(busca por CPF normalizado), `AuthService` (usa `TenantCompanyCodeResolver`), `ClientAddressResolver`
+(passou a público), `TenantSchemaTableCatalog` (admin), `scripts/dev/seed-tenant-empresa-a.sql`.
+Novo: `core/tenant/TenantCompanyCodeResolver` (código da empresa do tenant atual, usado pelo login do
+ERP e pelo portal).
+
+Frontend do ERP: `src/modules/gp/collaboratorportal/` (dto, service, query, `CollaboratorPortalAccessSection`)
+usado em `CollaboratorFormClient`; `DetailField` virou componente compartilhado em `shared/components/ui`.
 
 ### 8.8 Testes
 
@@ -350,6 +356,18 @@ no frontend.
   §8.5.
 
 ---
+### 8.10 Situação
+
+Fase 1 implementada na branch `feat/gesint-ponto-access` (commit `c1fcb8e9`). Notas da implementação:
+
+- Com multiempresa desligado (`gesint.multi-tenant.enabled=false`, como nos testes de integração) o
+  portal funciona sem empresa: `/company` não é exigido e a sessão fica no schema `public`.
+- `CollaboratorPortalSessionRevokeReason` também tem `COLLABORATOR_INACTIVE`, usado no refresh quando
+  o colaborador deixou de estar ativo.
+- `pin_hash`, `failed_attempts`, `lock_level`, `locked_until` e `last_login_at` não vão para a trilha
+  de auditoria (`@NotAudited`); só a criação da conta e o status são auditados.
+- No ERP, "Redefinir acesso" fica desabilitado enquanto o acesso está "Aguardando primeiro acesso".
+
 
 ## 9. Fase 2 — API de ponto do portal (`feat/gesint-ponto-attendance-api`)
 
