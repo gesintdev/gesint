@@ -1,7 +1,5 @@
 "use client";
 
-import { type ReactNode } from "react";
-
 import type { AppUser } from "@/modules/cfg/settings/appuser/dto/appuser.dto";
 import {
     ASSIGNABLE_SYSTEM_SCOPES,
@@ -9,31 +7,9 @@ import {
     systemScopeLabel,
 } from "@/modules/cfg/settings/lib/access-menu-catalog";
 import type { Profile } from "@/modules/cfg/settings/profile/dto/profile.dto";
+import { DetailField } from "@/shared/components/ui/DetailField";
 import { Modal } from "@/shared/components/ui/Modal";
 import { useActiveBranch } from "@/shared/context/ActiveBranchContext";
-
-function DetailField({
-    label,
-    value,
-    className,
-    children,
-}: {
-    label: string;
-    value?: string | null;
-    className?: string;
-    children?: ReactNode;
-}) {
-    return (
-        <div
-            className={`min-w-0 rounded-lg border border-base-content/8 bg-base-200/30 px-3 py-2${className ? ` ${className}` : ""}`}
-        >
-            <p className="text-[11px] font-medium uppercase tracking-wide text-base-content/45">{label}</p>
-            {children ?? (
-                <p className="mt-0.5 whitespace-pre-wrap text-sm text-base-content">{value || "—"}</p>
-            )}
-        </div>
-    );
-}
 
 function profilesForSystem(
     rolesBySystem: Partial<Record<SystemScope, Profile[]>> | undefined,

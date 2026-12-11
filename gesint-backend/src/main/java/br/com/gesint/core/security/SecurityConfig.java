@@ -20,6 +20,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import br.com.gesint.core.tenant.TenantResolutionFilter;
 import br.com.gesint.modules.careers.candidateportal.auth.CandidatePortalSecurity;
 import br.com.gesint.modules.careers.candidateportal.config.CandidatePortalProperties;
+import br.com.gesint.modules.gp.collaboratorportal.auth.CollaboratorPortalSecurity;
 
 @Configuration
 @EnableMethodSecurity
@@ -61,6 +62,8 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(CandidatePortalSecurity.API_PREFIX + "/**")
                         .hasAuthority(CandidatePortalSecurity.AUTHORITY)
+                        .requestMatchers(CollaboratorPortalSecurity.API_PREFIX + "/**")
+                        .hasAuthority(CollaboratorPortalSecurity.AUTHORITY)
                         .requestMatchers("/api/v1/internal/**")
                         .permitAll()
                         .requestMatchers("/actuator/health", "/actuator/prometheus")

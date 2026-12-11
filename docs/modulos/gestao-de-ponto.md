@@ -147,3 +147,30 @@ Quando uma regra do GP mudar, atualize `time-management.md` e o item `gp-*` da t
   usuário vinculado a colaborador recebe para a caixa pessoal, não basta.
 - Alterar o prazo de "férias a vencer" exige `notification:write` e acesso à caixa do RH.
 - Notificação criada por job recebe a filial do colaborador (ou da candidatura); sem filial ela ficava invisível no sino.
+
+## Gesint Ponto: acesso do colaborador
+
+Plataforma do colaborador em `www.gesint.com.br/ponto` (tela no `gesint-site`; API, regras e login no
+`gesint-backend`). Plano completo e fases em `docs/analise/plano-gesint-ponto-2026-12-11.md`.
+
+- **Empresa**: identificada pelo **código da empresa** (`admin.client.company_code`, 9 dígitos), enviado no header
+  `X-Tenant-Slug`. O site guarda esse código no aparelho.
+- **Primeiro acesso**: código da empresa + código do colaborador (`collaborator.access_code`) + data de nascimento.
+  O colaborador define um **PIN de 6 dígitos** (sem dígitos iguais, sem sequência, diferente da data de nascimento
+  em `ddMMaa`).
+- **Dia a dia**: código da empresa + CPF + PIN. O erro é sempre o mesmo ("CPF ou PIN inválidos"), sem dizer qual
+  dos dois errou.
+- **Bloqueio**: 5 erros seguidos bloqueiam por 15 min, depois 1 h, depois 24 h. Erro de data de nascimento no
+  primeiro acesso também conta. Além disso, 30 falhas em 15 min pelo mesmo IP são recusadas.
+- **Sessão**: uma por aparelho, válida por 90 dias e renovada a cada uso. O refresh token é rotativo; reuso de um
+  token antigo derruba a sessão. Trocar o PIN desconecta os outros aparelhos.
+- **Só para o portal**: o token do colaborador vale apenas em `/api/v1/collaborator-portal/**` e é recusado nas
+  rotas do ERP. Colaborador inativo perde a sessão na próxima renovação.
+- **RH no ERP**: o cadastro do colaborador mostra o bloco **Gesint Ponto** (situação, último acesso, aparelhos
+  conectados, código da empresa e código do colaborador para entregar). **Redefinir acesso** apaga o PIN,
+  desbloqueia e desconecta todos os aparelhos; o colaborador refaz o primeiro acesso. Ver exige
+  `collaborator:read`; redefinir exige `collaborator:write`.
+
+Tabelas por tenant: `collaborator_portal_account` (auditada, sem o hash do PIN nem os contadores) e
+`collaborator_portal_session`. Código: backend `br.com.gesint.modules.gp.collaboratorportal`, frontend do ERP
+`gesint-frontend/src/modules/gp/collaboratorportal/`.

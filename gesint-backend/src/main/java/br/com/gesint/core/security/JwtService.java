@@ -28,6 +28,11 @@ public class JwtService {
     public static final String PRINCIPAL_STAFF = "staff";
     public static final String PRINCIPAL_CANDIDATE = "candidate";
     public static final String TYPE_CANDIDATE_REFRESH = "candidate_refresh";
+    /** Colaborador no Gesint Ponto: sessao por aparelho, sem permissoes do ERP. */
+    public static final String PRINCIPAL_COLLABORATOR = "collaborator";
+    public static final String TYPE_COLLABORATOR_REFRESH = "collaborator_refresh";
+    public static final String CLAIM_COLLABORATOR_ID = "collaboratorId";
+    public static final String CLAIM_SESSION_ID = "sessionId";
     /**
      * Excecoes de permissao por filial: {@code {"<branchId>": ["payroll:read", ...]}}.
      *
@@ -164,6 +169,64 @@ public class JwtService {
         } catch (io.jsonwebtoken.JwtException ex) {
             return false;
         }
+    }
+
+    /** Access token do Gesint Ponto: principal=collaborator, sem permissions do ERP. */
+    public String generateCollaboratorAccessToken(
+            UUID accountId, UUID collaboratorId, UUID sessionId, UUID tenantId, String tenantSlug) {
+        Instant now = Instant.now();
+        Instant expiry = now.plusSeconds(accessTokenSeconds());
+        var builder = Jwts.builder()
+                .subject(accountId.toString())
+                .claim("permissions", List.of())
+                .claim("type", "access")
+                .claim(CLAIM_PRINCIPAL, PRINCIPAL_COLLABORATOR)
+                .claim(CLAIM_COLLABORATOR_ID, collaboratorId.toString())
+                .claim(CLAIM_SESSION_ID, sessionId.toString())
+                .claim("jti", UUID.randomUUID().toString())
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(expiry));
+        applyTenantClaims(builder, tenantId, tenantSlug);
+        return builder.signWith(secretKey).compact();
+    }
+
+    /**
+     * Refresh token do Gesint Ponto. Vale ate o fim da sessao do aparelho; o {@code jti} e gravado
+     * na sessao e trocado a cada renovacao.
+     */
+    public String generateCollaboratorRefreshToken(
+            UUID accountId, UUID sessionId, String jti, Instant expiresAt, UUID tenantId, String tenantSlug) {
+        var builder = Jwts.builder()
+                .subject(accountId.toString())
+                .claim("type", TYPE_COLLABORATOR_REFRESH)
+                .claim(CLAIM_PRINCIPAL, PRINCIPAL_COLLABORATOR)
+                .claim(CLAIM_SESSION_ID, sessionId.toString())
+                .claim("jti", jti)
+                .issuedAt(Date.from(Instant.now()))
+                .expiration(Date.from(expiresAt));
+        applyTenantClaims(builder, tenantId, tenantSlug);
+        return builder.signWith(secretKey).compact();
+    }
+
+    public boolean isCollaboratorAccessToken(Claims claims) {
+        return PRINCIPAL_COLLABORATOR.equals(claims.get(CLAIM_PRINCIPAL, String.class))
+                && "access".equals(claims.get("type", String.class));
+    }
+
+    /** Claims do refresh do Gesint Ponto, ou vazio se o token for invalido, expirado ou de outro tipo. */
+    public Optional<Claims> parseCollaboratorRefreshToken(String token) {
+        try {
+            Claims claims = parseClaims(token);
+            boolean collaboratorRefresh = PRINCIPAL_COLLABORATOR.equals(claims.get(CLAIM_PRINCIPAL, String.class))
+                    && TYPE_COLLABORATOR_REFRESH.equals(claims.get("type", String.class));
+            return collaboratorRefresh ? Optional.of(claims) : Optional.empty();
+        } catch (io.jsonwebtoken.JwtException | IllegalArgumentException ex) {
+            return Optional.empty();
+        }
+    }
+
+    public long accessTokenSeconds() {
+        return properties.accessTokenMinutes() * 60;
     }
 
     public Claims parseClaims(String token) {
