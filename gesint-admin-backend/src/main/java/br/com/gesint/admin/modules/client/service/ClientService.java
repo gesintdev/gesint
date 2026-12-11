@@ -47,7 +47,7 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
     private final TenantSchemaProvisioner schemaProvisioner;
     private final TenantUserProvisioner tenantUserProvisioner;
     private final TenantDatabaseDefaultsApplier tenantDatabaseDefaultsApplier;
-    private final MobileLoginCodeGenerator mobileLoginCodeGenerator;
+    private final CompanyCodeGenerator companyCodeGenerator;
     private final ClientEnvironmentConfigRepository environmentConfigRepository;
     private final TenantSchemaStructureSynchronizer structureSynchronizer;
     private final TenantDefaultDataProvisioner defaultDataProvisioner;
@@ -62,7 +62,7 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
             TenantSchemaProvisioner schemaProvisioner,
             TenantUserProvisioner tenantUserProvisioner,
             TenantDatabaseDefaultsApplier tenantDatabaseDefaultsApplier,
-            MobileLoginCodeGenerator mobileLoginCodeGenerator,
+            CompanyCodeGenerator companyCodeGenerator,
             ClientEnvironmentConfigRepository environmentConfigRepository,
             TenantSchemaStructureSynchronizer structureSynchronizer,
             TenantDefaultDataProvisioner defaultDataProvisioner,
@@ -76,7 +76,7 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
         this.schemaProvisioner = schemaProvisioner;
         this.tenantUserProvisioner = tenantUserProvisioner;
         this.tenantDatabaseDefaultsApplier = tenantDatabaseDefaultsApplier;
-        this.mobileLoginCodeGenerator = mobileLoginCodeGenerator;
+        this.companyCodeGenerator = companyCodeGenerator;
         this.environmentConfigRepository = environmentConfigRepository;
         this.structureSynchronizer = structureSynchronizer;
         this.defaultDataProvisioner = defaultDataProvisioner;
@@ -131,7 +131,7 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
             throw ClientException.slugAlreadyExists();
         });
         Client entity = mapper.toEntity(request);
-        entity.setMobileLoginCode(generateUniqueMobileLoginCode());
+        entity.setCompanyCode(generateUniqueCompanyCode());
         entity.setStatus(StatusEnum.ACTIVE);
         Client saved = repository.save(entity);
         replaceContacts(saved.getId(), request.getContacts());
@@ -239,12 +239,12 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
         environmentConfigRepository.save(config);
     }
 
-    private String generateUniqueMobileLoginCode() {
-        String mobileLoginCode;
+    private String generateUniqueCompanyCode() {
+        String companyCode;
         do {
-            mobileLoginCode = mobileLoginCodeGenerator.generate();
-        } while (repository.existsByMobileLoginCodeAndStatusNot(mobileLoginCode, StatusEnum.DELETED));
-        return mobileLoginCode;
+            companyCode = companyCodeGenerator.generate();
+        } while (repository.existsByCompanyCodeAndStatusNot(companyCode, StatusEnum.DELETED));
+        return companyCode;
     }
 
     private ClientEnvironmentConfig findEnvironmentConfig(UUID clientId) {
