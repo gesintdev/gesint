@@ -1,7 +1,7 @@
 import {SmartLink} from "@/components/SmartLink";
 
 import {Br, Container, Divider, Logo} from "@/components/ui";
-import {links} from "@/lib/links";
+import {accessItems, links} from "@/lib/links";
 
 const columns = [
     {
@@ -25,7 +25,7 @@ const columns = [
         title: "A Gesint",
         items: [
             {label: "Fale com a Gesint", href: links.contact},
-            {label: "Entrar", href: links.login},
+            ...accessItems.map(({label, href}) => ({label, href})),
         ],
     },
 ];

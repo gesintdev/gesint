@@ -116,6 +116,7 @@ const badgeTones = {
     warning: "bg-warning-bg text-warning-fg",
     info: "bg-info-bg text-info-fg",
     neutral: "bg-surface text-muted",
+    danger: "bg-danger-soft text-danger",
 } as const;
 
 export function StatusBadge({

@@ -1,13 +1,14 @@
 "use client";
 
 import {AnimatePresence, motion} from "framer-motion";
-import {useEffect, useId, useRef, useState, type ReactNode} from "react";
+import {useCallback, useId, useRef, useState, type ReactNode} from "react";
 
 import {SmartLink} from "@/components/SmartLink";
 import {LogoutButton} from "@/components/LogoutButton";
 import {EASE} from "@/components/motion";
 import type {HeaderAccount} from "@/lib/header-account";
 import {links} from "@/lib/links";
+import {useDismiss} from "@/lib/use-dismiss";
 
 const rowClass = "site-menu-row";
 const exitClass = "site-menu-row site-menu-row--danger";
@@ -103,23 +104,8 @@ export function AccountCard({account, redirectTo = links.home}: {account: Header
     const rootRef = useRef<HTMLDivElement>(null);
     const menuId = useId();
 
-    useEffect(() => {
-        if (!open) return;
-        const onKey = (event: KeyboardEvent) => {
-            if (event.key === "Escape") setOpen(false);
-        };
-        const onPointer = (event: PointerEvent) => {
-            if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-        };
-        window.addEventListener("keydown", onKey);
-        window.addEventListener("pointerdown", onPointer);
-        return () => {
-            window.removeEventListener("keydown", onKey);
-            window.removeEventListener("pointerdown", onPointer);
-        };
-    }, [open]);
-
-    const close = () => setOpen(false);
+    const close = useCallback(() => setOpen(false), []);
+    useDismiss(open, rootRef, close);
 
     return (
         <div ref={rootRef} className="relative">
