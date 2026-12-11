@@ -48,7 +48,7 @@ public class TenantResolutionFilter extends OncePerRequestFilter {
             return true;
         }
         // Public ponto web: tenant vem do Host / X-Tenant-Slug (igual ao restante da API).
-        // Mobile ainda usa mobileLoginCode (employer code) em outro fluxo; nao remover o campo.
+        // Gesint Ponto: o codigo da empresa (admin.client.company_code) tambem chega em X-Tenant-Slug.
         return false;
     }
 

@@ -323,11 +323,11 @@ public class AuthService implements IAuthService {
                                 tenant.isDevelopmentPublic()
                                         ? null
                                         : resolveContractedSystemKeys(tenant.clientId()))
-                        .mobileLoginCode(resolveMobileLoginCode(tenant))
+                        .companyCode(resolveCompanyCode(tenant))
                         .build());
     }
 
-    private String resolveMobileLoginCode(TenantContext tenant) {
+    private String resolveCompanyCode(TenantContext tenant) {
         if (tenant.isDevelopmentPublic()) {
             String code = multiTenantProperties.getDevPublicCompanyCode();
             return StringUtils.hasText(code) ? code.trim() : null;
@@ -335,7 +335,7 @@ public class AuthService implements IAuthService {
         if (tenant.clientId() == null) {
             return null;
         }
-        return adminClientLookup.findMobileLoginCodeByClientId(tenant.clientId()).orElse(null);
+        return adminClientLookup.findCompanyCodeByClientId(tenant.clientId()).orElse(null);
     }
 
     @Override
@@ -435,7 +435,7 @@ public class AuthService implements IAuthService {
         }
 
         TenantContext tenant = tenantResolver
-                .resolveByMobileLoginCode(request.getCompanyCode())
+                .resolveByCompanyCode(request.getCompanyCode())
                 .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
         TenantContextHolder.set(tenant);
     }

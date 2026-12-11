@@ -68,8 +68,8 @@ public class JdbcAdminClientLookup implements AdminClientLookup {
     }
 
     @Override
-    public Optional<TenantContext> findByMobileLoginCode(String mobileLoginCode) {
-        return findOne(BASE_SELECT + " AND c.mobile_login_code = ?", normalizeMobileLoginCode(mobileLoginCode));
+    public Optional<TenantContext> findByCompanyCode(String companyCode) {
+        return findOne(BASE_SELECT + " AND c.company_code = ?", normalizeCompanyCode(companyCode));
     }
 
     @Override
@@ -95,28 +95,28 @@ public class JdbcAdminClientLookup implements AdminClientLookup {
     }
 
     @Override
-    public Optional<String> findMobileLoginCodeByClientId(UUID clientId) {
+    public Optional<String> findCompanyCodeByClientId(UUID clientId) {
         if (clientId == null) {
             return Optional.empty();
         }
         try {
             return jdbcTemplate.query(
                     """
-                    SELECT c.mobile_login_code
+                    SELECT c.company_code
                     FROM admin.client c
                     WHERE c.id = ?
                       AND c.status <> 'DELETED'
                     """,
-                    rs -> rs.next() ? Optional.ofNullable(rs.getString("mobile_login_code")) : Optional.empty(),
+                    rs -> rs.next() ? Optional.ofNullable(rs.getString("company_code")) : Optional.empty(),
                     clientId);
         } catch (DataAccessException ex) {
-            log.warn("admin.client mobile login code lookup failed: {}", ex.getMessage());
+            log.warn("admin.client company code lookup failed: {}", ex.getMessage());
             return Optional.empty();
         }
     }
 
-    private String normalizeMobileLoginCode(String mobileLoginCode) {
-        return mobileLoginCode == null ? "" : mobileLoginCode.replaceAll("\\D", "");
+    private String normalizeCompanyCode(String companyCode) {
+        return companyCode == null ? "" : companyCode.replaceAll("\\D", "");
     }
 
     private Optional<TenantContext> findOne(String sql, String parameter) {

@@ -46,7 +46,6 @@ public class PublicPontoService {
     /**
      * Registra ponto na landing publica web.
      * Tenant ja deve estar no contexto (Host / X-Tenant-Slug via TenantResolutionFilter).
-     * Mobile continua usando mobileLoginCode (codigo do empregador) em outro fluxo.
      */
     public PublicPontoClockResponseDto clock(PublicPontoClockRequestDto request, MultipartFile photo) {
         TenantContext tenant = TenantContextHolder.require();

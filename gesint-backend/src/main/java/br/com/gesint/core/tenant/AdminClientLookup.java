@@ -10,13 +10,13 @@ public interface AdminClientLookup {
 
     Optional<TenantContext> findByClientId(UUID clientId);
 
-    Optional<TenantContext> findByMobileLoginCode(String mobileLoginCode);
+    Optional<TenantContext> findByCompanyCode(String companyCode);
 
     Optional<TenantContext> findBySubdomain(String subdomain);
 
     Optional<TenantContext> findByCustomDomain(String customDomain);
 
-    Optional<String> findMobileLoginCodeByClientId(UUID clientId);
+    Optional<String> findCompanyCodeByClientId(UUID clientId);
 
     /** Tenants com schema provisionado, para rotinas agendadas multi-tenant. */
     List<TenantContext> findAllReadyTenants();
