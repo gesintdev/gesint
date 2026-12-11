@@ -288,6 +288,7 @@ export function InputMarkdown({
     return (
         <InputFieldChrome
             label={label}
+            hint={hint}
             error={error}
             required={required}
             disabled={disabled}
@@ -339,7 +340,6 @@ export function InputMarkdown({
                     <EditorContent editor={editor} className="gesint-markdown" />
                 </div>
             </div>
-            {hint ? <p className="mt-1.5 text-[11px] text-base-content/45">{hint}</p> : null}
         </InputFieldChrome>
     );
 }

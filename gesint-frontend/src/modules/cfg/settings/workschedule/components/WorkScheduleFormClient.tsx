@@ -186,8 +186,18 @@ export function WorkScheduleFormClient() {
                         12x36 noturna (19:00–07:00)
                     </Button>
                 </div>
-                <div className="overflow-x-auto rounded-lg border border-[var(--gesint-border-subtle)]">
-                    <table className="gesint-table w-full min-w-[36rem] sm:min-w-[48rem] lg:min-w-[56rem]">
+                <div className="gesint-sheet-frame">
+                    <table className="gesint-table gesint-sheet w-full min-w-[36rem] sm:min-w-[48rem] lg:min-w-[56rem]">
+                        {/* Colunas de hora sem largura: dividem o espaço que sobra. */}
+                        <colgroup>
+                            <col className="w-32"/>
+                            <col/>
+                            <col/>
+                            <col/>
+                            <col/>
+                            <col className="w-24"/>
+                            <col className="w-36"/>
+                        </colgroup>
                         <thead>
                         <tr>
                             <th>Dia</th>

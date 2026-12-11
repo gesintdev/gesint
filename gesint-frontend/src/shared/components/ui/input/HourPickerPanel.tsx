@@ -4,14 +4,28 @@ import clsx from "clsx";
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { Button } from "@/shared/components/ui/Button";
 import { useAnchoredPanelPosition } from "@/shared/components/ui/input/popover-placement";
 import { usePopoverPortalRoot } from "@/shared/components/ui/input/popover-portal";
 import { joinTime, splitTime } from "@/shared/lib/input/date";
 import { HOUR_ITEMS, MINUTE_ITEMS } from "@/shared/lib/input/time";
 
+/** Campo vazio abre marcado no horário atual; com valor, no próprio valor. */
+function initialParts(value: string): { hour: string; minute: string } {
+    const { hour, minute } = splitTime(value);
+    if (hour && minute) return { hour, minute };
+    const now = new Date();
+    return {
+        hour: String(now.getHours()).padStart(2, "0"),
+        minute: String(now.getMinutes()).padStart(2, "0"),
+    };
+}
+
 type HourPickerPanelProps = {
     value: string;
     onPick: (time: string) => void;
+    /** Fecha sem alterar o valor (botão Cancelar). */
+    onCancel: () => void;
     anchorRef: React.RefObject<HTMLElement | null>;
     /**
      * `start` — borda esquerda do painel alinhada à esquerda do âncora (padrão).
@@ -21,12 +35,11 @@ type HourPickerPanelProps = {
 };
 
 export const HourPickerPanel = forwardRef<HTMLDivElement, HourPickerPanelProps>(function HourPickerPanel(
-    { value, onPick, anchorRef, align = "start" },
+    { value, onPick, onCancel, anchorRef, align = "start" },
     ref,
 ) {
-    const parsed = splitTime(value);
-    const [draftHour, setDraftHour] = useState(parsed.hour || "08");
-    const [draftMinute, setDraftMinute] = useState(parsed.minute || "00");
+    const [draftHour, setDraftHour] = useState(() => initialParts(value).hour);
+    const [draftMinute, setDraftMinute] = useState(() => initialParts(value).minute);
     const portalRoot = usePopoverPortalRoot();
     const panelRef = useRef<HTMLDivElement>(null);
     const box = useAnchoredPanelPosition(true, anchorRef, panelRef, {
@@ -34,7 +47,7 @@ export const HourPickerPanel = forwardRef<HTMLDivElement, HourPickerPanelProps>(
         align,
         width: "anchor",
         minWidth: 220,
-        fallbackHeight: 280,
+        fallbackHeight: 330,
     });
     const setRef = (node: HTMLDivElement | null) => {
         panelRef.current = node;
@@ -43,15 +56,16 @@ export const HourPickerPanel = forwardRef<HTMLDivElement, HourPickerPanelProps>(
     };
 
     useEffect(() => {
-        const { hour, minute } = splitTime(value);
-        setDraftHour(hour || "08");
-        setDraftMinute(minute || "00");
+        const { hour, minute } = initialParts(value);
+        setDraftHour(hour);
+        setDraftMinute(minute);
     }, [value]);
 
     if (!portalRoot) return null;
 
-    const commit = (hour: string, minute: string) => {
-        const next = joinTime(hour, minute);
+    /* Hora e minuto só marcam; o valor entra no Aplicar, para dar tempo de escolher os dois. */
+    const apply = () => {
+        const next = joinTime(draftHour, draftMinute);
         if (next) onPick(next);
     };
 
@@ -75,20 +89,22 @@ export const HourPickerPanel = forwardRef<HTMLDivElement, HourPickerPanelProps>(
                     label="Hora"
                     items={HOUR_ITEMS}
                     value={draftHour}
-                    onPick={(hour) => {
-                        setDraftHour(hour);
-                        commit(hour, draftMinute);
-                    }}
+                    onPick={setDraftHour}
                 />
                 <TimeColumn
                     label="Minuto"
                     items={MINUTE_ITEMS}
                     value={draftMinute}
-                    onPick={(minute) => {
-                        setDraftMinute(minute);
-                        commit(draftHour, minute);
-                    }}
+                    onPick={setDraftMinute}
                 />
+            </div>
+            <div className="gesint-hour-picker-panel__footer">
+                <Button type="button" variant="outline" size="sm" onClick={onCancel}>
+                    Cancelar
+                </Button>
+                <Button type="button" size="sm" onClick={apply}>
+                    Aplicar
+                </Button>
             </div>
         </div>,
         portalRoot,
@@ -105,12 +121,22 @@ function TimeColumn({
     value: string;
     onPick: (v: string) => void;
 }) {
+    const listRef = useRef<HTMLUListElement>(null);
+
+    /* Centraliza o item marcado só ao abrir (senão 14h fica fora da área visível); clicar não rola. */
+    useEffect(() => {
+        const list = listRef.current;
+        const active = list?.querySelector<HTMLElement>("[aria-selected='true']");
+        if (!list || !active) return;
+        list.scrollTop = active.offsetTop - (list.clientHeight - active.offsetHeight) / 2;
+    }, []);
+
     return (
         <div className="flex max-h-48 flex-col bg-[var(--color-base-100)]">
             <p className="shrink-0 border-b border-[var(--gesint-border-subtle)] px-2 py-1.5 text-center text-[10px] font-semibold uppercase tracking-wide text-base-content/50">
                 {label}
             </p>
-            <ul className="overflow-y-auto py-1" role="listbox" aria-label={label}>
+            <ul ref={listRef} className="relative overflow-y-auto py-1" role="listbox" aria-label={label}>
                 {items.map((item) => {
                     const active = item.value === value;
                     return (

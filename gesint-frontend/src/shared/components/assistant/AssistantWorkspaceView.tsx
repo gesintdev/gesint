@@ -29,12 +29,10 @@ export function AssistantWorkspaceView({onClose, onOpenLink}: AssistantWorkspace
     return (
         <div className="flex h-full min-h-0 bg-base-100">
             <aside
-                className="flex w-[16.5rem] shrink-0 flex-col border-r bg-base-100"
-                style={{borderColor: "var(--sidebar-border)"}}
+                className="flex w-[16.5rem] shrink-0 flex-col border-r bg-base-100 border-(--gesint-border-subtle)"
             >
                 <div
-                    className="flex h-12 shrink-0 items-center gap-2 border-b px-3"
-                    style={{borderColor: "var(--sidebar-border)"}}
+                    className="flex h-12 shrink-0 items-center gap-2 border-b px-3 border-(--gesint-border-subtle)"
                 >
                     <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                         <Sparkles className="size-3.5" strokeWidth={2}/>
@@ -45,8 +43,7 @@ export function AssistantWorkspaceView({onClose, onOpenLink}: AssistantWorkspace
             </aside>
             <section className="flex min-w-0 flex-1 flex-col">
                 <header
-                    className="flex h-12 shrink-0 items-center gap-2 border-b px-4"
-                    style={{borderColor: "var(--sidebar-border)"}}
+                    className="flex h-12 shrink-0 items-center gap-2 border-b px-4 border-(--gesint-border-subtle)"
                 >
                     <p className="min-w-0 flex-1 truncate text-[13px] font-semibold text-base-content">
                         {newSession ? "Nova conversa" : activeConversation?.title ?? "Assistente IA"}

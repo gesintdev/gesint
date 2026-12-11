@@ -132,7 +132,7 @@ export function CareersBlockFields({ block, disabled, onChange }: CareersBlockFi
                         addLabel="Adicionar foto"
                         disabled={disabled}
                         fields={[
-                            { key: "objectId", label: "Foto", image: true },
+                            { key: "objectId", label: "Foto", image: true, imageAspectRatio: "4 / 3" },
                             { key: "caption", label: "Legenda" },
                         ]}
                         onChange={(photos) => setContent({ photos })}
@@ -147,7 +147,13 @@ export function CareersBlockFields({ block, disabled, onChange }: CareersBlockFi
                             { key: "name", label: "Nome" },
                             { key: "role", label: "Cargo / área" },
                             { key: "quote", label: "Depoimento", multiline: true },
-                            { key: "photoObjectId", label: "Foto (opcional)", image: true },
+                            {
+                                key: "photoObjectId",
+                                label: "Foto (opcional)",
+                                image: true,
+                                imageAspectRatio: "1 / 1",
+                                imageClassName: "max-w-32",
+                            },
                         ]}
                         onChange={(testimonials) => setContent({ testimonials })}
                     />
@@ -223,6 +229,7 @@ export function CareersBlockFields({ block, disabled, onChange }: CareersBlockFi
                     {common}
                     <CareersImageField
                         label="Imagem"
+                        aspectRatio="4 / 3"
                         value={text("imageObjectId")}
                         disabled={disabled}
                         onChange={(objectId) => setContent({ imageObjectId: objectId })}

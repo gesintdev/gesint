@@ -11,6 +11,7 @@ import {
 
 export function InputFieldChrome({
     label,
+    hint,
     error,
     required,
     id,
@@ -47,6 +48,8 @@ export function InputFieldChrome({
             {restricted ? <RestrictedFieldSurface id={id} /> : children}
             {!restricted && error ? (
                 <p className="gesint-error-text">{error}</p>
+            ) : !restricted && hint ? (
+                <p className="gesint-hint">{hint}</p>
             ) : null}
         </div>
     );

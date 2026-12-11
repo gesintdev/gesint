@@ -3,6 +3,7 @@
 import clsx from "clsx";
 
 import { CareersImageField } from "@/modules/careers/admin/components/CareersImageField";
+import { CareersPanelSection } from "@/modules/careers/admin/components/CareersPanelSection";
 import type { CareersPageTheme } from "@/modules/careers/admin/dto/careers-page.dto";
 import { CAREERS_COLOR_PRESETS } from "@/modules/careers/admin/lib/careers-editor";
 import type { CareersCornerStyle, CareersFontStyle } from "@/modules/careers/shared/dto/careers.dto";
@@ -19,23 +20,14 @@ type CareersThemePanelProps = {
     theme: CareersPageTheme;
     organizationName: string;
     disabled?: boolean;
-    onChange: (patch: Partial<CareersPageTheme>) => void;
+    onChange: (_patch: Partial<CareersPageTheme>) => void;
 };
-
-function PanelSection({ title, children }: { title: string; children: React.ReactNode }) {
-    return (
-        <section className="grid gap-3">
-            <h3 className="text-sm font-semibold text-base-content">{title}</h3>
-            {children}
-        </section>
-    );
-}
 
 function ContrastWarning({ color }: { color?: string | null }) {
     if (!color || contrastRatio(color) >= 4.5) return null;
     return (
-        <p className="flex items-center gap-1.5 text-xs text-base-content/70">
-            <AlertTriangle className="size-3.5 text-warning" strokeWidth={2} />
+        <p className="-mt-1 flex items-center gap-1.5 text-xs text-base-content/70">
+            <AlertTriangle className="size-3.5 shrink-0 text-warning" strokeWidth={2} />
             Contraste baixo com o texto — pode dificultar a leitura.
         </p>
     );
@@ -43,11 +35,11 @@ function ContrastWarning({ color }: { color?: string | null }) {
 
 export function CareersThemePanel({ theme, organizationName, disabled, onChange }: CareersThemePanelProps) {
     return (
-        <div className="grid gap-6">
-            <PanelSection title="Identidade">
+        <div className="grid gap-5">
+            <CareersPanelSection title="Identidade" description="Nome e logomarca no topo da página.">
                 <InputString
                     label="Nome exibido"
-                    hint={`Vazio: usa "${organizationName}".`}
+                    placeholder={organizationName}
                     value={theme.displayName ?? ""}
                     maxLength={200}
                     disabled={disabled}
@@ -55,40 +47,46 @@ export function CareersThemePanel({ theme, organizationName, disabled, onChange 
                 />
                 <CareersImageField
                     label="Logomarca (opcional)"
-                    hint="PNG ou SVG convertido em PNG, fundo transparente, até 5 MB."
+                    hint="Prefira PNG com fundo transparente (SVG: converta para PNG)."
                     value={theme.logoObjectId}
                     fit="contain"
+                    aspectRatio="3 / 1"
                     disabled={disabled}
                     onChange={(objectId) => onChange({ logoObjectId: objectId || null })}
                 />
-            </PanelSection>
+            </CareersPanelSection>
 
-            <PanelSection title="Cores">
-                <div className="flex flex-wrap gap-2">
-                    {CAREERS_COLOR_PRESETS.map((preset) => {
-                        const active =
-                            (theme.primaryColor ?? "") === preset.primary && (theme.accentColor ?? "") === preset.accent;
-                        return (
-                            <button
-                                key={preset.label}
-                                type="button"
-                                disabled={disabled}
-                                onClick={() => onChange({ primaryColor: preset.primary, accentColor: preset.accent })}
-                                className={clsx(
-                                    "flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-medium",
-                                    active
-                                        ? "border-primary bg-primary/5 text-base-content"
-                                        : "border-(--gesint-border-subtle) text-base-content/70 hover:bg-base-200",
-                                )}
-                            >
-                                <span
-                                    className="size-3.5 rounded-full border border-base-content/10"
-                                    style={{ background: preset.primary || "var(--gesint-primary)" }}
-                                />
-                                {preset.label}
-                            </button>
-                        );
-                    })}
+            <CareersPanelSection title="Cores" description="Aplicadas na capa, nos botões e nos destaques.">
+                <div>
+                    <span className="gesint-label">Paletas prontas</span>
+                    <div className="flex flex-wrap gap-2">
+                        {CAREERS_COLOR_PRESETS.map((preset) => {
+                            const active =
+                                (theme.primaryColor ?? "") === preset.primary &&
+                                (theme.accentColor ?? "") === preset.accent;
+                            return (
+                                <button
+                                    key={preset.label}
+                                    type="button"
+                                    disabled={disabled}
+                                    aria-pressed={active}
+                                    onClick={() => onChange({ primaryColor: preset.primary, accentColor: preset.accent })}
+                                    className={clsx(
+                                        "flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors",
+                                        active
+                                            ? "border-primary bg-primary/5 text-base-content"
+                                            : "border-(--gesint-border-subtle) text-base-content/70 hover:bg-base-200",
+                                    )}
+                                >
+                                    <span
+                                        className="size-3.5 rounded-full border border-base-content/10"
+                                        style={{ background: preset.primary || "var(--gesint-primary)" }}
+                                    />
+                                    {preset.label}
+                                </button>
+                            );
+                        })}
+                    </div>
                 </div>
                 <InputColor
                     label="Cor principal"
@@ -105,9 +103,9 @@ export function CareersThemePanel({ theme, organizationName, disabled, onChange 
                     disabled={disabled}
                     onValueChange={(value) => onChange({ accentColor: value })}
                 />
-            </PanelSection>
+            </CareersPanelSection>
 
-            <PanelSection title="Estilo">
+            <CareersPanelSection title="Estilo" description="Fonte do texto e arredondamento de cards e botões.">
                 <InputSelect
                     label="Tipografia"
                     items={CAREERS_FONT_STYLE_OPTIONS}
@@ -130,9 +128,9 @@ export function CareersThemePanel({ theme, organizationName, disabled, onChange 
                     label="Mostrar faixa salarial nas vagas (quando cadastrada)"
                     labelClassName="text-[13px] text-base-content/80"
                 />
-            </PanelSection>
+            </CareersPanelSection>
 
-            <PanelSection title="Redes sociais">
+            <CareersPanelSection title="Redes sociais" description="Links no rodapé da página. Os vazios não aparecem.">
                 {CAREERS_SOCIAL_NETWORKS.map((network) => (
                     <InputString
                         key={network.value}
@@ -145,7 +143,7 @@ export function CareersThemePanel({ theme, organizationName, disabled, onChange 
                         }
                     />
                 ))}
-            </PanelSection>
+            </CareersPanelSection>
         </div>
     );
 }

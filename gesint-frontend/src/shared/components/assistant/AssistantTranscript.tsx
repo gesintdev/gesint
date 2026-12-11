@@ -50,8 +50,7 @@ export function AssistantTranscript({listRef, inputRef, onOpenLink}: AssistantTr
         <>
             {selectionMode ? (
                 <div
-                    className="flex shrink-0 items-center gap-2 border-b px-3 py-2 sm:px-4"
-                    style={{borderColor: "var(--sidebar-border)"}}
+                    className="flex shrink-0 items-center gap-2 border-b px-3 py-2 sm:px-4 border-(--gesint-border-subtle)"
                 >
                     <label className="inline-flex cursor-pointer items-center gap-2 text-[12px] text-base-content/70">
                         <input
@@ -187,7 +186,7 @@ export function AssistantTranscript({listRef, inputRef, onOpenLink}: AssistantTr
                 ) : null}
             </div>
 
-            <footer className="shrink-0 border-t p-3 sm:p-4" style={{borderColor: "var(--sidebar-border)"}}>
+            <footer className="shrink-0 border-t p-3 sm:p-4 border-(--gesint-border-subtle)">
                 <AssistantComposer inputRef={inputRef}/>
             </footer>
         </>

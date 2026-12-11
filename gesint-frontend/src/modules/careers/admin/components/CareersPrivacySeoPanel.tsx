@@ -1,5 +1,6 @@
 "use client";
 
+import { CareersPanelSection } from "@/modules/careers/admin/components/CareersPanelSection";
 import type { CareersPageTheme } from "@/modules/careers/admin/dto/careers-page.dto";
 import { Button } from "@/shared/components/ui/Button";
 import { InputMarkdown, InputNumber, InputString } from "@/shared/components/ui/input/index";
@@ -26,9 +27,8 @@ export function CareersPrivacySeoPanel({
     const seoDescription = theme.seoDescription ?? "";
 
     return (
-        <div className="grid gap-6">
-            <section className="grid gap-3">
-                <h3 className="text-sm font-semibold text-base-content">Busca e compartilhamento</h3>
+        <div className="grid gap-5">
+            <CareersPanelSection title="Busca e compartilhamento">
                 <InputString
                     label="Título para Google e redes"
                     hint={`${seoTitle.length}/70 · vazio: "Trabalhe na ${theme.displayName?.trim() || organizationName}".`}
@@ -48,10 +48,9 @@ export function CareersPrivacySeoPanel({
                 <p className="text-xs text-base-content/50">
                     Cada vaga publicada já sai com dados estruturados para o Google for Jobs.
                 </p>
-            </section>
+            </CareersPanelSection>
 
-            <section className="grid gap-3">
-                <h3 className="text-sm font-semibold text-base-content">Candidatura (LGPD)</h3>
+            <CareersPanelSection title="Candidatura (LGPD)">
                 <p className="text-xs leading-relaxed text-base-content/55">
                     O formulário pede só nome, e-mail, telefone e currículo ou experiências. CPF e data de nascimento ficam
                     para a pré-admissão. O candidato aceita o aviso deste processo (obrigatório) e, separadamente, o banco
@@ -108,7 +107,7 @@ export function CareersPrivacySeoPanel({
                         </Button>
                     )}
                 </div>
-            </section>
+            </CareersPanelSection>
         </div>
     );
 }

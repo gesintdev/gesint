@@ -109,7 +109,6 @@ export function InputFile({
                 </button>
                 {!required && hasFile && !disabled ? <FieldClearButton onClick={clearFile} /> : null}
             </div>
-            {hint && !error ? <p className="gesint-hint">{hint}</p> : null}
         </InputFieldChrome>
     );
 }
