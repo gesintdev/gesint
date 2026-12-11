@@ -20,6 +20,7 @@ export const ROUTE_SEARCH_KEYWORDS: Record<string, readonly string[]> = {
     timesheets: ["espelho de ponto", "fechar ponto", "folha de ponto"],
     "absence-calendar": ["agenda de ausências", "calendário de férias", "ausentes"],
     "attendance-status": ["status dos colaboradores", "atrasados", "absenteísmo", "absenteismo"],
+    "gp-reports": ["relatório ponto", "relatorio ponto", "horas extras", "conformidade clt", "espelho em lote"],
     "attendance-settings": ["preferências de ponto", "tolerância", "selfie", "exigir foto"],
     experience: ["experiência", "experiencia", "período de experiência"],
     "exit-interview": ["entrevista de desligamento", "entrevista de saída"],

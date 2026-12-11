@@ -66,6 +66,7 @@ public class PermissionCatalogService implements IPermissionCatalogService {
             Map.entry("medicalclinic", "Clínicas médicas"),
             Map.entry("occupationalphysician", "Médicos ocupacionais"),
             Map.entry("dpreport", "Relatórios do DP"),
+            Map.entry("gpreport", "Relatórios da Gestão de Ponto"),
             Map.entry("rhreport", "Relatórios do RH"),
             Map.entry("audit", "Trilha de auditoria"),
             Map.entry("careerspage", "Página de carreiras"),

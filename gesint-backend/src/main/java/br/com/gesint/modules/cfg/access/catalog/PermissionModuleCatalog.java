@@ -78,6 +78,7 @@ public final class PermissionModuleCatalog {
                         "attendancesettings",
                         "hourbank",
                         "timesheet",
+                        "gpreport",
                         "notification",
                         "agenda",
                         "storage"));
