@@ -105,7 +105,7 @@ export function ContextMenu({ x, y, ariaLabel, entries, onClose }: ContextMenuPr
                         disabled={item.disabled}
                         className={
                             item.danger
-                                ? `${itemClass} text-error hover:bg-error/10 hover:text-error`
+                                ? `${itemClass} gesint-context-menu__item--danger text-error hover:bg-error/10 hover:text-error`
                                 : `${itemClass} disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent`
                         }
                         onClick={() => {

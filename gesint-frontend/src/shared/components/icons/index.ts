@@ -51,6 +51,7 @@ import {
     Clock01Icon as HugeClock01Icon,
     Clock03Icon as HugeClock03Icon,
     Coffee02Icon as HugeCoffee02Icon,
+    ColorPickerIcon as HugeColorPickerIcon,
     ComputerIcon as HugeComputerIcon,
     Copy01Icon as HugeCopy01Icon,
     CopyMinusIcon as HugeCopyMinusIcon,
@@ -298,6 +299,7 @@ export const Pencil = createAppIcon(HugePencilEdit02Icon, "Pencil");
 export const Pin = createAppIcon(HugePinIcon, "Pin");
 export const PinCode = createAppIcon(HugePinCodeIcon, "PinCode");
 export const PinOff = createAppIcon(HugePinOffIcon, "PinOff");
+export const Pipette = createAppIcon(HugeColorPickerIcon, "Pipette");
 export const Play = createAppIcon(HugePlayIcon, "Play");
 export const PlayCircle = createAppIcon(HugePlayCircleIcon, "PlayCircle");
 export const Plus = createAppIcon(HugePlusSignIcon, "Plus");

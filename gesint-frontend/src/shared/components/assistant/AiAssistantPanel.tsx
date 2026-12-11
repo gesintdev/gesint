@@ -148,18 +148,16 @@ export function AiAssistantPanel({
                         aria-hidden={!panelEntered}
                         {...(!panelEntered ? {inert: true} : {})}
                         className={clsx(
-                            "fixed right-0 bottom-0 z-50 flex w-full max-w-md flex-col border-l bg-base-100 shadow-xl",
+                            "fixed right-0 bottom-0 z-50 flex w-full max-w-md flex-col border-l border-(--gesint-border-subtle) bg-base-100 shadow-xl",
                             "transform-gpu transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform",
                             panelEntered ? "translate-x-0" : "pointer-events-none translate-x-full",
                         )}
                         style={{
                             top: "var(--header-height)",
-                            borderColor: "var(--sidebar-border)",
                         }}
                     >
                         <header
-                            className="flex h-12 shrink-0 items-center gap-1 border-b px-3 sm:px-4"
-                            style={{borderColor: "var(--sidebar-border)"}}
+                            className="flex h-12 shrink-0 items-center gap-1 border-b px-3 sm:px-4 border-(--gesint-border-subtle)"
                         >
                             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                                 <Sparkles className="size-4" strokeWidth={2}/>

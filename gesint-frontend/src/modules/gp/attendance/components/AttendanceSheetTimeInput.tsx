@@ -66,7 +66,7 @@ export const AttendanceSheetTimeInput = forwardRef<HTMLInputElement, AttendanceS
 
         return (
             <div
-                className="attendance-sheet__time-input rounded-[var(--gesint-control-radius)]"
+                className="gesint-field attendance-sheet__time-input"
                 data-attendance-sheet-time-input="true"
             >
                 <input
@@ -74,7 +74,7 @@ export const AttendanceSheetTimeInput = forwardRef<HTMLInputElement, AttendanceS
                     id={autoId}
                     type="text"
                     inputMode="numeric"
-                    className="attendance-sheet__input"
+                    className="tabular-nums"
                     value={value}
                     placeholder="HH:mm"
                     maxLength={5}
@@ -96,7 +96,7 @@ export const AttendanceSheetTimeInput = forwardRef<HTMLInputElement, AttendanceS
                         onOpenPicker?.();
                     }}
                 >
-                    <Clock className="size-3.5"/>
+                    <Clock className="size-4"/>
                 </button>
             </div>
         );

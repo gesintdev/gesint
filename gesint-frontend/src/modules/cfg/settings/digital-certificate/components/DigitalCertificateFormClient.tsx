@@ -202,7 +202,7 @@ export function DigitalCertificateFormClient() {
                     hint="Preenchido automaticamente pelo certificado quando possivel."
                 />
                 <InputInfo label="Tipo" value="A1 (.pfx / .p12)" wrapperClassName="sm:col-span-6 xl:col-span-4" />
-                <div className="flex min-w-0 items-end sm:col-span-12 xl:col-span-4">
+                <div className="flex min-w-0 items-end sm:col-span-12 xl:col-span-4 xl:mt-(--gesint-label-offset) xl:self-start">
                     <InputCheckbox
                         size="xs"
                         label="Usar como padrao deste tenant"

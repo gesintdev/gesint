@@ -352,6 +352,8 @@
     --gesint-font-tab: 0.875rem; /* 14px */
     --gesint-font-subtab: 0.75rem; /* 12px — abas de visualização */
     --gesint-font-label: 0.75rem; /* 12px — rótulo de campo, medium */
+    /* Altura do `.gesint-label` (linha 1.35 + margem 5px): alinha controle sem rótulo ao topo do input vizinho. */
+    --gesint-label-offset: calc(var(--gesint-font-label) * 1.35 + 0.3125rem);
     --gesint-field-font-size: 0.8125rem; /* 13px — texto dentro dos inputs */
     /*
      * Espaço padrão entre componentes (6px): o mesmo da listagem entre o contêiner e o card.
@@ -1139,7 +1141,6 @@ textarea.gesint-control::placeholder {
     line-height: 1.45;
     color: var(--gesint-content-muted);
 }
-
 /* Mensagem de erro de campo (FormInput, InputFieldChrome e afins): fonte única de tamanho/peso. */
 .gesint-error-text {
     margin-top: 0.375rem;
@@ -1496,6 +1497,203 @@ textarea.gesint-control::placeholder {
 }
 
 /* ──────────────────────────────────────────────
+   Color field + picker (InputColor / ColorPickerPanel)
+────────────────────────────────────────────── */
+.gesint-color-field {
+    gap: 0.5rem;
+    padding-inline-start: 0.3125rem;
+}
+
+.gesint-color-field__swatch {
+    width: 1.75rem;
+    height: calc(100% - 0.5rem);
+    min-height: 1.25rem;
+    flex-shrink: 0;
+    border-radius: var(--gesint-radius-badge);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-base-content) 14%, transparent);
+}
+
+/* Seletor de hora (InputHour / grid de ponto): hora e minuto marcam, o rodapé aplica. */
+.gesint-hour-picker-panel__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-top: 1px solid var(--gesint-border-subtle);
+    background: var(--color-base-100);
+}
+
+.gesint-color-picker {
+    display: flex;
+    width: min(18.5rem, calc(100vw - 1rem));
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem;
+}
+
+.gesint-color-picker__area {
+    position: relative;
+    height: 9.5rem;
+    width: 100%;
+    flex-shrink: 0;
+    cursor: crosshair;
+    touch-action: none;
+    border-radius: var(--gesint-control-radius);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-base-content) 8%, transparent);
+    outline: none;
+}
+
+.gesint-color-picker__area-thumb {
+    pointer-events: none;
+    position: absolute;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 9999px;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 1px 3px rgb(0 0 0 / 0.3);
+    translate: -50% -50%;
+}
+
+.gesint-color-picker__hue {
+    position: relative;
+    height: 0.75rem;
+    width: 100%;
+    flex-shrink: 0;
+    cursor: ew-resize;
+    touch-action: none;
+    border-radius: 9999px;
+    background: linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%);
+    outline: none;
+}
+
+.gesint-color-picker__hue-thumb {
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15), 0 1px 4px rgb(0 0 0 / 0.3);
+    translate: -50% -50%;
+}
+
+.gesint-color-picker__area:focus-visible .gesint-color-picker__area-thumb,
+.gesint-color-picker__hue:focus-visible .gesint-color-picker__hue-thumb {
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), var(--gesint-focus-ring);
+}
+
+.gesint-color-picker__values {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.gesint-color-picker__preview {
+    width: var(--gesint-control-h);
+    height: var(--gesint-control-h);
+    flex-shrink: 0;
+    border-radius: var(--gesint-control-radius);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-base-content) 14%, transparent);
+}
+
+.gesint-color-picker__hex {
+    display: flex;
+    height: var(--gesint-control-h);
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    border-radius: var(--gesint-control-radius);
+    border: 1px solid var(--gesint-border);
+    background: var(--color-base-100);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.gesint-color-picker__hex:focus-within {
+    border-color: var(--gesint-border-focus);
+    box-shadow: var(--gesint-focus-ring);
+}
+
+.gesint-color-picker__hex input {
+    height: 100%;
+    min-width: 0;
+    flex: 1;
+    background: transparent;
+    padding-inline: 0.625rem;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--gesint-control-font-size);
+    color: var(--gesint-content);
+    outline: none;
+}
+
+.gesint-color-picker__copy {
+    margin-inline-end: 0.125rem;
+}
+
+.gesint-color-picker__dropper {
+    width: var(--gesint-control-h);
+    flex-shrink: 0;
+    padding: 0;
+}
+
+.gesint-color-picker__group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border-top: 1px solid var(--gesint-border-subtle);
+    padding-top: 0.75rem;
+}
+
+.gesint-color-picker__group-title {
+    font-size: 0.75rem;
+    font-weight: var(--gesint-font-weight-medium, 500);
+    color: var(--gesint-content-muted);
+}
+
+.gesint-color-picker__swatches {
+    display: grid;
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+    gap: 0.3125rem;
+}
+
+.gesint-color-picker__swatch {
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 1.5rem;
+    cursor: pointer;
+    border-radius: 9999px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-base-content) 14%, transparent);
+    transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.gesint-color-picker__swatch:hover {
+    transform: scale(1.1);
+}
+
+.gesint-color-picker__swatch:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-base-content) 14%, transparent), var(--gesint-focus-ring);
+}
+
+.gesint-color-picker__swatch--selected {
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--color-base-content) 14%, transparent),
+        0 0 0 2px var(--color-base-100),
+        0 0 0 4px var(--gesint-primary-300);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gesint-color-picker__swatch,
+    .gesint-color-picker__hex {
+        transition: none;
+    }
+
+    .gesint-color-picker__swatch:hover {
+        transform: none;
+    }
+}
+
+/* ──────────────────────────────────────────────
    Sidebar navigation
 ────────────────────────────────────────────── */
 /* Label expandido e abreviação colapsada no mesmo slot — zero salto de altura.
@@ -1661,16 +1859,18 @@ aside[data-collapsed="true"] .sidebar-copy,
 }
 
 /* Flyout de grupo (sidebar colapsada) */
+/* Claro: mesma cor da sidebar (moldura), destacando da tela branca. */
 .sidebar-flyout {
     border-radius: var(--radius-gesint-card);
     border: 1px solid var(--gesint-border);
-    background: var(--color-base-100);
+    background: var(--sidebar-bg);
     box-shadow: var(--gesint-shadow-lg);
 }
 
+/* Escuro: cinza elevado — no base-100 o flyout some sobre a tela de trás. */
 [data-theme="dark"] .sidebar-flyout {
-    border-color: var(--gesint-border);
-    background: var(--color-base-100);
+    border-color: var(--gesint-border-strong);
+    background: var(--gesint-surface-elevated);
     box-shadow: var(--gesint-shadow-lg);
 }
 
@@ -2125,6 +2325,11 @@ aside[data-collapsed="true"] .sidebar-group-actions {
     justify-content: center;
     line-height: 0;
     color: var(--gesint-content-subtle);
+}
+
+/* Item destrutivo (ex.: Fechar todas): no hover o ícone acompanha o texto em vermelho. */
+.gesint-context-menu__item--danger:hover .gesint-context-menu__icon {
+    color: currentColor;
 }
 
 /* Trilha direita da topbar — ritmo igual ao ClickUp: ícones iguais + avatar no fim */
@@ -2868,6 +3073,39 @@ div:has(> .skeleton-shimmer):not(:has(> :not(.skeleton-shimmer))) {
     /* altura folgada: overflow hidden não pode cortar acentos */
     line-height: 1.5;
     color: var(--gesint-content-muted);
+}
+
+/*
+ * Grade de lançamento (`.gesint-table.gesint-sheet`): tabela com campos editáveis nas células —
+ * quadro de horários da escala e histórico/lançamento de ponto. Moldura própria, títulos
+ * seminegrito e células com o campo padrão (30px, largura da coluna), como o `InputHour`.
+ */
+.gesint-sheet-frame {
+    overflow-x: auto;
+    border: 1px solid var(--gesint-border-subtle);
+    border-radius: var(--radius-gesint-card);
+    background: var(--color-base-100);
+}
+
+.gesint-sheet thead th,
+.gesint-sheet .gesint-table-col-title {
+    font-size: 0.75rem;
+    font-weight: var(--gesint-font-weight-strong);
+    color: var(--gesint-content);
+}
+
+/* Largura das colunas fixa: preencher um campo (aparece o botão limpar) não redistribui a grade. */
+.gesint-sheet {
+    table-layout: fixed;
+}
+
+.gesint-sheet tbody td {
+    height: auto;
+    padding-block: 0.3125rem;
+}
+
+.gesint-sheet tbody tr:last-child > td {
+    border-bottom: 0;
 }
 
 /* Host do filtro: isola herança do th e garante escala normal de controle */
@@ -4277,7 +4515,8 @@ kbd {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--gesint-primary) 14%, transparent);
 }
 
-.gesint-photo-card__remove {
+.gesint-photo-card__remove,
+.gesint-image-picker__remove {
     position: absolute;
     top: 0.5rem;
     right: 0.5rem;
@@ -4295,12 +4534,161 @@ kbd {
     cursor: pointer;
 }
 
-.gesint-photo-card__remove:hover {
+.gesint-photo-card__remove:hover,
+.gesint-image-picker__remove:hover {
     background: color-mix(in srgb, var(--color-error) 8%, var(--color-base-100));
 }
 
 [data-theme="dark"] .gesint-photo-card {
     background: color-mix(in srgb, var(--color-base-content) 8%, var(--color-base-100));
+}
+
+/* Cartão de imagem clicável (ImagePickerCard): logomarca, capa, fotos. */
+.gesint-image-picker {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-gesint-card);
+    border: 1px dashed var(--gesint-border-strong);
+    background: color-mix(in srgb, var(--color-base-content) 3%, var(--color-base-100));
+    transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.gesint-image-picker--filled {
+    border-style: solid;
+    border-color: var(--gesint-border-subtle);
+}
+
+/* Quadriculado discreto: mostra a transparência de logomarcas. */
+.gesint-image-picker--contain.gesint-image-picker--filled {
+    background-color: var(--color-base-100);
+    background-image: conic-gradient(
+        color-mix(in srgb, var(--color-base-content) 6%, transparent) 25%,
+        transparent 0 50%,
+        color-mix(in srgb, var(--color-base-content) 6%, transparent) 0 75%,
+        transparent 0
+    );
+    background-size: 1rem 1rem;
+}
+
+.gesint-image-picker:not(.gesint-image-picker--filled):not(.gesint-image-picker--disabled):hover,
+.gesint-image-picker--dragging {
+    border-color: var(--gesint-primary);
+    background-color: color-mix(in srgb, var(--gesint-primary) 5%, var(--color-base-100));
+}
+
+.gesint-image-picker:focus-within {
+    box-shadow: var(--gesint-focus-ring);
+}
+
+.gesint-image-picker--invalid {
+    border-color: color-mix(in srgb, var(--color-error) 60%, transparent);
+}
+
+.gesint-image-picker--disabled {
+    opacity: 0.6;
+}
+
+.gesint-image-picker__trigger {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    outline: none;
+}
+
+.gesint-image-picker__trigger:disabled {
+    cursor: default;
+}
+
+.gesint-image-picker__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+}
+
+.gesint-image-picker--contain .gesint-image-picker__image {
+    object-fit: contain;
+    padding: 0.75rem;
+}
+
+.gesint-image-picker__overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    background: rgb(15 23 42 / 0.45);
+    color: #fff;
+    font-size: var(--gesint-font-label);
+    font-weight: var(--gesint-font-weight-medium);
+    opacity: 0;
+    transition: opacity 120ms ease;
+}
+
+.gesint-image-picker__trigger:not(:disabled):hover .gesint-image-picker__overlay,
+.gesint-image-picker__trigger:focus-visible .gesint-image-picker__overlay {
+    opacity: 1;
+}
+
+.gesint-image-picker__empty {
+    display: flex;
+    max-width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    text-align: center;
+}
+
+.gesint-image-picker__empty-icon {
+    display: inline-flex;
+    width: 2.25rem;
+    height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.25rem;
+    border-radius: 0.625rem;
+    border: 1px solid var(--gesint-border);
+    background: var(--color-base-100);
+    color: var(--gesint-primary);
+    box-shadow: var(--gesint-shadow-xs);
+}
+
+.gesint-image-picker__empty-title {
+    font-size: 0.8125rem;
+    font-weight: var(--gesint-font-weight-medium);
+    color: var(--gesint-content);
+}
+
+.gesint-image-picker__empty-description {
+    font-size: var(--gesint-font-helper);
+    color: var(--gesint-content-muted);
+}
+
+.gesint-image-picker__loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--color-base-100) 70%, transparent);
+    color: var(--gesint-primary);
+}
+
+[data-theme="dark"] .gesint-image-picker {
+    background-color: color-mix(in srgb, var(--color-base-content) 6%, var(--color-base-100));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gesint-image-picker,
+    .gesint-image-picker__overlay {
+        transition: none;
+    }
 }
 
 /* Formulário CRUD — ações no topo (mesma faixa da listagem) e scroll no corpo */
@@ -6966,9 +7354,7 @@ html:has(.login-page) body {
     isolation: isolate;
     /* Mesmo recuo externo do QueryPagedTablePanel (`p-1.5`) */
     margin: 0.375rem;
-    border: 1px solid var(--gesint-border-subtle);
-    border-radius: var(--radius-gesint-card);
-    background: var(--color-base-100);
+    /* Moldura (borda, raio, fundo) vem do `.gesint-sheet-frame`. */
     box-shadow: var(--gesint-shadow-sm);
 }
 
@@ -7109,11 +7495,6 @@ html:has(.login-page) body {
     box-shadow: none;
 }
 
-.attendance-sheet__cell--date .attendance-sheet__input-date {
-    min-height: 1.5rem;
-    height: 1.5rem;
-}
-
 .attendance-sheet__date-icon-btn {
     display: inline-flex;
     flex: 0 0 auto;
@@ -7133,37 +7514,9 @@ html:has(.login-page) body {
     color: var(--gesint-primary);
 }
 
-/* Chrome de hora — mesmo raio dos inputs padrão (gesint-field / InputHour); nunca 9999px/full */
-.attendance-sheet .attendance-sheet__time-field,
-.attendance-sheet .attendance-sheet__time-input {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    width: 100%;
-    height: 1.5rem;
-    padding: 0 0.4rem 0 0.6rem;
-    border: 1px solid var(--gesint-border);
-    border-radius: var(--gesint-control-radius, var(--gesint-tab-radius, 5px));
-    background: var(--color-base-100);
-    box-shadow: var(--gesint-shadow-xs);
-    overflow: hidden;
-    transition:
-        border-color 0.12s ease,
-        box-shadow 0.12s ease;
-}
-
-.attendance-sheet__time-field--empty {
-    background: color-mix(in srgb, var(--color-base-200) 45%, var(--color-base-100));
-}
-
-.attendance-sheet__time-field .attendance-sheet__value,
-.attendance-sheet__time-input .attendance-sheet__input {
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: 1.35rem;
-    line-height: 1.35rem;
-    text-align: left;
-    border-radius: 0;
+/* Campo de hora: o chrome é o `.gesint-field` (mesmo do InputHour no quadro da escala). */
+.attendance-sheet__time-placeholder {
+    color: var(--gesint-content-subtle);
 }
 
 .attendance-sheet__time-clock,
@@ -7177,7 +7530,7 @@ html:has(.login-page) body {
     border: 0;
     border-radius: var(--gesint-control-radius, var(--gesint-tab-radius, 5px));
     background: transparent;
-    color: color-mix(in srgb, var(--color-base-content) 42%, transparent);
+    color: color-mix(in srgb, var(--color-base-content) 40%, transparent);
     line-height: 0;
 }
 
@@ -7192,138 +7545,6 @@ html:has(.login-page) body {
 .attendance-sheet__cell--active .attendance-sheet__time-input {
     border-color: var(--gesint-border-focus);
     box-shadow: none;
-}
-
-/* Modal seletor de horário (Histórico de ponto) — 24h */
-.gesint-time-picker.modal-box {
-    border-radius: var(--radius-gesint-modal);
-    overflow: hidden;
-}
-
-.gesint-time-picker__segment {
-    min-width: 4.75rem;
-    padding: 0.7rem 1rem;
-    border: 0;
-    border-radius: 0.9rem;
-    background: color-mix(in srgb, var(--color-base-200) 88%, var(--color-base-100));
-    color: var(--color-base-content);
-    font-size: 1.85rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    letter-spacing: -0.03em;
-    cursor: pointer;
-    transition:
-        background-color 0.12s ease,
-        color 0.12s ease;
-}
-
-.gesint-time-picker__segment--active {
-    background: var(--gesint-primary);
-    color: var(--color-primary-content);
-}
-
-.gesint-time-picker__dial {
-    width: 248px;
-    height: 248px;
-}
-
-.gesint-time-picker__face {
-    background: color-mix(in srgb, var(--color-base-200) 42%, var(--color-base-100));
-    box-shadow:
-        inset 0 0 0 1px var(--gesint-border-subtle),
-        0 12px 28px color-mix(in srgb, var(--color-base-content) 5%, transparent);
-}
-
-.gesint-time-picker__tick {
-    position: absolute;
-    z-index: 2;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 9999px;
-    background: transparent;
-    color: color-mix(in srgb, var(--color-base-content) 78%, transparent);
-    font-size: 0.84rem;
-    font-weight: 560;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    transform: translate(-50%, -50%);
-    cursor: pointer;
-    transition: color 0.12s ease;
-}
-
-.gesint-time-picker__tick:hover,
-.gesint-time-picker__tick--active {
-    color: var(--gesint-primary);
-    font-weight: 700;
-}
-
-.gesint-time-picker__hub {
-    position: absolute;
-    z-index: 3;
-    top: 50%;
-    left: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.85rem;
-    height: 2.85rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 9999px;
-    background: var(--gesint-primary);
-    color: var(--color-primary-content);
-    font-size: 0.95rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    transform: translate(-50%, -50%);
-    cursor: pointer;
-    box-shadow: 0 8px 18px color-mix(in srgb, var(--gesint-primary) 32%, transparent);
-}
-
-.gesint-time-picker__quick {
-    display: flex;
-    min-height: 0;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid var(--gesint-border-subtle);
-    border-radius: 0.9rem;
-    background: var(--color-base-100);
-}
-
-.gesint-time-picker__quick-item {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    margin: 0;
-    padding: 0.55rem 0.9rem;
-    border: 0;
-    background: transparent;
-    color: var(--color-base-content);
-    font-size: 0.875rem;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.25rem;
-    text-align: left;
-    cursor: pointer;
-}
-
-.gesint-time-picker__quick-item:hover:not(.gesint-time-picker__quick-item--active) {
-    background: color-mix(in srgb, var(--color-base-200) 65%, transparent);
-}
-
-.gesint-time-picker__quick-item--active {
-    background: color-mix(in srgb, var(--gesint-primary) 14%, transparent);
-    color: var(--gesint-primary);
-    font-weight: 650;
-    box-shadow: inset 3px 0 0 var(--gesint-primary);
 }
 
 .attendance-sheet__row--draft {

@@ -487,7 +487,9 @@ export function JobRequisitionFormClient() {
                     aria-label="Motivo"
                     aria-disabled={readOnly || undefined}
                     className={clsx(
-                        "grid grid-cols-2 gap-2 self-end sm:col-span-6",
+                        "grid grid-cols-2 gap-2 sm:col-span-6",
+                        // Ao lado de "Substitui" alinha ao topo do campo (a dica dele não empurra os rádios para baixo).
+                        form.reason === "REPLACEMENT" ? "mt-(--gesint-label-offset) self-start" : "self-end",
                         readOnly && "gesint-disabled-surface",
                     )}
                 >

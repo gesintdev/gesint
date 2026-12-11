@@ -189,7 +189,6 @@ export function InputMultiValue({
                     />
                 ) : null}
             </div>
-            {hint ? <p className="mt-1.5 text-[11px] text-base-content/45">{hint}</p> : null}
         </InputFieldChrome>
     );
 }

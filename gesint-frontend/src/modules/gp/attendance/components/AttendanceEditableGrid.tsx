@@ -13,7 +13,6 @@ import {
 } from "react";
 
 import {AttendanceSheetTimeInput} from "@/modules/gp/attendance/components/AttendanceSheetTimeInput";
-import {AttendanceTimePickerModal} from "@/modules/gp/attendance/components/AttendanceTimePickerModal";
 import type {
     AttendanceCollaboratorSchedule,
     AttendanceRecord,
@@ -47,7 +46,9 @@ import {
     Trash2,
     X,
 } from "@/shared/components/icons";
+import {HourPickerPanel} from "@/shared/components/ui/input/HourPickerPanel";
 import {InputDate} from "@/shared/components/ui/input/InputDate";
+import {useClickOutside} from "@/shared/components/ui/input/use-listbox-keyboard";
 import {preventMultiClickSelection} from "@/shared/lib/dom/prevent-multi-click-selection";
 import {
     isoToDateBr,
@@ -266,6 +267,8 @@ export function AttendanceEditableGrid({
     const [timePicker, setTimePicker] = useState<ActiveCell | null>(null);
     const [openDatePickerToken, setOpenDatePickerToken] = useState<number | null>(null);
     const pickerTimerRef = useRef<number | null>(null);
+    const pickerAnchorRef = useRef<HTMLTableCellElement>(null);
+    const pickerPanelRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const committingRef = useRef(false);
     const rowDraftRef = useRef<RowDraft | null>(null);
@@ -303,6 +306,21 @@ export function AttendanceEditableGrid({
         },
         [],
     );
+
+    /* Seletor de hora: fecha ao clicar fora da célula/painel ou com Esc, sem alterar o valor. */
+    useClickOutside([pickerAnchorRef, pickerPanelRef], () => setTimePicker(null), timePicker != null);
+
+    useEffect(() => {
+        if (!timePicker) return;
+        const onKeyDown = (event: globalThis.KeyboardEvent) => {
+            if (event.key !== "Escape") return;
+            event.preventDefault();
+            event.stopPropagation();
+            setTimePicker(null);
+        };
+        document.addEventListener("keydown", onKeyDown, true);
+        return () => document.removeEventListener("keydown", onKeyDown, true);
+    }, [timePicker]);
 
     const clearEditing = useCallback(() => {
         syncRowDraft(null);
@@ -585,7 +603,6 @@ export function AttendanceEditableGrid({
         if (target?.closest("[data-attendance-sheet-time-input='true']")) return;
         if (timePicker) return;
         if (target?.closest(".gesint-hour-picker-panel")) return;
-        if (target?.closest(".gesint-time-picker")) return;
         if (target?.closest("dialog")) return;
         if (target?.closest(".gesint-date-picker-panel")) return;
         const draft = applyCurrentCellToDraft();
@@ -659,14 +676,15 @@ export function AttendanceEditableGrid({
     })();
 
     return (
-        <div className="attendance-sheet-wrap" onMouseDown={onGridMouseDown}>
-            <table className="attendance-sheet gesint-table">
+        <div className="gesint-sheet-frame attendance-sheet-wrap" onMouseDown={onGridMouseDown}>
+            <table className="attendance-sheet gesint-table gesint-sheet">
+                {/* Colunas de hora sem largura fixa: dividem o espaço, como no quadro da escala. */}
                 <colgroup>
                     <col style={{width: "11.5rem"}}/>
-                    <col style={{width: "7.75rem"}}/>
-                    <col style={{width: "7.75rem"}}/>
-                    <col style={{width: "7.75rem"}}/>
-                    <col style={{width: "8.25rem"}}/>
+                    <col/>
+                    <col/>
+                    <col/>
+                    <col/>
                     <col style={{width: "8rem"}}/>
                     <col style={{width: "5.5rem"}}/>
                     <col style={{width: "5.5rem"}}/>
@@ -937,6 +955,8 @@ export function AttendanceEditableGrid({
                                 {TIME_FIELDS.map((field) => {
                                     const isActive =
                                         activeCell?.rowId === row.id && activeCell.field === field;
+                                    const isPickerTarget =
+                                        timePicker?.rowId === row.id && timePicker.field === field;
                                     const display =
                                         rowDraft?.rowId === row.id && rowDraft.values[field] !== undefined
                                             ? (rowDraft.values[field] as string)
@@ -964,6 +984,8 @@ export function AttendanceEditableGrid({
                                                 }
                                             }}
                                         >
+                                            {/* Âncora do seletor de hora (mesmo painel do InputHour). */}
+                                            <div ref={isPickerTarget ? pickerAnchorRef : undefined}>
                                             {isActive ? (
                                                 <AttendanceSheetTimeInput
                                                     ref={inputRef}
@@ -974,19 +996,14 @@ export function AttendanceEditableGrid({
                                                     onOpenPicker={() => setTimePicker({rowId: row.id, field})}
                                                 />
                                             ) : (
-                                                <div
-                                                    className={clsx(
-                                                        "attendance-sheet__time-field rounded-[var(--gesint-control-radius)]",
-                                                        !display && "attendance-sheet__time-field--empty",
-                                                    )}
-                                                >
+                                                <div className="gesint-field attendance-sheet__time-field">
                                                     <span
                                                         className={clsx(
-                                                            "attendance-sheet__value",
-                                                            !display && "attendance-sheet__value--muted",
+                                                            "min-w-0 flex-1 truncate tabular-nums",
+                                                            !display && "attendance-sheet__time-placeholder",
                                                         )}
                                                     >
-                                                        {display ? timeToDisplay(display) : "—"}
+                                                        {display ? timeToDisplay(display) : "HH:mm"}
                                                     </span>
                                                     <button
                                                         type="button"
@@ -1013,10 +1030,11 @@ export function AttendanceEditableGrid({
                                                             }
                                                         }}
                                                     >
-                                                        <Clock className="size-3.5" strokeWidth={2}/>
+                                                        <Clock className="size-4"/>
                                                     </button>
                                                 </div>
                                             )}
+                                            </div>
                                         </td>
                                     );
                                 })}
@@ -1261,12 +1279,15 @@ export function AttendanceEditableGrid({
                     </div>
                 </footer>
             )}
-            <AttendanceTimePickerModal
-                open={timePicker != null}
-                value={timePickerValue}
-                onApply={applyPickedTime}
-                onClose={() => setTimePicker(null)}
-            />
+            {timePicker ? (
+                <HourPickerPanel
+                    ref={pickerPanelRef}
+                    anchorRef={pickerAnchorRef}
+                    value={timePickerValue}
+                    onPick={applyPickedTime}
+                    onCancel={() => setTimePicker(null)}
+                />
+            ) : null}
         </div>
     );
 }
