@@ -36,25 +36,25 @@ const products: Record<"left" | "right" | "bottom", Solution> = {
 };
 
 /** Hover dos cards: mesma duração e curva em todos os efeitos, para tudo se mover junto e com suavidade. */
-const SMOOTH = "duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]";
+const SMOOTH = "duration-700 ease-gesint";
 
 function ProductCard({solution, index}: {solution: Solution; index: number}) {
     return (
         <a
             href={links.features}
-            className={`group flex h-full flex-col rounded-md bg-white px-6 pt-[21px] pb-[31px] shadow-[0_1px_2px_rgba(17,29,39,0.04)] transition-[translate,box-shadow] ${SMOOTH} hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgba(17,29,39,0.22)] md:px-7`}
+            className={`group flex h-full flex-col rounded-md bg-white px-6 pt-[21px] pb-[31px] shadow-hairline transition-[translate,box-shadow] ${SMOOTH} hover:-translate-y-1 hover:shadow-card-hover md:px-7`}
         >
             <div className="flex h-[35px] items-start justify-between">
-                <span className="pt-1 text-[12px] text-muted">{String(index).padStart(2, "0")}</span>
+                <span className="pt-1 text-label text-muted">{String(index).padStart(2, "0")}</span>
                 <span
                     aria-hidden
-                    className={`mr-[-2px] text-[25px] text-brand transition-transform ${SMOOTH} group-hover:-translate-y-1 group-hover:translate-x-1`}
+                    className={`mr-[-2px] text-feature text-brand transition-transform ${SMOOTH} group-hover:-translate-y-1 group-hover:translate-x-1`}
                 >
                     ↗
                 </span>
             </div>
-            <h3 className="mt-6 text-[24px] font-light text-ink md:mt-8 md:text-[26px]">{solution.title}</h3>
-            <p className="mt-[15px] text-[16px] text-muted">
+            <h3 className="mt-6 text-title font-light text-ink md:mt-8 md:text-feature-lg">{solution.title}</h3>
+            <p className="mt-[15px] text-lead text-muted">
                 {solution.description[0]}
                 <br/>
                 {solution.description[1]}
@@ -62,13 +62,13 @@ function ProductCard({solution, index}: {solution: Solution; index: number}) {
             <Divider className="mt-9"/>
             <ul className="mt-[23px] flex flex-col gap-[18px]">
                 {solution.items.map((item) => (
-                    <li key={item} className="flex text-[14px] text-ink">
+                    <li key={item} className="flex text-ui text-ink">
                         <span aria-hidden className="w-[26px] shrink-0 text-brand">—</span>
                         {item}
                     </li>
                 ))}
             </ul>
-            <span className={`mt-10 text-[13px] font-medium text-ink transition-colors ${SMOOTH} group-hover:text-brand`}>
+            <span className={`mt-10 text-small font-medium text-ink transition-colors ${SMOOTH} group-hover:text-brand`}>
                 Conhecer solução
                 <span aria-hidden className={`ml-1.5 inline-block -translate-x-1 opacity-0 transition-[opacity,translate] ${SMOOTH} group-hover:translate-x-0 group-hover:opacity-100`}>
                     →
@@ -83,25 +83,25 @@ function SystemCard({solution}: {solution: Solution}) {
     return (
         <a
             href={links.features}
-            className={`group relative flex h-full flex-col overflow-hidden rounded-md bg-ink px-6 pt-[21px] pb-[31px] text-white shadow-[0_28px_60px_-28px_rgba(17,29,39,0.55)] md:px-7`}
+            className={`group relative flex h-full flex-col overflow-hidden rounded-md bg-ink px-6 pt-[21px] pb-[31px] text-white shadow-deep md:px-7`}
         >
             <span
                 aria-hidden
                 className="pointer-events-none absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-brand/30 blur-3xl"
             />
             <div className="relative flex h-[35px] items-start justify-between">
-                <span className="rounded-[4px] bg-white/10 px-2 py-1 text-[11px] font-medium tracking-[0.08em] text-white/80">
+                <span className="rounded-sm bg-white/10 px-2 py-1 text-caption font-medium tracking-[0.08em] text-white/80">
                     O SISTEMA
                 </span>
                 <span
                     aria-hidden
-                    className="font-logo text-[25px] leading-none text-brand"
+                    className="font-logo text-feature leading-none text-brand"
                 >
                     G
                 </span>
             </div>
-            <h3 className="relative mt-6 text-[24px] font-light md:mt-8 md:text-[26px]">{solution.title}</h3>
-            <p className="relative mt-[15px] text-[16px] text-white/65">
+            <h3 className="relative mt-6 text-title font-light md:mt-8 md:text-feature-lg">{solution.title}</h3>
+            <p className="relative mt-[15px] text-lead text-white/65">
                 {solution.description[0]}
                 <br/>
                 {solution.description[1]}
@@ -109,7 +109,7 @@ function SystemCard({solution}: {solution: Solution}) {
             <div aria-hidden className="relative mt-9 h-px bg-white/12"/>
             <ul className="relative mt-[23px] flex flex-col gap-[18px]">
                 {solution.items.map((item) => (
-                    <li key={item} className="flex text-[14px] text-white/90">
+                    <li key={item} className="flex text-ui text-white/90">
                         <span aria-hidden className="w-[26px] shrink-0 text-brand">—</span>
                         {item}
                     </li>
@@ -117,7 +117,7 @@ function SystemCard({solution}: {solution: Solution}) {
             </ul>
             <div className="relative mt-10 flex flex-wrap gap-2">
                 {[products.left, products.bottom, products.right].map((product) => (
-                    <span key={product.title} className="rounded-[4px] border border-white/15 px-2 py-1 text-[11px] text-white/70">
+                    <span key={product.title} className="rounded-sm border border-white/15 px-2 py-1 text-caption text-white/70">
                         {product.title}
                     </span>
                 ))}
@@ -140,7 +140,7 @@ export function Solutions() {
                                 Tudo se conecta.
                             </SectionTitle>
                         </div>
-                        <p className="text-[16px] text-muted lg:mr-[7px] lg:mb-[15px] lg:w-[330px]">
+                        <p className="text-lead text-muted lg:mr-[7px] lg:mb-[15px] lg:w-[330px]">
                             Uma gestão mais simples começa
                             <Br/> com uma rotina bem organizada.
                         </p>
@@ -154,7 +154,7 @@ export function Solutions() {
                     />
 
                     <Reveal>
-                        <p className="mt-10 text-[14px] text-muted md:mt-[43px]">
+                        <p className="mt-10 text-ui text-muted md:mt-[43px]">
                             Uma experiência pensada para conectar quem cuida da empresa a quem faz parte dela.
                         </p>
                     </Reveal>

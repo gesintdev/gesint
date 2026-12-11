@@ -24,7 +24,7 @@ export function Assistant() {
                             <br/>
                             Uma resposta clara.
                         </SectionTitle>
-                        <p className="mt-6 text-[17px] text-muted md:mt-[30px]">
+                        <p className="mt-6 text-lead-lg text-muted md:mt-[30px]">
                             O assistente conhece as telas e os processos do Gesint.
                             <Br/> Ele consulta, explica e orienta; quem decide
                             <Br/> continua sendo o seu time.

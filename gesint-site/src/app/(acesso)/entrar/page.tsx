@@ -33,14 +33,14 @@ async function LoginContent() {
             <Enter delay={0.35} className="mt-8 md:mt-10">
                 <LoginForm/>
             </Enter>
-            <Enter delay={0.45} className="mt-8 text-[14px] text-muted">
+            <Enter delay={0.45} className="mt-8 text-ui text-muted">
                 Ainda não tem conta no site?
                 <Link href={links.register} className="mt-2 block w-fit font-medium text-brand transition-colors hover:text-brand-hover">
                     Criar conta
                 </Link>
             </Enter>
             <Enter delay={0.5} className="mt-8 border-t border-line pt-6">
-                <p className="text-[14px] text-muted">Sua empresa ainda não usa a Gesint?</p>
+                <p className="text-ui text-muted">Sua empresa ainda não usa a Gesint?</p>
                 <div className="mt-2">
                     <ArrowLink href={links.contact}>Fale com a Gesint</ArrowLink>
                 </div>

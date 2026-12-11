@@ -13,7 +13,7 @@ export function ContextStrip() {
             <Container>
                 <div className="grid gap-8 pt-8 pb-14 md:pt-[27px] md:pb-[53px] lg:grid-cols-[452fr_285fr_285fr_242fr] lg:gap-0">
                     <Reveal>
-                        <p className="text-[22px] font-light text-ink md:text-[25px]">
+                        <p className="text-title-sm font-light text-ink md:text-feature">
                             Menos tarefas dispersas.
                             <br/>
                             Mais gestão de verdade.
@@ -22,8 +22,8 @@ export function ContextStrip() {
                     <RevealGroup className="grid gap-6 sm:grid-cols-3 lg:contents">
                         {pillars.map((pillar) => (
                             <RevealItem key={pillar.label} className="lg:pt-px">
-                                <p className="text-[11px] font-medium text-muted">{pillar.label}</p>
-                                <p className="mt-2 text-[16px] text-ink md:mt-[14px]">{pillar.text}</p>
+                                <p className="text-caption font-medium text-muted">{pillar.label}</p>
+                                <p className="mt-2 text-lead text-ink md:mt-[14px]">{pillar.text}</p>
                             </RevealItem>
                         ))}
                     </RevealGroup>

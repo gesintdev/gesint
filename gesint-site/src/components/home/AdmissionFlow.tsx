@@ -21,12 +21,12 @@ const facts = [
 function Step({index, title, description}: {index: number; title: string; description: string}) {
     return (
         <>
-            <span className="relative z-10 flex size-9 items-center justify-center rounded-full border border-line bg-white text-[12px] text-muted transition-colors duration-500 group-hover:border-brand group-hover:text-brand">
+            <span className="relative z-10 flex size-9 items-center justify-center rounded-full border border-line bg-white text-label text-muted transition-colors duration-500 group-hover:border-brand group-hover:text-brand">
                 {String(index + 1).padStart(2, "0")}
             </span>
             <div>
-                <p className="text-[16px] font-medium text-ink lg:mt-5">{title}</p>
-                <p className="mt-1.5 text-[14px] text-muted">{description}</p>
+                <p className="text-lead font-medium text-ink lg:mt-5">{title}</p>
+                <p className="mt-1.5 text-ui text-muted">{description}</p>
             </div>
         </>
     );
@@ -86,10 +86,10 @@ export function AdmissionFlow() {
                     <RevealGroup as="ul" className="grid gap-8 pt-8 sm:grid-cols-3 sm:gap-5">
                         {facts.map((fact) => (
                             <RevealItem as="li" key={fact.label}>
-                                <p className="text-[44px] font-light leading-none text-brand md:text-[52px]">
+                                <p className="text-display-sm font-light leading-none text-brand md:text-display">
                                     <CountUp value={fact.value}/>
                                 </p>
-                                <p className="mt-3 max-w-[260px] text-[14px] text-muted">{fact.label}</p>
+                                <p className="mt-3 max-w-[260px] text-ui text-muted">{fact.label}</p>
                             </RevealItem>
                         ))}
                     </RevealGroup>

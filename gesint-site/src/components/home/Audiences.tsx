@@ -54,18 +54,18 @@ export function Audiences() {
                             <RevealItem
                                 as="li"
                                 key={audience.title}
-                                className="group relative overflow-hidden rounded-md bg-white px-6 pt-[21px] pb-7 transition-[translate,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgba(17,29,39,0.22)]"
+                                className="group relative overflow-hidden rounded-md bg-white px-6 pt-[21px] pb-7 transition-[translate,box-shadow] duration-700 ease-gesint hover:-translate-y-1 hover:shadow-card-hover"
                             >
                                 <span
                                     aria-hidden
-                                    className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-brand transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+                                    className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-brand transition-transform duration-700 ease-gesint group-hover:scale-x-100"
                                 />
-                                <span className="text-[12px] text-muted">{String(index + 1).padStart(2, "0")}</span>
-                                <h3 className="mt-6 text-[22px] font-light text-ink">{audience.title}</h3>
-                                <p className="mt-3 text-[14px] text-muted">{audience.description}</p>
+                                <span className="text-label text-muted">{String(index + 1).padStart(2, "0")}</span>
+                                <h3 className="mt-6 text-title-sm font-light text-ink">{audience.title}</h3>
+                                <p className="mt-3 text-ui text-muted">{audience.description}</p>
                                 <ul className="mt-6 flex flex-col gap-3 border-t border-line pt-5">
                                     {audience.items.map((item) => (
-                                        <li key={item} className="flex text-[13px] text-ink">
+                                        <li key={item} className="flex text-small text-ink">
                                             <span aria-hidden className="w-[22px] shrink-0 text-brand">—</span>
                                             {item}
                                         </li>

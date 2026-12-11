@@ -75,7 +75,7 @@ export function LoginForm() {
                 onChange={(event) => setPassword(event.target.value)}
                 required
                 hint={
-                    <Link href={links.forgotPassword} className="text-[13px] text-brand hover:text-brand-hover">
+                    <Link href={links.forgotPassword} className="text-small text-brand hover:text-brand-hover">
                         Esqueceu a senha?
                     </Link>
                 }

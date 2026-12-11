@@ -6,10 +6,10 @@ export function NumberedList({items, className = ""}: {items: {title: string; de
         <RevealGroup as="ul" className={`flex flex-col gap-5 ${className}`}>
             {items.map((item, index) => (
                 <RevealItem as="li" key={item.title} className="flex items-baseline">
-                    <span className="w-[45px] shrink-0 text-[12px] text-muted">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="w-[45px] shrink-0 text-label text-muted">{String(index + 1).padStart(2, "0")}</span>
                     <div>
-                        <p className="text-[15px] text-ink">{item.title}</p>
-                        <p className="mt-1 text-[13px] text-muted">{item.description}</p>
+                        <p className="text-body text-ink">{item.title}</p>
+                        <p className="mt-1 text-small text-muted">{item.description}</p>
                     </div>
                 </RevealItem>
             ))}

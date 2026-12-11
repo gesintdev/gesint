@@ -151,7 +151,7 @@ function Connector({direction, animate, progress}: {direction: Direction; animat
                 scaleY: !horizontal && animate ? draw : undefined,
             }}
         >
-            <span className={`absolute size-[9px] rounded-full bg-brand shadow-[0_0_0_4px_rgba(0,123,255,0.18)] ${node}`}/>
+            <span className={`absolute size-[9px] rounded-full bg-brand shadow-focus ${node}`}/>
         </motion.span>
     );
 }
