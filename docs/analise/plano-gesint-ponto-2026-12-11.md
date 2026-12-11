@@ -365,7 +365,7 @@ Fase 1 implementada na branch `feat/gesint-ponto-access` (commit `c1fcb8e9`). No
 - `CollaboratorPortalSessionRevokeReason` também tem `COLLABORATOR_INACTIVE`, usado no refresh quando
   o colaborador deixou de estar ativo.
 - `pin_hash`, `failed_attempts`, `lock_level`, `locked_until` e `last_login_at` não vão para a trilha
-  de auditoria (`@NotAudited`); só a criação da conta e o status são auditados.
+  de auditoria (`@NotAudited`); ficam auditados a conta, o status e `pin_set_at` (quando o PIN foi definido ou apagado).
 - No ERP, "Redefinir acesso" fica desabilitado enquanto o acesso está "Aguardando primeiro acesso".
 
 
