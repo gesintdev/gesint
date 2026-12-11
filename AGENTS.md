@@ -2,7 +2,7 @@
 
 Leia obrigatoriamente:
 
-- `.agents/rules/gesint.mdc` — arquitetura, Admin/Client, backend, tenant e **site institucional** (app separado; `www` e o apex não entram no ERP)
+- `.agents/rules/gesint.mdc` — arquitetura, Admin/Client, backend, tenant, **site institucional** (`www` e o apex não entram no ERP) e **ordem de deploy no Coolify** (um build por vez)
 - `.agents/rules/gesint-frontend-ui.mdc` — dados, filial e workspace do Client
 - `.agents/rules/gesint-ui-system.mdc` — layout e componentes visuais do Client
 - `.agents/rules/gesint-payroll-module.mdc` quando tocar folha/payroll
