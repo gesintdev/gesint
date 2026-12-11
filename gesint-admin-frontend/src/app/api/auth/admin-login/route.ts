@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { ADMIN_API_UNAVAILABLE } from "@/shared/lib/admin-api-unavailable";
+
 type LoginBody = {
     username?: string;
     password?: string;
@@ -9,6 +11,10 @@ type LoginBody = {
  * Proxy same-origin do login Admin.
  * O browser só fala com admin.gesint.local (evita cert/CORS da API);
  * o server chama ADMIN_API_INTERNAL_URL (HTTP interno / host LAN).
+ *
+ * Se a Admin API respondeu (credencial errada, conta bloqueada), devolve a resposta dela como veio.
+ * Só quando nenhuma base respondeu, ou todas deram 5xx, responde 503 com {@link ADMIN_API_UNAVAILABLE}:
+ * a tela mostra "sistema fora do ar" em vez de "usuário ou senha inválidos".
  */
 export async function POST(request: Request) {
     process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
@@ -40,12 +46,12 @@ export async function POST(request: Request) {
                 cache: "no-store",
             });
             const text = await response.text();
-            if (!response.ok) {
+            if (response.status >= 500) {
                 errors.push(`${url} → HTTP ${response.status}`);
                 continue;
             }
             return new NextResponse(text, {
-                status: 200,
+                status: response.status,
                 headers: { "Content-Type": "application/json" },
             });
         } catch (error) {
@@ -53,6 +59,9 @@ export async function POST(request: Request) {
         }
     }
 
-    console.error("[admin-login proxy] failed:", errors.join(" | "));
-    return NextResponse.json({ message: "Falha ao autenticar na Admin API" }, { status: 502 });
+    console.error("[admin-login proxy] Admin API indisponível:", errors.join(" | "));
+    return NextResponse.json(
+        { code: ADMIN_API_UNAVAILABLE, message: "Admin API indisponível" },
+        { status: 503 },
+    );
 }
