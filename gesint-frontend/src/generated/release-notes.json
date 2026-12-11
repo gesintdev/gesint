@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.112.0",
+      "hash": "84655e7f",
+      "date": "2026-12-11T09:04:53-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (grade de horários e ajustes de layout)",
+      "body": "**Commits incluídos**\n\n- feat: grade de horários unificada, seletores de cor e hora e ajustes de layout",
+      "pullRequest": null
+    },
+    {
       "version": "1.111.29",
       "hash": "3802ce5e",
       "date": "2026-12-10T18:28:44-03:00",
