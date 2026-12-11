@@ -13,6 +13,13 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  async redirects() {
+    // A área do cliente saiu de /entrar quando o Portal do Colaborador ganhou a própria entrada.
+    return [
+      { source: "/entrar", destination: "/cliente", permanent: true },
+      { source: "/entrar/:path*", destination: "/cliente/:path*", permanent: true },
+    ];
+  },
   turbopack: {
     // Monorepo tem package-lock na raiz (tooling); o app Next vive aqui.
     root: projectRoot,

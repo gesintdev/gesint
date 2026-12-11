@@ -206,6 +206,7 @@ O site da Gesint é um aplicativo separado. Não entra no `gesint-frontend`.
 5. É proibido criar landing, home institucional ou página de marketing dentro de `gesint-frontend`, `gesint-admin-frontend` ou de qualquer backend.
 6. Enquanto `gesint-site` não existir, `www.gesint.com.br` e `gesint.com.br` respondem 404 com `noindex` pelo Worker `gesint-site-placeholder` na Cloudflare. Esses hosts não apontam para o container do ERP.
 7. O wildcard `*.gesint.com.br` no Coolify do `gesint-frontend` não recebe `www` nem o apex. O registro DNS de `www` é específico e fica na frente do wildcard.
+8. O site tem duas entradas, lado a lado no cabeçalho, no menu do celular e no rodapé: **Área do cliente** (`/cliente`, o hub acima; `/entrar` redireciona para lá) e **Portal do Colaborador** (`/colaborador`, ver `docs/modulos/portal-do-colaborador.md`). As telas do portal ficam em `gesint-site/src/app/colaborador/**`, os componentes em `src/components/collaborator-portal/` e o visual em classes `.cp-*` do `globals.css`, sobre os mesmos tokens do site. Enquanto não houver integração, os dados vêm só de `src/collaborator-portal/mocks/`, lidos por `src/collaborator-portal/data.ts`: integrar é trocar `data.ts` e apagar `mocks/`.
 
 Ao criar tabela/entidade de negócio:
 

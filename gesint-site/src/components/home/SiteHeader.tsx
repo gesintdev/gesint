@@ -2,20 +2,13 @@ import {Suspense} from "react";
 
 import {SmartLink} from "@/components/SmartLink";
 
+import {AccessLinks, collaboratorAccessItems} from "@/components/AccessLinks";
 import {AccountCard} from "@/components/AccountCard";
 import {MobileNav} from "@/components/home/MobileNav";
 import {StickyHeader} from "@/components/motion";
 import {ButtonLink, Container, Divider, Logo} from "@/components/ui";
 import {links, navItems} from "@/lib/links";
 import {loadHeaderAccount} from "@/server/account";
-
-function GuestLogin() {
-    return (
-        <SmartLink href={links.login} className="text-ui text-muted transition-colors hover:text-ink">
-            Entrar
-        </SmartLink>
-    );
-}
 
 function ContactButton() {
     return <ButtonLink href={links.contact}>Fale com a Gesint</ButtonLink>;
@@ -24,7 +17,7 @@ function ContactButton() {
 function GuestActions() {
     return (
         <>
-            <GuestLogin/>
+            <AccessLinks/>
             <ContactButton/>
         </>
     );
@@ -35,6 +28,7 @@ async function DesktopAccount() {
     if (!account) return <GuestActions/>;
     return (
         <>
+            <AccessLinks items={collaboratorAccessItems}/>
             <ContactButton/>
             <span aria-hidden className="h-6 w-px bg-line"/>
             <AccountCard account={account}/>

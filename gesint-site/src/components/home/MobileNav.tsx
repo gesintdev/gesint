@@ -4,6 +4,7 @@ import {AnimatePresence, motion} from "framer-motion";
 import {SmartLink} from "@/components/SmartLink";
 import {useEffect, useState} from "react";
 
+import {AccessLinks, collaboratorAccessItems} from "@/components/AccessLinks";
 import {AccountMark, AccountMenuItems} from "@/components/AccountCard";
 import {EASE} from "@/components/motion";
 import {ButtonLink} from "@/components/ui";
@@ -64,11 +65,12 @@ export function MobileNav({account = null}: {account?: HeaderAccount | null}) {
                                     </span>
                                 </div>
                                 <AccountMenuItems account={account} onNavigate={close}/>
+                                <AccessLinks items={collaboratorAccessItems} variant="menu" onNavigate={close}/>
                             </div>
                         ) : (
-                            <SmartLink href={links.login} onClick={close} className="rounded px-3 py-2.5 text-ui text-muted hover:bg-surface">
-                                Entrar
-                            </SmartLink>
+                            <div className="mt-1 border-t border-line pt-2">
+                                <AccessLinks variant="menu" onNavigate={close}/>
+                            </div>
                         )}
                         <ButtonLink href={links.contact} onClick={close} className="mt-1 justify-center">
                             Fale com a Gesint

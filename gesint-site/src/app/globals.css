@@ -59,6 +59,8 @@
 
   --leading-section: 1.15;
   --tracking-section: -0.031em;
+  --leading-display: 1;
+  --tracking-display: -0.04em;
 
   /* Raios */
   --radius-control: 5px;
@@ -81,6 +83,8 @@
   --spacing-header: 72px;
   --spacing-header-lg: 95px;
   --spacing-control: 50px;
+  --spacing-portal-header: 64px;
+  --spacing-tabbar: 64px;
 }
 
 /*
@@ -132,6 +136,226 @@
   }
   .site-menu-row--danger {
     @apply text-danger hover:bg-danger-soft;
+  }
+
+  /* Entradas do site: Área do cliente e Portal do Colaborador. */
+  .site-access-links {
+    @apply flex items-center gap-5;
+  }
+  .site-access-link {
+    @apply text-ui text-muted transition-colors hover:text-ink;
+  }
+  .site-access-row {
+    @apply flex flex-col rounded px-3 py-2.5 hover:bg-surface;
+  }
+  .site-access-row__label {
+    @apply text-ui font-medium text-ink;
+  }
+  .site-access-row__description {
+    @apply text-label text-muted;
+  }
+
+  /* ---------------------------------------------------------------------------------------------
+   * Portal do Colaborador (/colaborador). Mesmos tokens do site; prefixo cp- (collaborator portal).
+   * Celular primeiro: barra de navegação embaixo; no desktop, menu no topo.
+   * --------------------------------------------------------------------------------------------- */
+  .cp-header {
+    @apply sticky top-0 z-30 border-b border-line bg-white;
+  }
+  .cp-header__inner {
+    @apply mx-auto flex h-portal-header w-full max-w-page items-center gap-6 px-5 md:px-10;
+  }
+  .cp-brand {
+    @apply flex shrink-0 items-center gap-3;
+  }
+  .cp-brand__label {
+    @apply border-l border-line pl-3 text-small text-muted;
+  }
+  .cp-nav {
+    @apply hidden h-full flex-1 items-stretch justify-center gap-8 lg:flex;
+  }
+  .cp-nav-link {
+    @apply relative flex items-center text-ui text-muted transition-colors hover:text-ink;
+  }
+  .cp-nav-link[aria-current="page"] {
+    @apply font-medium text-ink;
+  }
+  .cp-nav-link[aria-current="page"]::after {
+    content: "";
+    @apply absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-brand;
+  }
+  .cp-icon-btn {
+    @apply relative flex size-10 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-brand;
+  }
+  .cp-dot {
+    @apply absolute top-2 right-2.5 size-2 rounded-full bg-brand ring-2 ring-white;
+  }
+  .cp-avatar {
+    @apply flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-label font-medium text-brand;
+  }
+  .cp-tabbar {
+    @apply fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white lg:hidden;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .cp-tab {
+    @apply flex h-tabbar flex-col items-center justify-center gap-1 text-caption text-muted;
+  }
+  .cp-tab[aria-current="page"] {
+    @apply font-medium text-brand;
+  }
+
+  .cp-main {
+    @apply mx-auto w-full max-w-page flex-1 px-5 pt-7 pb-28 md:px-10 md:pt-10 lg:pb-16;
+  }
+  .cp-kicker {
+    @apply text-label font-medium tracking-wide text-muted uppercase;
+  }
+  .cp-title {
+    @apply mt-2 text-section-sm leading-section font-light tracking-section text-ink md:text-section;
+  }
+  .cp-subtitle {
+    @apply mt-2 text-lead text-muted md:text-lead-lg;
+  }
+  .cp-section-title {
+    @apply text-title-sm font-light tracking-section text-ink;
+  }
+
+  .cp-card {
+    @apply rounded-lg border border-line bg-white shadow-hairline;
+  }
+  .cp-card__head {
+    @apply flex items-center justify-between gap-3 px-5 pt-5 md:px-6 md:pt-6;
+  }
+  .cp-card__title {
+    @apply flex items-center gap-2.5 text-lead font-medium text-ink;
+  }
+  .cp-card__body {
+    @apply px-5 pt-4 pb-5 md:px-6 md:pb-6;
+  }
+  .cp-link {
+    @apply inline-flex items-center gap-1 text-small font-medium text-brand transition-colors hover:text-brand-hover;
+  }
+  .cp-icon-chip {
+    @apply flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand;
+  }
+  .cp-row {
+    @apply flex items-center gap-4 border-t border-line py-3.5 first:border-t-0;
+  }
+  .cp-muted {
+    @apply text-ui text-muted;
+  }
+  .cp-value {
+    @apply text-lead font-medium text-ink tabular-nums;
+  }
+  .cp-positive {
+    @apply text-success-fg;
+  }
+  .cp-negative {
+    @apply text-danger;
+  }
+  .cp-badge {
+    @apply shrink-0 px-2 py-0.5 text-label;
+  }
+
+  /* Relógio e linha do dia (entrada, intervalo, saída). */
+  .cp-clock {
+    @apply text-page-md leading-display font-light tracking-display text-ink tabular-nums md:text-page-lg;
+  }
+  .cp-clock__seconds {
+    @apply ml-1 text-title-sm text-muted;
+  }
+  .cp-steps {
+    @apply grid grid-cols-4;
+  }
+  .cp-step {
+    @apply relative flex flex-col items-center px-1 text-center;
+  }
+  .cp-step:not(:first-child)::before {
+    content: "";
+    @apply absolute top-[18px] right-1/2 left-[-50%] h-px bg-line;
+  }
+  .cp-step--done:not(:first-child)::before {
+    @apply bg-brand;
+  }
+  .cp-step__dot {
+    @apply relative z-10 flex size-9 items-center justify-center rounded-full border border-line bg-white text-muted;
+  }
+  .cp-step--done .cp-step__dot {
+    @apply border-brand bg-brand text-white;
+  }
+  .cp-step--next .cp-step__dot {
+    @apply border-brand text-brand shadow-focus;
+  }
+  .cp-step__label {
+    @apply mt-2 text-small leading-tight text-ink;
+  }
+  .cp-step__meta {
+    @apply mt-0.5 text-label text-muted tabular-nums;
+  }
+  .cp-step--next .cp-step__meta {
+    @apply text-brand;
+  }
+
+  /* Atalho em cartão (acesso rápido, novas solicitações). */
+  .cp-shortcut {
+    @apply flex items-center gap-3.5 rounded-lg border border-line bg-white px-5 py-4 text-body text-ink shadow-hairline transition-[border-color,box-shadow] duration-300 hover:border-brand/40 hover:shadow-card-hover;
+  }
+
+  .cp-callout {
+    @apply flex gap-3 rounded-lg px-4 py-3.5 text-small;
+  }
+  .cp-callout--warning {
+    @apply bg-warning-bg text-warning-fg;
+  }
+  .cp-callout--info {
+    @apply bg-info-bg text-info-fg;
+  }
+  .cp-callout--success {
+    @apply bg-success-bg text-success-fg;
+  }
+
+  .cp-chip {
+    @apply inline-flex h-9 cursor-pointer items-center rounded-full border border-line bg-white px-3.5 text-small text-muted transition-colors hover:text-ink;
+  }
+  .cp-chip[aria-pressed="true"] {
+    @apply border-ink bg-ink text-white;
+  }
+
+  .cp-table {
+    @apply w-full text-ui;
+  }
+  .cp-table th {
+    @apply border-b border-line px-4 py-3 text-left text-label font-medium text-muted;
+  }
+  .cp-table td {
+    @apply border-t border-line px-4 py-3.5 align-top text-ink;
+  }
+  .cp-table tr:first-child td {
+    @apply border-t-0;
+  }
+  .cp-table tfoot td {
+    @apply border-t border-line bg-surface/60 font-medium;
+  }
+  /* Linha de observação logo abaixo do dia, sem divisória. */
+  .cp-table .cp-table__note td {
+    @apply border-t-0 pt-0 text-small text-muted;
+  }
+  .cp-table__row--off td {
+    @apply bg-surface/50 text-muted;
+  }
+
+  /* Marcação no espelho: fora do previsto ganha cor; a que falta, um contorno tracejado. */
+  .cp-punch {
+    @apply tabular-nums;
+  }
+  .cp-punch--late {
+    @apply font-medium text-danger;
+  }
+  .cp-punch--extra {
+    @apply font-medium text-success-fg;
+  }
+  .cp-punch--missing {
+    @apply inline-flex h-6 items-center rounded border border-dashed border-danger/50 px-1.5 text-label text-danger;
   }
 }
 

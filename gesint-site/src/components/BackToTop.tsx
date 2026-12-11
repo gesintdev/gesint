@@ -1,17 +1,20 @@
 "use client";
 
 import {AnimatePresence, motion, useReducedMotion} from "framer-motion";
+import {usePathname} from "next/navigation";
 import {useEffect, useState} from "react";
 
+import {isPortalAppPath} from "@/collaborator-portal/routes";
 import {EASE} from "@/components/motion";
 import {scrollPageToTop} from "@/lib/page-scroll";
 
 const SHOW_AFTER = 480;
 
-/** Botão flutuante: aparece ao descer e devolve a página ao topo. */
+/** Botão flutuante: aparece ao descer e devolve a página ao topo. No Portal do Colaborador a barra de baixo ocupa esse canto. */
 export function BackToTop() {
     const [visible, setVisible] = useState(false);
     const reduce = useReducedMotion();
+    const hidden = isPortalAppPath(usePathname());
 
     useEffect(() => {
         const onScroll = () => setVisible(window.scrollY > SHOW_AFTER);
@@ -22,7 +25,7 @@ export function BackToTop() {
 
     return (
         <AnimatePresence>
-            {visible ? (
+            {visible && !hidden ? (
                 <motion.button
                     type="button"
                     aria-label="Voltar ao topo"
