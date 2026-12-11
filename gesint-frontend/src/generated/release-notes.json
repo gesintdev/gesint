@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.112.1",
+      "hash": "6c83fbb2",
+      "date": "2026-12-11T09:30:49-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (ações do perfil administrativo)",
+      "body": "**Commits incluídos**\n\n- fix: perfil administrativo mostra Cancelar e Novo cadastro na consulta.",
+      "pullRequest": null
+    },
+    {
       "version": "1.112.0",
       "hash": "84655e7f",
       "date": "2026-12-11T09:04:53-03:00",
