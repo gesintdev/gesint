@@ -289,6 +289,7 @@ A regra de um módulo está no código do service/domain e, quando existe, no do
 | Férias | `docs/modulos/ferias.md` |
 | Recesso contratual PJ | `docs/modulos/recesso-contratual-pj.md` |
 | Gestão de Ponto (apuração, banco de horas, espelho, alertas) | `docs/modulos/gestao-de-ponto.md` |
+| Portal do Colaborador (acesso, APIs do portal) | `docs/modulos/portal-do-colaborador.md` |
 | Autorização (RN-03) | `docs/modulos/permissoes/gesint-RN-03-autorizacao.md` |
 | Ordem das regras (RN-00 em diante) | `docs/modulos/permissoes/gesint-ordem-regras-de-negocio.md` |
 | Tenant, DNS, site | `docs/arquitetura/multi-tenant.md` e a seção "Site institucional" deste arquivo |

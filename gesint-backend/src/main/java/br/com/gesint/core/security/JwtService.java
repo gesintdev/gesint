@@ -28,7 +28,7 @@ public class JwtService {
     public static final String PRINCIPAL_STAFF = "staff";
     public static final String PRINCIPAL_CANDIDATE = "candidate";
     public static final String TYPE_CANDIDATE_REFRESH = "candidate_refresh";
-    /** Colaborador no Gesint Ponto: sessao por aparelho, sem permissoes do ERP. */
+    /** Colaborador no Portal do Colaborador (token proprio): sessao por aparelho, sem permissoes do ERP. */
     public static final String PRINCIPAL_COLLABORATOR = "collaborator";
     public static final String TYPE_COLLABORATOR_REFRESH = "collaborator_refresh";
     public static final String CLAIM_COLLABORATOR_ID = "collaboratorId";
@@ -171,7 +171,7 @@ public class JwtService {
         }
     }
 
-    /** Access token do Gesint Ponto: principal=collaborator, sem permissions do ERP. */
+    /** Access token do Portal do Colaborador: principal=collaborator, sem permissions do ERP. */
     public String generateCollaboratorAccessToken(
             UUID accountId, UUID collaboratorId, UUID sessionId, UUID tenantId, String tenantSlug) {
         Instant now = Instant.now();
@@ -191,7 +191,7 @@ public class JwtService {
     }
 
     /**
-     * Refresh token do Gesint Ponto. Vale ate o fim da sessao do aparelho; o {@code jti} e gravado
+     * Refresh token do Portal do Colaborador. Vale ate o fim da sessao do aparelho; o {@code jti} e gravado
      * na sessao e trocado a cada renovacao.
      */
     public String generateCollaboratorRefreshToken(
@@ -213,7 +213,7 @@ public class JwtService {
                 && "access".equals(claims.get("type", String.class));
     }
 
-    /** Claims do refresh do Gesint Ponto, ou vazio se o token for invalido, expirado ou de outro tipo. */
+    /** Claims do refresh do Portal do Colaborador, ou vazio se o token for invalido, expirado ou de outro tipo. */
     public Optional<Claims> parseCollaboratorRefreshToken(String token) {
         try {
             Claims claims = parseClaims(token);

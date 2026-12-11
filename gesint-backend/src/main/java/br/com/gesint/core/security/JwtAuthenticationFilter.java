@@ -33,9 +33,9 @@ import br.com.gesint.core.tenant.TenantSchemaNames;
 import br.com.gesint.modules.careers.candidateportal.auth.CandidatePortalSecurity;
 import br.com.gesint.modules.cfg.access.catalog.PermissionModuleCatalog;
 import br.com.gesint.modules.cfg.access.entity.SystemScopeEnum;
-import br.com.gesint.modules.gp.collaboratorportal.auth.CollaboratorPortalPrincipal;
-import br.com.gesint.modules.gp.collaboratorportal.auth.CollaboratorPortalSecurity;
-import br.com.gesint.modules.gp.collaboratorportal.exception.CollaboratorPortalException;
+import br.com.gesint.modules.collaboratorportal.auth.CollaboratorPortalPrincipal;
+import br.com.gesint.modules.collaboratorportal.auth.CollaboratorPortalSecurity;
+import br.com.gesint.modules.collaboratorportal.exception.CollaboratorPortalException;
 import br.com.gesint.modules.root.exception.AuthException;
 
 @Component
@@ -128,7 +128,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     /**
-     * Token do Gesint Ponto so autentica em {@code /api/v1/collaborator-portal/**}, nunca com
+     * Token do Portal do Colaborador so autentica em {@code /api/v1/collaborator-portal/**}, nunca com
      * authorities do ERP. Alem da empresa do token, confere a sessao do aparelho: logout, troca de
      * PIN e "Redefinir acesso" do RH valem na hora, sem esperar o access token expirar.
      */

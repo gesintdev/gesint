@@ -4,7 +4,7 @@ import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {type SubmitEvent, useEffect, useState} from "react";
 import {toast} from "sonner";
 
-import {CollaboratorPortalAccessSection} from "@/modules/gp/collaboratorportal/components/CollaboratorPortalAccessSection";
+import {CollaboratorPortalAccessSection} from "@/modules/collaboratorportal/components/CollaboratorPortalAccessSection";
 import {admissionprocessKeys} from "@/modules/rh/person/collaborators/admission/admission.query";
 import {collaboratorKeys} from "@/modules/rh/person/collaborators/people/collaborator.query";
 import type {CollaboratorCreateDto} from "@/modules/rh/person/collaborators/people/dto/collaborator.dto";

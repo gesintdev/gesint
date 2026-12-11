@@ -1,6 +1,6 @@
--- Gesint Ponto: acesso do colaborador (primeiro acesso com código, login com CPF + PIN).
+-- Portal do Colaborador: acesso do colaborador (primeiro acesso com código, login com CPF + PIN).
 -- Conta isolada de app_user e de candidate_account; uma conta por colaborador.
--- Plano: docs/analise/plano-gesint-ponto-2026-12-11.md (fase 1).
+-- Plano: docs/analise/plano-portal-do-colaborador-2026-12-11.md (fase 1).
 CREATE TABLE IF NOT EXISTS public.collaborator_portal_account (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     code integer NOT NULL,

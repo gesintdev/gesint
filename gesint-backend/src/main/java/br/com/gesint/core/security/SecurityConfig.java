@@ -20,7 +20,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import br.com.gesint.core.tenant.TenantResolutionFilter;
 import br.com.gesint.modules.careers.candidateportal.auth.CandidatePortalSecurity;
 import br.com.gesint.modules.careers.candidateportal.config.CandidatePortalProperties;
-import br.com.gesint.modules.gp.collaboratorportal.auth.CollaboratorPortalSecurity;
+import br.com.gesint.modules.collaboratorportal.auth.CollaboratorPortalSecurity;
 
 @Configuration
 @EnableMethodSecurity
