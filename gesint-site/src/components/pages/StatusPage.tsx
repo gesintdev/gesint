@@ -12,7 +12,7 @@ export function StatusPage({eyebrow, emoji, lines, description}: {eyebrow: strin
         <Container className="flex flex-1 items-center">
             <div className="max-w-[640px] py-16 md:py-24">
                 <Enter y={12}>
-                    <span aria-hidden className="text-[48px] leading-none md:text-[56px]">
+                    <span aria-hidden className="text-section leading-none md:text-page-md">
                         {emoji}
                     </span>
                 </Enter>

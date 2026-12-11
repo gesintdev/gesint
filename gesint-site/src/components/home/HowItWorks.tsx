@@ -33,7 +33,7 @@ export function HowItWorks() {
                                 Um passo de cada vez.
                             </SectionTitle>
                         </div>
-                        <p className="text-[15px] text-muted lg:mb-[22px] lg:w-[342px]">Da primeira conversa à sua rotina.</p>
+                        <p className="text-body text-muted lg:mb-[22px] lg:w-[342px]">Da primeira conversa à sua rotina.</p>
                     </Reveal>
 
                     <RevealGroup as="ol" className="mt-10 grid gap-10 md:grid-cols-3 md:gap-5 lg:mt-[71px]">
@@ -42,12 +42,12 @@ export function HowItWorks() {
                                 <div className="relative h-px bg-line">
                                     <span
                                         aria-hidden
-                                        className="absolute inset-y-0 left-0 w-full origin-left scale-x-0 bg-brand transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+                                        className="absolute inset-y-0 left-0 w-full origin-left scale-x-0 bg-brand transition-transform duration-700 ease-gesint group-hover:scale-x-100"
                                     />
                                 </div>
-                                <p className="mt-[19px] text-[32px] font-light text-brand">{step.number}</p>
-                                <h3 className="mt-3 text-[20px] font-medium text-ink md:mt-6">{step.title}</h3>
-                                <p className="mt-3 text-[15px] text-muted md:mt-[19px]">
+                                <p className="mt-[19px] text-section-sm font-light text-brand">{step.number}</p>
+                                <h3 className="mt-3 text-card font-medium text-ink md:mt-6">{step.title}</h3>
+                                <p className="mt-3 text-body text-muted md:mt-[19px]">
                                     {step.description[0]}
                                     <Br/> {step.description[1]}
                                 </p>

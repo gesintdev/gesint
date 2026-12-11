@@ -18,13 +18,13 @@ export type HubClientCard = {
 export function HubAccess({email, clients, unavailable}: {email: string; clients: HubClientCard[]; unavailable: boolean}) {
     return (
         <div>
-            {email ? <p className="text-[13px] text-muted">Conta {email}</p> : null}
+            {email ? <p className="text-small text-muted">Conta {email}</p> : null}
             {unavailable ? (
-                <p className="mt-5 rounded-[5px] bg-warning-bg px-4 py-3 text-[13px] text-warning-fg">
+                <p className="mt-5 rounded-control bg-warning-bg px-4 py-3 text-small text-warning-fg">
                     Não foi possível carregar as empresas agora. Tente de novo em instantes.
                 </p>
             ) : clients.length === 0 ? (
-                <p className="mt-5 rounded-[5px] border border-line bg-white px-4 py-4 text-[14px] leading-relaxed text-muted">
+                <p className="mt-5 rounded-control border border-line bg-white px-4 py-4 text-ui leading-relaxed text-muted">
                     Nenhuma empresa encontrada para este e-mail. O acesso aparece quando a empresa cadastra este mesmo e-mail no Gesint.
                 </p>
             ) : (
@@ -40,19 +40,19 @@ export function HubAccess({email, clients, unavailable}: {email: string; clients
                                 href={client.href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="group flex items-center justify-between gap-4 rounded-[5px] border border-line bg-white px-4 py-4 transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-brand hover:bg-brand-soft/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                                className="group flex items-center justify-between gap-4 rounded-control border border-line bg-white px-4 py-4 transition-colors duration-500 ease-gesint hover:border-brand hover:bg-brand-soft/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                             >
                                 <span className="min-w-0">
-                                    <span className="block truncate text-[16px] text-ink">{client.name}</span>
+                                    <span className="block truncate text-lead text-ink">{client.name}</span>
                                     {client.legalName && client.legalName !== client.name ? (
-                                        <span className="mt-0.5 block truncate text-[13px] text-muted">{client.legalName}</span>
+                                        <span className="mt-0.5 block truncate text-small text-muted">{client.legalName}</span>
                                     ) : null}
-                                    <span className="mt-1 block truncate text-[12px] text-brand">{client.host}</span>
+                                    <span className="mt-1 block truncate text-label text-brand">{client.host}</span>
                                     <span className="sr-only">, abre em uma nova aba</span>
                                 </span>
                                 <span
                                     aria-hidden
-                                    className="text-[16px] text-brand transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                                    className="text-lead text-brand transition-transform duration-500 ease-gesint group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                                 >
                                     ↗
                                 </span>
@@ -63,7 +63,7 @@ export function HubAccess({email, clients, unavailable}: {email: string; clients
             )}
             <LogoutButton
                 redirectTo={links.login}
-                className="mt-8 text-[14px] text-muted transition-colors hover:text-ink"
+                className="mt-8 text-ui text-muted transition-colors hover:text-ink"
             >
                 Sair da conta do site
             </LogoutButton>

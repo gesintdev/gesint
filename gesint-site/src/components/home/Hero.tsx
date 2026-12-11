@@ -15,22 +15,22 @@ function OperationPreview() {
                 as="p"
                 lines={["Tudo em seu lugar.", "Seu time à frente."]}
                 delay={0.55}
-                className="mt-3 text-[22px] font-light leading-[1.3] text-ink md:text-[24px]"
+                className="mt-3 text-title-sm font-light leading-[1.3] text-ink md:text-title"
             />
             <Divider className="mt-[25px]"/>
 
-            <Enter delay={0.75} y={24} className="mt-6 overflow-hidden rounded-[5px] border border-line bg-white">
+            <Enter delay={0.75} y={24} className="mt-6 overflow-hidden rounded-control border border-line bg-white">
                 <Image
                     src={painelDp}
                     alt="Painel DP do Gesint com os indicadores de colaboradores, admissões e férias e o gráfico de movimentação da semana"
                     sizes="(min-width: 1024px) 528px, 100vw"
                     placeholder="blur"
                     preload
-                    className="block h-auto w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
+                    className="block h-auto w-full transition-transform duration-700 ease-gesint group-hover:scale-[1.02]"
                 />
             </Enter>
 
-            <p className="mt-auto pt-5 text-[11px] text-muted">Exemplo ilustrativo da experiência Gesint</p>
+            <p className="mt-auto pt-5 text-caption text-muted">Exemplo ilustrativo da experiência Gesint</p>
         </div>
     );
 }
@@ -47,24 +47,24 @@ export function Hero() {
                         <LineReveal
                             lines={["Menos rotina.", "Mais espaço", "para pessoas."]}
                             delay={0.1}
-                            className="mt-5 text-[46px] font-light leading-[1.05] tracking-[-0.046em] text-ink md:mt-[27px] md:text-[64px] xl:text-[76px]"
+                            className="mt-5 text-hero font-light leading-[1.05] tracking-[-0.046em] text-ink md:mt-[27px] md:text-hero-md xl:text-hero-lg"
                         />
                         <div className="md:pl-1">
                             <Enter delay={0.45}>
-                                <p className="mt-6 max-w-[584px] text-[17px] text-muted md:mt-[33px] md:text-[18px]">
+                                <p className="mt-6 max-w-[584px] text-lead-lg text-muted md:mt-[33px] md:text-lead-xl">
                                     Conecte processos, organize informações e dê ao seu
                                     <Br/> time a tranquilidade de cuidar do que realmente importa.
                                 </p>
                             </Enter>
                             <Enter delay={0.55} className="mt-8 flex flex-wrap items-center gap-x-[27px] gap-y-4 md:mt-[42px]">
                                 <ButtonLink href={links.contact}>Conheça a Gesint  ↗</ButtonLink>
-                                <a href={links.solutions} className="group/link text-[15px] font-medium text-ink hover:text-brand">
+                                <a href={links.solutions} className="group/link text-body font-medium text-ink hover:text-brand">
                                     Explore as soluções{" "}
                                     <span className="inline-block transition-transform duration-300 group-hover/link:translate-y-0.5">↓</span>
                                 </a>
                             </Enter>
                             <Enter delay={0.65}>
-                                <p className="mt-8 text-[13px] text-muted md:mt-[39px]">
+                                <p className="mt-8 text-small text-muted md:mt-[39px]">
                                     Do departamento pessoal à gestão de pessoas.
                                     <Br/> Uma visão integrada para o dia a dia da sua empresa.
                                 </p>
@@ -81,7 +81,7 @@ export function Hero() {
 
                 <Reveal y={12}>
                     <Divider className="mt-12 md:mt-[68px]"/>
-                    <p className="pt-[23px] pb-[26px] text-[14px] text-muted md:pl-1">
+                    <p className="pt-[23px] pb-[26px] text-ui text-muted md:pl-1">
                         Mais organização para quem gere. Mais cuidado para quem faz parte.
                     </p>
                 </Reveal>

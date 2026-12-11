@@ -8,9 +8,9 @@ import {emailError, maskPhone, phoneError} from "@/lib/fields";
 
 /** Mesma caixa dos campos do sistema: 50px, raio 5px, borda fina, foco azul. Fonte 16px no celular (o iOS não dá zoom). */
 const fieldBox =
-    "w-full rounded-[5px] bg-white px-4 text-[16px] text-ink placeholder:text-muted/60 outline-none transition-[border-color,box-shadow] duration-300 md:text-[15px]";
+    "w-full rounded-control bg-white px-4 text-lead text-ink placeholder:text-muted/60 outline-none transition-[border-color,box-shadow] duration-300 md:text-body";
 const fieldOk = "border border-line focus:border-brand focus:ring-4 focus:ring-brand/10";
-const fieldBad = "border border-[#c83c3c] focus:border-[#c83c3c] focus:ring-4 focus:ring-[#c83c3c]/15";
+const fieldBad = "border border-danger focus:border-danger focus:ring-4 focus:ring-danger/15";
 
 function FieldShell({
     id,
@@ -32,14 +32,14 @@ function FieldShell({
     return (
         <div className={className}>
             <div className="flex items-baseline justify-between gap-4">
-                <label htmlFor={id} className="text-[13px] font-medium text-ink">
+                <label htmlFor={id} className="text-small font-medium text-ink">
                     {label}
                 </label>
                 {hint}
             </div>
             <div className="relative mt-2">{children}</div>
             {error ? (
-                <p id={errorId} className="mt-1.5 text-[12px] text-[#c83c3c]">
+                <p id={errorId} className="mt-1.5 text-label text-danger">
                     {error}
                 </p>
             ) : null}
@@ -89,7 +89,7 @@ export function TextField({label, hint, className, type = "text", required, onBl
                 maxLength={isPhone ? 15 : props.maxLength}
                 aria-invalid={message ? true : undefined}
                 aria-describedby={message ? errorId : undefined}
-                className={`${fieldBox} h-[50px] ${message ? fieldBad : fieldOk} ${isPassword ? "pr-20" : ""}`}
+                className={`${fieldBox} h-control ${message ? fieldBad : fieldOk} ${isPassword ? "pr-20" : ""}`}
                 onBlur={(event) => {
                     setRevealed(true);
                     onBlur?.(event);
@@ -105,7 +105,7 @@ export function TextField({label, hint, className, type = "text", required, onBl
                 <button
                     type="button"
                     onClick={() => setVisible((value) => !value)}
-                    className="absolute top-1/2 right-3 -translate-y-1/2 rounded px-2 py-1 text-[12px] font-medium text-muted transition-colors hover:text-ink"
+                    className="absolute top-1/2 right-3 -translate-y-1/2 rounded px-2 py-1 text-label font-medium text-muted transition-colors hover:text-ink"
                 >
                     {visible ? "Ocultar" : "Mostrar"}
                 </button>
@@ -124,13 +124,13 @@ export function SelectField({label, options, className, ...props}: Omit<Componen
     const id = useId();
     return (
         <FieldShell id={id} label={label} className={className}>
-            <select id={id} className={`${fieldBox} ${fieldOk} h-[50px] appearance-none pr-10`} {...props}>
+            <select id={id} className={`${fieldBox} ${fieldOk} h-control appearance-none pr-10`} {...props}>
                 <option value="">Selecione</option>
                 {options.map((option) => (
                     <option key={option}>{option}</option>
                 ))}
             </select>
-            <span aria-hidden className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-[12px] text-muted">
+            <span aria-hidden className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-label text-muted">
                 ▾
             </span>
         </FieldShell>
@@ -148,7 +148,7 @@ export function TextAreaField({label, className, ...props}: Omit<ComponentProps<
 
 export function Checkbox({label, ...props}: Omit<ComponentProps<"input">, "type"> & {label: ReactNode}) {
     return (
-        <label className="inline-flex cursor-pointer items-start gap-2.5 text-[13px] text-muted select-none">
+        <label className="inline-flex cursor-pointer items-start gap-2.5 text-small text-muted select-none">
             <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-brand" {...props}/>
             <span>{label}</span>
         </label>
@@ -183,7 +183,7 @@ export function FormNotice({
                     transition={{duration: 0.4, ease: EASE}}
                     className="overflow-hidden"
                 >
-                    <span className={`block rounded-[5px] px-4 py-3 text-[13px] ${noticeTone[tone]}`}>{children}</span>
+                    <span className={`block rounded-control px-4 py-3 text-small ${noticeTone[tone]}`}>{children}</span>
                 </motion.p>
             )}
         </AnimatePresence>
