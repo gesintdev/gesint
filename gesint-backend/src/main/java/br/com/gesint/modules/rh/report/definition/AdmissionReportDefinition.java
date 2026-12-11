@@ -1,6 +1,5 @@
 package br.com.gesint.modules.rh.report.definition;
 
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -14,7 +13,15 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.gesint.core.entity.StatusEnum;
-import br.com.gesint.core.report.ReportDefinition;
+import br.com.gesint.core.report.ReportBlock.Cell;
+import br.com.gesint.core.report.ReportBlock.Column;
+import br.com.gesint.core.report.ReportBlock.Kpi;
+import br.com.gesint.core.report.ReportBlock.Row;
+import br.com.gesint.core.report.BaseCatalogReport;
+import br.com.gesint.core.report.ReportDocument;
+import br.com.gesint.core.report.ReportFilterDto;
+import br.com.gesint.core.report.ReportFormat;
+import br.com.gesint.core.report.ReportTone;
 import br.com.gesint.modules.dp.organization.department.entity.Department;
 import br.com.gesint.modules.dp.organization.department.repository.DepartmentRepository;
 import br.com.gesint.modules.dp.organization.jobposition.entity.JobPosition;
@@ -22,13 +29,15 @@ import br.com.gesint.modules.dp.organization.jobposition.repository.JobPositionR
 import br.com.gesint.modules.rh.person.collaborators.admission.entity.AdmissionProcess;
 import br.com.gesint.modules.rh.person.collaborators.admission.entity.AdmissionStatusEnum;
 import br.com.gesint.modules.rh.person.collaborators.admission.repository.AdmissionProcessRepository;
-import br.com.gesint.modules.rh.report.dto.PeriodReportFilterDto;
 import br.com.gesint.modules.rh.report.model.AdmissionReportRow;
 
 @Component
-public class AdmissionReportDefinition implements ReportDefinition<PeriodReportFilterDto, AdmissionReportRow> {
+public class AdmissionReportDefinition extends BaseCatalogReport<AdmissionReportRow> {
 
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final Set<String> SYSTEMS = Set.of("rh");
+    private static final String KEY = "admissions";
+    private static final String AUTHORITY = "admission:export";
+    private static final String DESCRIPTION = "Admissões e movimentações admissionais";
 
     private final AdmissionProcessRepository admissionRepository;
     private final JobPositionRepository jobPositionRepository;
@@ -38,14 +47,10 @@ public class AdmissionReportDefinition implements ReportDefinition<PeriodReportF
             AdmissionProcessRepository admissionRepository,
             JobPositionRepository jobPositionRepository,
             DepartmentRepository departmentRepository) {
+        super(SYSTEMS, KEY, AUTHORITY);
         this.admissionRepository = admissionRepository;
         this.jobPositionRepository = jobPositionRepository;
         this.departmentRepository = departmentRepository;
-    }
-
-    @Override
-    public String templatePath() {
-        return "reports/rh/admissions/admissions-by-period.jrxml";
     }
 
     @Override
@@ -54,20 +59,18 @@ public class AdmissionReportDefinition implements ReportDefinition<PeriodReportF
     }
 
     @Override
-    public String filename(PeriodReportFilterDto filter) {
-        return "admissoes-" + filter.getStartDate() + "-a-" + filter.getEndDate() + ".pdf";
+    protected String slug() {
+        return "admissoes";
     }
 
     @Override
-    public Map<String, Object> parameters(PeriodReportFilterDto filter, List<AdmissionReportRow> rows) {
-        Map<String, Object> parameters = ReportDefinition.super.parameters(filter, rows);
-        parameters.put("FILTER_SUMMARY", DATE.format(filter.getStartDate()) + " a " + DATE.format(filter.getEndDate()));
-        return parameters;
+    protected String description() {
+        return DESCRIPTION;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<AdmissionReportRow> load(PeriodReportFilterDto filter) {
+    public List<AdmissionReportRow> load(ReportFilterDto filter) {
         List<AdmissionProcess> admissions = admissionRepository.findForReport(
                 filter.getStartDate(), filter.getEndDate(), AdmissionStatusEnum.CANCELLED, StatusEnum.DELETED);
         Set<UUID> jobIds = admissions.stream()
@@ -111,6 +114,40 @@ public class AdmissionReportDefinition implements ReportDefinition<PeriodReportF
         if (admission.getExpectedStartDate() != null) return admission.getExpectedStartDate();
         if (admission.getCompletedAt() != null) return admission.getCompletedAt();
         return admission.getStartedAt();
+    }
+
+    @Override
+    public ReportDocument document(ReportFilterDto filter, List<AdmissionReportRow> rows) {
+        return ReportDocument.titled(title())
+                .subtitle(ReportFormat.period(filter.getStartDate(), filter.getEndDate()) + " · " + DESCRIPTION)
+                .kpis(Kpi.of("Registros", String.valueOf(rows.size())))
+                .table(
+                        List.of(
+                                Column.left("Colaborador", 2.2f),
+                                Column.center("Admissão", 0.9f),
+                                Column.left("Departamento", 1.4f),
+                                Column.left("Cargo", 1.5f),
+                                Column.left("Contrato", 1f),
+                                Column.left("Situação", 1f)),
+                        rows.stream()
+                                .map(row -> Row.of(
+                                        Cell.of(row.getEmployeeName()),
+                                        Cell.of(ReportFormat.date(row.getAdmissionDate())),
+                                        Cell.of(row.getDepartment()),
+                                        Cell.of(row.getJobPosition()),
+                                        Cell.muted(row.getContractType()),
+                                        Cell.strong(row.getStatus(), statusTone(row.getStatus()))))
+                                .toList(),
+                        "Nenhuma admissão no período.");
+    }
+
+    private static ReportTone statusTone(String status) {
+        return switch (status) {
+            case "Cancelada", "Cancelado" -> ReportTone.ERROR;
+            case "Pendente", "Rascunho", "Em andamento", "Encaminhado ao INSS" -> ReportTone.WARNING;
+            case "Concluída", "Finalizado", "Aprovado", "Aprovado pelo INSS", "Validado" -> ReportTone.SUCCESS;
+            default -> ReportTone.DEFAULT;
+        };
     }
 
     private static String statusLabel(AdmissionStatusEnum status) {

@@ -44,6 +44,20 @@ public interface AttendanceRequestRepository extends IBaseRepository<AttendanceR
             """
             SELECT a FROM AttendanceRequest a
             WHERE a.status <> :deletedStatus
+              AND a.workDate BETWEEN :periodStart AND :periodEnd
+              AND (:collaboratorId IS NULL OR a.collaboratorId = :collaboratorId)
+            ORDER BY a.workDate ASC, a.submittedAt ASC
+            """)
+    List<AttendanceRequest> findForReport(
+            @Param("periodStart") LocalDate periodStart,
+            @Param("periodEnd") LocalDate periodEnd,
+            @Param("collaboratorId") UUID collaboratorId,
+            @Param("deletedStatus") StatusEnum deletedStatus);
+
+    @Query(
+            """
+            SELECT a FROM AttendanceRequest a
+            WHERE a.status <> :deletedStatus
               AND a.requestStatus = :requestStatus
               AND a.workDate BETWEEN :periodStart AND :periodEnd
             """)

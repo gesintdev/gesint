@@ -61,6 +61,7 @@ const MODULES_BY_SYSTEM: Record<string, ReadonlySet<string>> = {
         "attendancesettings",
         "hourbank",
         "timesheet",
+        "gpreport",
         "notification",
         "agenda",
         "storage",
