@@ -42,7 +42,7 @@ export function NewRequestForm() {
 
     if (sent && type) {
         return (
-            <div className="cp-card max-w-2xl px-5 py-6 md:px-8 md:py-8">
+            <div className="cp-card px-5 py-6 md:px-8 md:py-8">
                 <p className="cp-callout cp-callout--success">
                     Pedido de {requestTypeLabel[type].toLowerCase()} enviado. O RH responde por aqui e você acompanha em Solicitações.
                 </p>
@@ -63,7 +63,7 @@ export function NewRequestForm() {
     }
 
     return (
-        <div className="max-w-3xl">
+        <div>
             <h2 className="cp-section-title">O que você precisa?</h2>
             <div role="group" aria-label="Tipo de solicitação" className="mt-4 grid gap-3 sm:grid-cols-2">
                 {types.map((option) => (

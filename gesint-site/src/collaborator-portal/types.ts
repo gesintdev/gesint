@@ -56,6 +56,8 @@ export type TimesheetStatus =
 
 export type TimesheetDay = {
     date: string;
+    /** Marcações previstas pela escala (entrada, intervalo, retorno, saída); vazio em folga e feriado. */
+    expected: string[];
     punches: string[];
     workedMinutes: number;
     balanceMinutes: number;

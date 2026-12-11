@@ -64,32 +64,37 @@ export const mockNotices: CompanyNotice[] = [
     },
 ];
 
-/** Espelho de dezembro até ontem. Previsto por dia útil: 8h48 (528 min). */
+/** Marcações previstas num dia útil da escala (8h48 de trabalho). */
+const WORKDAY = ["08:00", "12:00", "13:00", "17:48"];
+
+/** Espelho de dezembro até ontem. */
 export const mockTimesheet: TimesheetDay[] = [
-    {date: "2026-12-10", punches: ["08:02", "12:00", "13:00", "17:48"], workedMinutes: 526, balanceMinutes: -2, status: "OK"},
-    {date: "2026-12-09", punches: ["07:57", "12:00", "13:00", "17:52"], workedMinutes: 535, balanceMinutes: 7, status: "OK"},
+    {date: "2026-12-10", expected: WORKDAY, punches: ["08:02", "12:00", "13:00", "17:48"], workedMinutes: 526, balanceMinutes: -2, status: "OK"},
+    {date: "2026-12-09", expected: WORKDAY, punches: ["07:57", "12:00", "13:00", "17:52"], workedMinutes: 535, balanceMinutes: 7, status: "OK"},
     {
         date: "2026-12-08",
+        expected: WORKDAY,
         punches: ["08:40", "12:00", "13:00", "17:48"],
         workedMinutes: 488,
         balanceMinutes: -40,
         status: "ADJUSTMENT_PENDING",
         note: "Você pediu ajuste da entrada para 08:00 (consulta médica). Aguardando o RH.",
     },
-    {date: "2026-12-07", punches: ["08:01", "12:00", "13:00", "17:48"], workedMinutes: 527, balanceMinutes: -1, status: "OK"},
-    {date: "2026-12-06", punches: [], workedMinutes: 0, balanceMinutes: 0, status: "DAY_OFF"},
-    {date: "2026-12-05", punches: [], workedMinutes: 0, balanceMinutes: 0, status: "DAY_OFF"},
+    {date: "2026-12-07", expected: WORKDAY, punches: ["08:01", "12:00", "13:00", "17:48"], workedMinutes: 527, balanceMinutes: -1, status: "OK"},
+    {date: "2026-12-06", expected: [], punches: [], workedMinutes: 0, balanceMinutes: 0, status: "DAY_OFF"},
+    {date: "2026-12-05", expected: [], punches: [], workedMinutes: 0, balanceMinutes: 0, status: "DAY_OFF"},
     {
         date: "2026-12-04",
+        expected: WORKDAY,
         punches: ["08:00", "12:02", "13:01"],
         workedMinutes: 242,
         balanceMinutes: 0,
         status: "MISSING_PUNCH",
         note: "A saída não foi registrada. Peça o ajuste para o dia contar no banco de horas.",
     },
-    {date: "2026-12-03", punches: ["07:55", "12:00", "13:00", "18:30"], workedMinutes: 575, balanceMinutes: 47, status: "OK"},
-    {date: "2026-12-02", punches: ["08:03", "12:00", "13:02", "17:49"], workedMinutes: 524, balanceMinutes: -4, status: "OK"},
-    {date: "2026-12-01", punches: ["07:58", "12:01", "13:00", "17:50"], workedMinutes: 533, balanceMinutes: 5, status: "OK"},
+    {date: "2026-12-03", expected: WORKDAY, punches: ["07:55", "12:00", "13:00", "18:30"], workedMinutes: 575, balanceMinutes: 47, status: "OK"},
+    {date: "2026-12-02", expected: WORKDAY, punches: ["08:03", "12:00", "13:02", "17:49"], workedMinutes: 524, balanceMinutes: -4, status: "OK"},
+    {date: "2026-12-01", expected: WORKDAY, punches: ["07:58", "12:01", "13:00", "17:50"], workedMinutes: 533, balanceMinutes: 5, status: "OK"},
 ];
 
 export const mockSchedule: ScheduleDay[] = [

@@ -59,3 +59,9 @@ export function initials(fullName: string): string {
     const parts = fullName.trim().split(/\s+/).filter(Boolean);
     return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase() || "?";
 }
+
+/** "08:40" → 520. */
+export function timeToMinutes(value: string): number {
+    const [h, m] = value.split(":").map(Number);
+    return h * 60 + m;
+}

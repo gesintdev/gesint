@@ -333,6 +333,30 @@
   .cp-table tr:first-child td {
     @apply border-t-0;
   }
+  .cp-table tfoot td {
+    @apply border-t border-line bg-surface/60 font-medium;
+  }
+  /* Linha de observação logo abaixo do dia, sem divisória. */
+  .cp-table .cp-table__note td {
+    @apply border-t-0 pt-0 text-small text-muted;
+  }
+  .cp-table__row--off td {
+    @apply bg-surface/50 text-muted;
+  }
+
+  /* Marcação no espelho: fora do previsto ganha cor; a que falta, um contorno tracejado. */
+  .cp-punch {
+    @apply tabular-nums;
+  }
+  .cp-punch--late {
+    @apply font-medium text-danger;
+  }
+  .cp-punch--extra {
+    @apply font-medium text-success-fg;
+  }
+  .cp-punch--missing {
+    @apply inline-flex h-6 items-center rounded border border-dashed border-danger/50 px-1.5 text-label text-danger;
+  }
 }
 
 /* Altura animada de <details> (FAQ) onde o navegador suporta. */

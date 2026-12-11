@@ -9,9 +9,10 @@ import {portalNav} from "@/collaborator-portal/routes";
 
 export const metadata: Metadata = {title: "Nova solicitação"};
 
+/** Nova solicitação: coluna única e centralizada, para o pedido ser lido como um formulário só. */
 export default function CollaboratorNewRequestPage() {
     return (
-        <>
+        <div className="mx-auto w-full max-w-3xl">
             <Link href={portalNav[3].href} className="cp-link mb-4 text-muted hover:text-ink">
                 <ChevronLeftIcon className="size-4"/>
                 Solicitações
@@ -22,6 +23,6 @@ export default function CollaboratorNewRequestPage() {
                     <NewRequestForm/>
                 </Suspense>
             </div>
-        </>
+        </div>
     );
 }
