@@ -15,6 +15,8 @@ export type TSystemInfos = {
     name: string;
     /** Sigla exibida abaixo do ícone (estilo ClickUp) */
     acronym: string;
+    /** Breve descrição do módulo */
+    description?: string;
     icon: AppIcon;
 };
 
@@ -28,24 +30,28 @@ const registry: Record<SystemEnum, TSystemInfos> = {
         id: SystemEnum.CONTABILIDADE,
         name: "Contabilidade",
         acronym: "CTB",
+        description: "Gestão contábil, fiscal e das obrigações financeiras da empresa.",
         icon: Calculator,
     },
     [SystemEnum.DP]: {
         id: SystemEnum.DP,
         name: "Departamento Pessoal",
         acronym: "DP",
+        description: "Gestão da jornada do colaborador, folha de pagamento, admissões e obrigações trabalhistas.",
         icon: Wallet,
     },
     [SystemEnum.RH]: {
         id: SystemEnum.RH,
         name: "Recursos Humanos",
         acronym: "RH",
+        description: "Gestão de pessoas, recrutamento, desenvolvimento e experiência dos colaboradores.",
         icon: Users,
     },
     [SystemEnum.PONTO]: {
         id: SystemEnum.PONTO,
         name: "Gestão de Ponto",
         acronym: "GP",
+        description: "Controle de jornadas, registros de ponto, escalas e acompanhamento de frequência.",
         icon: Fingerprint,
     },
 };
