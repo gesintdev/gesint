@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.115.0",
+      "hash": "0cd516db",
+      "date": "2026-12-12T08:59:50-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (Tooltip com descrição opcional e expansão suave no rail de sistemas)",
+      "body": "**Commits incluídos**\n\n- feat: Tooltip com descrição opcional e expansão suave no rail de sistemas",
+      "pullRequest": null
+    },
+    {
       "version": "1.114.1",
       "hash": "6e513628",
       "date": "2026-12-12T07:39:46-03:00",
