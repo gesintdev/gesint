@@ -404,6 +404,12 @@
     --system-rail-item-size: 2.5rem; /* 40px — caixa do item */
     --system-rail-icon-size: 1.25rem; /* 20px */
 
+    /* Tooltip: balão grafite nos dois temas, como a cápsula do rail. */
+    --gesint-tooltip-bg: var(--gesint-gray-900);
+    --gesint-tooltip-border: rgb(255 255 255 / 0.08);
+    --gesint-tooltip-fg: rgb(255 255 255 / 0.94);
+    --gesint-tooltip-muted: rgb(255 255 255 / 0.6);
+
     /* Controles da casca (busca do menu, recolher) seguem a altura de controle. */
     --gesint-shell-control-h: var(--gesint-control-h-base);
     /* Altura da aba do workspace (e da bandeja de grupo). Fonte única: o menu lateral segue a aba. */
@@ -450,6 +456,9 @@
 
 [data-theme="dark"] {
     --color-page: var(--gesint-canvas);
+    /* No escuro o grafite some no fundo: sobe para o cinza elevado. */
+    --gesint-tooltip-bg: var(--gesint-surface-elevated);
+    --gesint-tooltip-border: rgb(255 255 255 / 0.1);
     --gesint-autofill-bg: color-mix(in srgb, var(--color-base-100) 88%, var(--gesint-primary) 12%);
     --sidebar-accent: color-mix(in srgb, var(--color-base-content) 8%, transparent);
     --sidebar-border: transparent;
@@ -806,6 +815,88 @@ body {
 [data-theme="dark"] .surface-popover {
     border-color: var(--gesint-border-subtle);
     box-shadow: var(--gesint-shadow-lg);
+}
+
+/* ──────────────────────────────────────────────
+   Tooltip (`Tooltip.tsx`) — casca do DaisyUI (seta, posição, animação)
+   com título e descrição opcional. Cores do DaisyUI (`tooltip-primary`…)
+   só entram quando a cor não é a neutra.
+────────────────────────────────────────────── */
+.gesint-tooltip--neutral {
+    --tt-bg: var(--gesint-tooltip-bg);
+}
+
+.gesint-tooltip {
+    --gesint-tooltip-max-w: 18rem;
+    --gesint-tooltip-pad-x: 0.75rem;
+    --gesint-tooltip-pad-y: 0.4375rem;
+}
+
+.gesint-tooltip--rich {
+    --gesint-tooltip-pad-x: 0.875rem;
+    --gesint-tooltip-pad-y: 0.625rem;
+}
+
+.gesint-tooltip > .tooltip-content {
+    max-width: var(--gesint-tooltip-max-w);
+    padding: var(--gesint-tooltip-pad-y) var(--gesint-tooltip-pad-x);
+    border-radius: var(--radius-gesint-card);
+    box-shadow: var(--gesint-shadow-lg);
+    text-align: left;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+.gesint-tooltip--neutral > .tooltip-content {
+    border: 1px solid var(--gesint-tooltip-border);
+    color: var(--gesint-tooltip-fg);
+}
+
+/* Largura animada pelo Framer Motion quando a descrição tem atraso. */
+.gesint-tooltip__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* Altura animada de 0 a auto; o espaço acima da descrição colapsa junto. */
+.gesint-tooltip__reveal {
+    overflow: hidden;
+}
+
+/* Cópia invisível em largura natural, base das medidas do `Tooltip.tsx`. */
+.gesint-tooltip__measure {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.gesint-tooltip__measure > span {
+    width: max-content;
+    max-width: calc(var(--gesint-tooltip-max-w) - (var(--gesint-tooltip-pad-x) * 2) - 2px);
+}
+
+.gesint-tooltip__title {
+    display: block;
+    font-weight: 500;
+}
+
+.gesint-tooltip--rich .gesint-tooltip__title {
+    font-weight: 600;
+}
+
+.gesint-tooltip__description {
+    display: block;
+    padding-top: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: color-mix(in srgb, currentColor 72%, transparent);
+}
+
+.gesint-tooltip--neutral .gesint-tooltip__description {
+    color: var(--gesint-tooltip-muted);
 }
 
 /* ──────────────────────────────────────────────
