@@ -12,7 +12,7 @@ import {
     stripDashboardTabs,
 } from "@/shared/workspace/workspace-dashboard";
 import { defaultShortLabel, findRouteById } from "@/shared/workspace/workspace-routes";
-import { arrangeWorkspaceTabs, resolveWorkspaceTabSystem } from "@/shared/workspace/workspace-tab-groups";
+import { arrangeWorkspaceTabs, resolveWorkspaceTabSystem, workspaceTabSystem } from "@/shared/workspace/workspace-tab-groups";
 import { buildWorkspaceTabId, parseWorkspaceTabId } from "@/shared/workspace/workspace-tab-id";
 
 /** Abas de uma filial que nao esta ativa no momento. */
@@ -115,6 +115,21 @@ function placeTabBeside(tabs: WorkspaceTab[], tab: WorkspaceTab, afterTabId?: st
     const next = [...without];
     next.splice(afterIdx + 1, 0, tab);
     return partitionPinnedTabs(next);
+}
+
+/**
+ * Aba nova entra logo depois da aba ativa quando as duas são do mesmo grupo (sistema), como no
+ * navegador. Ativa de outro grupo, fixada ou painel: segue a regra geral (fim do próprio grupo).
+ * Aba que já existe mantém a posição.
+ */
+function placeNewTab(tabs: WorkspaceTab[], tab: WorkspaceTab, activeTabId: string | null): WorkspaceTab[] {
+    if (tabs.some((t) => t.id === tab.id)) return upsertTab(tabs, tab);
+    const active = activeTabId ? tabs.find((t) => t.id === activeTabId) : undefined;
+    const group = workspaceTabSystem(tab);
+    if (!active || active.pinned || !group || workspaceTabSystem(active) !== group) {
+        return upsertTab(tabs, tab);
+    }
+    return placeTabBeside(tabs, tab, active.id);
 }
 
 function resolveActiveTabId(activeRaw: string | null, moduleTabs: WorkspaceTab[]): string {
@@ -224,7 +239,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
                 }
                 const tab = buildTab({ ...input, entityKey: "list" });
                 set({
-                    tabs: upsertTab(get().tabs, tab),
+                    tabs: placeNewTab(get().tabs, tab, get().activeTabId),
                     activeTabId: tab.id,
                 });
             },
@@ -234,7 +249,9 @@ export const useWorkspaceStore = create<WorkspaceState>()(
                 );
                 const tab = buildTab(input, existing);
                 set({
-                    tabs: placeTabBeside(get().tabs, tab, options?.insertAfterTabId),
+                    tabs: options?.insertAfterTabId
+                        ? placeTabBeside(get().tabs, tab, options.insertAfterTabId)
+                        : placeNewTab(get().tabs, tab, get().activeTabId),
                     activeTabId: tab.id,
                 });
             },
