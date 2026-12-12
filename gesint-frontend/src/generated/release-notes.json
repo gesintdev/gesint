@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.114.1",
+      "hash": "6e513628",
+      "date": "2026-12-12T07:39:46-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (slug do cliente fica só o digitado no cadastro)",
+      "body": "**Commits incluídos**\n\n- fix: o endereço do cliente fica só no slug digitado no cadastro",
+      "pullRequest": null
+    },
+    {
       "version": "1.114.0",
       "hash": "91b17d4a",
       "date": "2026-12-11T23:38:11-03:00",
