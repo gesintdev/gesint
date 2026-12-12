@@ -78,6 +78,27 @@ public class JdbcAdminClientLookup implements AdminClientLookup {
     }
 
     @Override
+    public Optional<String> findSubdomainByClientId(UUID clientId) {
+        if (clientId == null) {
+            return Optional.empty();
+        }
+        try {
+            return jdbcTemplate.query(
+                    """
+                    SELECT e.subdomain
+                    FROM admin.client_environment_config e
+                    WHERE e.client_id = ?
+                      AND e.status <> 'DELETED'
+                    """,
+                    rs -> rs.next() ? Optional.ofNullable(rs.getString("subdomain")) : Optional.empty(),
+                    clientId);
+        } catch (DataAccessException ex) {
+            log.warn("admin.client subdomain lookup failed: {}", ex.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    @Override
     public Optional<TenantContext> findByCustomDomain(String customDomain) {
         return findOne(BASE_SELECT + " AND e.custom_domain = ?", customDomain);
     }

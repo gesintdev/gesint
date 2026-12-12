@@ -65,7 +65,7 @@ O HR **nunca** consulta dados de RH de outro tenant no mesmo request. O admin **
 | Termo | Onde | Significado |
 |-------|------|-------------|
 | **Tenant** | `admin.client` | Cliente que comprou a licen?a (Empresa A) |
-| **Slug** | `admin.client.slug` | Identificador curto (`empresa-a`) |
+| **Slug** | `admin.client.slug` | Endereço digitado no cadastro (`testeprod` → `testeprod.gesint.com.br`). O subdomínio da configuração de ambiente guarda o mesmo valor. |
 | **Subdom?nio** | `admin.client.subdomain` | Parte DNS (`empresa-a` ? `empresa-a.gesint.com.br`) |
 | **Empresa (RH)** | `company` no schema do tenant | CNPJ empregador ? holerite, eSocial, contratos |
 | **Operador plataforma** | `admin.admin_user` | Funcion?rio Gesint com `platform:admin` |
@@ -107,7 +107,7 @@ sequenceDiagram
 
 1. Ler header `Host` (sem porta) ou `X-Tenant-Slug` (API separada / dev).
 2. Se host = dom?nio admin ? **n?o** aplicar tenant (rotas admin usam outro backend).
-3. Se host termina com `.gesint.com.br` ? extrair subdom?nio ? `WHERE subdomain = ?`.
+3. Se host termina com `.gesint.com.br`, o primeiro label é o slug definido no cadastro. A busca usa `client_environment_config.subdomain` (igual ao `client.slug`). Com subdomínio vazio, vale o slug. Hífen e underscore são o mesmo label.
 4. Se n?o ? `WHERE custom_domain = ?`.
 5. Validar `provisioning_status = READY` e assinatura `ACTIVE` (ou equivalente).
 6. Publicar `TenantContext` (clientId, slug, schema) no thread/request.

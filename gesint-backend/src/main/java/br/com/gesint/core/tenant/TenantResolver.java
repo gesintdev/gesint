@@ -2,6 +2,7 @@ package br.com.gesint.core.tenant;
 
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
@@ -66,22 +67,46 @@ public class TenantResolver {
     }
 
     /**
-     * O frontend envia o label do host em {@code X-Tenant-Slug} (ex.: subdomínio {@code posto-sjb}),
-     * que pode diferir do slug comercial do cliente. Tenta slug e subdomínio, inclusive variantes
-     * hífen/underscore usadas em schema vs DNS.
+     * O endereço é o slug definido no cadastro, gravado também em
+     * {@code client_environment_config.subdomain}. Hífen e underscore são o mesmo label.
      */
     private Optional<TenantContext> resolveBySlugOrSubdomain(String tenantKey) {
         for (String candidate : tenantKeyVariants(tenantKey)) {
-            Optional<TenantContext> bySlug = adminClientLookup.findBySlug(candidate);
-            if (bySlug.isPresent()) {
-                return findAndValidate(bySlug);
-            }
             Optional<TenantContext> bySubdomain = adminClientLookup.findBySubdomain(candidate);
             if (bySubdomain.isPresent()) {
                 return findAndValidate(bySubdomain);
             }
         }
+        for (String candidate : tenantKeyVariants(tenantKey)) {
+            Optional<TenantContext> bySlug = adminClientLookup.findBySlug(candidate);
+            if (bySlug.isPresent() && slugIsTheDefinedAddress(bySlug.get())) {
+                return findAndValidate(bySlug);
+            }
+        }
         return Optional.empty();
+    }
+
+    /**
+     * Com subdomínio vazio, o slug do cadastro é o endereço. Com subdomínio preenchido,
+     * só esse valor (e o slug igual a ele) resolve o tenant.
+     */
+    private boolean slugIsTheDefinedAddress(TenantContext tenant) {
+        if (tenant.clientId() == null) {
+            return true;
+        }
+        Optional<String> configured = adminClientLookup.findSubdomainByClientId(tenant.clientId());
+        if (configured == null || configured.isEmpty() || configured.get().isBlank()) {
+            return true;
+        }
+        return sameHostLabel(configured.get(), tenant.slug());
+    }
+
+    private static boolean sameHostLabel(String left, String right) {
+        return hostLabel(left).equals(hostLabel(right));
+    }
+
+    private static String hostLabel(String value) {
+        return value == null ? "" : value.trim().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
     private static List<String> tenantKeyVariants(String tenantKey) {

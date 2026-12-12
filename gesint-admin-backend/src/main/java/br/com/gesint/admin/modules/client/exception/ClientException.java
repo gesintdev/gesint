@@ -16,6 +16,13 @@ public final class ClientException {
         return new BusinessException("CLIENT_SLUG_EXISTS", "Slug já cadastrado", HttpStatus.CONFLICT);
     }
 
+    public static BusinessException slugInvalid() {
+        return new BusinessException(
+                "CLIENT_SLUG_INVALID",
+                "Informe o slug com letras minúsculas, números e hífen. Esse valor é o endereço do cliente.",
+                HttpStatus.BAD_REQUEST);
+    }
+
     public static BusinessException databaseConfigIncomplete(String detail) {
         return new BusinessException("CLIENT_DB_CONFIG_INCOMPLETE", detail, HttpStatus.BAD_REQUEST);
     }

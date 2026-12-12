@@ -36,7 +36,6 @@ class TenantResolverTest {
     @Test
     void resolvesBySubdomainWhenReady() {
         TenantContext context = readyTenant("empresa-a", "tenant_empresa_a");
-        when(adminClientLookup.findBySlug("empresa-a")).thenReturn(Optional.empty());
         when(adminClientLookup.findBySubdomain("empresa-a")).thenReturn(Optional.of(context));
 
         Optional<TenantContext> resolved = resolver.resolve("empresa-a.localhost:8081", null);
@@ -81,7 +80,6 @@ class TenantResolverTest {
     void resolvesHeaderBySubdomainWhenSlugDiffers() {
         properties.setHeaderEnabled(true);
         TenantContext context = readyTenant("posto-sao-joao-batista-ii", "posto_sjb");
-        when(adminClientLookup.findBySlug("posto-sjb")).thenReturn(Optional.empty());
         when(adminClientLookup.findBySubdomain("posto-sjb")).thenReturn(Optional.of(context));
 
         Optional<TenantContext> resolved = resolver.resolve("localhost:8081", "posto-sjb");
@@ -93,9 +91,7 @@ class TenantResolverTest {
     void resolvesHeaderWithUnderscoreVariantOfSubdomain() {
         properties.setHeaderEnabled(true);
         TenantContext context = readyTenant("posto-sao-joao-batista-ii", "posto_sjb");
-        when(adminClientLookup.findBySlug("posto_sjb")).thenReturn(Optional.empty());
         when(adminClientLookup.findBySubdomain("posto_sjb")).thenReturn(Optional.empty());
-        when(adminClientLookup.findBySlug("posto-sjb")).thenReturn(Optional.empty());
         when(adminClientLookup.findBySubdomain("posto-sjb")).thenReturn(Optional.of(context));
 
         Optional<TenantContext> resolved = resolver.resolve("localhost:8081", "posto_sjb");
@@ -112,13 +108,31 @@ class TenantResolverTest {
                 "Empresa A",
                 TenantProvisioningStatus.PENDING,
                 "ACTIVE");
-        when(adminClientLookup.findBySlug("empresa-a")).thenReturn(Optional.empty());
         when(adminClientLookup.findBySubdomain("empresa-a")).thenReturn(Optional.of(pending));
 
         assertThatThrownBy(() -> resolver.resolve("empresa-a.localhost", null))
                 .isInstanceOf(BusinessException.class)
                 .extracting(ex -> ((BusinessException) ex).getCode())
                 .isEqualTo(TenantExceptions.NOT_READY_CODE);
+    }
+
+    @Test
+    void ignoresSlugThatDiffersFromTheDefinedSubdomain() {
+        UUID clientId = UUID.randomUUID();
+        TenantContext context = new TenantContext(
+                clientId,
+                "teste-em-producao",
+                "testeprod",
+                "Teste em Produção",
+                TenantProvisioningStatus.READY,
+                "ACTIVE");
+        when(adminClientLookup.findBySubdomain("teste-em-producao")).thenReturn(Optional.empty());
+        when(adminClientLookup.findBySubdomain("teste_em_producao")).thenReturn(Optional.empty());
+        when(adminClientLookup.findBySlug("teste-em-producao")).thenReturn(Optional.of(context));
+        when(adminClientLookup.findBySlug("teste_em_producao")).thenReturn(Optional.empty());
+        when(adminClientLookup.findSubdomainByClientId(clientId)).thenReturn(Optional.of("testeprod"));
+
+        assertThat(resolver.resolve("teste-em-producao.gesint.com.br", null)).isEmpty();
     }
 
     @Test

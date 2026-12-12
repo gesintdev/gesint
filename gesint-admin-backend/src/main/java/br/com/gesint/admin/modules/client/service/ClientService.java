@@ -127,6 +127,7 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
     @Transactional
     @PreAuthorize("hasAuthority('platform:admin')")
     public ClientResponseDto create(ClientRequestDto request) {
+        request.setSlug(ClientSlug.require(request.getSlug()));
         repository.findBySlugAndStatusNot(request.getSlug(), StatusEnum.DELETED).ifPresent(c -> {
             throw ClientException.slugAlreadyExists();
         });
@@ -143,15 +144,25 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
     @Transactional
     @PreAuthorize("hasAuthority('platform:admin')")
     public ClientResponseDto update(UUID id, ClientRequestDto request) {
+        Client entity = findEntity(id);
+        ClientEnvironmentConfig config = environmentConfigRepository
+                .findByClientIdAndStatusNot(id, StatusEnum.DELETED)
+                .orElse(null);
+        String defined = ClientSlug.definedOnClientSave(
+                entity.getSlug(), config == null ? null : config.getSubdomain(), request.getSlug());
         repository
-                .findBySlugAndStatusNot(request.getSlug(), StatusEnum.DELETED)
+                .findBySlugAndStatusNot(defined, StatusEnum.DELETED)
                 .filter(existing -> !existing.getId().equals(id))
                 .ifPresent(c -> {
                     throw ClientException.slugAlreadyExists();
                 });
-        Client entity = findEntity(id);
+        request.setSlug(defined);
         mapper.updateEntity(entity, request);
         Client saved = repository.save(entity);
+        if (config != null) {
+            config.setSubdomain(defined);
+            environmentConfigRepository.save(config);
+        }
         replaceContacts(saved.getId(), request.getContacts());
         return toResponse(saved);
     }

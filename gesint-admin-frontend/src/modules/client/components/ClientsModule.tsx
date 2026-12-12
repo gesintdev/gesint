@@ -9,7 +9,6 @@ import type { Client } from "@/modules/client/dto/client.dto";
 import {
     clientPhonesLabel,
     clientPrimaryEmail,
-    slugFromName,
     statusLabel,
 } from "@/modules/client/lib/client.mapper";
 import {
@@ -299,6 +298,7 @@ export function ClientsModule() {
                             cols={[
                                 { key: "document", label: "CNPJ", width: 160, dataType: DataType.CNPJ },
                                 { key: "name", label: "Nome Fantasia", dataType: DataType.STRING },
+                                { key: "slug", label: "Slug", width: 180, dataType: DataType.STRING },
                                 { key: "legalName", label: "Razão Social", dataType: DataType.STRING },
                                 { key: "contactEmail", label: "Email", dataType: DataType.EMAIL },
                                 { key: "contactPhone", label: "Telefones", width: 160, dataType: DataType.PHONE },
@@ -341,7 +341,6 @@ export function ClientsModule() {
                                 subTab: "basics",
                             })
                         }
-                        defaultSlugHint={slugFromName}
                     />
                 ) : formClient ? (
                     <ClientCadastro
@@ -363,7 +362,6 @@ export function ClientsModule() {
                                 subTab: "basics",
                             })
                         }
-                        defaultSlugHint={slugFromName}
                     />
                 ) : (
                     <div style={{ fontSize: 13, color: "var(--ga-text-muted)" }}>Carregando cliente...</div>

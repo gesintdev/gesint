@@ -6,11 +6,15 @@ import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import br.com.gesint.admin.core.base.dto.PageableResponseDto;
 import br.com.gesint.admin.core.base.service.BaseService;
 import br.com.gesint.admin.core.entity.StatusEnum;
+import br.com.gesint.admin.modules.client.entity.Client;
+import br.com.gesint.admin.modules.client.exception.ClientException;
 import br.com.gesint.admin.modules.client.repository.ClientRepository;
+import br.com.gesint.admin.modules.client.service.ClientSlug;
 import br.com.gesint.admin.modules.client.service.TenantDatabaseDefaultsApplier;
 import br.com.gesint.admin.modules.clientenvironmentconfig.dto.ClientEnvironmentConfigRequestDto;
 import br.com.gesint.admin.modules.clientenvironmentconfig.dto.ClientEnvironmentConfigResponseDto;
@@ -111,7 +115,23 @@ public class ClientEnvironmentConfigService
             mapper.updateEntity(entity, request);
         }
 
-        tenantDatabaseDefaultsApplier.apply(entity, resolveSlug(clientId));
+        Client client = clientRepository
+                .findByIdAndStatusNot(clientId, StatusEnum.DELETED)
+                .orElseThrow(ClientEnvironmentConfigException::clientNotFound);
+        String defined = StringUtils.hasText(entity.getSubdomain())
+                ? ClientSlug.require(entity.getSubdomain())
+                : ClientSlug.require(client.getSlug());
+        clientRepository
+                .findBySlugAndStatusNot(defined, StatusEnum.DELETED)
+                .filter(other -> !other.getId().equals(client.getId()))
+                .ifPresent(other -> {
+                    throw ClientException.slugAlreadyExists();
+                });
+        client.setSlug(defined);
+        entity.setSubdomain(defined);
+        clientRepository.save(client);
+
+        tenantDatabaseDefaultsApplier.apply(entity, defined);
         return mapper.toResponse(repository.save(entity));
     }
 
@@ -131,13 +151,6 @@ public class ClientEnvironmentConfigService
         return repository
                 .findByClientIdAndStatusNot(clientId, StatusEnum.DELETED)
                 .orElseThrow(ClientEnvironmentConfigException::notFound);
-    }
-
-    private String resolveSlug(UUID clientId) {
-        return clientRepository
-                .findByIdAndStatusNot(clientId, StatusEnum.DELETED)
-                .map(client -> client.getSlug())
-                .orElse(null);
     }
 
     private void assertClientExists(UUID clientId) {
