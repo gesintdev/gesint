@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.gesint.modules.cfg.access.actingprofile.dto.ActingProfileRequestDto;
 import br.com.gesint.modules.cfg.access.actingprofile.dto.ActingProfileResponseDto;
+import br.com.gesint.modules.cfg.access.actingprofile.dto.ActingProfileUsageDto;
 import br.com.gesint.modules.cfg.access.actingprofile.service.IActingProfileService;
 import br.com.gesint.modules.cfg.access.entity.SystemScopeEnum;
 
@@ -65,6 +66,11 @@ public class ActingProfileController {
     public ResponseEntity<Void> deactivate(@PathVariable UUID id) {
         actingProfileService.deactivate(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/usage")
+    public ResponseEntity<ActingProfileUsageDto> usage(@PathVariable UUID id) {
+        return ResponseEntity.ok(actingProfileService.findUsage(id));
     }
 
     @DeleteMapping("/{id}")

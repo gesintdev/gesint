@@ -2,8 +2,12 @@ import { useSystemAlertStore } from "@/shared/system-alert/system-alert.store";
 import type {
     SystemAlertAlertOptions,
     SystemAlertConfirmOptions,
+    SystemAlertCriticalOptions,
     SystemAlertVariant,
 } from "@/shared/system-alert/system-alert.types";
+/** Contagem padrão da confirmação crítica. */
+const DEFAULT_CRITICAL_LOCK_SECONDS = 5;
+
 const DEFAULT_LABELS = {
     confirm: "Confirmar",
     cancel: "Cancelar",
@@ -19,6 +23,7 @@ function enqueue(
         cancelLabel: string;
         dismissLabel: string;
         destructive?: boolean;
+        lockSeconds?: number;
     },
 ): Promise<boolean> {
     return new Promise((resolve) => {
@@ -35,6 +40,7 @@ function enqueue(
                     ? ((options as SystemAlertAlertOptions).dismissLabel ?? defaults.dismissLabel)
                     : defaults.dismissLabel,
             destructive: confirmOpts?.destructive ?? defaults.destructive,
+            lockSeconds: defaults.lockSeconds,
             resolve,
         });
     });
@@ -83,6 +89,20 @@ export const SystemAlert = {
             SystemAlert.confirm({ ...options, variant: options.variant ?? "error" }),
         alert: (options: SystemAlertAlertOptions) =>
             SystemAlert.alert({ ...options, variant: options.variant ?? "error" }),
+    },
+    /**
+     * Confirmação de ação crítica: o botão de confirmar fica travado durante a contagem
+     * (padrão 5 s), para forçar a leitura. Ex.: excluir algo que ainda tem vínculos.
+     */
+    confirmCritical(options: SystemAlertCriticalOptions): Promise<boolean> {
+        return enqueue("confirm", options, {
+            variant: "error",
+            confirmLabel: DEFAULT_LABELS.confirm,
+            cancelLabel: DEFAULT_LABELS.cancel,
+            dismissLabel: DEFAULT_LABELS.dismiss,
+            destructive: options.destructive ?? true,
+            lockSeconds: Math.max(0, Math.round(options.lockSeconds ?? DEFAULT_CRITICAL_LOCK_SECONDS)),
+        });
     },
     /** Atalho para exclusão em grids e formulários. */
     confirmDelete(message = "Esta ação não pode ser desfeita. Deseja excluir este registro?"): Promise<boolean> {

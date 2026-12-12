@@ -12,6 +12,8 @@ export type SystemAlertRequest = {
     cancelLabel: string;
     dismissLabel: string;
     destructive?: boolean;
+    /** Segundos com o botão de confirmação travado (ação crítica). 0 ou ausente = liberado. */
+    lockSeconds?: number;
     resolve: (confirmed: boolean) => void;
 };
 
@@ -30,4 +32,13 @@ export type SystemAlertConfirmOptions = SystemAlertBaseOptions & {
 
 export type SystemAlertAlertOptions = SystemAlertBaseOptions & {
     dismissLabel?: string;
+};
+
+/**
+ * Ação crítica: o botão de confirmação só libera depois da contagem, para obrigar a leitura.
+ * Use quando confirmar tem efeito amplo ou difícil de desfazer (ex.: exclusão que afeta usuários).
+ */
+export type SystemAlertCriticalOptions = SystemAlertConfirmOptions & {
+    /** Padrão: 5 segundos. */
+    lockSeconds?: number;
 };

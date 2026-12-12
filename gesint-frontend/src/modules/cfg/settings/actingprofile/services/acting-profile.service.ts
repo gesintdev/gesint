@@ -1,6 +1,7 @@
 import type {
     ActingProfile,
     ActingProfileCreateDto,
+    ActingProfileUsage,
     DataScope,
     SystemScope,
 } from "@/modules/cfg/settings/actingprofile/dto/acting-profile.dto";
@@ -27,6 +28,10 @@ class ActingProfileService {
 
     update(id: string, dto: ActingProfileCreateDto): Promise<ActingProfile> {
         return apiFetch<ActingProfile>(`${this.basePath}/${id}`, {method: "PUT", body: dto});
+    }
+
+    getUsage(id: string): Promise<ActingProfileUsage> {
+        return apiFetch<ActingProfileUsage>(`${this.basePath}/${id}/usage`);
     }
 
     remove(id: string): Promise<void> {

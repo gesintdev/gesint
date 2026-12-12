@@ -28,3 +28,10 @@ export type ActingProfileCreateDto = {
     dataScope: DataScope;
     scopeRef?: string | null;
 };
+
+/** Usuários ainda vinculados ao perfil de atuação (aviso antes de excluir). */
+export class ActingProfileUsage {
+    userCount!: number;
+    /** Até 8 nomes, em ordem alfabética. */
+    userNames!: string[];
+}
