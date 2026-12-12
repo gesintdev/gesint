@@ -8,15 +8,16 @@ import { digitsOnly } from "@/shared/lib/input/digits";
 import { maskSinglePhone } from "@/shared/lib/input/phone";
 
 const PHONE_SEPARATOR = "; ";
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const RESERVED_SLUGS = new Set(["www", "api", "admin", "app", "ponto"]);
 
-export function slugFromName(name: string): string {
-    return name
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 100);
+/** Slug digitado no cadastro. Retorna null quando o texto não serve de endereço. */
+export function normalizeClientSlug(value: string): string | null {
+    const slug = value.trim().toLowerCase();
+    if (!slug || slug.length > 100 || RESERVED_SLUGS.has(slug) || !SLUG_PATTERN.test(slug)) {
+        return null;
+    }
+    return slug;
 }
 
 export function emptyClientForm(): ClientFormDto {
@@ -64,12 +65,12 @@ export function clientToFormDto(client: Client): ClientFormDto {
     };
 }
 
-export function formToCreateDto(form: ClientFormDto, defaultSlugHint: (name: string) => string): ClientCreateDto {
+export function formToCreateDto(form: ClientFormDto): ClientCreateDto {
     const name = form.name.trim();
     return {
         name,
         legalName: form.legalName?.trim() || undefined,
-        slug: (form.slug.trim() || defaultSlugHint(name)).trim(),
+        slug: normalizeClientSlug(form.slug) ?? "",
         document: form.document?.trim() || undefined,
         street: form.street?.trim() || undefined,
         number: form.number?.trim() || undefined,

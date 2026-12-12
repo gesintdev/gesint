@@ -12,6 +12,7 @@ import {
     clientToFormDto,
     emptyClientForm,
     formToCreateDto,
+    normalizeClientSlug,
     statusLabel,
 } from "@/modules/client/lib/client.mapper";
 import { lookupCnpj } from "@/modules/client/lib/cnpj-lookup";
@@ -63,7 +64,6 @@ export function ClientCadastro({
     onSubTabChange,
     onSaved,
     onCancel,
-    defaultSlugHint,
 }: {
     client: Client | null;
     isNew?: boolean;
@@ -71,7 +71,6 @@ export function ClientCadastro({
     onSubTabChange: (subTab: ClientSubTabKey) => void;
     onSaved: (client: Client) => void | Promise<void>;
     onCancel: () => void;
-    defaultSlugHint: (name: string) => string;
 }) {
     const [form, setForm] = useState<ClientFormDto>(emptyClientForm());
     const [envForm, setEnvForm] = useState<ClientEnvironmentConfigUpsertDto>(() => emptyEnvForm(client?.id));
@@ -135,6 +134,10 @@ export function ClientCadastro({
             .then((config) => {
                 if (cancelled) return;
                 applyEnvConfig(config, clientId);
+                const definedSlug = config.subdomain?.trim();
+                if (definedSlug) {
+                    setForm((prev) => ({ ...prev, slug: definedSlug }));
+                }
                 setEnvConfigReady(true);
             })
             .catch(() => {
@@ -149,13 +152,12 @@ export function ClientCadastro({
     }, [client?.id]);
 
     const updateForm = <K extends keyof ClientFormDto>(key: K, value: ClientFormDto[K]) => {
-        setForm((prev) => {
-            const next = { ...prev, [key]: value };
-            if (key === "name" && isNew && (!prev.slug || prev.slug === defaultSlugHint(prev.name))) {
-                next.slug = defaultSlugHint(String(value ?? ""));
-            }
-            return next;
-        });
+        setForm((prev) => ({ ...prev, [key]: value }));
+    };
+
+    const updateSlug = (value: string) => {
+        updateForm("slug", value);
+        updateEnv("subdomain", value);
     };
 
     const applyCnpjResult = (result: Awaited<ReturnType<typeof lookupCnpj>>) => {
@@ -179,9 +181,6 @@ export function ClientCadastro({
                 contactEmail: result.contactEmail || prev.contactEmail,
                 phones: result.phones.length ? result.phones.join("; ") : prev.phones,
             };
-            if (isNew && (!prev.slug || prev.slug === defaultSlugHint(prev.name))) {
-                next.slug = defaultSlugHint(next.name);
-            }
             return next;
         });
     };
@@ -265,7 +264,12 @@ export function ClientCadastro({
         setSaving(true);
         try {
             const phones = phonesFieldRef.current?.flush() ?? form.phones ?? "";
-            const payload = formToCreateDto({ ...form, phones }, defaultSlugHint);
+            const slug = normalizeClientSlug(form.slug);
+            if (!slug) {
+                toast.error("Informe o slug com letras minúsculas, números e hífen.");
+                return;
+            }
+            const payload = formToCreateDto({ ...form, phones, slug });
             if (!payload.name) {
                 toast.error("Informe o Nome Fantasia.");
                 return;
@@ -305,11 +309,18 @@ export function ClientCadastro({
         }
         setSaving(true);
         try {
+            const slug = normalizeClientSlug(form.slug);
+            if (!slug) {
+                toast.error("Informe o slug com letras minúsculas, números e hífen.");
+                return;
+            }
             const saved = await clientEnvironmentConfigService.upsertByClientId(readyClient.id, {
                 ...envForm,
                 clientId: readyClient.id,
+                subdomain: slug,
             });
             applyEnvConfig(saved);
+            updateForm("slug", saved.subdomain ?? slug);
             toast.success("Configuração do ambiente salva.");
         } catch (err) {
             ExceptionCapture.handle(err, { fallbackMessage: "Falha ao salvar configuração." });
@@ -325,11 +336,18 @@ export function ClientCadastro({
         }
         setSaving(true);
         try {
+            const slug = normalizeClientSlug(form.slug);
+            if (!slug) {
+                toast.error("Informe o slug com letras minúsculas, números e hífen.");
+                return;
+            }
             const saved = await clientEnvironmentConfigService.upsertByClientId(readyClient.id, {
                 ...envForm,
                 clientId: readyClient.id,
+                subdomain: slug,
             });
             applyEnvConfig(saved);
+            updateForm("slug", saved.subdomain ?? slug);
             const result = await clientService.testDatabaseConnection(readyClient.id);
             if (result.success) {
                 toast.success(result.message);
@@ -350,11 +368,18 @@ export function ClientCadastro({
         }
         setSaving(true);
         try {
+            const slug = normalizeClientSlug(form.slug);
+            if (!slug) {
+                toast.error("Informe o slug com letras minúsculas, números e hífen.");
+                return;
+            }
             const saved = await clientEnvironmentConfigService.upsertByClientId(readyClient.id, {
                 ...envForm,
                 clientId: readyClient.id,
+                subdomain: slug,
             });
             applyEnvConfig(saved);
+            updateForm("slug", saved.subdomain ?? slug);
             await clientService.startProvisioning(readyClient.id);
             await onSaved(readyClient);
             const config = await clientEnvironmentConfigService.getByClientId(readyClient.id);
@@ -464,6 +489,21 @@ export function ClientCadastro({
                                 value={form.legalName ?? ""}
                                 onChange={(v) => updateForm("legalName", v)}
                             />
+                            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                                <AdminInput
+                                    label="Slug"
+                                    value={form.slug}
+                                    onChange={updateSlug}
+                                    placeholder="testeprod"
+                                    required
+                                    autoComplete="off"
+                                />
+                                <div style={{ fontSize: 11, color: "var(--ga-text-muted)", lineHeight: 1.35 }}>
+                                    {form.slug.trim()
+                                        ? `Endereço do ERP: https://${form.slug.trim().toLowerCase()}.gesint.com.br`
+                                        : "Endereço do ERP, por exemplo https://testeprod.gesint.com.br"}
+                                </div>
+                            </div>
                             <div style={{ gridColumn: "span 3" }}>
                                 <AdminFormGrid cols={2}>
                                     <AdminInput
@@ -579,11 +619,16 @@ export function ClientCadastro({
                                             { value: "CUSTOM_DOMAIN", label: "Domínio personalizado" },
                                         ]}
                                     />
-                                    <AdminInput
-                                        label="Subdomínio"
-                                        value={envForm.subdomain ?? ""}
-                                        onChange={(v) => updateEnv("subdomain", v)}
-                                    />
+                                    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                                        <AdminInput
+                                            label="Subdomínio"
+                                            value={form.slug}
+                                            disabled
+                                        />
+                                        <div style={{ fontSize: 11, color: "var(--ga-text-muted)", lineHeight: 1.35 }}>
+                                            Igual ao slug do cadastro.
+                                        </div>
+                                    </div>
                                     <AdminInput
                                         label="Domínio personalizado"
                                         value={envForm.customDomain ?? ""}
