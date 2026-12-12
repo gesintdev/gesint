@@ -1,5 +1,6 @@
 import {DEPARTMENT_TABLE_COLUMNS} from "@/modules/dp/organization/department/config/department.table-columns";
 import type {Department, DepartmentCreateDto} from "@/modules/dp/organization/department/dto/department.dto";
+import type {DepartmentManagerCandidate} from "@/modules/dp/organization/department/dto/department-manager-candidate.dto";
 import {BaseService} from "@/modules/root/services/base.service";
 import type {SelectItem, SelectSearchResult} from "@/shared/components/ui/input/select-item.types";
 import type {PageableResponseDto} from "@/shared/dto/pageable.dto";
@@ -37,6 +38,12 @@ class DepartmentService extends BaseService<Department, DepartmentCreateDto, Dep
             page,
             hasMore: page + 1 < result.totalPages,
         };
+    }
+
+    /** Usuários ativos com perfil de atuação ativo na filial do departamento (nula = todas). */
+    getManagerCandidates(companyId?: string | null): Promise<DepartmentManagerCandidate[]> {
+        const qs = companyId ? `?companyId=${encodeURIComponent(companyId)}` : "";
+        return apiFetch<DepartmentManagerCandidate[]>(`${this.basePath}/manager-candidates${qs}`);
     }
 
     searchForPicker(params: EntityPickerSearchParams): Promise<PageableResponseDto<Department>> {

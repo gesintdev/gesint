@@ -12,4 +12,11 @@ public final class DepartmentException {
         return new BusinessException(
                 DepartmentExceptions.NOT_FOUND_CODE, DepartmentExceptions.NOT_FOUND_MSG, HttpStatus.NOT_FOUND);
     }
+
+    public static BusinessException managerNotEligible() {
+        return new BusinessException(
+                DepartmentExceptions.MANAGER_NOT_ELIGIBLE_CODE,
+                DepartmentExceptions.MANAGER_NOT_ELIGIBLE_MSG,
+                HttpStatus.UNPROCESSABLE_ENTITY);
+    }
 }

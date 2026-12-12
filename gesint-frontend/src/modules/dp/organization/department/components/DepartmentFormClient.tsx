@@ -2,7 +2,7 @@
 
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import clsx from "clsx";
-import {type SubmitEvent, useEffect, useId, useState} from "react";
+import {type SubmitEvent, useCallback, useEffect, useId, useState} from "react";
 import {toast} from "sonner";
 
 import {departmentKeys} from "@/modules/dp/organization/department/department.query";
@@ -102,6 +102,16 @@ export function DepartmentFormClient() {
             setError(ex.displayMessage);
         },
     });
+    const managerCompanyId = form.companyId ?? null;
+    const loadManagerCandidates = useCallback(
+        async () =>
+            (await departmentService.getManagerCandidates(managerCompanyId)).map((candidate) => ({
+                value: candidate.collaboratorId,
+                label: candidate.name,
+                description: candidate.actingProfileNames.join(", "),
+            })),
+        [managerCompanyId],
+    );
     const update = <K extends keyof DepartmentCreateDto>(field: K, value: DepartmentCreateDto[K]) => {
         setForm((prev) => ({...prev, [field]: value}));
     };
@@ -156,6 +166,10 @@ export function DepartmentFormClient() {
                     wrapperClassName="sm:col-span-12"
                 />
                 <CollaboratorMultiPickerField
+                    label="Gestores responsáveis"
+                    hint="Somente usuários ativos com perfil de atuação ativo na filial do departamento"
+                    placeholder="Pesquisar gestor"
+                    loadCandidates={loadManagerCandidates}
                     selectedIds={form.responsibleCollaboratorIds ?? []}
                     onChange={(ids) => update("responsibleCollaboratorIds", ids)}
                     wrapperClassName="sm:col-span-12"

@@ -1,6 +1,8 @@
 package br.com.gesint.modules.dp.organization.department.service;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -16,12 +18,14 @@ import br.com.gesint.core.branch.BranchCatalogScopeApplier;
 import br.com.gesint.core.branch.BranchCatalogScopes;
 import br.com.gesint.core.entity.StatusEnum;
 import br.com.gesint.core.util.TextSearchUtils;
+import br.com.gesint.modules.dp.organization.department.dto.DepartmentManagerCandidateDto;
 import br.com.gesint.modules.dp.organization.department.dto.DepartmentRequestDto;
 import br.com.gesint.modules.dp.organization.department.dto.DepartmentResponseDto;
 import br.com.gesint.modules.dp.organization.department.entity.Department;
 import br.com.gesint.modules.dp.organization.department.exception.DepartmentException;
 import br.com.gesint.modules.dp.organization.department.mapper.DepartmentMapper;
 import br.com.gesint.modules.dp.organization.department.repository.DepartmentRepository;
+import br.com.gesint.modules.rh.person.collaborators.people.dto.CollaboratorPickerDiagnosis;
 import br.com.gesint.modules.root.search.document.SearchDocumentType;
 import br.com.gesint.modules.root.search.document.service.ISearchDocumentIndexer;
 import br.com.gesint.modules.root.search.service.provider.DepartmentGlobalSearchProvider;
@@ -34,17 +38,20 @@ public class DepartmentService extends BaseService<Department, DepartmentRequest
     private final DepartmentMapper mapper;
     private final ISearchDocumentIndexer searchDocumentIndexer;
     private final BranchCatalogScopeApplier branchCatalogScopeApplier;
+    private final DepartmentManagerDirectory managerDirectory;
 
     public DepartmentService(
             DepartmentRepository repository,
             DepartmentMapper mapper,
             ISearchDocumentIndexer searchDocumentIndexer,
-            BranchCatalogScopeApplier branchCatalogScopeApplier) {
+            BranchCatalogScopeApplier branchCatalogScopeApplier,
+            DepartmentManagerDirectory managerDirectory) {
         super(repository, mapper::toResponse, mapper::toEntity);
         this.repository = repository;
         this.mapper = mapper;
         this.searchDocumentIndexer = searchDocumentIndexer;
         this.branchCatalogScopeApplier = branchCatalogScopeApplier;
+        this.managerDirectory = managerDirectory;
     }
 
     @Override
@@ -93,6 +100,7 @@ public class DepartmentService extends BaseService<Department, DepartmentRequest
     @Transactional
     @PreAuthorize("hasAuthority('department:write')")
     public DepartmentResponseDto create(DepartmentRequestDto request) {
+        validateManagers(request, List.of());
         Department entity = mapper.toEntity(request);
         entity.setStatus(StatusEnum.ACTIVE);
         branchCatalogScopeApplier.apply(
@@ -107,6 +115,7 @@ public class DepartmentService extends BaseService<Department, DepartmentRequest
     @PreAuthorize("hasAuthority('department:write')")
     public DepartmentResponseDto update(UUID id, DepartmentRequestDto request) {
         Department entity = findEntity(id);
+        validateManagers(request, entity.getResponsibleCollaboratorIds());
         mapper.updateEntity(entity, request);
         branchCatalogScopeApplier.apply(
                 entity, BranchCatalogScopes.resolveCompanyId(request.getCompanyId(), request.getSharedAcrossBranches()));
@@ -143,6 +152,57 @@ public class DepartmentService extends BaseService<Department, DepartmentRequest
     public void delete(UUID id) {
         super.delete(id);
         searchDocumentIndexer.remove(SearchDocumentType.DEPARTMENT, id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('department:read', 'department:write')")
+    public List<DepartmentManagerCandidateDto> findManagerCandidates(UUID companyId) {
+        return managerDirectory.candidates(companyId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('department:read', 'department:write')")
+    public CollaboratorPickerDiagnosis explainManagerCandidate(String nameQuery) {
+        return managerDirectory.explainCandidate(nameQuery);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('department:read', 'admission:read')")
+    public CollaboratorPickerDiagnosis describeManagerOf(String nameQuery) {
+        return managerDirectory.describeManagerOf(nameQuery);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('department:read', 'admission:read')")
+    public CollaboratorPickerDiagnosis describeTeamOf(String nameQuery) {
+        return managerDirectory.describeTeamOf(nameQuery);
+    }
+
+    /**
+     * So os gestores novos passam pela regra: quem ja estava gravado continua, para que um usuario
+     * inativado depois nao trave a edicao do departamento.
+     */
+    private void validateManagers(DepartmentRequestDto request, List<UUID> previousIds) {
+        List<UUID> requested = request.getResponsibleCollaboratorIds();
+        if (requested == null || requested.isEmpty()) {
+            return;
+        }
+        Set<UUID> added = new HashSet<>(requested);
+        added.remove(null);
+        if (previousIds != null) {
+            previousIds.forEach(added::remove);
+        }
+        if (added.isEmpty()) {
+            return;
+        }
+        UUID companyId = BranchCatalogScopes.resolveCompanyId(request.getCompanyId(), request.getSharedAcrossBranches());
+        if (!managerDirectory.eligibleCollaboratorIds(companyId).containsAll(added)) {
+            throw DepartmentException.managerNotEligible();
+        }
     }
 
     private void indexDepartment(Department department) {

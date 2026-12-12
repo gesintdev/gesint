@@ -15,6 +15,8 @@ public interface UserActingProfileAssignmentRepository extends JpaRepository<Use
 
     List<UserActingProfileAssignment> findAllByUserId(UUID userId);
 
+    List<UserActingProfileAssignment> findAllByActingProfileId(UUID actingProfileId);
+
     @Modifying
     @Query("delete from UserActingProfileAssignment a where a.userId = :userId")
     void deleteAllByUserId(UUID userId);
