@@ -70,6 +70,8 @@ export class AdmissionProcess {
     companyId?: string;
     departmentId?: string;
     departmentName?: string;
+    /** Gestores do colaborador, vindos do cadastro do departamento. */
+    responsibleManagerNames?: string;
     jobPositionId?: string;
     contractType!: ContractType;
     experiencePeriod?: AdmissionExperiencePeriod | null;

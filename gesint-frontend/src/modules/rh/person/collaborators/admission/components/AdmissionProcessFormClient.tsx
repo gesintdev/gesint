@@ -481,7 +481,7 @@ export function AdmissionProcessFormClient({admissionId}: AdmissionProcessFormCl
                             label="Telefone / WhatsApp"
                             value={form.phone ?? ""}
                             onValueChange={(v) => update("phone", v)}
-                            wrapperClassName="sm:col-span-2"
+                            wrapperClassName={isPj ? "sm:col-span-4" : "sm:col-span-2"}
                         />
                         <InputString
                             label="E-mail"
@@ -699,7 +699,7 @@ export function AdmissionProcessFormClient({admissionId}: AdmissionProcessFormCl
                                     ? "Carregando escalas…"
                                     : "Selecione a escala vigente"
                             }
-                            wrapperClassName="sm:col-span-2"
+                            wrapperClassName={form.contractType === "CLT" ? "sm:col-span-4" : "sm:col-span-6"}
                         />
                     </>
                 ) : null}
@@ -715,13 +715,13 @@ export function AdmissionProcessFormClient({admissionId}: AdmissionProcessFormCl
                         update("departmentId", v);
                         update("jobPositionId", "");
                     }}
-                    wrapperClassName="sm:col-span-4"
+                    wrapperClassName={isPj ? "sm:col-span-4" : "sm:col-span-6"}
                 />
                 <JobPositionPickerField
                     value={form.jobPositionId ?? ""}
                     departmentId={form.departmentId}
                     onValueChange={(v) => update("jobPositionId", v)}
-                    wrapperClassName="sm:col-span-4"
+                    wrapperClassName={isPj ? "sm:col-span-4" : "sm:col-span-6"}
                 />
             </FormSection>
             <FormSection

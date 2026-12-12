@@ -96,7 +96,7 @@ Um push que muda só o Client **não rebuilda** o Admin (com watch paths). Build
 2. Criar 4 **Applications** (mesmo repo Git, pastas diferentes)
 3. Atribuir domínio/FQDN em cada app
 4. Preencher envs (arquivos em [`env/`](env/))
-5. Deploy na ordem: backends → frontends
+5. Deploy um app por vez, nesta ordem: `gesint-backend` → `gesint-admin-backend` → `gesint-frontend` → `gesint-admin-frontend` → `gesint-site`. O próximo só começa com o anterior Success e healthy. Maven e Next juntos derrubam o build (exit 255 no `mvn package`, sem erro de compile).
 6. (Opcional) Watch paths para isolar deploys
 
 ### 2. Database PostgreSQL
@@ -219,6 +219,9 @@ Mínimo: `JWT_SECRET`, `NEXTAUTH_SECRET` / `AUTH_SECRET`, `GESINT_INTERNAL_EVENT
 3. **gesint-admin-backend** — Flyway schema `admin`; precisa de `GESINT_HR_BASE_URL` interno
 4. **gesint-frontend** — com `NEXT_PUBLIC_API_URL` já apontando para a FQDN do backend
 5. **gesint-admin-frontend** — com as duas `NEXT_PUBLIC_*`
+6. **gesint-site** — por último, se essa Application existir
+
+Cada passo espera o anterior ficar Success e healthy. Não dispare o próximo enquanto o build anterior estiver In Progress: na VPS, Maven e Next ao mesmo tempo matam o `mvn package` com exit 255 e sem erro de compilação.
 
 No startup, defina `GESINT_PLATFORM_ADMIN_PASSWORD` (ou `DEV_ADMIN_PASSWORD`) para o `PlatformAdminBootstrap` criar o sudo `admGesint` — revise antes de usar em produção.
 
@@ -291,7 +294,7 @@ Na KVM 2, se o compose OOM no build: use swap + prefira o caminho de apps separa
 
 | Sintoma | O que verificar |
 |---------|-----------------|
-| Build Maven falha / exit 255 sem erro de compile | Falta de RAM (OOM). Swap 8G; apps separados; um deploy por vez |
+| Build Maven falha / exit 255 sem erro de compile | Outro build (em geral o Next do frontend) ainda está In Progress na mesma VPS. Espere ele ficar Success e republica só o backend. Não trate como erro de código |
 | CORS no browser | `CORS_ORIGINS` / `ADMIN_CORS_ORIGINS` com a FQDN **exata** do frontend (https, sem barra) |
 | NextAuth redirect | `NEXTAUTH_URL` / `AUTH_URL` = FQDN do frontend, sem barra final |
 | API aponta pro lugar errado | `NEXT_PUBLIC_*` no **build** + rebuild após mudar |

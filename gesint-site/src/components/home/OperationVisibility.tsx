@@ -15,8 +15,8 @@ export function OperationVisibility() {
             <Container>
                 <div className="grid gap-12 pt-16 pb-16 md:pt-[88px] md:pb-[94px] xl:grid-cols-[minmax(0,620fr)_minmax(0,552fr)] xl:gap-[92px]">
                     <Reveal className="order-2 rounded-md bg-white px-5 pt-6 pb-10 md:px-8 md:pt-[28px] md:pb-[72px] xl:order-1">
-                        <p className="text-[22px] font-light text-ink md:text-[24px]">Cada etapa, no seu tempo.</p>
-                        <p className="mt-1.5 text-[13px] text-muted">Um fluxo claro do início ao próximo passo.</p>
+                        <p className="text-title-sm font-light text-ink md:text-title">Cada etapa, no seu tempo.</p>
+                        <p className="mt-1.5 text-small text-muted">Um fluxo claro do início ao próximo passo.</p>
                         <Divider className="mt-[25px]"/>
 
                         <RevealGroup as="ol" className="mt-7">
@@ -24,16 +24,16 @@ export function OperationVisibility() {
                                 <RevealItem as="li" key={step.number}>
                                     {index > 0 && <Divider className="my-[23px] ml-14"/>}
                                     <div className="grid grid-cols-[36px_minmax(0,1fr)] gap-x-5 gap-y-3 sm:grid-cols-[36px_minmax(0,1fr)_auto]">
-                                        <span className="mt-px flex size-9 items-center justify-center rounded-[5px] bg-surface text-[12px] text-muted">
+                                        <span className="mt-px flex size-9 items-center justify-center rounded-control bg-surface text-label text-muted">
                                             {step.number}
                                         </span>
                                         <div>
-                                            <p className="text-[15px] font-medium text-ink">{step.title}</p>
-                                            <p className="mt-1.5 text-[12px] text-muted">{step.description}</p>
+                                            <p className="text-body font-medium text-ink">{step.title}</p>
+                                            <p className="mt-1.5 text-label text-muted">{step.description}</p>
                                         </div>
                                         <StatusBadge
                                             tone={step.tone}
-                                            className="col-start-2 h-7 w-fit px-2.5 text-[11px] sm:col-start-3 sm:mt-1 sm:w-[139px]"
+                                            className="col-start-2 h-7 w-fit px-2.5 text-caption sm:col-start-3 sm:mt-1 sm:w-[139px]"
                                         >
                                             {step.status}
                                         </StatusBadge>
@@ -50,7 +50,7 @@ export function OperationVisibility() {
                             <br/>
                             A gestão evolui.
                         </SectionTitle>
-                        <p className="mt-6 text-[17px] text-muted md:mt-[30px]">
+                        <p className="mt-6 text-lead-lg text-muted md:mt-[30px]">
                             Troque informações espalhadas por uma visão
                             <Br/> mais organizada da sua operação. Com a Gesint,
                             <Br/> seu time ganha contexto para seguir em frente.
@@ -58,8 +58,8 @@ export function OperationVisibility() {
                         <Divider className="mt-8 max-w-[508px] md:mt-9"/>
                         <RevealGroup as="ul" className="mt-[22px] flex flex-col gap-6">
                             {outcomes.map((outcome, index) => (
-                                <RevealItem as="li" key={outcome} className="flex items-baseline text-[14px] text-ink">
-                                    <span className="w-[45px] shrink-0 text-[12px] text-muted">
+                                <RevealItem as="li" key={outcome} className="flex items-baseline text-ui text-ink">
+                                    <span className="w-[45px] shrink-0 text-label text-muted">
                                         {String(index + 1).padStart(2, "0")}
                                     </span>
                                     {outcome}

@@ -1,18 +1,17 @@
 "use client";
 
 import {AnimatePresence, motion} from "framer-motion";
-import {useEffect, useId, useRef, useState, type ReactNode} from "react";
+import {useCallback, useId, useRef, useState, type ReactNode} from "react";
 
 import {SmartLink} from "@/components/SmartLink";
 import {LogoutButton} from "@/components/LogoutButton";
 import {EASE} from "@/components/motion";
 import type {HeaderAccount} from "@/lib/header-account";
 import {links} from "@/lib/links";
+import {useDismiss} from "@/lib/use-dismiss";
 
-const rowClass =
-    "flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-[14px] text-ink transition-colors hover:bg-surface";
-const exitClass =
-    "flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-[14px] text-[#c83c3c] transition-colors hover:bg-[#fdeeee]";
+const rowClass = "site-menu-row";
+const exitClass = "site-menu-row site-menu-row--danger";
 
 export function accountInitials(name: string): string {
     const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -62,7 +61,7 @@ function ExitIcon() {
 /** Circulo com as iniciais. O nome fica no menu e no rotulo do botao. */
 export function AccountMark({name}: {name: string}) {
     return (
-        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[13px] font-medium text-brand">
+        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-small font-medium text-brand">
             {accountInitials(name)}
         </span>
     );
@@ -105,23 +104,8 @@ export function AccountCard({account, redirectTo = links.home}: {account: Header
     const rootRef = useRef<HTMLDivElement>(null);
     const menuId = useId();
 
-    useEffect(() => {
-        if (!open) return;
-        const onKey = (event: KeyboardEvent) => {
-            if (event.key === "Escape") setOpen(false);
-        };
-        const onPointer = (event: PointerEvent) => {
-            if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-        };
-        window.addEventListener("keydown", onKey);
-        window.addEventListener("pointerdown", onPointer);
-        return () => {
-            window.removeEventListener("keydown", onKey);
-            window.removeEventListener("pointerdown", onPointer);
-        };
-    }, [open]);
-
-    const close = () => setOpen(false);
+    const close = useCallback(() => setOpen(false), []);
+    useDismiss(open, rootRef, close);
 
     return (
         <div ref={rootRef} className="relative">
@@ -155,11 +139,11 @@ export function AccountCard({account, redirectTo = links.home}: {account: Header
                         animate={{opacity: 1, y: 0}}
                         exit={{opacity: 0, y: -6}}
                         transition={{duration: 0.25, ease: EASE}}
-                        className="absolute right-0 z-30 mt-2 w-[16.5rem] max-w-[calc(100vw-1.5rem)] rounded-[16px] border border-line bg-white py-2 shadow-[0_10px_32px_rgba(17,29,39,0.12)]"
+                        className="absolute right-0 z-30 mt-2 w-[16.5rem] max-w-[calc(100vw-1.5rem)] site-dropdown py-2"
                     >
                         <div className="px-4 pt-1.5 pb-3">
-                            <p className="truncate text-[15px] font-medium leading-tight text-ink">{account.name}</p>
-                            <p className="mt-0.5 truncate text-[13px] text-muted">{account.email}</p>
+                            <p className="truncate text-body font-medium leading-tight text-ink">{account.name}</p>
+                            <p className="mt-0.5 truncate text-small text-muted">{account.email}</p>
                         </div>
                         <div aria-hidden className="mx-3 h-px bg-line"/>
                         <div className="px-1.5 pt-1.5">

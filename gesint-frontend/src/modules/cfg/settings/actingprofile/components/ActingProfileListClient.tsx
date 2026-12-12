@@ -1,8 +1,7 @@
 "use client";
 
-import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {useQuery} from "@tanstack/react-query";
 import {useEffect, useMemo, useState} from "react";
-import {toast} from "sonner";
 
 import {actingProfileKeys} from "@/modules/cfg/settings/actingprofile/actingprofile.query";
 import {ActingProfileScopeFields} from "@/modules/cfg/settings/actingprofile/components/ActingProfileScopeFields";
@@ -17,16 +16,13 @@ import {
 import {useProfileScopeAccess} from "@/modules/cfg/settings/profile/hooks/useProfileScopeAccess";
 import {useHasPermission} from "@/shared/auth/permissions";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
-import {Check, Plus, Trash2} from "@/shared/components/icons";
+import {Check, Plus} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
-import {LineContainer} from "@/shared/components/ui/line-container/LineContainer";
 import {PanelColumn, PanelColumnEmpty, PanelColumnList} from "@/shared/components/ui/panel-column/PanelColumn";
 import {SelectableCard} from "@/shared/components/ui/panel-column/SelectableCard";
 import {useActiveBranch} from "@/shared/context/ActiveBranchContext";
-import {ExceptionCapture} from "@/shared/exceptions";
 import {useBranchScopedQueryKey} from "@/shared/hooks/useBranchScopedQueryKey";
 import {preventMultiClickSelection} from "@/shared/lib/dom/prevent-multi-click-selection";
-import {SystemAlert} from "@/shared/system-alert";
 
 function profileCountLabel(count: number): string {
     if (count === 0) return "Nenhum perfil";
@@ -36,8 +32,6 @@ function profileCountLabel(count: number): string {
 export function ActingProfileListClient() {
     const {startCreate, startEdit} = useCrudScreen();
     const canWrite = useHasPermission("actingprofile:write");
-    const canDelete = useHasPermission("actingprofile:delete");
-    const queryClient = useQueryClient();
     // Como em Perfis: a filial e a ativa do header; trocar de filial e trocar no header.
     const {branches, activeBranchId} = useActiveBranch();
     const {scopes: availableSystems} = useProfileScopeAccess();
@@ -87,17 +81,6 @@ export function ActingProfileListClient() {
         setSelectedProfileId(profilesForSystem[0]!.id);
     }, [profilesForSystem, selectedProfileId]);
 
-    const deleteMutation = useMutation({
-        mutationFn: (id: string) => actingProfileService.remove(id),
-        onSuccess: async () => {
-            await queryClient.invalidateQueries({queryKey: actingProfileKeys.all});
-            setSelectedProfileId(null);
-            toast.success("Perfil de atuação excluído");
-        },
-        onError: (err: unknown) =>
-            ExceptionCapture.handle(err, {fallbackMessage: "Não foi possível excluir o perfil."}),
-    });
-
     const activeBranch = branches.find((branch) => branch.id === activeBranchId) ?? null;
 
     return (
@@ -143,7 +126,7 @@ export function ActingProfileListClient() {
 
                 <PanelColumn
                     title={<>Perfis — {systemScopeLabel(selectedSystem)}</>}
-                    description="Selecione um perfil para ver a abrangência"
+                    description="Clique para ver a abrangência; duplo clique para editar"
                     action={
                         canWrite ? (
                             <Button
@@ -213,42 +196,6 @@ export function ActingProfileListClient() {
                             branchName={activeBranch?.name}
                             systemLabel={systemScopeShortLabel(selectedSystem)}
                         />
-                        {canWrite || canDelete ? (
-                            <LineContainer className="shrink-0 border-t border-base-content/8 pt-gesint">
-                                {canWrite ? (
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => startEdit(selectedProfile.id, selectedProfile)}
-                                    >
-                                        Editar cadastro
-                                    </Button>
-                                ) : null}
-                                {canDelete ? (
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        className="text-error"
-                                        disabled={deleteMutation.isPending}
-                                        onClick={async () => {
-                                            if (
-                                                !(await SystemAlert.confirmDelete(
-                                                    "Deseja excluir este perfil de atuação?",
-                                                ))
-                                            ) {
-                                                return;
-                                            }
-                                            deleteMutation.mutate(selectedProfile.id);
-                                        }}
-                                    >
-                                        <Trash2 className="size-4" />
-                                        Excluir
-                                    </Button>
-                                ) : null}
-                            </LineContainer>
-                        ) : null}
                     </>
                 ) : (
                     <div className="flex flex-1 items-center justify-center rounded-(--radius-gesint-card) border border-dashed border-base-content/15 p-gesint text-center text-sm text-base-content/50">

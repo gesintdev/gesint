@@ -29,14 +29,14 @@ export default function ContactPage() {
                     />
                     <Enter delay={0.45}>
                         <Divider className="mt-10"/>
-                        <p className="mt-6 text-[12px] font-medium text-muted">O QUE ACONTECE DEPOIS</p>
+                        <p className="mt-6 text-label font-medium text-muted">O QUE ACONTECE DEPOIS</p>
                         <NumberedList items={nextSteps} className="mt-5"/>
                     </Enter>
                 </div>
 
                 <Reveal delay={0.2} className="rounded-md bg-white px-5 pt-6 pb-8 md:px-8 md:pt-[28px] md:pb-10">
-                    <p className="text-[22px] font-light text-ink md:text-[24px]">Conte pra gente</p>
-                    <p className="mt-1.5 text-[13px] text-muted">Leva menos de dois minutos.</p>
+                    <p className="text-title-sm font-light text-ink md:text-title">Conte pra gente</p>
+                    <p className="mt-1.5 text-small text-muted">Leva menos de dois minutos.</p>
                     <Divider className="mt-[25px] mb-7"/>
                     <ContactForm/>
                 </Reveal>

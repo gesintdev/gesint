@@ -5,8 +5,8 @@ import type {ComponentProps, ReactNode} from "react";
 /** Largura útil do Figma: 1264px com 88px de margem em 1440px. */
 export function Container({className = "", children}: {className?: string; children: ReactNode}) {
     return (
-        <div className={`px-5 md:px-10 xl:px-[88px] ${className}`}>
-            <div className="mx-auto w-full max-w-[1264px]">{children}</div>
+        <div className={`px-5 md:px-10 xl:px-page-x ${className}`}>
+            <div className="mx-auto w-full max-w-page">{children}</div>
         </div>
     );
 }
@@ -30,18 +30,12 @@ export function Divider({className = ""}: {className?: string}) {
 }
 
 export function Eyebrow({className = "", children}: {className?: string; children: ReactNode}) {
-    return <p className={`text-[12px] font-medium text-muted ${className}`}>{children}</p>;
+    return <p className={`site-eyebrow ${className}`}>{children}</p>;
 }
 
 /** Título de seção (48px Light no desktop). */
 export function SectionTitle({className = "", children}: {className?: string; children: ReactNode}) {
-    return (
-        <h2
-            className={`text-[32px] font-light leading-[1.15] tracking-[-0.031em] text-ink md:text-[42px] lg:text-[48px] ${className}`}
-        >
-            {children}
-        </h2>
-    );
+    return <h2 className={`site-section-title ${className}`}>{children}</h2>;
 }
 
 /** Quebra de linha do Figma: só vale em telas largas; abaixo disso o texto quebra sozinho. */
@@ -49,13 +43,12 @@ export function Br() {
     return <br className="hidden xl:inline"/>;
 }
 
-const buttonBase =
-    "inline-flex h-[50px] items-center whitespace-pre rounded-[5px] px-5 text-[15px] font-medium transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60";
+const buttonBase = "site-btn";
 
+/** Variantes do botão; a aparência de cada uma fica em `globals.css` (`.site-btn--*`). */
 const buttonVariants = {
-    primary: "bg-brand text-white hover:bg-brand-hover",
-    /** Contorno fino, para a ação secundária ao lado da principal. */
-    outline: "border border-line bg-white text-ink hover:border-ink/30",
+    primary: "site-btn--primary",
+    outline: "site-btn--outline",
 } as const;
 
 type ButtonVariant = keyof typeof buttonVariants;
@@ -81,9 +74,9 @@ export function Button({className = "", variant = "primary", type = "button", ..
 /** Link de texto com seta (padrão "Fale com a Gesint ↗"). */
 export function ArrowLink({href, children, className = ""}: {href: string; children: ReactNode; className?: string}) {
     return (
-        <SmartLink href={href} className={`group/arrow inline-flex items-center gap-1.5 text-[15px] font-medium text-brand hover:text-brand-hover ${className}`}>
+        <SmartLink href={href} className={`group/arrow inline-flex items-center gap-1.5 text-body font-medium text-brand hover:text-brand-hover ${className}`}>
             {children}
-            <span aria-hidden className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/arrow:-translate-y-0.5 group-hover/arrow:translate-x-0.5">
+            <span aria-hidden className="transition-transform duration-500 ease-gesint group-hover/arrow:-translate-y-0.5 group-hover/arrow:translate-x-0.5">
                 ↗
             </span>
         </SmartLink>
@@ -108,14 +101,14 @@ export function SectionHeader({
                 <Eyebrow>{eyebrow}</Eyebrow>
                 <SectionTitle className="mt-4 md:mt-[18px]">{title}</SectionTitle>
             </div>
-            {aside && <div className="text-[16px] text-muted lg:mb-[15px] lg:w-[340px]">{aside}</div>}
+            {aside && <div className="text-lead text-muted lg:mb-[15px] lg:w-[340px]">{aside}</div>}
         </div>
     );
 }
 
 /** Card branco padrão do site. */
 export function Panel({className = "", children}: {className?: string; children: ReactNode}) {
-    return <div className={`rounded-md bg-white ${className}`}>{children}</div>;
+    return <div className={`site-panel ${className}`}>{children}</div>;
 }
 
 const badgeTones = {
@@ -123,6 +116,7 @@ const badgeTones = {
     warning: "bg-warning-bg text-warning-fg",
     info: "bg-info-bg text-info-fg",
     neutral: "bg-surface text-muted",
+    danger: "bg-danger-soft text-danger",
 } as const;
 
 export function StatusBadge({

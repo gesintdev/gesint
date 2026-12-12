@@ -4,11 +4,16 @@
  */
 export const links = {
     home: "/",
-    login: "/entrar",
-    register: "/entrar/cadastrar",
+    /** Área do cliente: login do hub para quem usa o Gesint na empresa (antes `/entrar`). */
+    login: "/cliente",
+    register: "/cliente/cadastrar",
     hub: "/acessos",
     contracts: "/contratos",
-    forgotPassword: "/entrar/recuperar-senha",
+    forgotPassword: "/cliente/recuperar-senha",
+    /** Portal do Colaborador: ponto, jornada, solicitações e documentos do próprio colaborador. */
+    collaboratorPortal: "/colaborador",
+    collaboratorLogin: "/colaborador/entrar",
+    collaboratorFirstAccess: "/colaborador/primeiro-acesso",
     contact: "/contato",
     privacy: "/privacidade",
     terms: "/termos",
@@ -27,4 +32,10 @@ export const navItems = [
     {label: "Recursos", href: links.features},
     {label: "Assistente I.A.", href: links.assistant},
     {label: "Como funciona", href: links.howItWorks},
+] as const;
+
+/** Portas de entrada do site: quem usa o Gesint na empresa e o colaborador. Cabeçalho, menu do celular e rodapé. */
+export const accessItems = [
+    {label: "Área do cliente", href: links.login, description: "Para quem usa o Gesint na empresa"},
+    {label: "Portal do Colaborador", href: links.collaboratorPortal, description: "Ponto, holerites e solicitações"},
 ] as const;

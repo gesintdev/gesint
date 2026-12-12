@@ -1,7 +1,9 @@
 "use client";
 
+import {usePathname} from "next/navigation";
 import {useEffect, useRef} from "react";
 
+import {isPortalAppPath} from "@/collaborator-portal/routes";
 import {DESKTOP_QUERY, useMediaQuery} from "@/lib/use-media-query";
 
 /**
@@ -16,6 +18,7 @@ import {DESKTOP_QUERY, useMediaQuery} from "@/lib/use-media-query";
  * A primeira tela de rolagem abre o G. O resto da página aproxima, como um zoom
  * dentro dos triângulos. Ao voltar ao topo, eles formam o G de novo.
  * Só no desktop. Com "reduzir movimento", fica parado, desenhado uma vez.
+ * Não aparece na área logada do Portal do Colaborador (ferramenta de trabalho, fundo liso).
  */
 
 const SOURCE = "/brand/logo-metalic.avif";
@@ -181,9 +184,11 @@ const dustDrift = (time: number, speed: number, phase: number) =>
 export function GDustBackground() {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const isDesktop = useMediaQuery(DESKTOP_QUERY);
+    const pathname = usePathname();
+    const enabled = isDesktop && !isPortalAppPath(pathname);
 
     useEffect(() => {
-        if (!isDesktop) return;
+        if (!enabled) return;
         const canvas = canvasRef.current;
         if (!canvas) return;
         const gl = canvas.getContext("webgl2", {
@@ -490,9 +495,9 @@ export function GDustBackground() {
             gl.deleteBuffer(offsetBuffer);
             gl.deleteVertexArray(vao);
         };
-    }, [isDesktop]);
+    }, [enabled]);
 
-    if (!isDesktop) return null;
+    if (!enabled) return null;
     return (
         <canvas
             ref={canvasRef}

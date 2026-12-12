@@ -20,7 +20,7 @@ Estes arquivos são a fonte das regras. O nome certo é `.agents/rules/*.mdc` pa
 | `docs/modulos/` | Regras de negócio do módulo (férias, folha, recesso, permissões) | Antes de mudar a regra daquele módulo |
 | `docs/arquitetura/multi-tenant.md` | DNS, tenant, control plane / data plane | Host, login, schema de cliente |
 | `docs/arquitetura/armazenamento.md` | Disco local hoje; nuvem futura é Cloudflare R2 | Upload, anexo, object storage |
-| `docs/ops/producao-gesint.md` | Hosts de produção e boot | Deploy, DNS, Coolify |
+| `docs/ops/producao-gesint.md` | Hosts de produção, boot e ordem de deploy no Coolify | Deploy, DNS, Coolify |
 
 Não criar um segundo design system, um segundo modal, um segundo select nem uma regra de negócio paralela à que já está nesses arquivos.
 
@@ -37,6 +37,19 @@ Em conversas e docs, preferir **Admin** e **Client**. Não chamar o app do tenan
 
 - `develop` é a branch de integração do desenvolvimento local. Toda atividade nasce dela (`feat/*`, `fix/*`, `chore/*`) e volta para ela.
 - `main` é produção: recebe merge apenas da `develop` em release. Nunca commitar, mergear ou abrir PR de feature direto na `main`.
+
+## Deploy no Coolify — um build por vez
+
+A VPS de produção não aguenta dois builds pesados ao mesmo tempo. Maven (`gesint-backend`, `gesint-admin-backend`) junto com Next (`gesint-frontend`, `gesint-admin-frontend`) mata o Maven: o log para em `RUN mvn -q -B -DskipTests package`, exit 255, sem `[ERROR]` de compilação. A imagem que já está Running continua no ar. Isso não é defeito de código; não altere o projeto por causa desse log.
+
+Quando um push em `main` disparar mais de um Application, ou quando for republicar à mão:
+
+1. Deixe terminar o build que já está In Progress. Não dispare Redeploy de outro app enquanto houver um.
+2. Se o backend caiu no meio do build do frontend, espere o frontend ficar Success e republica só o `gesint-backend`.
+3. Vários apps sobem um por vez. O próximo só começa depois que o anterior está Success e healthy, nesta ordem: `gesint-backend` → `gesint-admin-backend` → `gesint-frontend` → `gesint-admin-frontend` → `gesint-site`.
+4. O healthcheck Java espera cerca de 300s depois que o container sobe. O deploy acabou quando o Coolify mostra Success e o commit em Running é o do push.
+
+Hosts, painel e o que conferir no log: `docs/ops/producao-gesint.md`.
 
 ## Stack
 
@@ -193,6 +206,7 @@ O site da Gesint é um aplicativo separado. Não entra no `gesint-frontend`.
 5. É proibido criar landing, home institucional ou página de marketing dentro de `gesint-frontend`, `gesint-admin-frontend` ou de qualquer backend.
 6. Enquanto `gesint-site` não existir, `www.gesint.com.br` e `gesint.com.br` respondem 404 com `noindex` pelo Worker `gesint-site-placeholder` na Cloudflare. Esses hosts não apontam para o container do ERP.
 7. O wildcard `*.gesint.com.br` no Coolify do `gesint-frontend` não recebe `www` nem o apex. O registro DNS de `www` é específico e fica na frente do wildcard.
+8. O site tem duas entradas, lado a lado no cabeçalho, no menu do celular e no rodapé: **Área do cliente** (`/cliente`, o hub acima; `/entrar` redireciona para lá) e **Portal do Colaborador** (`/colaborador`, ver `docs/modulos/portal-do-colaborador.md`). As telas do portal ficam em `gesint-site/src/app/colaborador/**`, os componentes em `src/components/collaborator-portal/` e o visual em classes `.cp-*` do `globals.css`, sobre os mesmos tokens do site. Enquanto não houver integração, os dados vêm só de `src/collaborator-portal/mocks/`, lidos por `src/collaborator-portal/data.ts`: integrar é trocar `data.ts` e apagar `mocks/`.
 
 Ao criar tabela/entidade de negócio:
 

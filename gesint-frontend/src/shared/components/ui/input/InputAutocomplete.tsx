@@ -32,6 +32,13 @@ export type InputAutocompleteProps = InputFieldChromeProps & {
     trailingAction?: ReactNode;
     /** Permite confirmar o texto digitado (Enter/blur) como valor livre, sem item da lista. */
     allowCustomValue?: boolean;
+    /**
+     * Conteúdo dentro do campo, antes do texto (ex.: valores já escolhidos de uma seleção múltipla).
+     * O campo passa a quebrar linha como o `InputMultiValue` (`gesint-field--multi`).
+     */
+    leadingContent?: ReactNode;
+    /** Backspace com a busca vazia (ex.: remover o último valor escolhido). */
+    onBackspaceEmpty?: () => void;
 };
 
 export function InputAutocomplete({
@@ -55,12 +62,15 @@ export function InputAutocomplete({
     autoComplete = "off",
     trailingAction,
     allowCustomValue = false,
+    leadingContent,
+    onBackspaceEmpty,
 }: InputAutocompleteProps) {
     const disabled = useFieldDisabled(disabledProp);
     const autoId = useId();
     const id = idProp ?? (label ? label.toLowerCase().replace(/\s+/g, "-") : autoId);
     const listId = `${id}-listbox`;
     const rootRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
     const portalRoot = usePopoverPortalRoot();
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -215,6 +225,11 @@ export function InputAutocomplete({
         }, 120);
     };
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "Backspace" && onBackspaceEmpty && !e.currentTarget.value) {
+            e.preventDefault();
+            onBackspaceEmpty();
+            return;
+        }
         if (e.key === "ArrowDown" && !open) {
             openRef.current = true;
             setOpen(true);
@@ -263,9 +278,26 @@ export function InputAutocomplete({
             sensitivePermission={sensitivePermission}
         >
             <div ref={rootRef} className="relative">
-                <div className={clsx("gesint-field", fieldClass(disabled, false, Boolean(error)), className)}>
+                <div
+                    className={clsx(
+                        "gesint-field",
+                        leadingContent != null && "gesint-field--multi",
+                        fieldClass(disabled, false, Boolean(error)),
+                        className,
+                    )}
+                    // Clique fora do texto (nos valores ou no espaço vazio) leva o foco para a busca.
+                    onMouseDown={(e) => {
+                        if (leadingContent == null || disabled || e.target === inputRef.current) return;
+                        if ((e.target as HTMLElement).closest("button")) return;
+                        e.preventDefault();
+                        if (document.activeElement === inputRef.current) reopenOnMouseDown();
+                        else inputRef.current?.focus();
+                    }}
+                >
                     <Search className="size-4 shrink-0 text-base-content/35" aria-hidden />
+                    {leadingContent}
                     <input
+                        ref={inputRef}
                         id={id}
                         type="text"
                         role="combobox"

@@ -39,12 +39,12 @@ export function FeatureTabs({tabs}: {tabs: FeatureTab[]}) {
                             aria-selected={selected}
                             aria-controls={`${baseId}-panel`}
                             onClick={() => setActive(tab.id)}
-                            className={`relative flex shrink-0 items-baseline gap-4 rounded-[5px] px-4 py-3 text-left transition-colors duration-500 lg:rounded-none lg:border-b lg:border-line lg:px-0 lg:py-[22px] ${
+                            className={`relative flex shrink-0 items-baseline gap-4 rounded-control px-4 py-3 text-left transition-colors duration-500 lg:rounded-none lg:border-b lg:border-line lg:px-0 lg:py-[22px] ${
                                 selected ? "bg-white text-ink lg:bg-transparent" : "text-muted hover:text-ink"
                             }`}
                         >
-                            <span className="text-[12px] text-muted">{String(index + 1).padStart(2, "0")}</span>
-                            <span className="whitespace-nowrap text-[16px] lg:text-[20px] lg:font-light">{tab.label}</span>
+                            <span className="text-label text-muted">{String(index + 1).padStart(2, "0")}</span>
+                            <span className="whitespace-nowrap text-lead lg:text-card lg:font-light">{tab.label}</span>
                             {selected && (
                                 <motion.span
                                     layoutId={`${baseId}-indicator`}
@@ -67,7 +67,7 @@ export function FeatureTabs({tabs}: {tabs: FeatureTab[]}) {
                         exit={{opacity: 0, y: -6}}
                         transition={{duration: 0.35, ease: EASE}}
                     >
-                        <p className="max-w-[560px] text-[20px] font-light text-ink md:text-[22px]">{current.summary}</p>
+                        <p className="max-w-[560px] text-card font-light text-ink md:text-title-sm">{current.summary}</p>
                         <div aria-hidden className="mt-6 h-px bg-line"/>
                         <ul className="mt-2 grid gap-x-10 sm:grid-cols-2">
                             {current.items.map((item, index) => (
@@ -82,8 +82,8 @@ export function FeatureTabs({tabs}: {tabs: FeatureTab[]}) {
                                         —
                                     </span>
                                     <div>
-                                        <p className="text-[15px] font-medium text-ink">{item.title}</p>
-                                        <p className="mt-1 text-[14px] text-muted">{item.description}</p>
+                                        <p className="text-body font-medium text-ink">{item.title}</p>
+                                        <p className="mt-1 text-ui text-muted">{item.description}</p>
                                     </div>
                                 </motion.li>
                             ))}

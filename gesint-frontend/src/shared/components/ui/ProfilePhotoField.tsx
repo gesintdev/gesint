@@ -6,6 +6,7 @@ import { Camera, Loader2, Trash2 } from "@/shared/components/icons";
 import { Modal } from "@/shared/components/ui/Modal";
 import { ProfileAvatar } from "@/shared/components/ui/ProfileAvatar";
 import { ExceptionCapture } from "@/shared/exceptions";
+import { useStorageObjectUrl } from "@/shared/hooks/useStorageObjectUrl";
 import {
     baseCoverScale,
     exportProfilePhotoBlob,
@@ -189,6 +190,9 @@ export function ProfilePhotoField({
         onCropComplete(blob);
         toast.success("Foto pronta — clique em Salvar para gravar");
     };
+    const savedPhotoUrl = useStorageObjectUrl(photoObjectId);
+    // Foto salva e prévia usam a mesma imagem preenchendo o quadro: o tamanho não muda ao salvar.
+    const shownPhotoUrl = pendingPreviewUrl ?? savedPhotoUrl;
     const hasPhoto = Boolean(pendingPreviewUrl || photoObjectId);
 
     return (
@@ -201,9 +205,9 @@ export function ProfilePhotoField({
                     className="gesint-photo-card__trigger group relative"
                     aria-label={hasPhoto ? "Alterar foto" : "Adicionar foto"}
                 >
-                    {pendingPreviewUrl ? (
+                    {shownPhotoUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={pendingPreviewUrl} alt={displayName} className="h-full w-full object-cover" />
+                        <img src={shownPhotoUrl} alt={displayName} className="h-full w-full object-cover" />
                     ) : (
                         <ProfileAvatar
                             name={displayName}

@@ -343,27 +343,32 @@ export function AppUserFormClient() {
             }}
         >
             <FormSection id="dados" title="Dados do usuário">
+                {/* Aviso em linha própria: abaixo do campo ele desalinhava o botão do token. */}
+                <p className="gesint-hint mt-0 sm:col-span-12">
+                    Somente colaboradores com admissão concluída podem receber usuário.
+                </p>
                 <CollaboratorPickerField
                     value={form.collaboratorId}
                     onValueChange={handleCollaboratorChange}
                     required
-                    wrapperClassName="sm:col-span-3"
+                    hint=""
+                    wrapperClassName="sm:col-span-6 xl:col-span-3"
                 />
                 <InputString
                     label="Nome de usuário"
                     value={form.username}
                     onValueChange={(value) => setForm((prev) => ({...prev, username: value}))}
                     required
-                    wrapperClassName="sm:col-span-3"
+                    wrapperClassName="sm:col-span-6 xl:col-span-3"
                 />
                 <InputString
                     label="E-mail"
                     value={form.email}
                     onValueChange={(value) => setForm((prev) => ({...prev, email: value}))}
                     required
-                    wrapperClassName="sm:col-span-3"
+                    wrapperClassName="sm:col-span-6 xl:col-span-3"
                 />
-                <div className="flex items-end min-w-0 gap-gesint sm:col-span-3">
+                <div className="flex items-end min-w-0 gap-gesint sm:col-span-6 xl:col-span-3">
                     <Button
                         type="button"
                         className="w-full justify-center"

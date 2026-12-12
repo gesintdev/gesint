@@ -28,8 +28,8 @@ export function Security() {
                     <Reveal className="order-2 rounded-md bg-surface px-5 pt-6 pb-8 md:px-8 md:pt-[28px] md:pb-10 xl:order-1">
                         <div className="flex items-center justify-between gap-4">
                             <div>
-                                <p className="text-[22px] font-light text-ink md:text-[24px]">Trilha de auditoria</p>
-                                <p className="mt-1.5 text-[13px] text-muted">Somente leitura. Visível para quem tem permissão.</p>
+                                <p className="text-title-sm font-light text-ink md:text-title">Trilha de auditoria</p>
+                                <p className="mt-1.5 text-small text-muted">Somente leitura. Visível para quem tem permissão.</p>
                             </div>
                             <span aria-hidden className="relative flex size-2.5">
                                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-success-fg/40"/>
@@ -41,14 +41,14 @@ export function Security() {
                             {events.map((event) => (
                                 <RevealItem as="li" key={event.target} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-b border-line py-[18px] last:border-b-0">
                                     <div className="min-w-0">
-                                        <p className="text-[15px] text-ink">
+                                        <p className="text-body text-ink">
                                             <span className="font-medium">{event.who}</span> {event.action}
                                         </p>
-                                        <p className="mt-1 truncate text-[12px] text-muted">
+                                        <p className="mt-1 truncate text-label text-muted">
                                             {event.target} · {event.when}
                                         </p>
                                     </div>
-                                    <StatusBadge tone={event.tone} className="h-7 self-center px-2.5 text-[11px]">
+                                    <StatusBadge tone={event.tone} className="h-7 self-center px-2.5 text-caption">
                                         {toneLabel[event.tone]}
                                     </StatusBadge>
                                 </RevealItem>
@@ -63,7 +63,7 @@ export function Security() {
                             <br/>
                             Cuidado de verdade.
                         </SectionTitle>
-                        <p className="mt-6 text-[17px] text-muted md:mt-[30px]">
+                        <p className="mt-6 text-lead-lg text-muted md:mt-[30px]">
                             Informação de colaborador é sensível. Por isso o Gesint
                             <Br/> separa, protege e registra, por padrão.
                         </p>

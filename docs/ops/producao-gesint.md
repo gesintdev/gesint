@@ -25,6 +25,22 @@ Regra de endereço:
 3. Subir **gesint-admin-backend** (Flyway `admin`: V1 schema + V2 catalog).
 4. Frontends (rebuild com `NEXT_PUBLIC_*` dos hosts acima).
 
+## Ordem de deploy no Coolify
+
+Push em `main` dispara o deploy. Um commit de release pode rebuildar um app mesmo sem mudança de código nele.
+
+A VPS não aguenta Maven e Next ao mesmo tempo. O build do backend morre em `RUN mvn -q -B -DskipTests package` com exit 255 e sem erro de compilação. A versão Running permanece a anterior.
+
+Um Application por vez. O próximo só começa quando o anterior está Success e healthy:
+
+1. `gesint-backend` (`https://api.gesint.com.br`)
+2. `gesint-admin-backend` (`https://admin-api.gesint.com.br`)
+3. `gesint-frontend` (`https://app.gesint.com.br`)
+4. `gesint-admin-frontend` (`https://admin.gesint.com.br`)
+5. `gesint-site` (`https://www.gesint.com.br`)
+
+Se o backend falhou porque o frontend ainda compilava, espere o frontend ficar Success e republica só o backend. O healthcheck Java tem start-period de 300s; o deploy só terminou com Success e o commit em Running igual ao push. `https://api.gesint.com.br/actuator/health` deve responder `UP`.
+
 ## Schema `public`
 
 - **DEV:** template + login de negócio (`GESINT_PUBLIC_LOGIN_ENABLED=true`), usuário `admGesint`.

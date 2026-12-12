@@ -80,6 +80,11 @@ const TAB_DROP_ANIMATION: DropAnimation = {
 
 /** Entrada/saída + deslocamento na trilha. Layout desliga durante drag (dnd-kit). */
 const TAB_EASE = [0.22, 1, 0.36, 1] as const;
+/** Folga ao revelar a aba ativa, para ela não ficar sob o degradê das setas de rolagem. */
+const TAB_REVEAL_MARGIN = 28;
+/** Espera a animação de entrada da aba (TAB_MOUNT_TRANSITION) antes de conferir de novo. */
+const TAB_REVEAL_SETTLE_MS = 280;
+
 const TAB_MOUNT_TRANSITION = {
     duration: 0.24,
     ease: TAB_EASE,
@@ -459,6 +464,33 @@ export function WorkspaceTabBar({
         };
     }, [moduleTabs.length, updateTabScrollState]);
 
+    // Aba ativa fora da vista (nova no fim da trilha, ou escondida no meio): rola a trilha até ela.
+    // Roda de novo depois da animação de entrada, quando as setas de rolagem já mudaram a largura.
+    useEffect(() => {
+        if (!activeTabId || activeDragId) return;
+        const reveal = () => {
+            const el = scrollRef.current;
+            if (!el || el.scrollWidth <= el.clientWidth) return;
+            const node = [...el.querySelectorAll<HTMLElement>("[data-tab-id]")].find(
+                (item) => item.dataset.tabId === activeTabId,
+            );
+            if (!node) return;
+            const box = el.getBoundingClientRect();
+            const rect = node.getBoundingClientRect();
+            if (rect.left < box.left + TAB_REVEAL_MARGIN) {
+                el.scrollBy({ left: rect.left - box.left - TAB_REVEAL_MARGIN, behavior: "smooth" });
+            } else if (rect.right > box.right - TAB_REVEAL_MARGIN) {
+                el.scrollBy({ left: rect.right - box.right + TAB_REVEAL_MARGIN, behavior: "smooth" });
+            }
+        };
+        const frame = requestAnimationFrame(reveal);
+        const settle = window.setTimeout(reveal, TAB_REVEAL_SETTLE_MS);
+        return () => {
+            cancelAnimationFrame(frame);
+            window.clearTimeout(settle);
+        };
+    }, [activeTabId, moduleTabs.length, activeDragId]);
+
     const openContextMenu = useCallback((tab: WorkspaceTab, event: MouseEvent, isDashboard = false) => {
         event.preventDefault();
         event.stopPropagation();
@@ -566,7 +598,12 @@ export function WorkspaceTabBar({
             const system = workspaceTabSystem(tab);
             if (system === CFG_TAB_GROUP) {
                 if (activeSystemCtx && !activeSystemCtx.isSettingsMode) activeSystemCtx.openSettings();
-            } else if (system && activeSystemCtx && !activeSystemCtx.isSettingsMode && system !== activeSystem) {
+            } else if (
+                system &&
+                activeSystemCtx &&
+                (activeSystemCtx.isSettingsMode || system !== activeSystem)
+            ) {
+                // Menu em CFG ou em outro sistema: volta ao menu do sistema da aba antes de revelar.
                 activeSystemCtx.selectSystem(system);
             }
             requestSidebarReveal(tab.routeId);
@@ -751,6 +788,7 @@ export function WorkspaceTabBar({
                                                                 system && "workspace-tab-group-item",
                                                             )}
                                                             data-group-edge={system && closesGroup ? "end" : undefined}
+                                                            data-tab-id={tab.id}
                                                             style={{ transformOrigin: "left center" }}
                                                         >
                                                             {showLeadingSeparator ? (

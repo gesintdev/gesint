@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import br.com.gesint.modules.cfg.access.actingprofile.dto.ActingProfileRequestDto;
 import br.com.gesint.modules.cfg.access.actingprofile.dto.ActingProfileResponseDto;
+import br.com.gesint.modules.cfg.access.actingprofile.dto.ActingProfileUsageDto;
 import br.com.gesint.modules.cfg.access.entity.SystemScopeEnum;
 
 public interface IActingProfileService {
@@ -22,4 +23,7 @@ public interface IActingProfileService {
     void deactivate(UUID id);
 
     void delete(UUID id);
+
+    /** Usuarios (nao excluidos) vinculados ao perfil, em qualquer filial. */
+    ActingProfileUsageDto findUsage(UUID id);
 }

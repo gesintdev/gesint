@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { AdminAuthLayout } from "@/shared/components/auth/AdminAuthLayout";
 import { AdminInput } from "@/shared/components/ui/admin/AdminField";
 import { InputPassword } from "@/shared/components/ui/input/index";
+import { ADMIN_API_UNAVAILABLE_MESSAGE, isAdminApiUnavailable } from "@/shared/lib/admin-api-unavailable";
 
 type AdminLoginTokenResponse = {
     accessToken: string;
@@ -46,7 +47,11 @@ export function LoginPage() {
                 body: JSON.stringify({ username: username.trim(), password }),
             });
             if (!loginResponse.ok) {
-                setError("Usuário ou senha inválidos.");
+                setError(
+                    isAdminApiUnavailable(loginResponse.status)
+                        ? ADMIN_API_UNAVAILABLE_MESSAGE
+                        : "Usuário ou senha inválidos.",
+                );
                 return;
             }
             const tokens = (await loginResponse.json()) as AdminLoginTokenResponse;
@@ -65,7 +70,8 @@ export function LoginPage() {
             router.replace("/clients/list");
             router.refresh();
         } catch {
-            setError("Usuário ou senha inválidos.");
+            // Sem resposta do próprio servidor do Admin (rede ou servidor parado).
+            setError(ADMIN_API_UNAVAILABLE_MESSAGE);
         } finally {
             setLoading(false);
         }

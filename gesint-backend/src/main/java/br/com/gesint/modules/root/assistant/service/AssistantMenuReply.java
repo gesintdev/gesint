@@ -162,6 +162,8 @@ public final class AssistantMenuReply {
         text.append("Não responda com a regra de outra tela: ponto não se explica com férias, e férias não se explica com ponto. ");
         if (menuMentions(menu, "férias") || menuMentions(menu, "ferias")) {
             text.append("Se for por que alguém não aparece na listagem de férias, use diagnose_vacation_listing e repita o texto devolvido. ");
+        } else if (menuMentions(menu, "departamento") || menuMentions(menu, "admiss") || menuMentions(menu, "atua") || menuMentions(menu, "usu")) {
+            text.append("Para o gestor de uma pessoa, a equipe ou os departamentos de um gestor, ou por que alguém não aparece na lista de gestores do departamento, use consult_department_managers e repita o texto devolvido. ");
         } else if (menuMentions(menu, "ponto") || TimeManagementQuestion.isMenu(menu)) {
             text.append("Se for por que alguém não aparece para lançar ponto, use diagnose_attendance_listing e repita o texto devolvido. ");
             text.append("Para saldo, horas, dias, alertas ou espelho de uma pessoa (ou do próprio usuário), use consult_collaborator_attendance. ");

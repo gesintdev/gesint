@@ -33,7 +33,7 @@ async function RegisterContent() {
                 <RegisterForm/>
             </Enter>
             <Enter delay={0.45} className="mt-8">
-                <Link href={links.login} className="text-[14px] text-muted transition-colors hover:text-ink">
+                <Link href={links.login} className="text-ui text-muted transition-colors hover:text-ink">
                     ← Já tenho conta
                 </Link>
             </Enter>

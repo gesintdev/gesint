@@ -68,8 +68,9 @@ export function ProfileAvatar({
 
     if (photoUrl) {
         return (
-            <div className={clsx("avatar shrink-0", className)}>
-                <div className={clsx(shapeClass, sizeClass, "overflow-hidden bg-base-200")}>
+            <div className="avatar shrink-0">
+                {/* className no elemento recortado (como sem foto): borda e fundo seguem o formato. */}
+                <div className={clsx(shapeClass, sizeClass, "overflow-hidden bg-base-200", className)}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={photoUrl} alt={name} className="h-full w-full object-cover" />
                 </div>

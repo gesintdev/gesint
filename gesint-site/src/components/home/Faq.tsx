@@ -67,7 +67,7 @@ export function Faq() {
                             <br/>
                             próxima etapa.
                         </SectionTitle>
-                        <p className="mt-6 text-[16px] text-muted md:mt-[37px]">
+                        <p className="mt-6 text-lead text-muted md:mt-[37px]">
                             Ainda tem alguma dúvida?
                             <Br/> A gente conversa sobre ela.
                         </p>
@@ -80,15 +80,15 @@ export function Faq() {
                         {questions.map((item, index) => (
                             <details key={item.question} name="faq" open={index === 0} className="group border-b border-line">
                                 <summary className="flex cursor-pointer items-start justify-between gap-6 pt-[27px] pb-[33px] group-open:pt-6 group-open:pb-0">
-                                    <span className="text-[17px] text-ink group-open:text-[19px] group-open:font-medium">
+                                    <span className="text-lead-lg text-ink group-open:text-accordion-open group-open:font-medium">
                                         {item.question}
                                     </span>
                                     <span aria-hidden className="relative mt-[5px] mr-[9px] size-[14px] shrink-0 text-muted group-open:mt-[6px]">
                                         <span className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 rounded-full bg-current"/>
-                                        <span className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 rotate-90 rounded-full bg-current transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-open:rotate-0"/>
+                                        <span className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 rotate-90 rounded-full bg-current transition-transform duration-500 ease-gesint group-open:rotate-0"/>
                                     </span>
                                 </summary>
-                                <p className="max-w-[710px] pt-[17px] pb-[30px] text-[15px] text-muted">{item.answer}</p>
+                                <p className="max-w-[710px] pt-[17px] pb-[30px] text-body text-muted">{item.answer}</p>
                             </details>
                         ))}
                     </Reveal>

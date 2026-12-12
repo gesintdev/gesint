@@ -22,6 +22,7 @@ import {
     systemScopeShortLabel,
 } from "@/modules/cfg/settings/lib/access-menu-catalog";
 import {useProfileScopeAccess} from "@/modules/cfg/settings/profile/hooks/useProfileScopeAccess";
+import {useHasPermission} from "@/shared/auth/permissions";
 import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
@@ -33,9 +34,24 @@ import {SelectableCard, SelectableCardCount} from "@/shared/components/ui/panel-
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import {useActiveBranch} from "@/shared/context/ActiveBranchContext";
 import {ExceptionCapture} from "@/shared/exceptions";
+import {SystemAlert} from "@/shared/system-alert";
+
+function linkedUsersMessage(profileName: string, userCount: number, userNames: string[]): string {
+    const people = userCount === 1 ? "1 usuário" : `${userCount} usuários`;
+    const lines = userNames.map((name) => `• ${name}`);
+    const hidden = userCount - userNames.length;
+    if (hidden > 0) lines.push(`• e mais ${hidden}`);
+    return [
+        `O perfil "${profileName}" está vinculado a ${people}:`,
+        lines.join("\n"),
+        "",
+        "Ao excluir, esses usuários perdem a abrangência de dados deste perfil. Quem depende só dele deixa de poder ser escolhido como gestor responsável de departamento. Esta ação não pode ser desfeita.",
+    ].join("\n");
+}
 
 export function ActingProfileFormClient() {
-    const {editingId, isEditing, goToList, showSavedRecord} = useCrudScreen();
+    const {editingId, isEditing, readOnly, goToList, showSavedRecord} = useCrudScreen();
+    const canDelete = useHasPermission("actingprofile:delete");
     const queryClient = useQueryClient();
     const {scopes: availableSystems} = useProfileScopeAccess();
     const [form, setForm] = useState<ActingProfileCreateDto>(() =>
@@ -105,6 +121,42 @@ export function ActingProfileFormClient() {
         },
     });
 
+    const deleteMutation = useMutation({
+        mutationFn: (id: string) => actingProfileService.remove(id),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({queryKey: actingProfileKeys.all});
+            toast.success("Perfil de atuação excluído");
+            void goToList();
+        },
+        onError: (err: unknown) =>
+            ExceptionCapture.handle(err, {fallbackMessage: "Não foi possível excluir o perfil de atuação."}),
+    });
+
+    // Com usuário vinculado a exclusão é crítica: o aviso lista quem é afetado e o botão só libera após a contagem.
+    const handleDelete = async () => {
+        if (!editingId) return;
+        let usage;
+        try {
+            usage = await actingProfileService.getUsage(editingId);
+        } catch (err) {
+            ExceptionCapture.handle(err, {fallbackMessage: "Não foi possível verificar os usuários vinculados."});
+            return;
+        }
+        const profileName = detailQuery.data?.name ?? form.name;
+        const confirmed =
+            usage.userCount > 0
+                ? await SystemAlert.confirmCritical({
+                      title: "Excluir perfil de atuação em uso",
+                      message: linkedUsersMessage(profileName, usage.userCount, usage.userNames),
+                      confirmLabel: "Excluir mesmo assim",
+                      cancelLabel: "Cancelar",
+                  })
+                : await SystemAlert.confirmDelete(
+                      `O perfil de atuação "${profileName}" não está vinculado a nenhum usuário. Esta ação não pode ser desfeita. Deseja excluir?`,
+                  );
+        if (confirmed) deleteMutation.mutate(editingId);
+    };
+
     const update = <K extends keyof ActingProfileCreateDto>(field: K, value: ActingProfileCreateDto[K]) => {
         setForm((prev) => ({...prev, [field]: value}));
     };
@@ -145,6 +197,17 @@ export function ActingProfileFormClient() {
             onSubmit={handleSubmit}
             bodyClassName="!flex !min-h-0 !flex-1 !flex-col !overflow-hidden"
             submitting={saveMutation.isPending}
+            otherActions={[
+                isEditing && canDelete && !readOnly
+                    ? {
+                          label: "Excluir",
+                          variant: "danger",
+                          loading: deleteMutation.isPending,
+                          disabled: saveMutation.isPending,
+                          onClick: handleDelete,
+                      }
+                    : null,
+            ]}
         >
             <FormSection
                 id="atuacao"

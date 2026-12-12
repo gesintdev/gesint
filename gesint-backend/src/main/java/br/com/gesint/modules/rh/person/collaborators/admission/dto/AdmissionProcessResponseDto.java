@@ -17,7 +17,7 @@ import br.com.gesint.modules.rh.person.contract.entity.ContractTypeEnum;
 import br.com.gesint.modules.rh.person.contract.recess.entity.RecessFinancialModeEnum;
 
 @Getter
-@Builder
+@Builder(toBuilder = true)
 public class AdmissionProcessResponseDto {
 
     private final UUID id;
@@ -69,6 +69,8 @@ public class AdmissionProcessResponseDto {
     private final UUID companyId;
     private final UUID departmentId;
     private final String departmentName;
+    /** Gestores responsaveis pelo colaborador, vindos do departamento (sem a propria pessoa). */
+    private final String responsibleManagerNames;
     private final UUID jobPositionId;
     private final ContractTypeEnum contractType;
     private final BigDecimal baseSalary;
