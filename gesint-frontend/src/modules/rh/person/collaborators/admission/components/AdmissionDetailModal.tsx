@@ -137,6 +137,7 @@ export function AdmissionDetailModal({ row, open, onClose }: AdmissionDetailModa
                             </>
                         ) : null}
                         <DetailField label="Departamento" value={row.departmentName?.trim()} />
+                        <DetailField label="Gestor responsável" value={row.responsibleManagerNames?.trim()} />
                         <DetailField
                             label="Cargo"
                             value={jobPositionQuery.data?.title?.trim()}

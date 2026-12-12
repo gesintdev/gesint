@@ -20,6 +20,7 @@ import br.com.gesint.modules.dp.report.definition.EmployeeRosterReportDefinition
 import br.com.gesint.modules.dp.report.definition.ExamDueReportDefinition;
 import br.com.gesint.modules.dp.report.definition.ExperienceContractReportDefinition;
 import br.com.gesint.modules.dp.report.definition.HeadcountReportDefinition;
+import br.com.gesint.modules.dp.report.definition.ManagerTeamReportDefinition;
 import br.com.gesint.modules.dp.report.definition.OccupationalExamReportDefinition;
 import br.com.gesint.modules.dp.report.definition.TurnoverReportDefinition;
 import br.com.gesint.modules.dp.report.definition.VacationBalanceReportDefinition;
@@ -50,7 +51,7 @@ class CatalogReportSmokeTest {
             LeaveReportDefinition.class, DevelopmentPlanReportDefinition.class, PerformanceReviewReportDefinition.class,
             ExperienceEvaluationReportDefinition.class, ExitInterviewReportDefinition.class,
             RecruitmentReportDefinition.class, JobRequisitionReportDefinition.class,
-            PeopleIndicatorsReportDefinition.class);
+            PeopleIndicatorsReportDefinition.class, ManagerTeamReportDefinition.class);
 
     static Stream<CatalogReport<?>> reports() {
         return REPORTS.stream().map(CatalogReportSmokeTest::instantiate);

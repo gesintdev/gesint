@@ -708,6 +708,7 @@ public class AssistantChatService implements IAssistantChatService {
             case "diagnose_attendance_listing", "consult_collaborator_attendance" -> "Consultando ponto...";
             case "consult_attendance_status" -> "Consultando o ponto da equipe...";
             case "summarize_admission" -> "Consultando admissão...";
+            case "consult_department_managers" -> "Consultando gestores...";
             case "guide_flow" -> "Consultando o guia...";
             case "create_agenda_event" -> "Registrando na agenda...";
             default -> "Consultando o sistema...";

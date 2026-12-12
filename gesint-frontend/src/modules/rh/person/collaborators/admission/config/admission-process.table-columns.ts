@@ -52,4 +52,13 @@ export const ADMISSION_TABLE_COLUMNS: TableColumnConfig[] = [
         className: "hidden lg:table-cell",
         headerClassName: "hidden lg:table-cell",
     },
+    {
+        // Vem do cadastro do departamento (DP > Organização > Departamentos).
+        id: "responsibleManagerNames",
+        columnName: "Gestor responsável",
+        fieldValue: "responsibleManagerNames",
+        dataType: TableDataType.STRING,
+        className: "hidden xl:table-cell",
+        headerClassName: "hidden xl:table-cell whitespace-nowrap",
+    },
 ];

@@ -5686,6 +5686,8 @@ button.gesint-workspace-tab.gesint-workspace-tab--drag-overlay.gesint-workspace-
     font-size: 0.875rem;
     line-height: 1.5;
     color: var(--gesint-content-muted);
+    /* Quebra de linha do texto vira linha na tela (ex.: lista de usuários afetados). */
+    white-space: pre-line;
 }
 
 /* Conteúdo extra do alerta (ex.: token), na coluna do texto. */

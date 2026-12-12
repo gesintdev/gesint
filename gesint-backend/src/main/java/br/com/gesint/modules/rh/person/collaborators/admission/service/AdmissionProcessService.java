@@ -25,6 +25,7 @@ import br.com.gesint.core.util.BrazilianCpfValidator;
 import br.com.gesint.modules.dp.offboarding.repository.OffboardingRepository;
 import br.com.gesint.modules.dp.organization.department.entity.Department;
 import br.com.gesint.modules.dp.organization.department.repository.DepartmentRepository;
+import br.com.gesint.modules.dp.organization.department.service.DepartmentManagerDirectory;
 import br.com.gesint.modules.rh.person.collaborators.address.service.AddressReferenceResolver;
 import br.com.gesint.modules.rh.person.collaborators.admission.dto.AdmissionProcessRequestDto;
 import br.com.gesint.modules.rh.person.collaborators.admission.dto.AdmissionProcessResponseDto;
@@ -74,6 +75,7 @@ public class AdmissionProcessService
     private final IAdmissionPipelineService admissionPipelineService;
     private final IExperienceEvaluationService experienceEvaluationService;
     private final AdmissionClockAccessService clockAccessService;
+    private final DepartmentManagerDirectory departmentManagerDirectory;
 
     public AdmissionProcessService(
             AdmissionProcessRepository repository,
@@ -90,7 +92,8 @@ public class AdmissionProcessService
             OccupationalExamTriggerService occupationalExamTriggerService,
             IAdmissionPipelineService admissionPipelineService,
             IExperienceEvaluationService experienceEvaluationService,
-            AdmissionClockAccessService clockAccessService) {
+            AdmissionClockAccessService clockAccessService,
+            DepartmentManagerDirectory departmentManagerDirectory) {
         super(repository, mapper::toResponse, mapper::toEntity);
         this.repository = repository;
         this.mapper = mapper;
@@ -107,6 +110,7 @@ public class AdmissionProcessService
         this.admissionPipelineService = admissionPipelineService;
         this.experienceEvaluationService = experienceEvaluationService;
         this.clockAccessService = clockAccessService;
+        this.departmentManagerDirectory = departmentManagerDirectory;
     }
 
     @Override
@@ -543,6 +547,7 @@ public class AdmissionProcessService
         var offboardedIds = loadOffboardedCollaboratorIds(collaboratorIds);
         var links = storageObjectLinkRepository.findAllByEntityTypeAndEntityIdInAndStatusNot(
                 "admission_process", ids, StatusEnum.DELETED);
+        Map<UUID, String> managerNames = responsibleManagerNames(entities, departments);
         return entities.stream()
                 .map(entity -> {
                     AdmissionAttachmentCounts counts = AdmissionAttachmentCounts.fromLinks(links, entity.getId());
@@ -563,7 +568,10 @@ public class AdmissionProcessService
                                     && absenceFlags.registered().contains(entity.getCollaboratorId()),
                             entity.getCollaboratorId() != null
                                     && absenceFlags.active().contains(entity.getCollaboratorId()),
-                            collaboratorAccessCode(entity, collaborators));
+                            collaboratorAccessCode(entity, collaborators))
+                            .toBuilder()
+                            .responsibleManagerNames(managerNames.get(entity.getId()))
+                            .build();
                 })
                 .toList();
     }
@@ -589,7 +597,41 @@ public class AdmissionProcessService
                         && absenceFlags.registered().contains(entity.getCollaboratorId()),
                 entity.getCollaboratorId() != null
                         && absenceFlags.active().contains(entity.getCollaboratorId()),
-                collaboratorAccessCode(entity, collaborators));
+                collaboratorAccessCode(entity, collaborators))
+                .toBuilder()
+                .responsibleManagerNames(responsibleManagerNames(List.of(entity), departments).get(entity.getId()))
+                .build();
+    }
+
+    /** Gestor responsavel de cada admissao, pelo departamento (regra em DepartmentManagerDirectory). */
+    private Map<UUID, String> responsibleManagerNames(
+            List<AdmissionProcess> entities, Map<UUID, Department> departments) {
+        var loader = departmentManagerDirectory.cachedDepartmentLoader(departments.values());
+        Map<UUID, List<UUID>> managerIdsByAdmission = new java.util.HashMap<>();
+        Set<UUID> allManagerIds = new java.util.HashSet<>();
+        for (AdmissionProcess entity : entities) {
+            if (entity.getDepartmentId() == null) {
+                continue;
+            }
+            List<UUID> managerIds =
+                    departmentManagerDirectory.managerIdsFor(entity.getDepartmentId(), entity.getCollaboratorId(), loader);
+            if (!managerIds.isEmpty()) {
+                managerIdsByAdmission.put(entity.getId(), managerIds);
+                allManagerIds.addAll(managerIds);
+            }
+        }
+        if (allManagerIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, String> names = departmentManagerDirectory.collaboratorNames(allManagerIds);
+        Map<UUID, String> result = new java.util.HashMap<>();
+        managerIdsByAdmission.forEach((admissionId, managerIds) -> {
+            String joined = departmentManagerDirectory.joinNames(managerIds, names);
+            if (joined != null) {
+                result.put(admissionId, joined);
+            }
+        });
+        return result;
     }
 
     @Override
@@ -743,6 +785,7 @@ public class AdmissionProcessService
                             ? row.getExpectedStartDate().toString()
                             : null);
             case "departmentName" -> acceptedValues.contains(row.getDepartmentName());
+            case "responsibleManagerNames" -> matchesContains(acceptedValues, row.getResponsibleManagerNames());
             default -> true;
         };
     }

@@ -25,7 +25,21 @@
         "responsável do departamento",
         "responsaveis",
         "organograma",
-        "inativar departamento"
+        "inativar departamento",
+        "gestor",
+        "gestores",
+        "gestor responsável",
+        "gestor responsavel",
+        "gestor do departamento",
+        "chefe",
+        "líder",
+        "lider",
+        "equipe do gestor",
+        "equipe de",
+        "quem é o gestor",
+        "quem e o gestor",
+        "não aparece na lista de gestores",
+        "nao aparece na lista de gestores"
       ],
       "steps": [
         "Abra o sistema DP.",
@@ -35,7 +49,14 @@
       ],
       "guidance": [
         "Pra que serve: cadastro dos departamentos/setores usados em cargos, admissão e colaboradores.",
-        "Campos: Válido para (uma filial ou Todas as filiais), Nome, Centro de custo, Descrição, Responsáveis (colaboradores), Orçamento mensal, Localização, Telefone, Fax, Ramal e Email.",
+        "Campos: Válido para (uma filial ou Todas as filiais), Nome, Centro de custo, Descrição, Gestores responsáveis, Orçamento mensal, Localização, Telefone, Fax, Ramal e Email.",
+        "Gestores responsáveis: é onde se define o gestor do departamento. O gestor de cada colaborador é o gestor do departamento em que ele está na admissão; não existe outro campo de gestor no colaborador.",
+        "Quem aparece na lista de gestores: só colaboradores ligados a um usuário ativo (Configurações › Usuários) que tenha ao menos um perfil de atuação ativo (Configurações › Atuações) valendo na filial do departamento. A lista mostra o nome e os perfis de atuação de cada um.",
+        "Por que uma pessoa não aparece na lista de gestores: ela não tem usuário de acesso; o usuário está inativo; o usuário não tem perfil de atuação; o perfil de atuação está inativo ou foi excluído; ou o perfil foi atribuído só em outra filial e o departamento é de uma filial diferente. Ao salvar, um gestor novo fora dessa regra é recusado com a mensagem 'Gestor responsável precisa ser um usuário ativo com perfil de atuação ativo na filial do departamento.'",
+        "Gestor que já estava gravado continua no departamento mesmo que o usuário seja inativado depois; ele só não aparece para ser escolhido de novo.",
+        "Gestor do próprio gestor: se a pessoa é a única gestora do departamento dela (ou o departamento não tem gestor), o gestor dela passa a ser o do departamento acima (departamento pai).",
+        "Equipe de um gestor: são os colaboradores com admissão ativa, não desligados, nos departamentos em que ele é gestor responsável.",
+        "Onde ver o gestor de cada colaborador: na listagem de Admissão, coluna Gestor responsável.",
         "Válido para: escolha uma filial ou deixe Todas as filiais. Sem filiais cadastradas o campo fica travado e o departamento vale para a empresa toda.",
         "Coluna Disponibilidade: Total quando vale para todas as filiais; senão mostra o nome da filial.",
         "Por que um departamento não aparece na lista: a lista abre filtrada só em Ativo. Ajuste o filtro de Status para ver os inativos. Departamentos excluídos não voltam para a lista.",
@@ -219,14 +240,16 @@
         "cpf já existe",
         "cpf duplicado",
         "admissão sumiu",
-        "listagem de admissões"
+        "listagem de admissões",
+        "gestor responsável",
+        "gestor do colaborador"
       ],
       "guidance": [
         "Pra que serve: a Admissão é a porta de entrada de toda pessoa no sistema. O cadastro de Pessoas não cria colaboradores novos; ele só edita quem já entrou pela admissão.",
         "Quem pode fazer o quê: ver a tela exige a permissão de listar admissões; criar e editar exige a de gerenciar admissões; excluir exige a de excluir admissões. Sem a permissão de gerenciar, o formulário abre só para consulta e a gravação é recusada.",
         "Filtros da listagem: Ativos (padrão) esconde quem já foi desligado; Férias mostra quem está em férias aprovadas hoje; Afastamento mostra quem está afastado; Desligado mostra quem teve desligamento; Todos mostra tudo. Se a pessoa não aparece, troque para Todos.",
         "Cores das linhas: vermelho indica colaborador desligado, amarelo indica afastamento em curso e verde indica férias em curso. As mesmas situações aparecem como etiquetas ao lado do nome.",
-        "Colunas da listagem: Código (número da admissão), Cod. Colab. (código do colaborador usado no ponto), Colaborador, Status, Data de início e Departamento. O ícone de olho abre um resumo com as etapas pendentes.",
+        "Colunas da listagem: Código (número da admissão), Cod. Colab. (código do colaborador usado no ponto), Colaborador, Status, Data de início, Departamento e Gestor responsável. O ícone de olho abre um resumo com as etapas pendentes.",
         "Status Em andamento ou Concluída: a admissão só fica Concluída quando as seis seções obrigatórias estão completas e existe exame admissional Apto com ciclo Registrado, Transmitido ou Arquivado. A aprovação manual no Acompanhamento também deixa a admissão Concluída.",
         "Seções obrigatórias para concluir: Dados básicos (nome, CPF e nascimento); Contatos de emergência (ao menos um com nome e telefone); Endereço (CEP, rua, número, cidade e estado); Documentos (ao menos um anexo); Vínculo (data de início, tipo de contrato e carga horária, ou CNPJ e razão social no Prestador de Serviço); Contrato (data de início do contrato e ao menos um contrato anexado).",
         "Tipos de contrato: CLT, Prestador de Serviço, Intermitente, Aprendiz e Estágio. O período de experiência só existe no CLT, na seção Vínculo previsto, com as opções Sem experiência, 30+30 dias, 45+45 dias e 90 dias. Prestador de serviço, intermitente, aprendiz e estágio não têm esse campo.",
@@ -237,7 +260,8 @@
         "Erro 'Já existe admissão ou colaborador com este CPF': o CPF é único em toda a empresa, inclusive em outras filiais que você não está vendo. Atualize a listagem, troque o filtro para Todos ou a filial selecionada, e abra o cadastro existente em vez de criar outro.",
         "Erro 'CPF invalido': os dígitos verificadores não conferem. Revise o número digitado.",
         "Aviso 'O cadastro foi iniciado, mas não foi concluído. Continue a edição para finalizar os anexos.': a admissão foi criada, mas o envio de algum anexo falhou. Continue na edição e anexe os arquivos novamente.",
-        "Aviso de importação em andamento: enquanto uma importação Excel de admissões está rodando, a listagem fica vazia. Aguarde o fim do processo, acompanhado em Configurações › Importação."
+        "Aviso de importação em andamento: enquanto uma importação Excel de admissões está rodando, a listagem fica vazia. Aguarde o fim do processo, acompanhado em Configurações › Importação.",
+        "Coluna Gestor responsável: vem do cadastro do departamento da admissão (DP › Organização › Departamentos). Se a pessoa é a própria gestora do departamento, mostra o gestor do departamento acima. Fica vazia quando o departamento não tem gestor."
       ],
       "steps": [
         "Abra o sistema DP (ou RH).",
@@ -1444,12 +1468,22 @@
         "usuário",
         "usuario",
         "login",
-        "acesso"
+        "acesso",
+        "perfil de atuação do usuário",
+        "token de acesso",
+        "gerar novo token",
+        "vincular colaborador"
       ],
       "steps": [
         "Abra Configurações.",
         "Acesse Usuários.",
         "Cadastre ou edite o usuário e vincule o perfil."
+      ],
+      "guidance": [
+        "Pra que serve: cria o acesso de uma pessoa ao sistema. Todo usuário é ligado a um colaborador com admissão concluída.",
+        "Dados do usuário: Colaborador (obrigatório), Nome de usuário, E-mail e o botão Gerar novo token, que fica disponível depois de salvar e invalida a senha e o token anteriores.",
+        "Perfis por filial e sistema: em cada filial e sistema, marque os perfis de acesso (telas e ações) e os perfis de atuação (abrangência dos dados).",
+        "Para ser gestor responsável de departamento, o usuário precisa estar ativo e ter ao menos um perfil de atuação ativo na filial do departamento."
       ]
     },
     {
@@ -2212,7 +2246,17 @@
         "relatório de afastamentos",
         "relatorio de afastamentos",
         "pdf",
-        "imprimir"
+        "imprimir",
+        "equipes por perfil",
+        "equipes por perfil de atuação",
+        "equipe dos gestores",
+        "equipes dos gestores",
+        "relatório de gestores",
+        "relatorio de gestores",
+        "relatório de equipes",
+        "relatorio de equipes",
+        "gestores e equipes",
+        "colaboradores sem gestor"
       ],
       "steps": [
         "Abra o sistema DP.",
@@ -2226,6 +2270,8 @@
         "Situação no Cadastro de Colaboradores: Desligado quando há desligamento concluído; Afastado quando há afastamento aprovado (que não seja férias) cobrindo o dia de hoje; senão Ativo ou Inativo conforme o cadastro.",
         "No Cadastro de Colaboradores, departamento e cargo vêm do contrato mais recente; sem contrato aparecem como traço. Usuários administradores do sistema vinculados a colaborador não entram na lista.",
         "Relatório de Afastamentos: lista afastamentos (exceto férias e cancelados) que cruzam o período informado, com nome, tipo, início, fim, dias e status, sem dados médicos.",
+        "No Equipes por Perfil de Atuação, gestor é quem está em Gestores responsáveis no cadastro do departamento; a equipe são os colaboradores ativos admitidos no departamento ou em um abaixo dele sem gestor próprio. Quem tem mais de um perfil aparece em cada perfil. Gestor sem perfil de atuação ativo vai para a seção Gestores sem perfil de atuação ativo, e quem não tem gestor vai para Colaboradores sem gestor responsável. Exige a permissão de consultar departamentos.",
+        "Equipes por Perfil de Atuação: mostra os gestores responsáveis e suas equipes, com uma seção por perfil de atuação (com a abrangência do perfil). Para cada gestor: departamentos que ele gere e a equipe (colaborador, departamento da admissão e cargo). Não usa o filtro de período; é a posição de hoje.",
         "Período: Data inicial e Data final vêm preenchidas com o primeiro dia do mês até hoje. Erro 'Informe um período válido': as datas estão vazias ou a final é menor que a inicial.",
         "Por que um relatório não aparece no catálogo: cada relatório exige uma permissão adicional (exportar colaboradores para o Cadastro de Colaboradores e exportar afastamentos para o de Afastamentos). Peça ao administrador.",
         "Espelho de Ponto e Exames Ocupacionais aparecem como em desenvolvimento e ainda não geram PDF.",
@@ -3292,12 +3338,29 @@
         "atuações",
         "atuacoes",
         "perfil de atuação",
-        "filial do perfil"
+        "filial do perfil",
+        "abrangência",
+        "abrangencia",
+        "toda a filial",
+        "minha equipe direta",
+        "vagas atribuídas a mim",
+        "somente o próprio",
+        "escopo de dados",
+        "perfil de atuação do gestor",
+        "excluir atuação",
+        "excluir perfil de atuação",
+        "editar perfil de atuação"
       ],
       "guidance": [
-        "Pra que serve: limita um perfil às filiais e aos sistemas em que a pessoa pode trabalhar.",
-        "Onde fica: Configurações, em Acesso, na aba Atuações.",
-        "Por que não aparece: o perfil do usuário não tem a permissão de ver atuações."
+        "Pra que serve: o perfil de atuação define a abrangência dos dados que a pessoa vê dentro de um sistema (DP, RH, GP...). O perfil de acesso define as telas e ações; o de atuação define de quem são os dados.",
+        "Onde fica: Configurações, em Acesso, na aba Atuações. O cadastro tem Nome, Descrição, Sistema, Válido para (filial) e Abrangência.",
+        "Abrangências: Toda a filial (vê todos os registros da filial selecionada); Departamento (só os registros do departamento informado, que é obrigatório); Minha equipe direta (colaboradores cujo gestor é o usuário, ou seja, dos departamentos em que ele é gestor responsável); Vagas atribuídas a mim (registros atribuídos ao usuário, como vagas em que ele é recrutador, gestor ou entrevistador); Somente o próprio (apenas os registros do próprio colaborador).",
+        "Como atribuir a um usuário: em Configurações › Usuários, abra o usuário e, em Perfis por filial e sistema, marque o perfil de atuação na filial e no sistema. A abrangência pode ser ajustada por vínculo.",
+        "Relação com gestor de departamento: só pode ser escolhido como gestor responsável de um departamento quem tem usuário ativo com ao menos um perfil de atuação ativo valendo na filial do departamento.",
+        "Inativar um perfil de atuação tira a pessoa da lista de gestores dos departamentos (quem já estava gravado continua).",
+        "Editar: dê duplo clique no perfil na listagem de Atuações. A listagem não tem botões de editar nem de excluir.",
+        "Excluir: abra o perfil (duplo clique) e use o botão Excluir no topo do cadastro. Se o perfil estiver vinculado a usuários, o aviso lista quem será afetado e o botão de confirmar só libera depois de alguns segundos, para você ler a mensagem. Esses usuários perdem a abrangência do perfil.",
+        "Por que a aba não aparece: o perfil do usuário não tem a permissão de ver atuações."
       ],
       "steps": [
         "Abra Configurações.",

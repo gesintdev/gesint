@@ -2,9 +2,12 @@ package br.com.gesint.modules.cfg.access.actingprofile.service;
 
 import jakarta.persistence.EntityManager;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -19,6 +22,7 @@ import br.com.gesint.core.entity.StatusEnum;
 import br.com.gesint.core.persistence.EntityCodeIncrementer;
 import br.com.gesint.modules.cfg.access.actingprofile.dto.ActingProfileRequestDto;
 import br.com.gesint.modules.cfg.access.actingprofile.dto.ActingProfileResponseDto;
+import br.com.gesint.modules.cfg.access.actingprofile.dto.ActingProfileUsageDto;
 import br.com.gesint.modules.cfg.access.actingprofile.entity.ActingProfile;
 import br.com.gesint.modules.cfg.access.actingprofile.entity.DataScopeEnum;
 import br.com.gesint.modules.cfg.access.actingprofile.exception.ActingProfileException;
@@ -26,6 +30,10 @@ import br.com.gesint.modules.cfg.access.actingprofile.mapper.ActingProfileMapper
 import br.com.gesint.modules.cfg.access.actingprofile.repository.ActingProfileRepository;
 import br.com.gesint.modules.cfg.access.entity.SystemScopeEnum;
 import br.com.gesint.modules.cfg.access.security.AccessScopePolicy;
+import br.com.gesint.modules.root.entity.AppUser;
+import br.com.gesint.modules.root.entity.UserActingProfileAssignment;
+import br.com.gesint.modules.root.repository.AppUserRepository;
+import br.com.gesint.modules.root.repository.UserActingProfileAssignmentRepository;
 
 @Service
 public class ActingProfileService implements IActingProfileService {
@@ -35,7 +43,12 @@ public class ActingProfileService implements IActingProfileService {
     private final AccessScopePolicy accessScopePolicy;
     private final EntityManager entityManager;
     private final AuditTrailRecorder auditTrail;
+    /** Quantos nomes o aviso de exclusao lista; o restante vira "e mais N". */
+    public static final int USAGE_NAME_LIMIT = 8;
+
     private final BranchCatalogScopeApplier branchCatalogScopeApplier;
+    private final UserActingProfileAssignmentRepository assignmentRepository;
+    private final AppUserRepository appUserRepository;
 
     public ActingProfileService(
             ActingProfileRepository repository,
@@ -43,13 +56,17 @@ public class ActingProfileService implements IActingProfileService {
             AccessScopePolicy accessScopePolicy,
             EntityManager entityManager,
             AuditTrailRecorder auditTrail,
-            BranchCatalogScopeApplier branchCatalogScopeApplier) {
+            BranchCatalogScopeApplier branchCatalogScopeApplier,
+            UserActingProfileAssignmentRepository assignmentRepository,
+            AppUserRepository appUserRepository) {
         this.repository = repository;
         this.mapper = mapper;
         this.accessScopePolicy = accessScopePolicy;
         this.entityManager = entityManager;
         this.auditTrail = auditTrail;
         this.branchCatalogScopeApplier = branchCatalogScopeApplier;
+        this.assignmentRepository = assignmentRepository;
+        this.appUserRepository = appUserRepository;
     }
 
     @Override
@@ -130,6 +147,34 @@ public class ActingProfileService implements IActingProfileService {
         entity.setStatus(StatusEnum.DELETED);
         repository.save(entity);
         auditTrail.record(AuditTrailEntry.of(AuditActionEnum.DELETE, entity));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('actingprofile:read')")
+    public ActingProfileUsageDto findUsage(UUID id) {
+        ActingProfile profile = findProfile(id);
+        Set<UUID> userIds = assignmentRepository.findAllByActingProfileId(profile.getId()).stream()
+                .map(UserActingProfileAssignment::getUserId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (userIds.isEmpty()) {
+            return ActingProfileUsageDto.builder().userCount(0).userNames(List.of()).build();
+        }
+        List<String> names = appUserRepository.findAllById(userIds).stream()
+                .filter(user -> user.getStatus() != StatusEnum.DELETED)
+                .map(ActingProfileService::userLabel)
+                .sorted(Comparator.comparing(String::toLowerCase))
+                .toList();
+        return ActingProfileUsageDto.builder()
+                .userCount(names.size())
+                .userNames(names.stream().limit(USAGE_NAME_LIMIT).toList())
+                .build();
+    }
+
+    private static String userLabel(AppUser user) {
+        String name = user.getName() == null ? "" : user.getName().trim();
+        return name.isEmpty() ? user.getUsername() : name;
     }
 
     private ActingProfile findProfile(UUID id) {
