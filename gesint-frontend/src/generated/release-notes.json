@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.114.0",
+      "hash": "91b17d4a",
+      "date": "2026-12-11T23:38:11-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (gestores responsáveis, equipes por perfil de atuação, Portal do Colaborador no site e aviso de sistema fora do ar no admin)",
+      "body": "**Commits incluídos**\n\n- docs: ordem de deploy no Coolify, um build por vez\n- fix: login do admin diferencia sistema fora do ar de senha inválida\n- refactor: tokens e classes de design no site, sem mudança visual\n- feat: Portal do Colaborador no site e duas entradas no cabeçalho\n- feat: espelho de ponto por marcação e nova solicitação centralizada\n- feat: gestor responsável com perfil de atuação, gestor na admissão e consultas no assistente\n- feat: exclusão do perfil de atuação na edição com confirmação crítica\n- feat: relatório Equipes por Perfil de Atuação no DP\n- fix: abas do workspace, layout da admissão e fotos de perfil",
+      "pullRequest": null
+    },
+    {
       "version": "1.113.0",
       "hash": "c004136d",
       "date": "2026-12-11T11:29:53-03:00",
