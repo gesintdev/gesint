@@ -32,6 +32,6 @@ export function normalizeActingProfileDto(dto: ActingProfileCreateDto): ActingPr
         description: dto.description?.trim() || undefined,
         system: dto.system,
         dataScope,
-        scopeRef: dataScope === "DEPARTMENT" ? (dto.scopeRef ?? null) : null,
+        scopeRef: null,
     };
 }

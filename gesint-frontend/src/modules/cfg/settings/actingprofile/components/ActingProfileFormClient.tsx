@@ -16,12 +16,12 @@ import {
     normalizeActingProfileDto,
 } from "@/modules/cfg/settings/actingprofile/lib/acting-profile.mapper";
 import {actingProfileService} from "@/modules/cfg/settings/actingprofile/services/acting-profile.service";
+import {useActingProfileScopeAccess} from "@/modules/cfg/settings/actingprofile/hooks/useActingProfileScopeAccess";
 import {
     systemScopeInfos,
     systemScopeLabel,
     systemScopeShortLabel,
 } from "@/modules/cfg/settings/lib/access-menu-catalog";
-import {useProfileScopeAccess} from "@/modules/cfg/settings/profile/hooks/useProfileScopeAccess";
 import {useHasPermission} from "@/shared/auth/permissions";
 import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
@@ -53,7 +53,7 @@ export function ActingProfileFormClient() {
     const {editingId, isEditing, readOnly, goToList, showSavedRecord} = useCrudScreen();
     const canDelete = useHasPermission("actingprofile:delete");
     const queryClient = useQueryClient();
-    const {scopes: availableSystems} = useProfileScopeAccess();
+    const {scopes: availableSystems} = useActingProfileScopeAccess();
     const [form, setForm] = useState<ActingProfileCreateDto>(() =>
         emptyActingProfileForm(availableSystems[0] ?? "RH"),
     );
@@ -167,15 +167,12 @@ export function ActingProfileFormClient() {
             setError("Informe o nome do perfil.");
             return;
         }
-        if (form.dataScope === "DEPARTMENT" && !form.scopeRef) {
-            setError("Informe o departamento quando a abrangência for Departamento.");
-            return;
-        }
         setError(null);
         saveMutation.mutate(form);
     };
 
     const systemsLocked = isEditing;
+    const preset = Boolean(detailQuery.data?.preset);
 
     if (isEditing && detailQuery.isLoading) {
         return (
@@ -198,7 +195,7 @@ export function ActingProfileFormClient() {
             bodyClassName="!flex !min-h-0 !flex-1 !flex-col !overflow-hidden"
             submitting={saveMutation.isPending}
             otherActions={[
-                isEditing && canDelete && !readOnly
+                isEditing && canDelete && !readOnly && !preset
                     ? {
                           label: "Excluir",
                           variant: "danger",
@@ -258,7 +255,9 @@ export function ActingProfileFormClient() {
                                     Identificação — {systemScopeLabel(form.system)}
                                 </h3>
                                 <p className="mt-0.5 text-[11px] text-base-content/45">
-                                    Nome e descrição do perfil de atuação
+                                    {preset
+                                        ? "Nome e descrição podem ser alterados. Sistema e abrangência ficam fixos."
+                                        : "Nome e descrição do perfil de atuação"}
                                     {branchLabel ? ` · ${branchLabel}` : ""}
                                 </p>
                             </div>
@@ -284,6 +283,12 @@ export function ActingProfileFormClient() {
                                 scopeRef={form.scopeRef}
                                 onDataScopeChange={(value) => update("dataScope", value)}
                                 onScopeRefChange={(value) => update("scopeRef", value)}
+                                disabled={preset}
+                                description={
+                                    preset
+                                        ? "Este perfil padrão já nasce com a abrangência. Ela não muda."
+                                        : undefined
+                                }
                                 showPreview
                             />
                         </div>

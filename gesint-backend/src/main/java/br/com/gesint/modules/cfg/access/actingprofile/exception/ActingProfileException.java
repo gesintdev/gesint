@@ -35,4 +35,18 @@ public final class ActingProfileException {
                 ActingProfileExceptions.SCOPE_REF_REQUIRED_MSG,
                 HttpStatus.BAD_REQUEST);
     }
+
+    public static BusinessException systemNotAssignable() {
+        return new BusinessException(
+                ActingProfileExceptions.SYSTEM_NOT_ASSIGNABLE_CODE,
+                ActingProfileExceptions.SYSTEM_NOT_ASSIGNABLE_MSG,
+                HttpStatus.BAD_REQUEST);
+    }
+
+    public static BusinessException presetLocked() {
+        return new BusinessException(
+                ActingProfileExceptions.PRESET_LOCKED_CODE,
+                ActingProfileExceptions.PRESET_LOCKED_MSG,
+                HttpStatus.CONFLICT);
+    }
 }

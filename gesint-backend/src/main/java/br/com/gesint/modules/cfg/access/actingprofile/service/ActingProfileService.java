@@ -24,7 +24,6 @@ import br.com.gesint.modules.cfg.access.actingprofile.dto.ActingProfileRequestDt
 import br.com.gesint.modules.cfg.access.actingprofile.dto.ActingProfileResponseDto;
 import br.com.gesint.modules.cfg.access.actingprofile.dto.ActingProfileUsageDto;
 import br.com.gesint.modules.cfg.access.actingprofile.entity.ActingProfile;
-import br.com.gesint.modules.cfg.access.actingprofile.entity.DataScopeEnum;
 import br.com.gesint.modules.cfg.access.actingprofile.exception.ActingProfileException;
 import br.com.gesint.modules.cfg.access.actingprofile.mapper.ActingProfileMapper;
 import br.com.gesint.modules.cfg.access.actingprofile.repository.ActingProfileRepository;
@@ -79,6 +78,7 @@ public class ActingProfileService implements IActingProfileService {
                 : repository.findAllBySystemAndStatusNotOrderByNameAsc(system, StatusEnum.DELETED);
         return profiles.stream()
                 .filter(profile -> includeInactive || profile.getStatus() == StatusEnum.ACTIVE)
+                .filter(profile -> profile.getSystem() != SystemScopeEnum.CFG)
                 .filter(profile -> accessScopePolicy.isSystemContracted(profile.getSystem()))
                 .filter(profile -> accessibleSystems.contains(profile.getSystem()))
                 .map(mapper::toResponse)
@@ -96,6 +96,7 @@ public class ActingProfileService implements IActingProfileService {
     @Transactional
     @PreAuthorize("hasAuthority('actingprofile:write')")
     public ActingProfileResponseDto create(ActingProfileRequestDto request) {
+        rejectConfiguracoes(request.getSystem());
         validateRequest(request, null);
         ActingProfile entity = mapper.toEntity(request);
         entity.setCode(EntityCodeIncrementer.nextCode(entityManager, ActingProfile.class));
@@ -112,8 +113,13 @@ public class ActingProfileService implements IActingProfileService {
     @PreAuthorize("hasAuthority('actingprofile:write')")
     public ActingProfileResponseDto update(UUID id, ActingProfileRequestDto request) {
         ActingProfile entity = findProfile(id);
-        validateRequest(request, id);
-        mapper.updateEntity(entity, request);
+        if (entity.isPreset()) {
+            applyPresetIdentity(entity, request);
+        } else {
+            rejectConfiguracoes(request.getSystem());
+            validateRequest(request, id);
+            mapper.updateEntity(entity, request);
+        }
         ActingProfile saved = repository.save(entity);
         auditTrail.record(AuditTrailEntry.of(AuditActionEnum.UPDATE, saved));
         return mapper.toResponse(saved);
@@ -124,6 +130,7 @@ public class ActingProfileService implements IActingProfileService {
     @PreAuthorize("hasAuthority('actingprofile:write')")
     public void activate(UUID id) {
         ActingProfile entity = findProfile(id);
+        rejectPresetMutation(entity);
         entity.setStatus(StatusEnum.ACTIVE);
         repository.save(entity);
         auditTrail.record(AuditTrailEntry.of(AuditActionEnum.ACTIVATE, entity));
@@ -134,6 +141,7 @@ public class ActingProfileService implements IActingProfileService {
     @PreAuthorize("hasAuthority('actingprofile:write')")
     public void deactivate(UUID id) {
         ActingProfile entity = findProfile(id);
+        rejectPresetMutation(entity);
         entity.setStatus(StatusEnum.INACTIVE);
         repository.save(entity);
         auditTrail.record(AuditTrailEntry.of(AuditActionEnum.DEACTIVATE, entity));
@@ -144,6 +152,7 @@ public class ActingProfileService implements IActingProfileService {
     @PreAuthorize("hasAuthority('actingprofile:delete')")
     public void delete(UUID id) {
         ActingProfile entity = findProfile(id);
+        rejectPresetMutation(entity);
         entity.setStatus(StatusEnum.DELETED);
         repository.save(entity);
         auditTrail.record(AuditTrailEntry.of(AuditActionEnum.DELETE, entity));
@@ -180,16 +189,42 @@ public class ActingProfileService implements IActingProfileService {
     private ActingProfile findProfile(UUID id) {
         return repository
                 .findByIdAndStatusNot(id, StatusEnum.DELETED)
+                .filter(profile -> profile.getSystem() != SystemScopeEnum.CFG)
                 .filter(profile -> accessScopePolicy.hasSystemAccess(profile.getSystem()))
                 .orElseThrow(ActingProfileException::notFound);
+    }
+
+    /** Perfil padrao: grava so nome e descricao e mantem sistema, abrangencia e filial. */
+    private void applyPresetIdentity(ActingProfile entity, ActingProfileRequestDto request) {
+        String name = request.getName() == null ? "" : request.getName().trim();
+        if (name.isEmpty()) {
+            throw ActingProfileException.presetLocked();
+        }
+        boolean duplicate = repository.existsByNameIgnoreCaseAndSystemAndStatusNotAndIdNot(
+                name, entity.getSystem(), StatusEnum.DELETED, entity.getId());
+        if (duplicate) {
+            throw ActingProfileException.duplicateName();
+        }
+        entity.setName(name);
+        String description = request.getDescription();
+        entity.setDescription(description == null || description.isBlank() ? null : description.trim());
+    }
+
+    private void rejectConfiguracoes(SystemScopeEnum system) {
+        if (system == SystemScopeEnum.CFG) {
+            throw ActingProfileException.systemNotAssignable();
+        }
+    }
+
+    private void rejectPresetMutation(ActingProfile entity) {
+        if (entity.isPreset()) {
+            throw ActingProfileException.presetLocked();
+        }
     }
 
     private void validateRequest(ActingProfileRequestDto request, UUID currentId) {
         if (!accessScopePolicy.isSystemContracted(request.getSystem())) {
             throw ActingProfileException.systemNotContracted();
-        }
-        if (request.getDataScope() == DataScopeEnum.DEPARTMENT && request.getScopeRef() == null) {
-            throw ActingProfileException.scopeRefRequired();
         }
         String name = request.getName() == null ? "" : request.getName().trim();
         boolean duplicate = currentId == null

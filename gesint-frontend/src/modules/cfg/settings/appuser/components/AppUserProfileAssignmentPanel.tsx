@@ -235,18 +235,23 @@ export function AppUserProfileAssignmentPanel({
                     </>
                 }
                 description={
-                    unscoped
-                        ? "Sem filial cadastrada, a atuação vale para o cliente inteiro"
-                        : selectedBranch
-                          ? "Marque os perfis de atuação neste sistema, nesta filial"
-                          : "Cadastre uma filial para vincular atuações a este usuário"
+                    selectedSystem === "CFG"
+                        ? "Configurações não usa perfil de atuação"
+                        : unscoped
+                          ? "Sem filial cadastrada, a atuação vale para o cliente inteiro"
+                          : selectedBranch
+                            ? "Marque os perfis de atuação neste sistema, nesta filial"
+                            : "Cadastre uma filial para vincular atuações a este usuário"
                 }
             >
                 <PanelColumnBody>
                     <ActingProfileRolePicker
                         key={`acting:${pickerKey}`}
                         system={selectedSystem}
-                        profiles={actingProfilesForBranch}
+                        profiles={selectedSystem === "CFG" ? [] : actingProfilesForBranch}
+                        emptyLabel={
+                            selectedSystem === "CFG" ? "Configurações não usa perfil de atuação." : undefined
+                        }
                         selectedIds={selectedActingIdsBySystem[selectedSystem] ?? []}
                         onChange={(ids) => {
                             if (!effectiveBranchId) return;

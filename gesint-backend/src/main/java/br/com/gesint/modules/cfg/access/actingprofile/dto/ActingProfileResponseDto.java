@@ -29,6 +29,8 @@ public class ActingProfileResponseDto {
     private UUID scopeRef;
     /** Filial do perfil; nulo quando vale para todas as filiais. */
     private UUID companyId;
+    /** Perfil padrao da filial: so nome e descricao podem ser alterados. */
+    private boolean preset;
     private StatusEnum status;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;

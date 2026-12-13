@@ -4,7 +4,6 @@ import clsx from "clsx";
 
 import type {DataScope} from "@/modules/cfg/settings/actingprofile/dto/acting-profile.dto";
 import {DATA_SCOPE_OPTIONS} from "@/modules/cfg/settings/actingprofile/services/acting-profile.service";
-import {DepartmentPickerField} from "@/modules/dp/organization/department/components/DepartmentPickerField";
 
 type ActingProfileScopeFieldsProps = {
     dataScope: DataScope;
@@ -18,11 +17,12 @@ type ActingProfileScopeFieldsProps = {
     systemLabel?: string;
     /** Evita conflito de name entre listagem e formulario montados juntos. */
     radioGroupName?: string;
+    /** Substitui o texto padrão abaixo do título. */
+    description?: string;
 };
 
 export function ActingProfileScopeFields({
     dataScope,
-    scopeRef,
     onDataScopeChange,
     onScopeRefChange,
     disabled,
@@ -31,6 +31,7 @@ export function ActingProfileScopeFields({
     branchName,
     systemLabel,
     radioGroupName = "acting-profile-data-scope",
+    description,
 }: ActingProfileScopeFieldsProps) {
     const scopeTitle =
         profileName && branchName && systemLabel
@@ -44,7 +45,7 @@ export function ActingProfileScopeFields({
                     {scopeTitle}
                 </h3>
                 <p className="mt-0.5 text-[11px] text-base-content/45">
-                    O mesmo perfil serve para todos; só a abrangência muda por vínculo.
+                    {description ?? "O mesmo perfil serve para todos; só a abrangência muda por vínculo."}
                 </p>
             </div>
 
@@ -87,16 +88,10 @@ export function ActingProfileScopeFields({
                 })}
 
                 {dataScope === "DEPARTMENT" ? (
-                    <div className="gesint-option-list__extra">
-                        <DepartmentPickerField
-                            label="Departamento"
-                            required
-                            disabled={disabled}
-                            value={scopeRef ?? ""}
-                            onValueChange={(id) => onScopeRefChange(id || null)}
-                            hint="Obrigatório quando a abrangência for Departamento."
-                        />
-                    </div>
+                    <p className="gesint-option-list__extra gesint-option-list__hint">
+                        O departamento é o da admissão de quem recebe o perfil. A pessoa vê os
+                        registros do departamento em que foi admitida.
+                    </p>
                 ) : null}
 
                 {dataScope === "TEAM" ? (

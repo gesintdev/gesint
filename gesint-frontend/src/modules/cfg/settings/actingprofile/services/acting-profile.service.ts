@@ -53,8 +53,8 @@ export const DATA_SCOPE_OPTIONS: {value: DataScope; label: string; hint: string}
     {value: "ALL", label: "Toda a filial", hint: "Vê todos os registros da filial selecionada."},
     {
         value: "DEPARTMENT",
-        label: "Departamento…",
-        hint: "Restringe aos registros do departamento informado.",
+        label: "Departamento",
+        hint: "Usa o departamento da admissão de quem recebe o perfil.",
     },
     {
         value: "TEAM",
