@@ -11,6 +11,7 @@ import br.com.gesint.core.base.dto.PageableResponseDto;
 import br.com.gesint.core.base.service.BaseService;
 import br.com.gesint.core.branch.BranchException;
 import br.com.gesint.core.entity.StatusEnum;
+import br.com.gesint.modules.cfg.access.actingprofile.service.ActingProfilePresetSeeder;
 import br.com.gesint.modules.dp.organization.company.dto.CompanyRequestDto;
 import br.com.gesint.modules.dp.organization.company.dto.CompanyResponseDto;
 import br.com.gesint.modules.dp.organization.company.entity.Company;
@@ -24,11 +25,14 @@ public class CompanyService extends BaseService<Company, CompanyRequestDto, Comp
 
     private final CompanyRepository repository;
     private final CompanyMapper mapper;
+    private final ActingProfilePresetSeeder actingProfilePresetSeeder;
 
-    public CompanyService(CompanyRepository repository, CompanyMapper mapper) {
+    public CompanyService(
+            CompanyRepository repository, CompanyMapper mapper, ActingProfilePresetSeeder actingProfilePresetSeeder) {
         super(repository, mapper::toResponse, mapper::toEntity);
         this.repository = repository;
         this.mapper = mapper;
+        this.actingProfilePresetSeeder = actingProfilePresetSeeder;
     }
 
     @Override
@@ -73,7 +77,10 @@ public class CompanyService extends BaseService<Company, CompanyRequestDto, Comp
             entity.setParentId(resolveParentId(request.getParentId(), headquarters));
         }
 
-        return mapper.toResponse(repository.save(entity));
+        Company saved = repository.saveAndFlush(entity);
+        // Matriz e cada filial cadastrada recebem o conjunto de atuacoes.
+        actingProfilePresetSeeder.seedCurrentSchema();
+        return mapper.toResponse(saved);
     }
 
     /** Filial sempre pende de uma empresa existente; na duvida, da matriz. */

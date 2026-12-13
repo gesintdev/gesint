@@ -49,7 +49,17 @@ public class ActingProfile extends BranchCatalogEntity {
     @Column(name = "data_scope", nullable = false, columnDefinition = "data_scope_enum")
     private DataScopeEnum dataScope;
 
-    /** Referencia opcional (ex.: departamento quando data_scope = DEPARTMENT). */
+    /**
+     * Reservado. A abrangência Departamento não guarda um departamento aqui:
+     * usa o departamento da admissão de quem recebe o perfil.
+     */
     @Column(name = "scope_ref")
     private UUID scopeRef;
+
+    /**
+     * Catalogo inserido com a filial: um por sistema e tipo de abrangencia.
+     * Nome e descricao seguem editaveis; sistema e abrangencia nao.
+     */
+    @Column(nullable = false)
+    private boolean preset;
 }

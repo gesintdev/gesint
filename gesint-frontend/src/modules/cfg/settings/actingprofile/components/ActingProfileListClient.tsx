@@ -7,13 +7,12 @@ import {actingProfileKeys} from "@/modules/cfg/settings/actingprofile/actingprof
 import {ActingProfileScopeFields} from "@/modules/cfg/settings/actingprofile/components/ActingProfileScopeFields";
 import type {SystemScope} from "@/modules/cfg/settings/actingprofile/dto/acting-profile.dto";
 import {actingProfileService} from "@/modules/cfg/settings/actingprofile/services/acting-profile.service";
+import {useActingProfileScopeAccess} from "@/modules/cfg/settings/actingprofile/hooks/useActingProfileScopeAccess";
 import {
-    ASSIGNABLE_SYSTEM_SCOPES,
     systemScopeInfos,
     systemScopeLabel,
     systemScopeShortLabel,
 } from "@/modules/cfg/settings/lib/access-menu-catalog";
-import {useProfileScopeAccess} from "@/modules/cfg/settings/profile/hooks/useProfileScopeAccess";
 import {useHasPermission} from "@/shared/auth/permissions";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {Check, Plus} from "@/shared/components/icons";
@@ -34,8 +33,8 @@ export function ActingProfileListClient() {
     const canWrite = useHasPermission("actingprofile:write");
     // Como em Perfis: a filial e a ativa do header; trocar de filial e trocar no header.
     const {branches, activeBranchId} = useActiveBranch();
-    const {scopes: availableSystems} = useProfileScopeAccess();
-    const [selectedSystem, setSelectedSystem] = useState<SystemScope>(ASSIGNABLE_SYSTEM_SCOPES[0] ?? "DP");
+    const {scopes: availableSystems} = useActingProfileScopeAccess();
+    const [selectedSystem, setSelectedSystem] = useState<SystemScope>("DP");
     const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
 
     useEffect(() => {

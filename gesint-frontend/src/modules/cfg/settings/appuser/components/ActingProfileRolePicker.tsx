@@ -35,6 +35,8 @@ type ActingProfileRolePickerProps = {
     loading?: boolean;
     fillHeight?: boolean;
     branchName?: string | null;
+    /** Quando a lista está vazia. A busca sem resultado mantém o texto padrão. */
+    emptyLabel?: string;
 };
 
 export function ActingProfileRolePicker({
@@ -45,6 +47,7 @@ export function ActingProfileRolePicker({
     loading,
     fillHeight = false,
     branchName,
+    emptyLabel,
 }: ActingProfileRolePickerProps) {
     const [search, setSearch] = useState("");
     const [detailProfile, setDetailProfile] = useState<ActingProfile | null>(null);
@@ -76,7 +79,10 @@ export function ActingProfileRolePicker({
         );
     }
 
-    const emptyMessage = profiles.length === 0 ? "Nenhum perfil de atuação cadastrado." : "Nenhum perfil encontrado.";
+    const emptyMessage =
+        profiles.length === 0
+            ? (emptyLabel ?? "Nenhum perfil de atuação cadastrado.")
+            : "Nenhum perfil encontrado.";
 
     return (
         <>

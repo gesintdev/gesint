@@ -16,6 +16,8 @@ export type ActingProfile = {
     scopeRef?: string | null;
     /** Filial do perfil; nulo quando vale para todas as filiais. */
     companyId?: string | null;
+    /** Perfil padrão da filial: só nome e descrição podem ser alterados. */
+    preset?: boolean;
     status?: ActingProfileStatus;
     createdAt?: string;
     updatedAt?: string;

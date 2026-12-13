@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -89,6 +90,26 @@ public class TenantBranchProvisioner {
                 continue;
             }
             upsertBranch(schema, branch, headquartersId);
+        }
+        seedActingProfiles(schema);
+    }
+
+    /**
+     * A matriz sempre recebe os perfis de atuacao. Cada filial cadastrada recebe o mesmo
+     * conjunto. A funcao nao reescreve nome nem descricao que o cliente ja alterou.
+     */
+    private void seedActingProfiles(String schema) {
+        try {
+            Integer inserted = jdbcTemplate.queryForObject(
+                    "SELECT public.gesint_seed_acting_profile_presets(?)", Integer.class, schema);
+            if (inserted != null && inserted > 0) {
+                log.info("Perfis de atuacao padrao inseridos em {}: {}.", schema, inserted);
+            }
+        } catch (DataAccessException ex) {
+            log.warn(
+                    "Perfis de atuacao nao semeados em {}: {}",
+                    schema,
+                    ex.getMostSpecificCause().getMessage());
         }
     }
 

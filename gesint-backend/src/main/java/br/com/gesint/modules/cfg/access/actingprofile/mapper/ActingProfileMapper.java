@@ -1,14 +1,11 @@
 package br.com.gesint.modules.cfg.access.actingprofile.mapper;
 
-import java.util.UUID;
-
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import br.com.gesint.modules.cfg.access.actingprofile.dto.ActingProfileRequestDto;
 import br.com.gesint.modules.cfg.access.actingprofile.dto.ActingProfileResponseDto;
 import br.com.gesint.modules.cfg.access.actingprofile.entity.ActingProfile;
-import br.com.gesint.modules.cfg.access.actingprofile.entity.DataScopeEnum;
 
 @Component
 public class ActingProfileMapper {
@@ -19,7 +16,7 @@ public class ActingProfileMapper {
                 .description(trimToNull(dto.getDescription()))
                 .system(dto.getSystem())
                 .dataScope(dto.getDataScope())
-                .scopeRef(resolveScopeRef(dto.getDataScope(), dto.getScopeRef()))
+                .scopeRef(null)
                 .build();
     }
 
@@ -28,7 +25,7 @@ public class ActingProfileMapper {
         entity.setDescription(trimToNull(dto.getDescription()));
         entity.setSystem(dto.getSystem());
         entity.setDataScope(dto.getDataScope());
-        entity.setScopeRef(resolveScopeRef(dto.getDataScope(), dto.getScopeRef()));
+        entity.setScopeRef(null);
     }
 
     public ActingProfileResponseDto toResponse(ActingProfile entity) {
@@ -41,17 +38,11 @@ public class ActingProfileMapper {
                 .dataScope(entity.getDataScope())
                 .scopeRef(entity.getScopeRef())
                 .companyId(entity.getCompanyId())
+                .preset(entity.isPreset())
                 .status(entity.getStatus())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .build();
-    }
-
-    private UUID resolveScopeRef(DataScopeEnum dataScope, UUID scopeRef) {
-        if (dataScope != DataScopeEnum.DEPARTMENT) {
-            return null;
-        }
-        return scopeRef;
     }
 
     private String trim(String value) {
