@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.118.1",
+      "hash": "93c26f0f",
+      "date": "2026-12-14T11:02:44-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (backend volta a subir com o \"Lembrar de mim\")",
+      "body": "**Commits incluídos**\n\n- fix: backend volta a subir com o \"Lembrar de mim\"",
+      "pullRequest": null
+    },
+    {
       "version": "1.118.0",
       "hash": "bb278f2d",
       "date": "2026-12-14T10:46:59-03:00",
