@@ -118,6 +118,20 @@ A mitigação existente é parcial. `StorageObject` e `StorageObjectLink` são e
 | **D7** | **Ativar `audit_log`** para (a) leitura de campo `sensitive`, (b) decisões sobre pessoas (reprovar, aprovar, desligar, efetivar) com motivo, (c) mudanças de perfil e permissão | Base para a RN-05, para o direito de revisão do art. 20 da LGPD e para a defesa trabalhista. |
 | **D8** | **Identidade do candidato como papel externo sem senha**: link mágico ou código, sessão própria, portal com "minhas candidaturas", consentimentos e retirada | Hoje a candidatura é anônima e não dá para exercer os direitos do titular. |
 
+### Estado da abrangência (D2/D3)
+
+A abrangência fica no perfil de atuação (`acting_profile.data_scope`) e pode ser trocada no vínculo (`user_acting_profile.data_scope`).
+
+**Perfis padrão.** Cada estabelecimento ativo (matriz e filiais) recebe um perfil por sistema e abrangência: DP, RH, CTB e GP, 5 abrangências cada, com o nome `Gestor <sistema> - <abrangência>`. Configurações não usa perfil de atuação. No perfil padrão só nome e descrição podem ser editados: ele não é inativado nem excluído. O seed é a função `public.gesint_seed_acting_profile_presets(schema)`, chamada pelo sync de filiais do Admin e pelo cadastro de empresa no Client.
+
+**Departamento.** O perfil não guarda departamento (`scope_ref` fica nulo). Vale o departamento da admissão de quem recebe o perfil: a última admissão concluída ou, sem ela, a última não cancelada, em qualquer filial. O filtro do Hibernate `departmentScope` restringe **Colaboradores** (quem tem admissão não cancelada no departamento) e **Admissões** (`department_id`). Regras:
+
+- Conta só os perfis da filial ativa (vínculo da filial ou sem filial). A abrangência mais ampla vence: com **Filial** em qualquer perfil, não há restrição.
+- Quem tem abrangência Departamento e não tem admissão com departamento não vê colaborador nem admissão.
+- Leitura consolidada (`BranchContextHolder.runUnscoped`), jobs fora de request e SQL nativo não passam pelo filtro.
+
+**Ainda sem filtro:** Equipe, Próprio e as demais entidades da D3 (candidatura, afastamento, desempenho, PDI). **Atribuídas** filtra só as vagas.
+
 ---
 
 ## 5. Matriz de permissões (papéis-padrão sugeridos)

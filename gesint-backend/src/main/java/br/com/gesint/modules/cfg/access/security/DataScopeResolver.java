@@ -10,10 +10,14 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
 
 import br.com.gesint.core.audit.CurrentAuditor;
+import br.com.gesint.core.branch.BranchContextHolder;
 import br.com.gesint.core.entity.StatusEnum;
 import br.com.gesint.modules.cfg.access.actingprofile.entity.ActingProfile;
 import br.com.gesint.modules.cfg.access.actingprofile.entity.DataScopeEnum;
@@ -32,6 +36,13 @@ import br.com.gesint.modules.root.repository.UserActingProfileAssignmentReposito
  */
 @Component
 public class DataScopeResolver {
+
+    /** Departamento que nao existe: quem tem abrangencia Departamento sem admissao nao ve ninguem. */
+    public static final UUID NO_DEPARTMENT = new UUID(0L, 0L);
+
+    private static final String DEPARTMENT_ATTRIBUTE = DataScopeResolver.class.getName() + ".department";
+    /** Marca a resolucao em andamento: as consultas dela passam sem o filtro de departamento. */
+    private static final Object RESOLVING = new Object();
 
     private final UserActingProfileAssignmentRepository assignmentRepository;
     private final ActingProfileRepository actingProfileRepository;
@@ -65,11 +76,13 @@ public class DataScopeResolver {
         if (isUnrestricted()) {
             return EnumSet.of(DataScopeEnum.ALL);
         }
-        UUID userId = CurrentAuditor.userId().orElse(null);
-        if (userId == null) {
-            return Set.of();
-        }
-        List<UserActingProfileAssignment> assignments = assignmentRepository.findAllByUserId(userId);
+        return CurrentAuditor.userId().map(userId -> scopesOf(userId, assignment -> true)).orElse(Set.of());
+    }
+
+    private Set<DataScopeEnum> scopesOf(UUID userId, Predicate<UserActingProfileAssignment> include) {
+        List<UserActingProfileAssignment> assignments = assignmentRepository.findAllByUserId(userId).stream()
+                .filter(include)
+                .toList();
         if (assignments.isEmpty()) {
             return Set.of();
         }
@@ -96,27 +109,63 @@ public class DataScopeResolver {
     }
 
     /**
-     * Departamento da admissão de quem está autenticado, quando a abrangência efetiva é Departamento.
-     * Quem vê a filial inteira não fica restrito a um departamento.
+     * Departamento a que as consultas de colaborador e admissao ficam restritas neste request.
+     *
+     * <p>Vale so com abrangencia Departamento nos perfis da filial ativa. A mais ampla vence: com
+     * Filial em qualquer perfil nao ha restricao. Equipe, Atribuidas e Proprio ainda nao filtram
+     * colaborador, entao sozinhas tambem nao restringem. O departamento e o da admissao de quem esta
+     * autenticado; sem admissao, {@link #NO_DEPARTMENT}.
+     *
+     * <p>O resultado fica guardado no request. Antes da autenticacao nada e guardado, e fora de
+     * request (jobs) nao ha restricao.
      */
-    public Optional<UUID> currentAdmissionDepartmentId() {
+    @SuppressWarnings("unchecked")
+    public Optional<UUID> departmentRestriction() {
+        RequestAttributes request = RequestContextHolder.getRequestAttributes();
+        UUID userId = CurrentAuditor.userId().orElse(null);
+        UUID branchId = BranchContextHolder.getOptional().orElse(null);
+        if (request == null || userId == null || branchId == null) {
+            return Optional.empty();
+        }
+        Object cached = request.getAttribute(DEPARTMENT_ATTRIBUTE, RequestAttributes.SCOPE_REQUEST);
+        if (cached == RESOLVING) {
+            return Optional.empty();
+        }
+        if (cached instanceof Optional<?> department) {
+            return (Optional<UUID>) department;
+        }
+        request.setAttribute(DEPARTMENT_ATTRIBUTE, RESOLVING, RequestAttributes.SCOPE_REQUEST);
+        Optional<UUID> department = Optional.of(NO_DEPARTMENT);
+        try {
+            department = resolveDepartmentRestriction(userId, branchId);
+        } finally {
+            request.setAttribute(DEPARTMENT_ATTRIBUTE, department, RequestAttributes.SCOPE_REQUEST);
+        }
+        return department;
+    }
+
+    private Optional<UUID> resolveDepartmentRestriction(UUID userId, UUID branchId) {
         if (isUnrestricted()) {
             return Optional.empty();
         }
-        Set<DataScopeEnum> scopes = effectiveScopes();
+        Set<DataScopeEnum> scopes = scopesOf(userId, assignment -> assignment.getCompanyId() == null
+                || branchId.equals(assignment.getCompanyId()));
         if (scopes.contains(DataScopeEnum.ALL) || !scopes.contains(DataScopeEnum.DEPARTMENT)) {
             return Optional.empty();
         }
-        return currentCollaboratorId().flatMap(this::admissionDepartmentId);
+        return Optional.of(currentCollaboratorId().flatMap(this::admissionDepartmentId).orElse(NO_DEPARTMENT));
     }
 
-    /** Departamento da admissão concluída do colaborador; se ainda não concluiu, o da admissão em aberto. */
-    public Optional<UUID> admissionDepartmentId(UUID collaboratorId) {
+    /**
+     * Departamento da admissão concluída do colaborador; se ainda não concluiu, o da admissão em aberto.
+     * Procura em todas as filiais: a pessoa pode atuar numa filial diferente da que a admitiu.
+     */
+    private Optional<UUID> admissionDepartmentId(UUID collaboratorId) {
         if (collaboratorId == null) {
             return Optional.empty();
         }
-        List<AdmissionProcess> admissions =
-                admissionProcessRepository.findAllByCollaboratorIdAndStatusNot(collaboratorId, StatusEnum.DELETED);
+        List<AdmissionProcess> admissions = BranchContextHolder.runUnscoped(() ->
+                admissionProcessRepository.findAllByCollaboratorIdAndStatusNot(collaboratorId, StatusEnum.DELETED));
         Optional<UUID> completed = latestDepartment(admissions, true);
         if (completed.isPresent()) {
             return completed;
