@@ -186,7 +186,7 @@ public class AuthService implements IAuthService {
         appUserRepository.save(user);
         auditTrail.record(AuditTrailEntry.of(AuditActionEnum.LOGIN, user).actor(user.getId()));
 
-        OffsetDateTime sessionExpiresAt = request.isRememberMe()
+        OffsetDateTime sessionExpiresAt = request.rememberSession()
                 ? OffsetDateTime.now().plusDays(jwtProperties.rememberMeDays())
                 : nextSessionBoundary();
         return buildTokenResponse(user, null, sessionExpiresAt);

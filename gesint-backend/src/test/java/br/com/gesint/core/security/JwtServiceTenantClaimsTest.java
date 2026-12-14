@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class JwtServiceTenantClaimsTest {
 
     private final JwtService jwtService =
-            new JwtService(new JwtProperties("test-jwt-secret-only-for-unit-tests-min-32-chars", 8, 15));
+            new JwtService(new JwtProperties("test-jwt-secret-only-for-unit-tests-min-32-chars", 8, 15, 7));
 
     @Test
     void accessTokenCarriesTenantClaims() {

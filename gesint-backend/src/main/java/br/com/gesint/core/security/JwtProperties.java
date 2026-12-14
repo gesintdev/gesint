@@ -3,6 +3,8 @@ package br.com.gesint.core.security;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
+ * Um construtor so: com mais de um o Spring nao sabe qual usar no bind e a aplicacao nao sobe.
+ *
  * @param rememberMeDays validade da sessao com "Lembrar de mim". Sem ele a sessao termina a
  *     meia-noite (America/Sao_Paulo).
  */
@@ -16,9 +18,5 @@ public record JwtProperties(
         if (rememberMeDays <= 0) {
             rememberMeDays = DEFAULT_REMEMBER_ME_DAYS;
         }
-    }
-
-    public JwtProperties(String secret, long accessTokenMinutes, long refreshTokenRotationMinutes) {
-        this(secret, accessTokenMinutes, refreshTokenRotationMinutes, DEFAULT_REMEMBER_ME_DAYS);
     }
 }

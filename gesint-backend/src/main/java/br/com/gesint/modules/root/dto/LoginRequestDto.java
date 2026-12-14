@@ -20,6 +20,13 @@ public class LoginRequestDto {
 
     private String companyCode;
 
-    /** "Lembrar de mim": a sessao sobrevive a meia-noite e vale por gesint.security.jwt.remember-me-days. */
-    private boolean rememberMe;
+    /**
+     * "Lembrar de mim": a sessao sobrevive a meia-noite e vale por gesint.security.jwt.remember-me-days.
+     * Objeto e nao primitivo: nulo (app mobile, clientes antigos) quebraria o login com 500.
+     */
+    private Boolean rememberMe;
+
+    public boolean rememberSession() {
+        return Boolean.TRUE.equals(rememberMe);
+    }
 }
