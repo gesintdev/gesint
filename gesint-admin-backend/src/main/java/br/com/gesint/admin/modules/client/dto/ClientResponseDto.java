@@ -27,7 +27,7 @@ public class ClientResponseDto {
     private String name;
     private String legalName;
     private String slug;
-    private String mobileLoginCode;
+    private String companyCode;
     private String document;
     private String street;
     private String number;

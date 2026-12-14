@@ -29,9 +29,9 @@ public class TenantResolver {
 
         if (properties.isHeaderEnabled() && tenantHeaderValue != null && !tenantHeaderValue.isBlank()) {
             String tenantKey = tenantHeaderValue.trim();
-            Optional<TenantContext> byMobileLoginCode = adminClientLookup.findByMobileLoginCode(tenantKey);
-            if (byMobileLoginCode.isPresent()) {
-                return findAndValidate(byMobileLoginCode);
+            Optional<TenantContext> byCompanyCode = adminClientLookup.findByCompanyCode(tenantKey);
+            if (byCompanyCode.isPresent()) {
+                return findAndValidate(byCompanyCode);
             }
             Optional<TenantContext> byHeaderKey = resolveBySlugOrSubdomain(tenantKey);
             if (byHeaderKey.isPresent()) {
@@ -125,15 +125,15 @@ public class TenantResolver {
         return List.copyOf(variants);
     }
 
-    public Optional<TenantContext> resolveByMobileLoginCode(String mobileLoginCode) {
-        if (!properties.isEnabled() || mobileLoginCode == null || mobileLoginCode.isBlank()) {
+    public Optional<TenantContext> resolveByCompanyCode(String companyCode) {
+        if (!properties.isEnabled() || companyCode == null || companyCode.isBlank()) {
             return Optional.empty();
         }
-        Optional<TenantContext> byMobileLoginCode = adminClientLookup.findByMobileLoginCode(mobileLoginCode);
-        if (byMobileLoginCode.isPresent()) {
-            return findAndValidate(byMobileLoginCode);
+        Optional<TenantContext> byCompanyCode = adminClientLookup.findByCompanyCode(companyCode);
+        if (byCompanyCode.isPresent()) {
+            return findAndValidate(byCompanyCode);
         }
-        return resolveDevelopmentPublicTenantByCompanyCode(mobileLoginCode);
+        return resolveDevelopmentPublicTenantByCompanyCode(companyCode);
     }
 
     public TenantContext resolveRequired(String hostHeader, String tenantHeaderValue) {

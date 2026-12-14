@@ -147,3 +147,8 @@ Quando uma regra do GP mudar, atualize `time-management.md` e o item `gp-*` da t
   usuário vinculado a colaborador recebe para a caixa pessoal, não basta.
 - Alterar o prazo de "férias a vencer" exige `notification:write` e acesso à caixa do RH.
 - Notificação criada por job recebe a filial do colaborador (ou da candidatura); sem filial ela ficava invisível no sino.
+
+## Registro pelo colaborador
+
+O colaborador registra e acompanha o próprio ponto no **Portal do Colaborador** (`www.gesint.com.br/colaborador`).
+Acesso, login e organização das APIs do portal: `docs/modulos/portal-do-colaborador.md`.
