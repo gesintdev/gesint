@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.116.6",
+      "hash": "e46e032b",
+      "date": "2026-12-14T10:05:42-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (backfill de filial não prende user_role à matriz)",
+      "body": "**Commits incluídos**\n\n- fix: backfill de filial não prende user_role à matriz",
+      "pullRequest": null
+    },
+    {
       "version": "1.116.5",
       "hash": "29475a66",
       "date": "2026-12-14T09:51:16-03:00",
