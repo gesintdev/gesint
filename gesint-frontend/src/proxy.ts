@@ -2,7 +2,7 @@ import { type NextFetchEvent, type NextRequest, NextResponse } from "next/server
 import type { NextAuthRequest } from "next-auth";
 
 import { auth } from "@/auth";
-import { HR_SESSION_COOKIE_NAME } from "@/auth/cookies";
+import { isSessionCookieWrite } from "@/auth/cookies";
 import { retargetCanonicalRedirect } from "@/auth/incoming-origin";
 import { unknownTenantResponse } from "@/shared/lib/unknown-tenant";
 
@@ -68,21 +68,6 @@ function finalizeProxyResponse(request: NextRequest, response: Response): Respon
         statusText: response.statusText,
         headers,
     });
-}
-
-function isSessionCookieWrite(cookie: string): boolean {
-    const [pair] = cookie.split(";");
-    const separator = pair.indexOf("=");
-    if (separator < 0) {
-        return false;
-    }
-    const name = pair.slice(0, separator).trim();
-    // Cobre o cookie único e os chunks `.0`, `.1`, ... gerados quando o JWT passa de 4KB.
-    if (name !== HR_SESSION_COOKIE_NAME && !name.startsWith(`${HR_SESSION_COOKIE_NAME}.`)) {
-        return false;
-    }
-    // Valor vazio = remoção (sessão inválida/corrompida). Precisa chegar ao browser.
-    return pair.slice(separator + 1).trim().length > 0;
 }
 
 export const config = {

@@ -6,23 +6,31 @@ import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
 import { isPublicAppPath } from "@/shared/auth/public-app-path";
+import {
+    isSessionIdle,
+    markSessionActivity,
+    readLastSessionActivity,
+} from "@/shared/auth/session-activity";
 import { setAuthToken } from "@/shared/lib/api.client";
 import { signOutToTenantLogin } from "@/shared/lib/sign-out.client";
 
-const INACTIVITY_LOGOUT_MS = 60 * 60 * 1000;
 const INACTIVITY_EVENTS = ["pointerdown", "keydown", "mousemove", "scroll", "touchstart"] as const;
+/** Grava a atividade no máximo a cada 15s: mousemove dispara dezenas de vezes por segundo. */
+const ACTIVITY_WRITE_THROTTLE_MS = 15_000;
+/** Timers ficam parados com o computador suspenso; a checagem periódica pega a volta. */
+const EXPIRY_CHECK_INTERVAL_MS = 30_000;
+const SESSION_TIME_ZONE = "America/Sao_Paulo";
 
-function millisecondsUntilNextMidnight(): number {
-    const now = new Date();
-    const nextMidnight = new Date(now);
-    nextMidnight.setHours(24, 0, 0, 0);
-    return Math.max(0, nextMidnight.getTime() - now.getTime());
+/** Dia corrente em Brasília: a sessão sem "Lembrar de mim" termina à meia-noite do backend. */
+function sessionDay(now: Date = new Date()): string {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: SESSION_TIME_ZONE }).format(now);
 }
 
 export function SessionExpiryGuards() {
-    const { status } = useSession();
+    const { data: session, status } = useSession();
     const pathname = usePathname();
     const onPublicPath = isPublicAppPath(pathname);
+    const rememberMe = session?.rememberMe === true;
     const signingOutRef = useRef(false);
 
     useEffect(() => {
@@ -30,53 +38,63 @@ export function SessionExpiryGuards() {
             return;
         }
 
-        let inactivityTimer: number | undefined;
+        const startedOn = sessionDay();
+        let lastWrite = 0;
 
-        const expireByInactivity = () => {
+        const expire = (message: string) => {
             if (signingOutRef.current || isPublicAppPath(window.location.pathname)) return;
             signingOutRef.current = true;
             setAuthToken(null);
-            toast.error("Sessão expirada por inatividade. Faça login novamente.");
+            toast.error(message);
             void signOutToTenantLogin();
         };
 
-        const resetInactivityTimer = () => {
-            if (inactivityTimer) {
-                window.clearTimeout(inactivityTimer);
+        const check = () => {
+            if (isSessionIdle()) {
+                expire("Sessão expirada por inatividade. Faça login novamente.");
+                return;
             }
-            inactivityTimer = window.setTimeout(expireByInactivity, INACTIVITY_LOGOUT_MS);
+            if (!rememberMe && sessionDay() !== startedOn) {
+                expire("Sessão encerrada. Faça login novamente.");
+            }
         };
 
-        resetInactivityTimer();
+        const registerActivity = () => {
+            const now = Date.now();
+            if (now - lastWrite < ACTIVITY_WRITE_THROTTLE_MS) return;
+            // Volta depois do limite: encerra em vez de contar o gesto como uso.
+            if (isSessionIdle(now)) {
+                check();
+                return;
+            }
+            lastWrite = now;
+            markSessionActivity(now);
+        };
+
+        const onVisibility = () => {
+            if (document.visibilityState === "visible") check();
+        };
+
+        // Sessão aberta antes deste controle existir: começa a contar agora.
+        if (readLastSessionActivity() === null) {
+            markSessionActivity();
+        }
+        check();
+
+        const timer = window.setInterval(check, EXPIRY_CHECK_INTERVAL_MS);
+        document.addEventListener("visibilitychange", onVisibility);
         for (const event of INACTIVITY_EVENTS) {
-            window.addEventListener(event, resetInactivityTimer, { passive: true });
+            window.addEventListener(event, registerActivity, { passive: true });
         }
 
         return () => {
-            if (inactivityTimer) {
-                window.clearTimeout(inactivityTimer);
-            }
+            window.clearInterval(timer);
+            document.removeEventListener("visibilitychange", onVisibility);
             for (const event of INACTIVITY_EVENTS) {
-                window.removeEventListener(event, resetInactivityTimer);
+                window.removeEventListener(event, registerActivity);
             }
         };
-    }, [onPublicPath, status]);
-
-    useEffect(() => {
-        if (onPublicPath || status !== "authenticated") {
-            return;
-        }
-
-        const timeout = window.setTimeout(() => {
-            if (signingOutRef.current || isPublicAppPath(window.location.pathname)) return;
-            signingOutRef.current = true;
-            setAuthToken(null);
-            toast.error("Sessão encerrada. Faça login novamente.");
-            void signOutToTenantLogin();
-        }, millisecondsUntilNextMidnight());
-
-        return () => window.clearTimeout(timeout);
-    }, [onPublicPath, status]);
+    }, [onPublicPath, rememberMe, status]);
 
     useEffect(() => {
         if (status !== "authenticated") {

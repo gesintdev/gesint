@@ -4,6 +4,7 @@ import Credentials from "next-auth/providers/credentials";
 import { readPermissionsFromAccessToken } from "@/auth/access-token-claims";
 import { hrAuthCookies } from "@/auth/cookies";
 import { isAccessTokenExpired, refreshAccessToken } from "@/auth/refresh-token";
+import { REMEMBER_ME_MAX_AGE_SECONDS } from "@/auth/session-persistence";
 import { isPathAccessible } from "@/shared/auth/route-permissions";
 import { AppException } from "@/shared/exceptions/app.exception";
 import { serverApiPost } from "@/shared/lib/server-api";
@@ -16,7 +17,8 @@ class LoginRejectedError extends CredentialsSignin {
     }
 }
 
-const SESSION_MAX_AGE_SECONDS = 24 * 60 * 60;
+/** Teto do JWT do Auth.js. Quem encerra antes é o backend: meia-noite, ou o prazo do "Lembrar de mim". */
+const SESSION_MAX_AGE_SECONDS = REMEMBER_ME_MAX_AGE_SECONDS;
 const SESSION_UPDATE_AGE_SECONDS = 60 * 60;
 
 /** Login/refresh enxuto: identidade + tokens. Resto vem de GET /auth/me. */
@@ -76,11 +78,12 @@ function tokenResponseFromCredentials(credentials: Record<string, unknown>): Tok
 async function loginAgainstHrApi(
     username: string,
     password: string,
+    rememberMe: boolean,
     tenantSlug?: string,
 ): Promise<TokenResponse> {
     const result = await serverApiPost(
         "/api/v1/auth/login",
-        { username, password },
+        { username, password, rememberMe },
         buildTenantRequestHeaders(tenantSlug),
     );
     if (result.status === 401 || result.status === 403) {
@@ -109,6 +112,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 photoObjectId: { label: "Photo", type: "text" },
                 platformAdmin: { label: "Platform admin", type: "text" },
                 tenantName: { label: "Tenant name", type: "text" },
+                rememberMe: { label: "Remember me", type: "text" },
             },
             async authorize(credentials) {
                 if (!credentials) {
@@ -116,12 +120,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 }
                 const tenantSlug = (credentials.tenantSlug as string | undefined)?.trim() || undefined;
                 const usernameHint = (credentials.username as string | undefined)?.trim() || "";
+                const rememberMe = credentials.rememberMe === "true";
                 try {
                     const fromClient = tokenResponseFromCredentials(credentials as Record<string, unknown>);
                     const data =
                         fromClient ??
                         (usernameHint && credentials.password
-                            ? await loginAgainstHrApi(usernameHint, String(credentials.password), tenantSlug)
+                            ? await loginAgainstHrApi(usernameHint, String(credentials.password), rememberMe, tenantSlug)
                             : null);
                     if (!data) {
                         return null;
@@ -142,6 +147,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                         refreshToken: data.refreshToken,
                         accessTokenExpires: Date.now() + data.expiresInSeconds * 1000,
                         refreshTokenIssuedAt: Date.now(),
+                        rememberMe,
                     };
                 } catch (err) {
                     const code =
@@ -218,6 +224,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                     refreshToken: user.refreshToken,
                     refreshTokenIssuedAt: user.refreshTokenIssuedAt,
                     accessTokenExpires: user.accessTokenExpires,
+                    rememberMe: user.rememberMe ?? false,
                     error: undefined,
                 };
             }
@@ -234,6 +241,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             session.tenantSlug = token.tenantSlug as string | undefined;
             session.tenantName = token.tenantName as string | undefined;
             session.platformAdmin = token.platformAdmin as boolean | undefined;
+            session.rememberMe = token.rememberMe === true;
             session.error = token.error as typeof session.error;
             if (session.user) {
                 session.user.name = (token.name as string | undefined) ?? session.user.name;
