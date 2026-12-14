@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.118.2",
+      "hash": "16a76313",
+      "date": "2026-12-14T11:23:30-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (Configurações do Sistema não desliga sozinho em outra aba)",
+      "body": "**Commits incluídos**\n\n- fix: Configurações do Sistema não desliga sozinho em outra aba",
+      "pullRequest": null
+    },
+    {
       "version": "1.118.1",
       "hash": "93c26f0f",
       "date": "2026-12-14T11:02:44-03:00",
