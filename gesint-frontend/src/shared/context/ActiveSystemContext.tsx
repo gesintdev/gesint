@@ -133,7 +133,7 @@ export function ActiveSystemProvider({
     initialStoredSystem = null,
     initialSettingsMode = false,
 }: ActiveSystemProviderProps) {
-    const { data: session } = useSession();
+    const { data: session, status: sessionStatus } = useSession();
     const permissions = useSessionPermissions();
     const systemPermissions = useSessionSystemPermissions();
     const { keys: contractedKeys, ready: contractedReady } = useContractedSystemKeys();
@@ -244,14 +244,19 @@ export function ActiveSystemProvider({
         persistSettingsMode(false);
     }, []);
 
+    // Quem perdeu acesso às Configurações volta ao sistema. A escolha fica no localStorage e vale
+    // para todas as abas, então só decide com permissões carregadas de fato: sessão caindo ou
+    // ainda sem bootstrap dá lista vazia, e uma aba nesse estado desligava o CFG recém-aberto em
+    // outra (o menu piscava e voltava ao sistema anterior).
+    const permissionsLoaded = permissionsReady && sessionStatus === "authenticated" && permissions.length > 0;
     useEffect(() => {
-        if (!permissionsReady || !isSettingsMode || unrestrictedPlatformAdmin) {
+        if (!permissionsLoaded || !isSettingsMode || unrestrictedPlatformAdmin) {
             return;
         }
         if (filterSectionsByPermissions(SETTINGS_NAV_SECTIONS, permissions).length === 0) {
             persistSettingsMode(false);
         }
-    }, [isSettingsMode, permissions, permissionsReady, unrestrictedPlatformAdmin]);
+    }, [isSettingsMode, permissions, permissionsLoaded, unrestrictedPlatformAdmin]);
     const value = useMemo(
         () => ({
             activeSystem: resolvedActiveSystem,
