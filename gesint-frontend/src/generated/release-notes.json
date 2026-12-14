@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.117.0",
+      "hash": "40ca930e",
+      "date": "2026-12-14T10:14:03-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (\"Lembrar de mim\" mantém a sessão por 7 dias e sair revoga o refresh token)",
+      "body": "**Commits incluídos**\n\n- feat: \"Lembrar de mim\" mantém a sessão por 7 dias e sair revoga o refresh token",
+      "pullRequest": null
+    },
+    {
       "version": "1.116.6",
       "hash": "e46e032b",
       "date": "2026-12-14T10:05:42-03:00",
