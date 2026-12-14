@@ -67,6 +67,9 @@ Tabelas por tenant: `collaborator_portal_account` (auditada, sem o hash do PIN n
 Um `targetRecordId` de outro colaborador é ignorado no pedido de ajuste: o registro original só é buscado entre os
 do próprio colaborador.
 
+O pedido fica na filial do colaborador (o portal não tem filial ativa) e avisa na hora o sino do RH, só para quem tem
+`attendancerequest:read` (ver `gestao-de-ponto.md`, Notificações).
+
 **Rotas do portal (itens 2 e 3)**, em `/api/v1/collaborator-portal`:
 
 | Rota | Service reaproveitado |

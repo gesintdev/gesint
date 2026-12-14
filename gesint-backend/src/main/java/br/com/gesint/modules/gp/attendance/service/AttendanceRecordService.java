@@ -1,5 +1,6 @@
 package br.com.gesint.modules.gp.attendance.service;
 
+import br.com.gesint.core.branch.BranchContextHolder;
 import br.com.gesint.core.audit.trail.AuditActionEnum;
 import br.com.gesint.core.audit.trail.AuditTrailEntry;
 import br.com.gesint.core.audit.trail.AuditTrailRecorder;
@@ -703,9 +704,18 @@ public class AttendanceRecordService
             .requestStatus(REQUEST_PENDING)
             .build();
         entity.setStatus(StatusEnum.ACTIVE);
+        // Sem filial ativa (Portal do Colaborador) o pedido nasceria sem filial e sumiria da fila do RH.
+        entity.setCompanyId(original != null && original.getCompanyId() != null
+            ? original.getCompanyId()
+            : BranchContextHolder.getOptional().orElseGet(() -> collaboratorCompanyId(collaboratorId)));
         entity = requestRepository.save(entity);
         linkRequestAttachment(entity, request.getAttachment(), ATTACHMENT_LINK_ROLE);
+        notificationService.notifyAttendanceRequestPending(entity);
         return toEnrichedRequestResponse(entity);
+    }
+
+    private UUID collaboratorCompanyId(UUID collaboratorId) {
+        return collaboratorRepository.findById(collaboratorId).map(collaborator -> collaborator.getCompanyId()).orElse(null);
     }
 
     /** Marcacao que o pedido corrige. So vale registro do proprio colaborador: o id vem da requisicao. */
@@ -841,7 +851,10 @@ public class AttendanceRecordService
         pending.setBreakMinutes(record.getBreakMinutes());
         pending.setExpectedHours(record.getExpectedHours());
         pending.setWorkedHours(record.getWorkedHours());
-        requestRepository.save(pending);
+        if (pending.getCompanyId() == null) {
+            pending.setCompanyId(record.getCompanyId());
+        }
+        notificationService.notifyAttendanceRequestPending(requestRepository.save(pending));
     }
 
     private List<AttendanceRecordResponseDto> mapToResponses(List<AttendanceRecord> entities) {

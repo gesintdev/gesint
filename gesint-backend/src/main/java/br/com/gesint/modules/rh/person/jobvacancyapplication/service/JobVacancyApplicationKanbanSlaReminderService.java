@@ -45,7 +45,7 @@ public class JobVacancyApplicationKanbanSlaReminderService {
     private static final Logger log = LoggerFactory.getLogger(JobVacancyApplicationKanbanSlaReminderService.class);
     private static final ZoneId BUSINESS_ZONE = ZoneId.of("America/Sao_Paulo");
     private static final int REMINDER_WINDOW_BUSINESS_DAYS = 2;
-    private static final String NOTIFICATION_TYPE = "KANBAN_SLA_REMINDER";
+    public static final String NOTIFICATION_TYPE = "KANBAN_SLA_REMINDER";
     private static final String REFERENCE_TYPE = "JOB_VACANCY_APPLICATION";
 
     private final JobVacancyApplicationRepository applicationRepository;

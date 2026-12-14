@@ -100,7 +100,7 @@ período, nota da regra de tolerância e campos de assinatura.
 | Ponto de ontem precisa de atenção | diário 07:30 (`gesint.attendance.health.cron`) | colaborador com usuário vinculado | sino; e-mail se ligado |
 | Saúde do ponto em dd/mm | diário 07:30 | caixa do RH, por filial | sino; e-mail para os destinatários do resumo |
 | Perto de 10 horas / hora de fazer o intervalo | a cada 15 min, 05h–23h (`gesint.attendance.near-limits.cron`) | colaborador | sino |
-| Ajuste de ponto pendente | de hora em hora (`gesint.notifications.refresh.cron`) e ao abrir o sino | caixa do RH | sino |
+| Ajuste de ponto pendente (ou ponto fora da escala) | no envio do pedido (ERP, Tick ou Portal do Colaborador); de hora em hora (`gesint.notifications.refresh.cron`) e ao abrir o sino recriam o que faltar | caixa do RH, só `attendancerequest:read` | sino |
 | Ajuste aprovado / recusado | na decisão | colaborador | sino |
 | Férias a vencer | de hora em hora | caixa do RH | sino |
 
@@ -142,9 +142,23 @@ Quando uma regra do GP mudar, atualize `time-management.md` e o item `gp-*` da t
 
 ## Notificações: regras de acesso
 
-- A caixa do RH (`recipient_user_id` nulo) só aparece para quem tem `attendance:read`, `leave:read`,
-  `collaborator:read`, `admission:read` ou `jobvacancyapplication:read` (ou admin). `notification:read`, que todo
-  usuário vinculado a colaborador recebe para a caixa pessoal, não basta.
+- Na caixa do RH (`recipient_user_id` nulo) cada aviso só aparece para quem tem a permissão da tela para onde ele
+  leva (`NotificationInboxAccess`), no sino, na contagem e ao marcar como lida:
+
+  | Aviso | Permissão |
+  |---|---|
+  | Ajuste de ponto pendente / ponto fora da escala | `attendancerequest:read` (Solicitações de ajuste) |
+  | Saúde do ponto | `attendance:read` |
+  | Férias a vencer | `leave:read` |
+  | Prazo do kanban de candidaturas | `jobvacancyapplication:read` |
+  | Outros (sem dono definido) | qualquer acesso de gestão: `attendance:read`, `attendancerequest:read`, `leave:read`, `collaborator:read`, `admission:read` ou `jobvacancyapplication:read` |
+
+  Admin global vê todos. `notification:read`, que todo usuário vinculado a colaborador recebe para a caixa pessoal, não
+  basta.
+- Quem tem acesso de gestão recebe `notification:read` e `notification:write` mesmo sem "Notificações" no perfil
+  (`BranchAccessResolver` e filtro do JWT): sem o sino, o aviso de pedido pendente nunca chegaria a quem decide.
+- Pedido de ajuste feito sem filial ativa (Portal do Colaborador) fica na filial do registro corrigido ou, sem ele, na
+  do colaborador. Sem isso ele sumia da fila "Solicitações de ajuste" e do sino.
 - Alterar o prazo de "férias a vencer" exige `notification:write` e acesso à caixa do RH.
 - Notificação criada por job recebe a filial do colaborador (ou da candidatura); sem filial ela ficava invisível no sino.
 

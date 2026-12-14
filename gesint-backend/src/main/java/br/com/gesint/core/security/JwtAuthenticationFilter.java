@@ -30,6 +30,7 @@ import br.com.gesint.core.tenant.TenantContext;
 import br.com.gesint.core.tenant.TenantContextHolder;
 import br.com.gesint.core.tenant.TenantHttpResponses;
 import br.com.gesint.core.tenant.TenantSchemaNames;
+import br.com.gesint.modules.cfg.settings.notification.service.NotificationInboxAccess;
 import br.com.gesint.modules.careers.candidateportal.auth.CandidatePortalSecurity;
 import br.com.gesint.modules.cfg.access.catalog.PermissionModuleCatalog;
 import br.com.gesint.modules.cfg.access.entity.SystemScopeEnum;
@@ -248,6 +249,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         } else if (!adminModules.isEmpty()) {
             expanded.addAll(authoritiesForModules(adminModules));
         }
+        // Quem decide pedidos (ponto, ferias...) recebe o sino mesmo sem "Notificacoes" no perfil.
+        NotificationInboxAccess.grantBell(expanded);
         return expanded.stream().sorted().map(SimpleGrantedAuthority::new).toList();
     }
 

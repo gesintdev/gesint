@@ -6,6 +6,7 @@ import java.net.URI;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -15,7 +16,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.util.FileSystemUtils;
 
+import br.com.gesint.modules.storage.config.StorageProperties;
 import br.com.gesint.support.AbstractIntegrationTest;
 
 /**
@@ -31,6 +34,9 @@ class CollaboratorPortalIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private StorageProperties storageProperties;
 
     private String accessCode;
     private String cpf;
@@ -231,6 +237,17 @@ class CollaboratorPortalIntegrationTest extends AbstractIntegrationTest {
         assertThat(clocked.statusCode()).isEqualTo(201);
         assertThat(jsonField(clocked.body(), "collaboratorId")).isEqualTo(collaboratorId.toString());
         assertThat(jsonField(clocked.body(), "clockIn")).isNotBlank();
+
+        // A selfie do teste nao fica no storage local.
+        String objectKey = jdbcTemplate.queryForObject(
+                """
+                SELECT o.object_key FROM storage_object o
+                JOIN attendance_record r ON r.photo_object_id = o.id
+                WHERE r.collaborator_id = ?
+                """,
+                String.class,
+                collaboratorId);
+        FileSystemUtils.deleteRecursively(Path.of(storageProperties.localBasePath(), objectKey).getParent());
     }
 
     private HttpResponse<String> clock(String token, String contentType, byte[] photo) throws Exception {

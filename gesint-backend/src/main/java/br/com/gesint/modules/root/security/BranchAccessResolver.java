@@ -20,6 +20,7 @@ import br.com.gesint.core.security.JwtService;
 import br.com.gesint.core.tenant.TenantBranchLinkLookup;
 import br.com.gesint.core.tenant.TenantContext;
 import br.com.gesint.core.tenant.TenantContextHolder;
+import br.com.gesint.modules.cfg.settings.notification.service.NotificationInboxAccess;
 import br.com.gesint.modules.cfg.access.entity.RoleTypeEnum;
 import br.com.gesint.modules.cfg.access.entity.SystemScopeEnum;
 import br.com.gesint.modules.dp.organization.company.entity.Company;
@@ -118,10 +119,12 @@ public class BranchAccessResolver {
             if (authorities != null) {
                 merged.addAll(authorities);
             }
+            NotificationInboxAccess.grantBell(merged);
             permissionsByBranch.put(branch.getId(), sorted(merged));
             accessible.add(toSummary(branch));
         }
 
+        NotificationInboxAccess.grantBell(globalAuthorities);
         return new BranchAccess(
                 accessible, permissionsByBranch, sorted(globalAuthorities), toSystemPermissionMap(authoritiesBySystem));
     }
