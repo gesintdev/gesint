@@ -39,17 +39,18 @@ class EnversAuditCoverageTest {
     private static final String ENTITY_BASE_PACKAGE = "br.com.gesint.modules";
 
     /** Excecoes explicitas: entidade tecnica, catalogo somente leitura ou derivado. */
-    private static final Map<String, String> NOT_AUDITED = Map.of(
-            "SearchDocument", "indice de busca derivado, regravado a partir das entidades de origem",
-            "StorageObject", "metadado de arquivo binario gerenciado pelo modulo de storage",
-            "StorageObjectLink", "vinculo tecnico de arquivo gerenciado pelo modulo de storage",
-            "SystemNotification", "notificacao gerada pelo sistema, sem cadastro pelo usuario",
-            "City", "catalogo compartilhado em public, somente leitura",
-            "State", "catalogo compartilhado em public, somente leitura",
-            "CboOccupation", "catalogo compartilhado em public, somente leitura",
-            "Permission", "catalogo de authorities seedado por migration",
-            "RefreshToken", "sessao tecnica de autenticacao",
-            "RefreshTokenBlacklist", "sessao tecnica de autenticacao");
+    private static final Map<String, String> NOT_AUDITED = Map.ofEntries(
+            Map.entry("SearchDocument", "indice de busca derivado, regravado a partir das entidades de origem"),
+            Map.entry("StorageObject", "metadado de arquivo binario gerenciado pelo modulo de storage"),
+            Map.entry("StorageObjectLink", "vinculo tecnico de arquivo gerenciado pelo modulo de storage"),
+            Map.entry("SystemNotification", "notificacao gerada pelo sistema, sem cadastro pelo usuario"),
+            Map.entry("City", "catalogo compartilhado em public, somente leitura"),
+            Map.entry("State", "catalogo compartilhado em public, somente leitura"),
+            Map.entry("CboOccupation", "catalogo compartilhado em public, somente leitura"),
+            Map.entry("Permission", "catalogo de authorities seedado por migration"),
+            Map.entry("RefreshToken", "sessao tecnica de autenticacao"),
+            Map.entry("RefreshTokenBlacklist", "sessao tecnica de autenticacao"),
+            Map.entry("CollaboratorPortalSession", "sessao tecnica do aparelho no Portal do Colaborador"));
 
     private static final Pattern AUDIT_SYNC_CALL =
             Pattern.compile("gesint_audit_sync_table\\(\\s*'([a-z0-9_]+)'\\s*\\)");

@@ -90,6 +90,13 @@ public class HourBankService implements IHourBankService {
     @Transactional(readOnly = true)
     @PreAuthorize("hasAuthority('hourbank:read')")
     public HourBankResponseDto.Statement statement(UUID collaboratorId, LocalDate from, LocalDate to) {
+        return statementInternal(collaboratorId, from, to);
+    }
+
+    /** Extrato sem checagem de permissao: o Portal do Colaborador passa o colaborador do proprio token. */
+    @Override
+    @Transactional(readOnly = true)
+    public HourBankResponseDto.Statement statementInternal(UUID collaboratorId, LocalDate from, LocalDate to) {
         TimeTrackingSettings settings = evaluationService.settings();
         LocalDate[] period = period(from, to);
         LocalDate accrualStart = settings.getHourBankStartDate();

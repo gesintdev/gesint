@@ -42,4 +42,10 @@ public final class CollaboratorPortalExceptions {
 
     public static final String COMPANY_NOT_FOUND_CODE = "COLLABORATOR_PORTAL_COMPANY_NOT_FOUND";
     public static final String COMPANY_NOT_FOUND_MSG = "Código da empresa não encontrado.";
+
+    public static final String DOCUMENT_NOT_FOUND_CODE = "COLLABORATOR_PORTAL_DOCUMENT_NOT_FOUND";
+    public static final String DOCUMENT_NOT_FOUND_MSG = "Documento não encontrado.";
+
+    public static final String PERIOD_TOO_LONG_CODE = "COLLABORATOR_PORTAL_PERIOD_TOO_LONG";
+    public static final String PERIOD_TOO_LONG_MSG = "Consulte no máximo 62 dias de cada vez.";
 }

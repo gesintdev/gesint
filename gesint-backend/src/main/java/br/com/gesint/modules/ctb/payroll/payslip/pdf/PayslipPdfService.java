@@ -42,6 +42,12 @@ public class PayslipPdfService implements IPayslipPdfService {
     @Override
     @PreAuthorize("hasAuthority('payslip:read')")
     public byte[] generatePdf(UUID payslipId) {
+        return generatePdfInternal(payslipId);
+    }
+
+    /** Sem checagem de permissao: o Portal do Colaborador ja conferiu que o holerite e do colaborador do token. */
+    @Override
+    public byte[] generatePdfInternal(UUID payslipId) {
         byte[] pdf = renderer.render(document(dataLoader.load(payslipId)));
         auditTrail.recordIsolated(AuditTrailEntry.of(AuditActionEnum.PAYSLIP_VIEW, Payslip.class, payslipId));
         return pdf;

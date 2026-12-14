@@ -3,6 +3,7 @@ package br.com.gesint.modules.collaboratorportal.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -21,6 +22,7 @@ class CollaboratorPortalIntegrationTest extends AbstractIntegrationTest {
 
     private static final String PUBLIC = "/api/v1/public/collaborator-portal";
     private static final String PORTAL = "/api/v1/collaborator-portal";
+    private static final String ATTENDANCE = "/api/v1/attendance-records";
     private static final LocalDate BIRTH_DATE = LocalDate.of(1958, 3, 7);
 
     @Autowired
@@ -28,6 +30,7 @@ class CollaboratorPortalIntegrationTest extends AbstractIntegrationTest {
 
     private String accessCode;
     private String cpf;
+    private UUID collaboratorId;
 
     @BeforeEach
     void createCollaborator() {
@@ -36,12 +39,13 @@ class CollaboratorPortalIntegrationTest extends AbstractIntegrationTest {
         cpf = String.valueOf(random.nextLong(10_000_000_000L, 99_999_999_999L));
         String maskedCpf = cpf.substring(0, 3) + "." + cpf.substring(3, 6) + "." + cpf.substring(6, 9) + "-"
                 + cpf.substring(9);
+        collaboratorId = UUID.randomUUID();
         jdbcTemplate.update(
                 """
                 INSERT INTO collaborator (id, code, status, full_name, cpf, birth_date, access_code)
                 VALUES (?, ?, 'ACTIVE', 'José da Silva', ?, ?, ?)
                 """,
-                UUID.randomUUID(),
+                collaboratorId,
                 random.nextInt(500_000_000, 2_000_000_000),
                 maskedCpf,
                 BIRTH_DATE,
@@ -128,6 +132,86 @@ class CollaboratorPortalIntegrationTest extends AbstractIntegrationTest {
     @Test
     void portalRoutesRequireThePortalToken() throws Exception {
         assertThat(get(PORTAL + "/me", null).statusCode()).isIn(401, 403);
+    }
+
+    @Test
+    void sharedAttendanceRoutesResolveTheTokenCollaborator() throws Exception {
+        String token = jsonField(
+                postJson(PUBLIC + "/auth/first-access", firstAccessBody("482913"), null).body(), "accessToken");
+
+        var context = get(ATTENDANCE + "/mobile/context", token);
+        assertThat(context.statusCode()).isEqualTo(200);
+        assertThat(jsonField(context.body(), "collaboratorId")).isEqualTo(collaboratorId.toString());
+
+        var submission = postJson(ATTENDANCE + "/submissions", adjustmentBody(), token);
+        assertThat(submission.statusCode()).isEqualTo(201);
+        assertThat(jsonField(submission.body(), "collaboratorId")).isEqualTo(collaboratorId.toString());
+        assertThat(jsonField(submission.body(), "requestStatus")).isEqualTo("PENDING");
+
+        var mine = get(ATTENDANCE + "/mobile/submissions", token);
+        assertThat(mine.statusCode()).isEqualTo(200);
+        assertThat(mine.body()).contains(jsonField(submission.body(), "id"));
+    }
+
+    @Test
+    void anotherCollaboratorDoesNotSeeTheRequestOrTheDocuments() throws Exception {
+        String owner = jsonField(
+                postJson(PUBLIC + "/auth/first-access", firstAccessBody("482913"), null).body(), "accessToken");
+        String requestId = jsonField(postJson(ATTENDANCE + "/submissions", adjustmentBody(), owner).body(), "id");
+
+        createCollaborator();
+        String other = jsonField(
+                postJson(PUBLIC + "/auth/first-access", firstAccessBody("905172"), null).body(), "accessToken");
+
+        var othersRequests = get(ATTENDANCE + "/mobile/submissions", other);
+        assertThat(othersRequests.statusCode()).isEqualTo(200);
+        assertThat(othersRequests.body()).doesNotContain(requestId);
+        assertThat(get(PORTAL + "/documents/payslips/" + UUID.randomUUID() + "/pdf", other).statusCode())
+                .isEqualTo(404);
+        assertThat(get(PORTAL + "/documents/files/" + UUID.randomUUID(), other).statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void portalReadsOwnJourneyProfileAndDocuments() throws Exception {
+        String token = jsonField(
+                postJson(PUBLIC + "/auth/first-access", firstAccessBody("482913"), null).body(), "accessToken");
+
+        var journey = get(PORTAL + "/attendance/journey", token);
+        assertThat(journey.statusCode()).isEqualTo(200);
+        assertThat(journey.body()).contains("\"holidays\"");
+
+        var profile = get(PORTAL + "/me/profile", token);
+        assertThat(profile.statusCode()).isEqualTo(200);
+        assertThat(jsonField(profile.body(), "name")).isEqualTo("José da Silva");
+        assertThat(jsonField(profile.body(), "cpf")).startsWith("***.").endsWith("-**");
+        assertThat(jsonField(profile.body(), "collaboratorCode")).isEqualTo(accessCode);
+
+        var documents = get(PORTAL + "/documents", token);
+        assertThat(documents.statusCode()).isEqualTo(200);
+        assertThat(documents.body()).isEqualTo("[]");
+
+        assertThat(get(PORTAL + "/attendance/hour-bank?from=2026-01-01&to=2026-06-30", token).statusCode())
+                .as("periods longer than two months are refused")
+                .isEqualTo(400);
+    }
+
+    @Test
+    void portalTokenDoesNotOpenHrAttendanceRoutes() throws Exception {
+        String token = jsonField(
+                postJson(PUBLIC + "/auth/first-access", firstAccessBody("482913"), null).body(), "accessToken");
+
+        assertThat(get(ATTENDANCE + "/collaborators/" + collaboratorId + "/history", token).statusCode())
+                .isIn(401, 403);
+        assertThat(get("/api/v1/timesheets/collaborators/" + collaboratorId, token).statusCode()).isIn(401, 403);
+        assertThat(get("/api/v1/payslips", token).statusCode()).isIn(401, 403);
+    }
+
+    private static String adjustmentBody() {
+        return """
+                {"requestType":"TIME_ADJUSTMENT","requestDate":"%s","manualPunchTime":"17:48",
+                 "details":"Esqueci de registrar a saída","clientRequestId":"%s","submittedAt":"%s"}
+                """
+                .formatted(LocalDate.now().minusDays(1), UUID.randomUUID(), OffsetDateTime.now());
     }
 
     private String firstAccessBody(String pin) {

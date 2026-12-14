@@ -128,12 +128,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     /**
-     * Token do Portal do Colaborador so autentica em {@code /api/v1/collaborator-portal/**}, nunca com
+     * Token do Portal do Colaborador so autentica em {@code /api/v1/collaborator-portal/**} e nas rotas
+     * {@link CollaboratorPortalSecurity#SHARED_PATHS}, nunca com
      * authorities do ERP. Alem da empresa do token, confere a sessao do aparelho: logout, troca de
      * PIN e "Redefinir acesso" do RH valem na hora, sem esperar o access token expirar.
      */
     private void authenticateCollaborator(HttpServletRequest request, String token, Claims claims, UUID accountId) {
-        if (!CollaboratorPortalSecurity.isCollaboratorPortalPath(request.getRequestURI())) {
+        if (!CollaboratorPortalSecurity.acceptsCollaboratorToken(request.getRequestURI())) {
             SecurityContextHolder.clearContext();
             return;
         }

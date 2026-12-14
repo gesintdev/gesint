@@ -86,4 +86,18 @@ public final class CollaboratorPortalException extends BusinessException {
                 CollaboratorPortalExceptions.COMPANY_NOT_FOUND_MSG,
                 HttpStatus.NOT_FOUND);
     }
+
+    public static CollaboratorPortalException documentNotFound() {
+        return new CollaboratorPortalException(
+                CollaboratorPortalExceptions.DOCUMENT_NOT_FOUND_CODE,
+                CollaboratorPortalExceptions.DOCUMENT_NOT_FOUND_MSG,
+                HttpStatus.NOT_FOUND);
+    }
+
+    public static CollaboratorPortalException periodTooLong() {
+        return new CollaboratorPortalException(
+                CollaboratorPortalExceptions.PERIOD_TOO_LONG_CODE,
+                CollaboratorPortalExceptions.PERIOD_TOO_LONG_MSG,
+                HttpStatus.BAD_REQUEST);
+    }
 }

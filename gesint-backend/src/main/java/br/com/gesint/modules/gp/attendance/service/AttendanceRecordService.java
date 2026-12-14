@@ -6,6 +6,7 @@ import br.com.gesint.core.audit.trail.AuditTrailRecorder;
 import br.com.gesint.core.base.dto.PageableResponseDto;
 import br.com.gesint.core.base.service.BaseService;
 import br.com.gesint.core.entity.StatusEnum;
+import br.com.gesint.modules.collaboratorportal.auth.CollaboratorPortalSecurity;
 import br.com.gesint.modules.cfg.settings.notification.service.SystemNotificationService;
 import br.com.gesint.modules.dp.organization.workschedule.entity.WeekDayEnum;
 import br.com.gesint.modules.dp.organization.workschedule.entity.WorkSchedule;
@@ -53,6 +54,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -460,8 +462,9 @@ public class AttendanceRecordService
     @PreAuthorize("isAuthenticated()")
     public AttendanceMobileContextResponseDto mobileContext() {
         AttendanceSettingsResponseDto settings = getSettingsInternal();
-        AppUser user = resolveCurrentUser();
-        UUID collaboratorId = resolveCollaboratorIdForUser(user);
+        Optional<UUID> portalCollaborator = CollaboratorPortalSecurity.currentCollaboratorId();
+        AppUser user = portalCollaborator.isPresent() ? null : resolveCurrentUser();
+        UUID collaboratorId = portalCollaborator.orElseGet(() -> resolveCollaboratorIdForUser(user));
         if (collaboratorId == null) {
             return AttendanceMobileContextResponseDto.builder()
                 .requirePhoto(settings.isRequirePhoto())
@@ -480,7 +483,7 @@ public class AttendanceRecordService
             : collaboratorRepository
                 .findById(collaboratorId)
                 .map(Collaborator::getFullName)
-                .orElse(user.getUsername());
+                .orElse(user != null ? user.getUsername() : null);
         return AttendanceMobileContextResponseDto.builder()
             .collaboratorId(collaboratorId)
             .collaboratorName(collaboratorName)
@@ -671,7 +674,7 @@ public class AttendanceRecordService
         AdmissionProcess admission = latestCompletedAdmission(collaboratorId);
 
         AttendanceRecord original = resolveOriginalRecord(request, collaboratorId);
-        UUID attendanceRecordId = original != null ? original.getId() : request.getTargetRecordId();
+        UUID attendanceRecordId = original != null ? original.getId() : null;
 
         AttendanceRequest entity = AttendanceRequest.builder()
             .collaboratorId(collaboratorId)
@@ -705,9 +708,12 @@ public class AttendanceRecordService
         return toEnrichedRequestResponse(entity);
     }
 
+    /** Marcacao que o pedido corrige. So vale registro do proprio colaborador: o id vem da requisicao. */
     private AttendanceRecord resolveOriginalRecord(AttendanceSubmissionRequestDto request, UUID collaboratorId) {
         if (request.getTargetRecordId() != null) {
-            return repository.findByIdAndStatusNot(request.getTargetRecordId(), StatusEnum.DELETED).orElse(null);
+            return repository.findByIdAndStatusNot(request.getTargetRecordId(), StatusEnum.DELETED)
+                .filter(record -> collaboratorId.equals(record.getCollaboratorId()))
+                .orElse(null);
         }
         return repository
             .findByCollaboratorIdAndWorkDateAndStatusNot(collaboratorId, request.getRequestDate(), StatusEnum.DELETED)
@@ -1091,7 +1097,14 @@ public class AttendanceRecordService
         return minutes;
     }
 
+    /**
+     * Colaborador de quem esta logado: o do token do Portal do Colaborador ou o vinculado ao usuario do ERP.
+     */
     private UUID resolveCurrentCollaboratorId() {
+        Optional<UUID> portalCollaborator = CollaboratorPortalSecurity.currentCollaboratorId();
+        if (portalCollaborator.isPresent()) {
+            return portalCollaborator.get();
+        }
         AppUser user = resolveCurrentUser();
         UUID collaboratorId = resolveCollaboratorIdForUser(user);
         if (collaboratorId == null) {

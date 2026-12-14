@@ -3,7 +3,9 @@ package br.com.gesint.core.util;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 /**
  * Contagem de dias uteis com os feriados nacionais da Lei 662/1949 e da Lei 6.802/1980, mais os
@@ -62,22 +64,26 @@ public final class BrazilianBusinessCalendar {
     }
 
     public static Set<LocalDate> nationalHolidays(int year) {
-        Set<LocalDate> holidays = new HashSet<>();
-        holidays.add(LocalDate.of(year, 1, 1));
-        holidays.add(LocalDate.of(year, 4, 21));
-        holidays.add(LocalDate.of(year, 5, 1));
-        holidays.add(LocalDate.of(year, 9, 7));
-        holidays.add(LocalDate.of(year, 10, 12));
-        holidays.add(LocalDate.of(year, 11, 2));
-        holidays.add(LocalDate.of(year, 11, 15));
-        holidays.add(LocalDate.of(year, 11, 20));
-        holidays.add(LocalDate.of(year, 12, 25));
+        return new HashSet<>(nationalHolidayNames(year).keySet());
+    }
 
+    /** Feriados nacionais do ano com o nome mostrado ao colaborador, em ordem de data. */
+    public static Map<LocalDate, String> nationalHolidayNames(int year) {
         LocalDate easter = easterSunday(year);
-        holidays.add(easter.minusDays(48));
-        holidays.add(easter.minusDays(47));
-        holidays.add(easter.minusDays(2));
-        holidays.add(easter.plusDays(60));
+        Map<LocalDate, String> holidays = new TreeMap<>();
+        holidays.put(LocalDate.of(year, 1, 1), "Confraternização Universal");
+        holidays.put(easter.minusDays(48), "Carnaval");
+        holidays.put(easter.minusDays(47), "Carnaval");
+        holidays.put(easter.minusDays(2), "Sexta-feira Santa");
+        holidays.put(LocalDate.of(year, 4, 21), "Tiradentes");
+        holidays.put(LocalDate.of(year, 5, 1), "Dia do Trabalho");
+        holidays.put(easter.plusDays(60), "Corpus Christi");
+        holidays.put(LocalDate.of(year, 9, 7), "Independência do Brasil");
+        holidays.put(LocalDate.of(year, 10, 12), "Nossa Senhora Aparecida");
+        holidays.put(LocalDate.of(year, 11, 2), "Finados");
+        holidays.put(LocalDate.of(year, 11, 15), "Proclamação da República");
+        holidays.put(LocalDate.of(year, 11, 20), "Dia da Consciência Negra");
+        holidays.put(LocalDate.of(year, 12, 25), "Natal");
         return holidays;
     }
 

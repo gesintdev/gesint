@@ -202,7 +202,7 @@ Por isso a troca é feita em duas etapas (expand/contract).
 
 ### 8.1 Banco (Client, `gesint-backend`)
 
-Migration `V20__collaborator_portal_access.sql` (conferir o próximo número livre), no padrão de
+Migration `V28__collaborator_portal_access.sql` (nasceu como V20; renumerada ao entrar na develop), no padrão de
 `V13__job_position_behavioral_profile.sql`: cria em `public`, replica nos tenants existentes com
 `CREATE TABLE ... (LIKE public.x INCLUDING ALL)` + FKs, e chama
 `public.gesint_audit_sync_table('collaborator_portal_account')`. As duas tabelas entram no
