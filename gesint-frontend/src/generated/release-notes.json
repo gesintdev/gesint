@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.116.4",
+      "hash": "d77a2003",
+      "date": "2026-12-14T09:08:26-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (remove índice único antigo de acting_profile que impedia o seed em tenant com filial)",
+      "body": "**Commits incluídos**\n\n- fix: remove índice único antigo de acting_profile que impedia o seed em tenant com filial",
+      "pullRequest": null
+    },
+    {
       "version": "1.116.3",
       "hash": "51fef1cb",
       "date": "2026-12-14T08:51:26-03:00",
