@@ -3,6 +3,7 @@ package br.com.gesint.core.branch;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -34,8 +35,10 @@ class BranchScopedEntityFilterTest {
         List<String> missingFilter = new ArrayList<>();
 
         for (Class<?> entity : branchScopedEntities()) {
-            Filter filter = entity.getAnnotation(Filter.class);
-            if (filter == null || !BranchScopedEntity.FILTER_NAME.equals(filter.name())) {
+            // getAnnotationsByType: a entidade pode ter outro @Filter (ex.: departamento) ao lado do de filial.
+            boolean declaresBranchFilter = Arrays.stream(entity.getAnnotationsByType(Filter.class))
+                    .anyMatch(filter -> BranchScopedEntity.FILTER_NAME.equals(filter.name()));
+            if (!declaresBranchFilter) {
                 missingFilter.add(entity.getName());
             }
         }

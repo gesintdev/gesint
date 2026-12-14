@@ -15,11 +15,14 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.FilterDef;
+import org.hibernate.annotations.ParamDef;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.envers.Audited;
 import org.hibernate.type.SqlTypes;
 
 import br.com.gesint.core.branch.BranchScopedEntity;
+import br.com.gesint.modules.cfg.access.security.DepartmentScope;
 
 @Entity
 @Audited
@@ -30,6 +33,13 @@ import br.com.gesint.core.branch.BranchScopedEntity;
 @NoArgsConstructor
 @AllArgsConstructor
 @Filter(name = BranchScopedEntity.FILTER_NAME, condition = BranchScopedEntity.FILTER_CONDITION)
+@FilterDef(
+        name = DepartmentScope.FILTER_NAME,
+        parameters = @ParamDef(name = DepartmentScope.FILTER_PARAM, type = UUID.class))
+@Filter(
+        name = DepartmentScope.FILTER_NAME,
+        condition = DepartmentScope.COLLABORATOR_CONDITION,
+        deduceAliasInjectionPoints = false)
 public class Collaborator extends BranchScopedEntity {
 
     @Column(name = "full_name", nullable = false, length = 200)

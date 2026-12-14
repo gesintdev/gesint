@@ -29,6 +29,7 @@ import org.hibernate.envers.RelationTargetAuditMode;
 import org.hibernate.type.SqlTypes;
 
 import br.com.gesint.core.branch.BranchScopedEntity;
+import br.com.gesint.modules.cfg.access.security.DepartmentScope;
 import br.com.gesint.modules.rh.person.collaborators.address.entity.City;
 import br.com.gesint.modules.rh.person.collaborators.address.entity.State;
 import br.com.gesint.modules.rh.person.collaborators.admission.dto.AdmissionDependentDto;
@@ -47,6 +48,7 @@ import br.com.gesint.modules.rh.person.contract.recess.entity.RecessFinancialMod
 @NoArgsConstructor
 @AllArgsConstructor
 @Filter(name = BranchScopedEntity.FILTER_NAME, condition = BranchScopedEntity.FILTER_CONDITION)
+@Filter(name = DepartmentScope.FILTER_NAME, condition = DepartmentScope.ADMISSION_CONDITION)
 public class AdmissionProcess extends BranchScopedEntity {
 
     @Column(name = "collaborator_id")
