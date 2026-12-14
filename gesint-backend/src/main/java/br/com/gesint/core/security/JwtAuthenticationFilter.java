@@ -184,6 +184,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             expanded.add(permission);
         }
         if (unrestricted) {
+            // O proprio * fica: AccessScopePolicy.isUnrestricted() e quem reconhece o master por ele.
+            // Sem o marcador, o master caia na regra comum e perdia os sistemas na filial sem vinculo.
+            expanded.add(AuthorityWildcards.UNRESTRICTED);
             expanded.addAll(jdbcTemplate.queryForList("SELECT authority FROM public.permission", String.class));
         } else if (!adminModules.isEmpty()) {
             expanded.addAll(authoritiesForModules(adminModules));
