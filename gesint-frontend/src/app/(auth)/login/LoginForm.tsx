@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { AUTH_CLIENT_MESSAGES } from "@/modules/root/exceptions/auth.messages";
+import { markSessionActivity } from "@/shared/auth/session-activity";
 import { Button } from "@/shared/components/ui/Button";
 import { FormInput } from "@/shared/components/ui/FormInput";
 import { InputCheckbox, InputPassword } from "@/shared/components/ui/input/index";
@@ -63,7 +64,7 @@ export function LoginForm({ initialUsername = "" }: { initialUsername?: string }
                           Accept: "application/json",
                           ...buildTenantRequestHeaders(tenantSlug),
                       },
-                      body: JSON.stringify({ username: login, password }),
+                      body: JSON.stringify({ username: login, password, rememberMe: remember }),
                   })
                 : null;
             if (!loginResponse || loginResponse.status >= 500 || loginResponse.status === 0) {
@@ -74,6 +75,7 @@ export function LoginForm({ initialUsername = "" }: { initialUsername?: string }
                         username: login,
                         password,
                         tenantSlug: tenantSlug ?? "",
+                        rememberMe: remember,
                     }),
                 });
             }
@@ -129,6 +131,7 @@ export function LoginForm({ initialUsername = "" }: { initialUsername?: string }
                 photoObjectId: tokens.photoObjectId ?? "",
                 platformAdmin: String(tokens.platformAdmin ?? false),
                 tenantName: tokens.tenantName ?? "",
+                rememberMe: String(remember),
                 redirect: false,
             });
             if (result?.error) {
@@ -136,6 +139,8 @@ export function LoginForm({ initialUsername = "" }: { initialUsername?: string }
                 setLoading(false);
                 return;
             }
+            // Sessão nova começa ativa: sem isso a inatividade da sessão anterior derrubaria o login.
+            markSessionActivity();
             toast.success("Bem-vindo ao Gesint");
             applyDocumentTheme(resolveThemePreference());
             // Mantém loading no botão; AppBootstrap cobre até sair de /login.

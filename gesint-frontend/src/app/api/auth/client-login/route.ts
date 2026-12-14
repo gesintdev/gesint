@@ -8,6 +8,7 @@ type LoginBody = {
     username?: string;
     password?: string;
     tenantSlug?: string;
+    rememberMe?: boolean;
 };
 
 /**
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
     try {
         const result = await serverApiPost(
             "/api/v1/auth/login",
-            { username, password },
+            { username, password, rememberMe: body.rememberMe === true },
             buildTenantRequestHeaders(tenantSlug),
         );
         return new NextResponse(result.text || JSON.stringify({ message: "Usuário ou senha inválidos" }), {

@@ -1,12 +1,15 @@
 "use client";
 
-import { signOut } from "next-auth/react";
+import { getSession, signOut } from "next-auth/react";
 
 import { isPublicAppPath } from "@/shared/auth/public-app-path";
+import { clearSessionActivity } from "@/shared/auth/session-activity";
 import { flushLoggingOutOverlay, showLoggingOutOverlay } from "@/shared/lib/logging-out-overlay";
 import { resolveLoginCallbackUrl } from "@/shared/lib/tenant";
 
 const DEFAULT_LOGOUT_OVERLAY_MS = 1200;
+/** A revogação no backend não pode segurar a saída se a API estiver lenta ou fora. */
+const REVOKE_TIMEOUT_MS = 2_000;
 
 function resolveLogoutOverlayMinMs(): number {
     const raw = process.env.NEXT_PUBLIC_LOGOUT_OVERLAY_MS;
@@ -21,11 +24,39 @@ function delay(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * Apagar o cookie não basta: o refresh token continuaria renovando no servidor até vencer,
+ * e com "Lembrar de mim" isso são dias. Melhor esforço; falha não impede sair.
+ */
+async function revokeServerSession(): Promise<void> {
+    try {
+        const session = await getSession({ broadcast: false });
+        const refreshToken = session?.refreshToken;
+        if (!refreshToken) {
+            return;
+        }
+        const { doRequest } = await import("@/shared/lib/api.client");
+        await Promise.race([
+            doRequest("/api/v1/auth/logout", {
+                method: "POST",
+                body: { refreshToken },
+                skipAuth: true,
+                skipAuthRetry: true,
+                responseType: "void",
+            }),
+            delay(REVOKE_TIMEOUT_MS),
+        ]);
+    } catch {
+        // sessão já morta ou API fora: o cookie sai do mesmo jeito
+    }
+}
+
 export async function signOutToTenantLogin(): Promise<void> {
     if (typeof window === "undefined") {
         return;
     }
     // /careers e /ponto: limpa cookie se necessário, mas nunca redireciona para /login.
+    clearSessionActivity();
     if (isPublicAppPath(window.location.pathname)) {
         await signOut({ redirect: false });
         return;
@@ -38,6 +69,7 @@ export async function signOutToTenantLogin(): Promise<void> {
     try {
         // Limpa cache do bootstrap antes do redirect (queryClient global nao esta acessivel aqui).
         // O AppBootstrapProvider remove queries ao ficar unauthenticated.
+        await revokeServerSession();
         await signOut({ redirect: false });
     } finally {
         const remainingMs = Math.max(0, minOverlayMs - (Date.now() - startedAt));

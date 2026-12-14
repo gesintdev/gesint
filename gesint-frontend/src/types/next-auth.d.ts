@@ -16,6 +16,7 @@ declare module "next-auth" {
         tenantSlug?: string;
         tenantName?: string;
         platformAdmin?: boolean;
+        rememberMe?: boolean;
     }
     interface Session {
         accessToken?: string;
@@ -24,6 +25,8 @@ declare module "next-auth" {
         tenantSlug?: string;
         tenantName?: string;
         platformAdmin?: boolean;
+        /** Login com "Lembrar de mim": não encerra à meia-noite. */
+        rememberMe?: boolean;
         error?: AuthTokenError;
         user: DefaultSession["user"] & {
             username?: string;
@@ -52,5 +55,6 @@ declare module "next-auth/jwt" {
         tenantSlug?: string;
         tenantName?: string;
         platformAdmin?: boolean;
+        rememberMe?: boolean;
     }
 }
