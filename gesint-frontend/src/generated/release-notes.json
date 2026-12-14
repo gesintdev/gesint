@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.116.1",
+      "hash": "e44b57b1",
+      "date": "2026-12-14T08:09:59-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Perfis de atuação em cada estabelecimento já cadastrado",
+      "body": "**Commits incluídos**\n\n- fix: perfis de atuação entram em cada estabelecimento já cadastrado",
+      "pullRequest": null
+    },
+    {
       "version": "1.116.0",
       "hash": "6c37037d",
       "date": "2026-12-13T07:11:52-03:00",
