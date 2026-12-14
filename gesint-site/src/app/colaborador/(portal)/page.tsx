@@ -1,27 +1,41 @@
 import Link from "next/link";
+import {Suspense} from "react";
 
 import {ClockCard} from "@/components/collaborator-portal/ClockCard";
 import {Greeting, TodayLabel} from "@/components/collaborator-portal/Greeting";
-import {AlertIcon, ChevronRightIcon, FileIcon, HistoryIcon, InboxIcon, MegaphoneIcon} from "@/components/collaborator-portal/icons";
+import {AlertIcon, ChevronRightIcon, FileIcon, HistoryIcon, InboxIcon} from "@/components/collaborator-portal/icons";
 import {MonthSummaryCard} from "@/components/collaborator-portal/MonthSummaryCard";
-import {PortalCard, PortalPageHead} from "@/components/collaborator-portal/PortalCard";
+import {PortalPageHead} from "@/components/collaborator-portal/PortalCard";
+import {PortalLoading} from "@/components/collaborator-portal/PortalLoading";
 import {portalData} from "@/collaborator-portal/data";
-import {firstName, formatDayMonth, formatLongDay} from "@/collaborator-portal/format";
+import {firstName, formatLongDay} from "@/collaborator-portal/format";
 import {portalNav, portalNewRequestHref} from "@/collaborator-portal/routes";
 
 const [, pointNav, journeyNav, , documentsNav] = portalNav;
 
 const shortcuts = [
     {label: "Espelho de ponto", href: pointNav.href, icon: HistoryIcon},
-    {label: "Pedir ajuste ou ausência", href: portalNewRequestHref, icon: InboxIcon},
+    {label: "Pedir ajuste de ponto", href: portalNewRequestHref, icon: InboxIcon},
     {label: "Holerites e documentos", href: documentsNav.href, icon: FileIcon},
 ];
 
-/** Início: o ponto do dia em primeiro plano, o resumo do mês, o que precisa de atenção e os avisos. */
+/** Início: o ponto do dia em primeiro plano, o resumo do mês e o que precisa de atenção. */
 export default function CollaboratorHomePage() {
-    const collaborator = portalData.collaborator();
-    const missing = portalData.timesheet().filter((day) => day.status === "MISSING_PUNCH");
-    const notices = portalData.notices();
+    return (
+        <Suspense fallback={<PortalLoading/>}>
+            <HomeContent/>
+        </Suspense>
+    );
+}
+
+async function HomeContent() {
+    const [collaborator, clock, summary, timesheet] = await Promise.all([
+        portalData.collaborator(),
+        portalData.clock(),
+        portalData.monthSummary(),
+        portalData.timesheet(),
+    ]);
+    const missing = timesheet.filter((day) => day.status === "MISSING_PUNCH").slice(0, 3);
 
     return (
         <>
@@ -30,14 +44,15 @@ export default function CollaboratorHomePage() {
                 title={<Greeting firstName={firstName(collaborator.socialName ?? collaborator.name)}/>}
                 subtitle={
                     <>
-                        <TodayLabel/> · {collaborator.companyName}
+                        <TodayLabel/>
+                        {collaborator.companyName ? ` · ${collaborator.companyName}` : ""}
                     </>
                 }
             />
 
             <div className="mt-7 grid gap-5 md:mt-9 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-                <ClockCard schedule={portalData.todaySchedule()} initialPunches={portalData.todayPunches()}/>
-                <MonthSummaryCard summary={portalData.monthSummary()} journeyHref={journeyNav.href}/>
+                <ClockCard context={clock}/>
+                <MonthSummaryCard summary={summary} journeyHref={journeyNav.href}/>
             </div>
 
             {missing.length > 0 ? (
@@ -71,20 +86,6 @@ export default function CollaboratorHomePage() {
                     </Link>
                 ))}
             </div>
-
-            <PortalCard id="avisos" title="Avisos da empresa" icon={<MegaphoneIcon/>} className="mt-5 scroll-mt-24">
-                <ul>
-                    {notices.map((notice) => (
-                        <li key={notice.id} className="cp-row items-start">
-                            <span className="min-w-0 flex-1">
-                                <span className="block text-body font-medium text-ink">{notice.title}</span>
-                                <span className="mt-0.5 block text-ui text-muted">{notice.summary}</span>
-                            </span>
-                            <span className="text-label text-muted tabular-nums">{formatDayMonth(notice.publishedAt)}</span>
-                        </li>
-                    ))}
-                </ul>
-            </PortalCard>
         </>
     );
 }

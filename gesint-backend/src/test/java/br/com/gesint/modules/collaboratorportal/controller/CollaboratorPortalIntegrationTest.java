@@ -2,6 +2,10 @@ package br.com.gesint.modules.collaboratorportal.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.net.URI;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -186,6 +190,11 @@ class CollaboratorPortalIntegrationTest extends AbstractIntegrationTest {
         assertThat(jsonField(profile.body(), "cpf")).startsWith("***.").endsWith("-**");
         assertThat(jsonField(profile.body(), "collaboratorCode")).isEqualTo(accessCode);
 
+        assertThat(get(PORTAL + "/attendance/timesheet", token).statusCode())
+                .as("without a completed admission the month is empty, not an error")
+                .isEqualTo(200);
+        assertThat(get(PORTAL + "/attendance/hour-bank", token).statusCode()).isEqualTo(200);
+
         var documents = get(PORTAL + "/documents", token);
         assertThat(documents.statusCode()).isEqualTo(200);
         assertThat(documents.body()).isEqualTo("[]");
@@ -204,6 +213,48 @@ class CollaboratorPortalIntegrationTest extends AbstractIntegrationTest {
                 .isIn(401, 403);
         assertThat(get("/api/v1/timesheets/collaborators/" + collaboratorId, token).statusCode()).isIn(401, 403);
         assertThat(get("/api/v1/payslips", token).statusCode()).isIn(401, 403);
+    }
+
+    @Test
+    void portalClockSendsTheSelfieWhenTheCompanyRequiresIt() throws Exception {
+        String token = jsonField(
+                postJson(PUBLIC + "/auth/first-access", firstAccessBody("482913"), null).body(), "accessToken");
+
+        var withoutPhoto = clock(token, null, null);
+        assertThat(withoutPhoto.statusCode()).as("photo and location are required by default").isEqualTo(400);
+        assertThat(jsonField(withoutPhoto.body(), "code")).isEqualTo("COLLABORATOR_PORTAL_PHOTO_REQUIRED");
+        var notAnImage = clock(token, "text/plain", "hello".getBytes(StandardCharsets.UTF_8));
+        assertThat(notAnImage.statusCode()).isEqualTo(400);
+        assertThat(jsonField(notAnImage.body(), "code")).isEqualTo("COLLABORATOR_PORTAL_PHOTO_INVALID");
+
+        var clocked = clock(token, "image/jpeg", new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0x00});
+        assertThat(clocked.statusCode()).isEqualTo(201);
+        assertThat(jsonField(clocked.body(), "collaboratorId")).isEqualTo(collaboratorId.toString());
+        assertThat(jsonField(clocked.body(), "clockIn")).isNotBlank();
+    }
+
+    private HttpResponse<String> clock(String token, String contentType, byte[] photo) throws Exception {
+        String boundary = "portal-" + UUID.randomUUID();
+        var body = new java.io.ByteArrayOutputStream();
+        body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"latitude\"\r\n\r\n-23.5\r\n")
+                .getBytes(StandardCharsets.UTF_8));
+        body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"longitude\"\r\n\r\n-46.6\r\n")
+                .getBytes(StandardCharsets.UTF_8));
+        if (photo != null) {
+            body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"selfie.jpg\"\r\n"
+                            + "Content-Type: " + contentType + "\r\n\r\n")
+                    .getBytes(StandardCharsets.UTF_8));
+            body.write(photo);
+            body.write("\r\n".getBytes(StandardCharsets.UTF_8));
+        }
+        body.write(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + PORTAL + "/attendance/clock"))
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                .POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()))
+                .build();
+        return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
     private static String adjustmentBody() {

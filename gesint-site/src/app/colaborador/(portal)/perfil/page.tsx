@@ -1,10 +1,13 @@
 import type {Metadata} from "next";
+import {Suspense} from "react";
 
 import {ChangePinForm} from "@/components/collaborator-portal/ChangePinForm";
+import {DeviceList} from "@/components/collaborator-portal/DeviceList";
 import {BriefcaseIcon, DeviceIcon, KeyIcon, UserIcon} from "@/components/collaborator-portal/icons";
 import {PortalCard, PortalPageHead} from "@/components/collaborator-portal/PortalCard";
+import {PortalLoading} from "@/components/collaborator-portal/PortalLoading";
 import {portalData} from "@/collaborator-portal/data";
-import {formatDate, formatDateTime, initials} from "@/collaborator-portal/format";
+import {formatDate, initials} from "@/collaborator-portal/format";
 
 export const metadata: Metadata = {title: "Meu perfil"};
 
@@ -23,22 +26,30 @@ function InfoList({items}: {items: {label: string; value?: string}[]}) {
 
 /** Perfil: dados pessoais e do trabalho (só leitura, quem altera é o RH), PIN e aparelhos conectados. */
 export default function CollaboratorProfilePage() {
-    const person = portalData.collaborator();
-    const name = person.socialName ?? person.name;
-
     return (
         <>
             <PortalPageHead kicker="Perfil" title="Meus dados"/>
+            <Suspense fallback={<PortalLoading/>}>
+                <ProfileContent/>
+            </Suspense>
+        </>
+    );
+}
 
+async function ProfileContent() {
+    const [person, devices] = await Promise.all([portalData.collaborator(), portalData.devices()]);
+    const name = person.socialName ?? person.name;
+    const role = [person.jobTitle, person.department].filter(Boolean).join(" · ");
+
+    return (
+        <>
             <div className="mt-7 flex items-center gap-4 md:mt-9">
                 <span aria-hidden className="cp-avatar size-14 text-lead">
                     {initials(name)}
                 </span>
                 <div className="min-w-0">
                     <p className="text-title-sm font-light tracking-section text-ink">{name}</p>
-                    <p className="cp-muted">
-                        {person.jobTitle} · {person.department}
-                    </p>
+                    {role ? <p className="cp-muted">{role}</p> : null}
                 </div>
             </div>
 
@@ -48,7 +59,7 @@ export default function CollaboratorProfilePage() {
                         items={[
                             {label: "Nome", value: person.name},
                             {label: "CPF", value: person.cpf},
-                            {label: "Nascimento", value: formatDate(person.birthDate)},
+                            {label: "Nascimento", value: person.birthDate ? formatDate(person.birthDate) : undefined},
                             {label: "Telefone", value: person.phone},
                             {label: "E-mail", value: person.email},
                             {label: "Endereço", value: person.address},
@@ -64,8 +75,8 @@ export default function CollaboratorProfilePage() {
                             {label: "Unidade", value: person.branchName},
                             {label: "Cargo", value: person.jobTitle},
                             {label: "Setor", value: person.department},
-                            {label: "Admissão", value: formatDate(person.admissionDate)},
-                            {label: "Código do colaborador", value: person.collaboratorCode},
+                            {label: "Admissão", value: person.admissionDate ? formatDate(person.admissionDate) : undefined},
+                            {label: "Código da empresa", value: person.companyCode},
                         ]}
                     />
                 </PortalCard>
@@ -75,23 +86,7 @@ export default function CollaboratorProfilePage() {
                 </PortalCard>
 
                 <PortalCard title="Aparelhos conectados" icon={<DeviceIcon/>}>
-                    <ul>
-                        {portalData.devices().map((device) => (
-                            <li key={device.id} className="cp-row">
-                                <span className="min-w-0 flex-1">
-                                    <span className="block text-ui text-ink">{device.label}</span>
-                                    <span className="block text-small text-muted">
-                                        {device.current ? "Este aparelho" : `Último acesso ${formatDateTime(device.lastUsedAt)}`}
-                                    </span>
-                                </span>
-                                {device.current ? null : (
-                                    <button type="button" className="cp-link cursor-pointer text-danger hover:text-ink">
-                                        Desconectar
-                                    </button>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
+                    <DeviceList devices={devices}/>
                     <p className="mt-3 text-small text-muted">Não reconhece um aparelho? Desconecte e troque o seu PIN.</p>
                 </PortalCard>
             </div>

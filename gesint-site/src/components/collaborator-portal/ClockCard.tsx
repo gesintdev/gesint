@@ -1,15 +1,18 @@
 "use client";
 
+import {useRouter} from "next/navigation";
 import {useState, type ComponentType} from "react";
 
 import {FormNotice} from "@/components/forms";
 import {CheckIcon, ClockIcon, CoffeeIcon, EnterIcon, LogoutIcon} from "@/components/collaborator-portal/icons";
 import {PortalCard} from "@/components/collaborator-portal/PortalCard";
+import {SelfiePreview, useSelfieCamera} from "@/components/collaborator-portal/SelfieCamera";
 import {Button} from "@/components/ui";
-import type {PunchKind, TodayPunch, TodaySchedule} from "@/collaborator-portal/types";
+import {portalAction} from "@/collaborator-portal/api";
+import type {ClockContext, PunchKind, TodayPunch, TodaySchedule} from "@/collaborator-portal/types";
 import {pad2, timeOf, useNow} from "@/collaborator-portal/use-now";
 
-type Step = {kind: PunchKind; label: string; action: string; done: string; expected: (s: TodaySchedule) => string; icon: ComponentType<{className?: string}>};
+type Step = {kind: PunchKind; label: string; action: string; done: string; expected: (s: TodaySchedule) => string | undefined; icon: ComponentType<{className?: string}>};
 
 const steps: Step[] = [
     {kind: "IN", label: "Entrada", action: "Registrar entrada", done: "Entrada", expected: (s) => s.start, icon: EnterIcon},
@@ -27,23 +30,76 @@ function statusText(punches: TodayPunch[]): string {
     return "Jornada de hoje encerrada. Até amanhã!";
 }
 
+type Position = {latitude: number; longitude: number; accuracy: number};
+
+/** Localização do aparelho, só quando a empresa exige. */
+function currentPosition(): Promise<Position | null> {
+    if (typeof navigator === "undefined" || !navigator.geolocation) return Promise.resolve(null);
+    return new Promise((resolve) => {
+        navigator.geolocation.getCurrentPosition(
+            ({coords}) => resolve({latitude: coords.latitude, longitude: coords.longitude, accuracy: coords.accuracy}),
+            () => resolve(null),
+            {enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000},
+        );
+    });
+}
+
 /**
  * Registro de ponto do dia: relógio, próxima marcação com confirmação e a linha das quatro marcações.
- * Hoje só guarda na tela (dados fictícios). Na integração, confirmar chama o registro de ponto do backend,
- * com a foto obrigatória.
+ * Confirmar grava no backend com o horário do servidor; a tela mostra o horário que ficou registrado.
  */
-export function ClockCard({schedule, initialPunches}: {schedule: TodaySchedule; initialPunches: TodayPunch[]}) {
+export function ClockCard({context}: {context: ClockContext}) {
+    const router = useRouter();
     const now = useNow();
-    const [punches, setPunches] = useState<TodayPunch[]>(initialPunches);
+    const [punches, setPunches] = useState<TodayPunch[]>(context.punches);
     const [pendingTime, setPendingTime] = useState<string | null>(null);
+    const [sending, setSending] = useState(false);
     const [registered, setRegistered] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
     const next = steps[punches.length];
+    const schedule = context.schedule;
+    const camera = useSelfieCamera(context.requirePhoto && Boolean(pendingTime));
 
-    const confirm = () => {
-        if (!next || !pendingTime) return;
-        setPunches((list) => [...list, {kind: next.kind, time: pendingTime}]);
-        setRegistered(`${next.done} registrada às ${pendingTime}. O registro já aparece no seu espelho de ponto.`);
+    const confirm = async () => {
+        if (!next || !pendingTime || sending) return;
+        setSending(true);
+        setError(null);
+        const form = new FormData();
+        if (context.requirePhoto) {
+            const photo = camera.status === "ready" ? await camera.capture() : null;
+            if (!photo) {
+                setSending(false);
+                setError("Sua empresa pede uma foto em cada registro. Espere a câmera abrir e tente de novo.");
+                return;
+            }
+            form.set("photo", photo, "selfie-ponto.jpg");
+        }
+        let position: Position | null = null;
+        if (context.requireLocation) {
+            position = await currentPosition();
+            if (!position) {
+                setSending(false);
+                setError("Sua empresa pede a localização no registro do ponto. Permita o acesso à localização no navegador e tente de novo.");
+                return;
+            }
+        }
+        if (position) {
+            form.set("latitude", String(position.latitude));
+            form.set("longitude", String(position.longitude));
+            form.set("accuracy", String(position.accuracy));
+        }
+        const result = await portalAction<{punches: string[]}>("/ponto", {body: form});
+        setSending(false);
+        if (!result.ok) {
+            setError(result.message);
+            return;
+        }
+        const saved = result.data.punches.map((time, index) => ({kind: steps[index].kind, time}));
+        const last = saved[saved.length - 1];
+        setPunches(saved);
         setPendingTime(null);
+        setRegistered(`${steps[saved.length - 1]?.done ?? next.done} registrada às ${last?.time ?? pendingTime}. O registro já aparece no seu espelho de ponto.`);
+        router.refresh();
     };
 
     return (
@@ -54,6 +110,13 @@ export function ClockCard({schedule, initialPunches}: {schedule: TodaySchedule; 
             </p>
             <p className="mt-3 text-lead text-ink">{statusText(punches)}</p>
 
+            {context.requirePhoto && next && pendingTime ? (
+                <div className="mt-6 flex flex-col gap-2">
+                    <SelfiePreview videoRef={camera.videoRef} status={camera.status}/>
+                    <p className="cp-muted">Sua empresa pede uma foto em cada registro. Centralize o rosto e confirme.</p>
+                </div>
+            ) : null}
+
             <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
                 {next && !pendingTime ? (
                     <Button
@@ -61,6 +124,7 @@ export function ClockCard({schedule, initialPunches}: {schedule: TodaySchedule; 
                         disabled={!now}
                         onClick={() => {
                             setRegistered(null);
+                            setError(null);
                             setPendingTime(now ? timeOf(now) : null);
                         }}
                     >
@@ -70,11 +134,11 @@ export function ClockCard({schedule, initialPunches}: {schedule: TodaySchedule; 
                 ) : null}
                 {next && pendingTime ? (
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                        <Button className="gap-2.5" onClick={confirm}>
+                        <Button className="gap-2.5" onClick={confirm} disabled={sending || (context.requirePhoto && camera.status !== "ready")}>
                             <CheckIcon/>
-                            Confirmar {next.label.toLowerCase()} às {pendingTime}
+                            {sending ? "Registrando…" : `Confirmar ${next.label.toLowerCase()} às ${pendingTime}`}
                         </Button>
-                        <Button variant="outline" onClick={() => setPendingTime(null)}>
+                        <Button variant="outline" onClick={() => setPendingTime(null)} disabled={sending}>
                             Cancelar
                         </Button>
                     </div>
@@ -85,14 +149,21 @@ export function ClockCard({schedule, initialPunches}: {schedule: TodaySchedule; 
                         Todas as marcações de hoje foram feitas.
                     </span>
                 ) : null}
-                <p className="cp-muted sm:border-l sm:border-line sm:pl-4">
-                    Jornada prevista: <span className="text-ink tabular-nums">{schedule.start} – {schedule.end}</span>
-                </p>
+                {schedule ? (
+                    <p className="cp-muted sm:border-l sm:border-line sm:pl-4">
+                        Jornada prevista: <span className="text-ink tabular-nums">{schedule.start} – {schedule.end}</span>
+                    </p>
+                ) : (
+                    <p className="cp-muted sm:border-l sm:border-line sm:pl-4">Sem jornada prevista para hoje.</p>
+                )}
             </div>
 
-            <div className="mt-4">
+            <div className="mt-4 flex flex-col gap-3">
                 <FormNotice show={Boolean(registered)} tone="success">
                     {registered}
+                </FormNotice>
+                <FormNotice show={Boolean(error)} role="alert">
+                    {error}
                 </FormNotice>
             </div>
 
@@ -101,6 +172,7 @@ export function ClockCard({schedule, initialPunches}: {schedule: TodaySchedule; 
                     const punch = punches[index];
                     const isNext = index === punches.length;
                     const state = punch ? "cp-step--done" : isNext ? "cp-step--next" : "";
+                    const expected = schedule ? step.expected(schedule) : undefined;
                     return (
                         <li key={step.kind} className={`cp-step ${state}`}>
                             <span className="cp-step__dot">
@@ -108,12 +180,12 @@ export function ClockCard({schedule, initialPunches}: {schedule: TodaySchedule; 
                             </span>
                             <span className="cp-step__label">{step.label}</span>
                             <span className="cp-step__meta">
-                                {punch ? punch.time : isNext ? `Previsto ${step.expected(schedule)}` : step.expected(schedule)}
+                                {punch ? punch.time : expected ? (isNext ? `Previsto ${expected}` : expected) : "—"}
                             </span>
                         </li>
                     );
                 })}
-        </ol>
+            </ol>
         </PortalCard>
     );
 }

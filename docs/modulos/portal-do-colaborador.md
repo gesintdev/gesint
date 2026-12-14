@@ -51,3 +51,50 @@ Tabelas por tenant: `collaborator_portal_account` (auditada, sem o hash do PIN n
 - Um módulo só aparece no portal se a empresa contratou o sistema dele. O `/me` informa quais estão disponíveis.
 - Só entra no portal o que já é definitivo para o colaborador: holerite de folha fechada, férias aprovadas,
   marcação registrada. Rascunho e análise interna do RH ficam fora.
+
+## Rotas em uso
+
+**Liberadas ao portal (item 1)**, em `CollaboratorPortalSecurity.SHARED_PATHS`. O colaborador sai do token:
+
+| Rota | Uso no portal |
+|---|---|
+| `GET /api/v1/attendance-records/mobile/context` | marcações de hoje, escala do dia, se a empresa exige foto e localização |
+| `GET /api/v1/attendance-records/mobile/records` | marcações do próprio colaborador |
+| `GET /api/v1/attendance-records/mobile/submissions` | pedidos de ajuste e a resposta do RH |
+| `POST /api/v1/attendance-records/submissions` | pedir ajuste de ponto (`TIME_ADJUSTMENT`) |
+| `POST /api/v1/attendance-records/clock` | registrar sem foto (o portal usa a rota própria abaixo) |
+
+Um `targetRecordId` de outro colaborador é ignorado no pedido de ajuste: o registro original só é buscado entre os
+do próprio colaborador.
+
+**Rotas do portal (itens 2 e 3)**, em `/api/v1/collaborator-portal`:
+
+| Rota | Service reaproveitado |
+|---|---|
+| `POST /attendance/clock` (multipart: `photo`, `latitude`, `longitude`, `accuracy`) | `clockForCollaborator`, com as regras de foto e localização da empresa; a selfie sobe por `uploadInternal` (o portal não tem `storage:write`). Foto JPG, PNG ou WebP até 5 MB. Horário do servidor. |
+| `GET /attendance/timesheet?from&to` | `TimesheetService.details` (máx. 62 dias; padrão: mês atual) |
+| `GET /attendance/hour-bank?from&to` | `HourBankService.statementInternal` |
+| `GET /attendance/journey` | escala, 3 meses fechados e feriados nacionais dos próximos 120 dias |
+| `GET /me/profile` | cadastro, admissão e saldo de férias (CPF mascarado) |
+| `GET /documents` | holerites de folha **fechada** e arquivos da admissão (`CONTRACT`, `DOCUMENT`) |
+| `GET /documents/payslips/{id}/pdf` | `PayslipPdfService.generatePdfInternal` |
+| `GET /documents/files/{linkId}` | `StorageService.downloadInternal` |
+
+Sem admissão concluída o colaborador ainda não entra na apuração: espelho e banco de horas voltam vazios, não 404.
+
+## Site (BFF)
+
+- O navegador só fala com `gesint-site`: telas em `src/app/colaborador/**` e ações em `src/app/api/colaborador/**`
+  (entrar, primeiro acesso, sair, ponto, solicitações, PIN, aparelhos, downloads). Os dados das telas vêm de
+  `src/collaborator-portal/data.ts` (só servidor).
+- Sessão em cookies `httpOnly`: `gesint_cp_access` (8 min), `gesint_cp_refresh` e `gesint_cp_tenant` (código da
+  empresa, enviado como `X-Tenant-Slug`). O `proxy.ts` renova o token antes da página quando o acesso venceu,
+  uma vez só por refresh (o refresh é rotativo).
+- Variável `API_INTERNAL_URL`: endereço do `gesint-backend` visto pelo servidor do site (padrão
+  `http://localhost:8081`).
+
+## Ainda não
+
+- Pedidos de férias, afastamento e declaração pelo colaborador (o backend só recebe ajuste de ponto dele).
+- Avisos da empresa e notificações para o colaborador.
+- Mostrar só os módulos dos sistemas contratados.

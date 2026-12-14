@@ -3,6 +3,7 @@ package br.com.gesint.modules.gp.hourbank.service;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -90,13 +91,24 @@ public class HourBankService implements IHourBankService {
     @Transactional(readOnly = true)
     @PreAuthorize("hasAuthority('hourbank:read')")
     public HourBankResponseDto.Statement statement(UUID collaboratorId, LocalDate from, LocalDate to) {
-        return statementInternal(collaboratorId, from, to);
+        return buildStatement(collaboratorId, from, to).orElseThrow(AttendanceRecordException::notFound);
     }
 
-    /** Extrato sem checagem de permissao: o Portal do Colaborador passa o colaborador do proprio token. */
+    /**
+     * Extrato sem checagem de permissao: o Portal do Colaborador passa o colaborador do proprio token. Quem
+     * ainda nao entra na apuracao do ponto (sem admissao concluida) recebe um extrato vazio, nao um erro.
+     */
     @Override
     @Transactional(readOnly = true)
     public HourBankResponseDto.Statement statementInternal(UUID collaboratorId, LocalDate from, LocalDate to) {
+        return buildStatement(collaboratorId, from, to).orElseGet(() -> HourBankResponseDto.Statement.builder()
+                .collaboratorId(collaboratorId)
+                .accrualStart(evaluationService.settings().getHourBankStartDate())
+                .lines(List.of())
+                .build());
+    }
+
+    private Optional<HourBankResponseDto.Statement> buildStatement(UUID collaboratorId, LocalDate from, LocalDate to) {
         TimeTrackingSettings settings = evaluationService.settings();
         LocalDate[] period = period(from, to);
         LocalDate accrualStart = settings.getHourBankStartDate();
@@ -105,7 +117,10 @@ public class HourBankService implements IHourBankService {
                 .evaluate(evaluationStart, period[1], List.of(collaboratorId), settings)
                 .stream()
                 .findFirst()
-                .orElseThrow(AttendanceRecordException::notFound);
+                .orElse(null);
+        if (evaluation == null) {
+            return Optional.empty();
+        }
         int running = 0;
         int previous = 0;
         List<HourBankResponseDto.StatementLine> lines = new ArrayList<>();
@@ -126,14 +141,14 @@ public class HourBankService implements IHourBankService {
                     .runningBalanceMinutes(running)
                     .build());
         }
-        return HourBankResponseDto.Statement.builder()
+        return Optional.of(HourBankResponseDto.Statement.builder()
                 .collaboratorId(collaboratorId)
                 .collaboratorName(evaluation.getCollaboratorName())
                 .accrualStart(accrualStart)
                 .previousBalanceMinutes(previous)
                 .totalBalanceMinutes(running)
                 .lines(lines)
-                .build();
+                .build());
     }
 
     private LocalDate[] period(LocalDate from, LocalDate to) {

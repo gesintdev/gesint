@@ -100,4 +100,25 @@ public final class CollaboratorPortalException extends BusinessException {
                 CollaboratorPortalExceptions.PERIOD_TOO_LONG_MSG,
                 HttpStatus.BAD_REQUEST);
     }
+
+    public static CollaboratorPortalException photoInvalid() {
+        return new CollaboratorPortalException(
+                CollaboratorPortalExceptions.PHOTO_INVALID_CODE,
+                CollaboratorPortalExceptions.PHOTO_INVALID_MSG,
+                HttpStatus.BAD_REQUEST);
+    }
+
+    public static CollaboratorPortalException photoRequired() {
+        return new CollaboratorPortalException(
+                CollaboratorPortalExceptions.PHOTO_REQUIRED_CODE,
+                CollaboratorPortalExceptions.PHOTO_REQUIRED_MSG,
+                HttpStatus.BAD_REQUEST);
+    }
+
+    public static CollaboratorPortalException locationRequired() {
+        return new CollaboratorPortalException(
+                CollaboratorPortalExceptions.LOCATION_REQUIRED_CODE,
+                CollaboratorPortalExceptions.LOCATION_REQUIRED_MSG,
+                HttpStatus.BAD_REQUEST);
+    }
 }

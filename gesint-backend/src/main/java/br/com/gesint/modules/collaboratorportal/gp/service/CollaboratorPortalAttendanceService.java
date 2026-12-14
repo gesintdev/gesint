@@ -22,7 +22,6 @@ import br.com.gesint.modules.dp.organization.workschedule.entity.WorkScheduleDay
 import br.com.gesint.modules.dp.organization.workschedule.repository.WorkScheduleRepository;
 import br.com.gesint.modules.gp.attendance.domain.AttendanceDayStatusEnum;
 import br.com.gesint.modules.gp.attendance.dto.AttendanceDayResponseDto;
-import br.com.gesint.modules.gp.attendance.exception.AttendanceRecordException;
 import br.com.gesint.modules.gp.attendance.service.AttendanceEvaluationService;
 import br.com.gesint.modules.gp.hourbank.dto.HourBankResponseDto;
 import br.com.gesint.modules.gp.hourbank.service.IHourBankService;
@@ -60,13 +59,23 @@ public class CollaboratorPortalAttendanceService {
         this.workScheduleRepository = workScheduleRepository;
     }
 
-    /** Espelho de ponto do periodo (padrao: mes atual), o mesmo que o RH ve. */
+    /**
+     * Espelho de ponto do periodo (padrao: mes atual), o mesmo que o RH ve. Sem admissao concluida o
+     * colaborador ainda nao entra na apuracao: o portal mostra o periodo vazio.
+     */
     @Transactional(readOnly = true)
     public TimesheetResponseDto.Detail timesheet(UUID collaboratorId, LocalDate from, LocalDate to) {
         LocalDate[] period = period(from, to, evaluationService.today().withDayOfMonth(1), endOfMonth(evaluationService.today()));
         return timesheetService.details(period[0], period[1], List.of(collaboratorId)).stream()
                 .findFirst()
-                .orElseThrow(AttendanceRecordException::notFound);
+                .orElseGet(() -> TimesheetResponseDto.Detail.builder()
+                        .collaboratorId(collaboratorId)
+                        .periodStart(period[0])
+                        .periodEnd(period[1])
+                        .closingStatus("OPEN")
+                        .hourBankEnabled(evaluationService.settings().isHourBankEnabled())
+                        .days(List.of())
+                        .build());
     }
 
     /** Extrato do banco de horas do periodo (padrao: do inicio do mes ate hoje). */

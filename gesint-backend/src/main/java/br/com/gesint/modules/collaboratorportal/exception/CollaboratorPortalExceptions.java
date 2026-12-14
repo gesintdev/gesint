@@ -48,4 +48,13 @@ public final class CollaboratorPortalExceptions {
 
     public static final String PERIOD_TOO_LONG_CODE = "COLLABORATOR_PORTAL_PERIOD_TOO_LONG";
     public static final String PERIOD_TOO_LONG_MSG = "Consulte no máximo 62 dias de cada vez.";
+
+    public static final String PHOTO_INVALID_CODE = "COLLABORATOR_PORTAL_PHOTO_INVALID";
+    public static final String PHOTO_INVALID_MSG = "Envie uma foto em JPG, PNG ou WebP de até 5 MB.";
+
+    public static final String PHOTO_REQUIRED_CODE = "COLLABORATOR_PORTAL_PHOTO_REQUIRED";
+    public static final String PHOTO_REQUIRED_MSG = "Sua empresa pede uma foto em cada registro de ponto.";
+
+    public static final String LOCATION_REQUIRED_CODE = "COLLABORATOR_PORTAL_LOCATION_REQUIRED";
+    public static final String LOCATION_REQUIRED_MSG = "Sua empresa pede a localização em cada registro de ponto.";
 }

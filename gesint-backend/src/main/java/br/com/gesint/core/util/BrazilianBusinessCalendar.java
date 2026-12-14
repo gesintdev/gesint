@@ -72,8 +72,8 @@ public final class BrazilianBusinessCalendar {
         LocalDate easter = easterSunday(year);
         Map<LocalDate, String> holidays = new TreeMap<>();
         holidays.put(LocalDate.of(year, 1, 1), "Confraternização Universal");
-        holidays.put(easter.minusDays(48), "Carnaval");
-        holidays.put(easter.minusDays(47), "Carnaval");
+        holidays.put(easter.minusDays(48), "Segunda-feira de Carnaval");
+        holidays.put(easter.minusDays(47), "Terça-feira de Carnaval");
         holidays.put(easter.minusDays(2), "Sexta-feira Santa");
         holidays.put(LocalDate.of(year, 4, 21), "Tiradentes");
         holidays.put(LocalDate.of(year, 5, 1), "Dia do Trabalho");
