@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.118.0",
+      "hash": "bb278f2d",
+      "date": "2026-12-14T10:46:59-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (\"Lembrar de mim\" funciona e inatividade vale para todas as abas)",
+      "body": "**Commits incluídos**\n\n- feat: \"Lembrar de mim\" funciona e inatividade vale para todas as abas",
+      "pullRequest": null
+    },
+    {
       "version": "1.117.0",
       "hash": "40ca930e",
       "date": "2026-12-14T10:14:03-03:00",
