@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.116.2",
+      "hash": "0a3a053e",
+      "date": "2026-12-14T08:35:42-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (seed de perfis de atuação só grava dados e abrangência Departamento filtra Colaboradores e Admissões)",
+      "body": "**Commits incluídos**\n\n- fix: seed de perfis de atuação só grava dados e a abrangência Departamento passa a filtrar",
+      "pullRequest": null
+    },
+    {
       "version": "1.116.1",
       "hash": "e44b57b1",
       "date": "2026-12-14T08:09:59-03:00",
