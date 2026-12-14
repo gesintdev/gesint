@@ -136,6 +136,14 @@ A abrangência fica no perfil de atuação (`acting_profile.data_scope`) e pode 
 
 ---
 
+### Sessão e "Lembrar de mim"
+
+- **Sem "Lembrar de mim":** a sessão termina à meia-noite de Brasília, e fechar o navegador também a encerra (o cookie de sessão não tem validade).
+- **Com "Lembrar de mim":** a sessão continua depois de fechar o navegador e passa da meia-noite, por até 7 dias (`gesint.security.jwt.remember-me-days`).
+- **Inatividade:** 60 minutos sem uso encerram a sessão nos dois casos. O tempo parado é um só para todas as abas e continua contando com o navegador fechado.
+- **Renovação:** o access token vale 8 minutos e é renovado em uso; o refresh token é trocado a cada 15 minutos. A troca herda o vencimento da sessão, então renovar nunca estende o prazo.
+- **Sair** revoga o refresh token no servidor (`POST /api/v1/auth/logout`), além de apagar o cookie.
+
 ## 5. Matriz de permissões (papéis-padrão sugeridos)
 
 Legenda: **L** ler · **E** escrever · **A** aprovar/decidir · **S** ver campos sensíveis · — sem acesso

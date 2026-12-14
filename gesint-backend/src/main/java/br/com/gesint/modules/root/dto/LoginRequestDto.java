@@ -19,4 +19,7 @@ public class LoginRequestDto {
     @NotBlank private String password;
 
     private String companyCode;
+
+    /** "Lembrar de mim": a sessao sobrevive a meia-noite e vale por gesint.security.jwt.remember-me-days. */
+    private boolean rememberMe;
 }

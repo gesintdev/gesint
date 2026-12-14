@@ -186,7 +186,10 @@ public class AuthService implements IAuthService {
         appUserRepository.save(user);
         auditTrail.record(AuditTrailEntry.of(AuditActionEnum.LOGIN, user).actor(user.getId()));
 
-        return buildTokenResponse(user);
+        OffsetDateTime sessionExpiresAt = request.isRememberMe()
+                ? OffsetDateTime.now().plusDays(jwtProperties.rememberMeDays())
+                : nextSessionBoundary();
+        return buildTokenResponse(user, null, sessionExpiresAt);
     }
 
     /**
@@ -248,6 +251,20 @@ public class AuthService implements IAuthService {
 
     @Override
     @Transactional
+    public void logout(RefreshTokenRequestDto request) {
+        String rawRefresh = request.getRefreshToken();
+        if (!jwtService.isRefreshToken(rawRefresh)) {
+            return;
+        }
+        String tokenHash = hashToken(rawRefresh);
+        refreshTokenRepository
+                .findByTokenHashForUpdate(tokenHash)
+                .filter(stored -> !stored.isRevoked())
+                .ifPresent(stored -> revokeRefreshToken(stored, tokenHash, OffsetDateTime.now()));
+    }
+
+    @Override
+    @Transactional
     public TokenResponseDto refresh(RefreshTokenRequestDto request) {
         String rawRefresh = request.getRefreshToken();
         if (!jwtService.isRefreshToken(rawRefresh)) {
@@ -294,16 +311,18 @@ public class AuthService implements IAuthService {
 
         assertTenantUserAccess(user.getId());
 
+        // O token novo herda o fim da sessao: rotacionar nao pode estender o login.
+        OffsetDateTime sessionExpiresAt = stored.getExpiresAt();
         if (stored.isRevoked()) {
-            return buildTokenResponse(user);
+            return buildTokenResponse(user, null, sessionExpiresAt);
         }
 
         if (shouldRotateRefreshToken(stored, now)) {
             revokeRefreshToken(stored, tokenHash, now);
-            return buildTokenResponse(user);
+            return buildTokenResponse(user, null, sessionExpiresAt);
         }
 
-        return buildTokenResponse(user, rawRefresh);
+        return buildTokenResponse(user, rawRefresh, sessionExpiresAt);
     }
 
     @Override
@@ -440,11 +459,8 @@ public class AuthService implements IAuthService {
         TenantContextHolder.set(tenant);
     }
 
-    private TokenResponseDto buildTokenResponse(AppUser user) {
-        return buildTokenResponse(user, null);
-    }
-
-    private TokenResponseDto buildTokenResponse(AppUser user, String reusableRefreshToken) {
+    private TokenResponseDto buildTokenResponse(
+            AppUser user, String reusableRefreshToken, OffsetDateTime sessionExpiresAt) {
         BranchAccessResolver.BranchAccess branchAccess = branchAccessResolver.resolve(user);
         List<String> permissions = branchAccess.basePermissions();
         UUID tenantId = null;
@@ -474,8 +490,9 @@ public class AuthService implements IAuthService {
                 branchAccess.branchIds());
         String refreshToken = reusableRefreshToken;
         if (refreshToken == null) {
-            refreshToken = jwtService.generateRefreshToken(user.getId(), tenantId, tenantSlug);
-            persistRefreshToken(user.getId(), refreshToken);
+            refreshToken = jwtService.generateRefreshToken(
+                    user.getId(), tenantId, tenantSlug, sessionExpiresAt.toInstant());
+            persistRefreshToken(user.getId(), refreshToken, sessionExpiresAt);
         }
 
         boolean platformAdmin =
@@ -759,12 +776,12 @@ public class AuthService implements IAuthService {
         }
     }
 
-    private void persistRefreshToken(UUID userId, String rawToken) {
+    private void persistRefreshToken(UUID userId, String rawToken, OffsetDateTime expiresAt) {
         OffsetDateTime now = OffsetDateTime.now();
         refreshTokenRepository.save(RefreshToken.builder()
                 .userId(userId)
                 .tokenHash(hashToken(rawToken))
-                .expiresAt(nextSessionBoundary())
+                .expiresAt(expiresAt)
                 .revoked(false)
                 .createdAt(now)
                 .build());

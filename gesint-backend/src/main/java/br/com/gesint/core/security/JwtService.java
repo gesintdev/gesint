@@ -103,8 +103,12 @@ public class JwtService {
     }
 
     public String generateRefreshToken(UUID userId, UUID tenantId, String tenantSlug) {
+        return generateRefreshToken(userId, tenantId, tenantSlug, nextSessionBoundary());
+    }
+
+    /** Refresh token com fim de sessao explicito: a rotacao herda o vencimento do token anterior. */
+    public String generateRefreshToken(UUID userId, UUID tenantId, String tenantSlug, Instant expiry) {
         Instant now = Instant.now();
-        Instant expiry = nextSessionBoundary();
         var builder = Jwts.builder()
                 .subject(userId.toString())
                 .claim("type", "refresh")

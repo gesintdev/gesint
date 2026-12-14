@@ -22,6 +22,9 @@ public interface IAuthService {
     /** Valida se o refresh ainda está ativo, sem rotacionar tokens. */
     void assertRefreshSessionActive(RefreshTokenRequestDto request);
 
+    /** Encerra a sessao no servidor: o refresh token deixa de renovar. Idempotente. */
+    void logout(RefreshTokenRequestDto request);
+
     /** Perfis, permissoes, filiais e sistemas contratados — fora do cookie de sessao. */
     SessionBootstrapDto currentSession();
 

@@ -52,6 +52,7 @@ public class SecurityConfig {
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/session-check",
+                                "/api/v1/auth/logout",
                                 "/api/v1/auth/tenant",
                                 "/api/v1/auth/password-setup",
                                 "/api/v1/auth/password-setup/**",

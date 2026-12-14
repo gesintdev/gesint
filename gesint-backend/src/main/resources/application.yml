@@ -52,6 +52,8 @@ gesint:
       secret: ${JWT_SECRET}
       access-token-minutes: 8
       refresh-token-rotation-minutes: 15
+      # Sessao com "Lembrar de mim"; sem ele a sessao termina a meia-noite.
+      remember-me-days: 7
     # Chave para cifrar segredos em repouso (certificado A1/senha). Fallback: JWT_SECRET.
     secret-encryption-key: ${GESINT_SECRET_ENCRYPTION_KEY:}
   cors:
