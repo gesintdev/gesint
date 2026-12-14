@@ -19,9 +19,9 @@ const punchLabels = ["Entrada", "Intervalo", "Retorno", "Saída"] as const;
 /** Diferença tolerada por marcação antes de destacar (minutos). */
 const TOLERANCE = 5;
 
-const needsAttention = (day: TimesheetDay) => day.status === "MISSING_PUNCH" || day.status === "ADJUSTMENT_PENDING";
+const needsAttention = (day: TimesheetDay) => day.status === "MISSING_PUNCH" || day.status === "ADJUSTMENT_PENDING" || day.status === "ABSENCE";
 
-type PunchView = {time?: string; tone: "" | "late" | "extra" | "missing"; title?: string};
+type PunchView = {time?: string; tone: "" | "late" | "extra" | "missing" | "none"; title?: string};
 
 /**
  * Lê cada marcação contra a prevista: chegar depois (entrada, retorno) ou sair antes conta contra;
@@ -29,8 +29,11 @@ type PunchView = {time?: string; tone: "" | "late" | "extra" | "missing"; title?
  */
 function readPunches(day: TimesheetDay): PunchView[] {
     return day.expected.map((expected, index) => {
-        const time = day.punches[index];
-        if (!time) return {tone: "missing", title: `Marcação não registrada (prevista ${expected})`};
+        const time = day.punches[index] ?? undefined;
+        // Escala sem intervalo: as colunas do meio só mostram o que foi marcado.
+        if (!expected) return time ? {time, tone: ""} : {tone: "none"};
+        // Hoje: marcação ainda por fazer não é falta.
+        if (!time) return day.status === "TODAY" ? {tone: "none", title: `Prevista ${expected}`} : {tone: "missing", title: `Marcação não registrada (prevista ${expected})`};
         const diff = timeToMinutes(time) - timeToMinutes(expected);
         if (Math.abs(diff) <= TOLERANCE) return {time, tone: ""};
         const leavingEarly = index === 1 || index === 3;
@@ -41,6 +44,13 @@ function readPunches(day: TimesheetDay): PunchView[] {
 }
 
 function Punch({punch}: {punch: PunchView}) {
+    if (punch.tone === "none") {
+        return (
+            <span className="text-muted" title={punch.title}>
+                —
+            </span>
+        );
+    }
     if (punch.tone === "missing") {
         return (
             <span className="cp-punch--missing" title={punch.title}>

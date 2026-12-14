@@ -5,8 +5,10 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -15,13 +17,13 @@ import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.gesint.core.branch.BranchContextHolder;
 import br.com.gesint.core.entity.StatusEnum;
-import br.com.gesint.core.security.AuthorityWildcards;
 import br.com.gesint.modules.cfg.settings.notification.dto.NotificationSummaryResponseDto;
 import br.com.gesint.modules.cfg.settings.notification.dto.SystemNotificationResponseDto;
 import br.com.gesint.modules.cfg.settings.notification.entity.SystemNotification;
@@ -38,9 +40,10 @@ import br.com.gesint.modules.root.repository.AppUserRepository;
 /**
  * Notificacoes do sistema. Duas caixas:
  * <ul>
- *   <li>RH ({@code recipient_user_id} nulo): so quem tem acesso de gestao (ponto, ferias,
- *       pessoas, admissao ou recrutamento) enxerga. {@code notification:read} sozinho nao basta,
- *       porque todo usuario vinculado a colaborador recebe essa authority para a caixa pessoal.</li>
+ *   <li>RH ({@code recipient_user_id} nulo): cada tipo so aparece para quem tem a permissao dele
+ *       ({@link NotificationInboxAccess}); o pedido de ajuste de ponto, por exemplo, so para quem ve
+ *       "Solicitacoes de ajuste". {@code notification:read} sozinho nao basta, porque todo usuario
+ *       vinculado a colaborador recebe essa authority para a caixa pessoal.</li>
  *   <li>Pessoal ({@code recipient_user_id} preenchido): so o proprio usuario.</li>
  * </ul>
  */
@@ -53,9 +56,8 @@ public class SystemNotificationService {
     public static final String ATTENDANCE_RECORD_REQUEST = "ATTENDANCE_RECORD_REQUEST";
     public static final String ATTENDANCE_REQUEST_REVIEWED = "ATTENDANCE_REQUEST_REVIEWED";
 
-    /** Authorities que dao acesso a caixa do RH (alem do admin global). */
-    static final List<String> HR_INBOX_AUTHORITIES = List.of(
-            "attendance:read", "leave:read", "collaborator:read", "admission:read", "jobvacancyapplication:read");
+    /** Tipos com dono: so aparecem para quem tem a permissao deles. */
+    private static final Set<String> OWNED_TYPES = Set.copyOf(NotificationInboxAccess.AUTHORITY_BY_TYPE.keySet());
 
     private static final String REQUEST_PENDING = "PENDING";
     private static final int INBOX_SIZE = 20;
@@ -89,8 +91,8 @@ public class SystemNotificationService {
     @PreAuthorize("hasAuthority('notification:read')")
     public NotificationSummaryResponseDto getSummary() {
         UUID userId = currentUserIdOrNull();
-        boolean hrReader = isHrInboxReader();
-        if (hrReader) {
+        InboxScope scope = currentInboxScope();
+        if (scope.readableTypes().contains(ATTENDANCE_ADJUSTMENT_REQUEST)) {
             syncAttendanceAdjustmentNotifications();
         }
         List<SystemNotification> items = new ArrayList<>();
@@ -99,9 +101,10 @@ public class SystemNotificationService {
             items.addAll(repository.findByRecipientUserId(userId, StatusEnum.DELETED, PageRequest.of(0, INBOX_SIZE)));
             unread += repository.countByRecipientUserIdAndUnread(userId, StatusEnum.DELETED);
         }
-        if (hrReader) {
-            items.addAll(repository.findHrInbox(StatusEnum.DELETED, PageRequest.of(0, INBOX_SIZE)));
-            unread += repository.countHrUnread(StatusEnum.DELETED);
+        if (scope.opensInbox()) {
+            items.addAll(findHrInbox(scope, INBOX_SIZE));
+            unread += repository.countHrUnread(
+                    StatusEnum.DELETED, scope.queryTypes(), scope.includeUnowned(), OWNED_TYPES);
         }
         return NotificationSummaryResponseDto.builder()
                 .unreadCount(unread)
@@ -152,8 +155,9 @@ public class SystemNotificationService {
         if (userId != null) {
             unread.addAll(repository.findByRecipientUserId(userId, StatusEnum.DELETED, PageRequest.of(0, 500)));
         }
-        if (isHrInboxReader()) {
-            unread.addAll(repository.findHrInbox(StatusEnum.DELETED, PageRequest.of(0, 500)));
+        InboxScope scope = currentInboxScope();
+        if (scope.opensInbox()) {
+            unread.addAll(findHrInbox(scope, 500));
         }
         unread.stream().filter(item -> item.getReadAt() == null).forEach(item -> {
             item.setReadAt(now);
@@ -241,18 +245,25 @@ public class SystemNotificationService {
         });
     }
 
-    /** O usuario logado tem acesso a caixa do RH. */
+    /**
+     * Pedido de ajuste (ou ponto fora da escala) acabou de ser salvo: avisa a caixa do RH na hora, sem esperar a
+     * rodada agendada. So quem tem {@code attendancerequest:read} enxerga.
+     */
+    @Transactional
+    public void notifyAttendanceRequestPending(AttendanceRequest request) {
+        if (request == null
+                || !REQUEST_PENDING.equals(request.getRequestStatus())
+                || !isNotifiedAdjustment(request)) {
+            return;
+        }
+        SystemNotification draft = buildAttendanceAdjustmentNotification(request);
+        publish(ATTENDANCE_ADJUSTMENT_REQUEST, ATTENDANCE_RECORD_REQUEST, request.getId(), request.getWorkDate(),
+                draft.getTitle(), draft.getMessage(), null, request.getCompanyId());
+    }
+
+    /** O usuario logado abre a caixa do RH (algum acesso de gestao). */
     public boolean isHrInboxReader() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated()) {
-            return false;
-        }
-        for (String authority : HR_INBOX_AUTHORITIES) {
-            if (AuthorityWildcards.allows(auth.getAuthorities(), authority)) {
-                return true;
-            }
-        }
-        return false;
+        return currentInboxScope().opensInbox();
     }
 
     private void ensureCanRead(SystemNotification notification) {
@@ -260,8 +271,50 @@ public class SystemNotificationService {
             if (!notification.getRecipientUserId().equals(resolveCurrentUserId())) {
                 throw NotificationException.notFound();
             }
-        } else if (!isHrInboxReader()) {
+        } else if (!NotificationInboxAccess.canRead(currentAuthorities(), notification.getNotificationType())) {
             throw NotificationException.notFound();
+        }
+    }
+
+    private List<SystemNotification> findHrInbox(InboxScope scope, int size) {
+        return repository.findHrInbox(
+                StatusEnum.DELETED, scope.queryTypes(), scope.includeUnowned(), OWNED_TYPES, PageRequest.of(0, size));
+    }
+
+    private InboxScope currentInboxScope() {
+        Set<String> authorities = currentAuthorities();
+        return new InboxScope(
+                NotificationInboxAccess.readableTypes(authorities), NotificationInboxAccess.isManager(authorities));
+    }
+
+    private static Set<String> currentAuthorities() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth.getAuthorities() == null) {
+            return Set.of();
+        }
+        return auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+    }
+
+    private static boolean isNotifiedAdjustment(AttendanceRequest request) {
+        return request.getRequestType() == AttendanceRequestTypeEnum.TIME_ADJUSTMENT
+                || request.getRequestType() == AttendanceRequestTypeEnum.OUTSIDE_SCHEDULE;
+    }
+
+    /**
+     * O que o usuario ve da caixa do RH: os tipos com dono que a permissao libera e, para quem tem acesso de
+     * gestao, os tipos sem dono.
+     */
+    private record InboxScope(Set<String> readableTypes, boolean includeUnowned) {
+        boolean opensInbox() {
+            return includeUnowned || !readableTypes.isEmpty();
+        }
+
+        /** {@code IN ()} vazio nao e valido em JPQL: um tipo que nao existe ocupa o lugar. */
+        Collection<String> queryTypes() {
+            return readableTypes.isEmpty() ? List.of("-") : readableTypes;
         }
     }
 
@@ -302,8 +355,7 @@ public class SystemNotificationService {
                 attendanceRequestRepository
                         .findByRequestStatusAndStatusNotOrderBySubmittedAtDesc(REQUEST_PENDING, StatusEnum.DELETED)
                         .stream()
-                        .filter(record -> record.getRequestType() == AttendanceRequestTypeEnum.TIME_ADJUSTMENT
-                                || record.getRequestType() == AttendanceRequestTypeEnum.OUTSIDE_SCHEDULE)
+                        .filter(SystemNotificationService::isNotifiedAdjustment)
                         .toList();
         Set<UUID> pendingIds = pendingAdjustments.stream().map(AttendanceRequest::getId).collect(Collectors.toSet());
 
@@ -355,15 +407,20 @@ public class SystemNotificationService {
     private SystemNotification buildAttendanceAdjustmentNotification(AttendanceRequest record) {
         String date = record.getWorkDate() != null ? record.getWorkDate().format(DATE_FORMATTER) : "sem data";
         boolean outsideSchedule = record.getRequestType() == AttendanceRequestTypeEnum.OUTSIDE_SCHEDULE;
+        String who = collaboratorRepository.findById(record.getCollaboratorId())
+                .map(collaborator -> collaborator.getSocialName() != null && !collaborator.getSocialName().isBlank()
+                        ? collaborator.getSocialName()
+                        : collaborator.getFullName())
+                .orElse(null);
         return SystemNotification.builder()
                 .notificationType(ATTENDANCE_ADJUSTMENT_REQUEST)
                 .title(outsideSchedule ? "Ponto fora da escala" : "Solicitação de ajuste de ponto")
                 .message(
                         outsideSchedule
-                                ? "Existe um ponto fora da escala pendente de aprovação (banco de horas ou hora extra) para "
-                                        + date
-                                        + "."
-                                : "Existe uma solicitação de ajuste de ponto pendente para " + date + ".")
+                                ? (who != null ? who + " registrou" : "Existe um") + " ponto fora da escala em " + date
+                                        + ", pendente de aprovação (banco de horas ou hora extra)."
+                                : (who != null ? who + " pediu" : "Existe um pedido de") + " ajuste de ponto de " + date
+                                        + ", aguardando aprovação.")
                 .referenceType(ATTENDANCE_RECORD_REQUEST)
                 .referenceId(record.getId())
                 .referenceDueDate(record.getWorkDate())

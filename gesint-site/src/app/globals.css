@@ -314,6 +314,17 @@
     @apply bg-success-bg text-success-fg;
   }
 
+  /* Selfie do ponto: quadrado, espelhado como um espelho (a foto enviada não é espelhada). */
+  .cp-selfie {
+    @apply relative aspect-square w-full max-w-64 overflow-hidden rounded-lg border border-line bg-surface;
+  }
+  .cp-selfie__video {
+    @apply size-full -scale-x-100 object-cover;
+  }
+  .cp-selfie__status {
+    @apply absolute inset-0 flex items-center justify-center p-4 text-center text-small text-muted;
+  }
+
   .cp-chip {
     @apply inline-flex h-9 cursor-pointer items-center rounded-full border border-line bg-white px-3.5 text-small text-muted transition-colors hover:text-ink;
   }

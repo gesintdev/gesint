@@ -21,6 +21,22 @@ public interface CollaboratorRepository extends IBaseRepository<Collaborator> {
 
     boolean existsByAccessCodeAndStatusNot(String accessCode, StatusEnum status);
 
+    /**
+     * Colaborador ativo pelo CPF so com digitos (login do Gesint Ponto). O CPF pode estar gravado
+     * com mascara; a expressao bate com o indice {@code idx_collaborator_cpf_digits}.
+     */
+    @Query(
+            value =
+                    """
+                    SELECT * FROM collaborator
+                    WHERE regexp_replace(cpf, '\\D', '', 'g') = :cpfDigits
+                      AND status = 'ACTIVE'
+                    ORDER BY created_at
+                    LIMIT 1
+                    """,
+            nativeQuery = true)
+    Optional<Collaborator> findActiveByCpfDigits(@Param("cpfDigits") String cpfDigits);
+
     List<Collaborator> findByStatusNotOrderByFullNameAsc(StatusEnum status);
 
     List<Collaborator> findByStatusOrderByFullNameAsc(StatusEnum status);

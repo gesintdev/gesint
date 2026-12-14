@@ -12,7 +12,7 @@ export class Client {
     name!: string;
     legalName?: string;
     slug!: string;
-    mobileLoginCode?: string;
+    companyCode?: string;
     document?: string;
     street?: string;
     number?: string;

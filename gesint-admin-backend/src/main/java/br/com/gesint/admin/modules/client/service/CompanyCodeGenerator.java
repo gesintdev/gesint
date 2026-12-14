@@ -4,8 +4,9 @@ import java.security.SecureRandom;
 
 import org.springframework.stereotype.Component;
 
+/** Código da empresa: 8 dígitos aleatórios + dígito verificador Luhn. Usado no acesso do Gesint Ponto. */
 @Component
-public class MobileLoginCodeGenerator {
+public class CompanyCodeGenerator {
 
     private static final int BASE_CODE_BOUND = 100_000_000;
     private static final SecureRandom RANDOM = new SecureRandom();

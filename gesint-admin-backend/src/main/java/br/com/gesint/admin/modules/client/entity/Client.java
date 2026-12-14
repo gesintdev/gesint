@@ -33,8 +33,9 @@ public class Client extends AuditEntity {
     @Column(nullable = false, length = 100)
     private String slug;
 
-    @Column(name = "mobile_login_code", nullable = false, length = 9)
-    private String mobileLoginCode;
+    /** Código da empresa (Gesint Ponto). Não é segredo: identifica o cliente no acesso do colaborador. */
+    @Column(name = "company_code", nullable = false, length = 9)
+    private String companyCode;
 
     /** Company que representa a matriz no schema do tenant. Preenchida no provisionamento. */
     @Column(name = "tenant_company_id")

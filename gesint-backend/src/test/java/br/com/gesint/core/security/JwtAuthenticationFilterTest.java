@@ -88,7 +88,8 @@ class JwtAuthenticationFilterTest {
         BranchContextHolder.set(UUID.fromString(headquarters));
         authenticate(List.of("collaborator:read"));
 
-        assertThat(authorities()).containsExactly("collaborator:read");
+        // Acesso de gestao ganha o sino (NotificationInboxAccess), mas nunca o curinga.
+        assertThat(authorities()).containsExactly("collaborator:read", "notification:read", "notification:write");
     }
 
     private void authenticate(List<String> permissions) throws Exception {

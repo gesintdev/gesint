@@ -32,6 +32,8 @@ public final class TenantSchemaTableCatalog {
             "attendance_record",
             "attendance_request",
             "attendance_timesheet",
+            "collaborator_portal_account",
+            "collaborator_portal_session",
             "benefit_plan",
             "benefit_enrollment",
             "leave_request",

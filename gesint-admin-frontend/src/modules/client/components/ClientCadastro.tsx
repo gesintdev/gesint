@@ -447,9 +447,9 @@ export function ClientCadastro({
                     {isNew ? "Novo cliente" : (client?.name ?? "Cliente")}
                 </div>
                 {!isNew && client ? <AdminBadge status={statusLabel(client.status)} /> : null}
-                {!isNew && client?.mobileLoginCode ? (
+                {!isNew && client?.companyCode ? (
                     <span style={{ fontSize: 11, color: "var(--ga-text-muted)" }}>
-                        Código do empregador: {client.mobileLoginCode}
+                        Código da empresa: {client.companyCode}
                     </span>
                 ) : null}
             </div>

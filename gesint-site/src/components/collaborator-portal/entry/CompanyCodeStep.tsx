@@ -4,29 +4,40 @@ import {useState, type FormEvent} from "react";
 
 import {FormNotice, TextField} from "@/components/forms";
 import {Button} from "@/components/ui";
-import {portalData} from "@/collaborator-portal/data";
+import {portalAction} from "@/collaborator-portal/api";
 import {onlyDigits} from "@/lib/digits";
 
 export type FoundCompany = {code: string; name: string};
+
+/** Nome da empresa pelo código de 9 dígitos; `null` com a mensagem quando não achar. */
+export async function findCompany(code: string): Promise<{company: FoundCompany | null; message?: string}> {
+    const result = await portalAction<{name: string}>(`/empresa?codigo=${code}`, {method: "GET"}, false);
+    if (result.ok) return {company: {code, name: result.data.name}};
+    if (result.status === 404) return {company: null, message: "Não encontramos uma empresa com esse código. Confira com o RH."};
+    return {company: null, message: result.message};
+}
 
 /** Primeiro passo das entradas do portal: o código de 9 dígitos que identifica a empresa. */
 export function CompanyCodeStep({initialCode = "", onFound}: {initialCode?: string; onFound: (company: FoundCompany) => void}) {
     const [code, setCode] = useState(initialCode);
     const [error, setError] = useState<string | null>(null);
+    const [searching, setSearching] = useState(false);
 
-    function onSubmit(event: FormEvent<HTMLFormElement>) {
+    async function onSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (code.length !== 9) {
             setError("O código da empresa tem 9 números.");
             return;
         }
-        const name = portalData.companyByCode(code);
-        if (!name) {
-            setError("Não encontramos uma empresa com esse código. Confira com o RH.");
+        setSearching(true);
+        const {company, message} = await findCompany(code);
+        setSearching(false);
+        if (!company) {
+            setError(message ?? null);
             return;
         }
         setError(null);
-        onFound({code, name});
+        onFound(company);
     }
 
     return (
@@ -45,8 +56,8 @@ export function CompanyCodeStep({initialCode = "", onFound}: {initialCode?: stri
             <FormNotice show={Boolean(error)} role="alert">
                 {error}
             </FormNotice>
-            <Button type="submit" className="w-full">
-                Continuar
+            <Button type="submit" className="w-full" disabled={searching}>
+                {searching ? "Procurando…" : "Continuar"}
             </Button>
         </form>
     );

@@ -12,7 +12,7 @@ import { apiFetch } from "@/shared/lib/api.client";
 type TenantInfoResponse = {
     slug?: string;
     name?: string;
-    mobileLoginCode?: string | null;
+    companyCode?: string | null;
 };
 
 function AccessCodeRow({
@@ -74,7 +74,7 @@ export function AccountMobileAccessSection() {
         queryFn: () => apiFetch<TenantInfoResponse | undefined>("/api/v1/auth/tenant"),
     });
 
-    const employerCode = tenantQuery.data?.mobileLoginCode?.trim() || null;
+    const employerCode = tenantQuery.data?.companyCode?.trim() || null;
     const collaboratorCode = bootstrap?.accessCode?.trim() || null;
     const collaboratorEmptyMessage = bootstrap?.collaboratorId
         ? "Código do colaborador ainda não disponível para sua conta."

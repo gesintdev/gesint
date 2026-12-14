@@ -32,10 +32,10 @@ import br.com.gesint.core.entity.StatusEnum;
 import br.com.gesint.core.mail.AccountAccessMailer;
 import br.com.gesint.core.security.JwtProperties;
 import br.com.gesint.core.security.JwtService;
-import br.com.gesint.core.tenant.AdminClientLookup;
 import br.com.gesint.core.tenant.MultiTenantProperties;
 import br.com.gesint.core.tenant.PlatformAdminUserLookup;
 import br.com.gesint.core.tenant.TenantAuthValidator;
+import br.com.gesint.core.tenant.TenantCompanyCodeResolver;
 import br.com.gesint.core.tenant.TenantContext;
 import br.com.gesint.core.tenant.TenantContextHolder;
 import br.com.gesint.core.tenant.TenantContractedSystemsLookup;
@@ -102,7 +102,7 @@ public class AuthService implements IAuthService {
     private final TenantResolver tenantResolver;
     private final PlatformAdminUserLookup platformAdminUserLookup;
     private final TenantContractedSystemsLookup tenantContractedSystemsLookup;
-    private final AdminClientLookup adminClientLookup;
+    private final TenantCompanyCodeResolver tenantCompanyCodeResolver;
     private final BranchAccessResolver branchAccessResolver;
     private final AuditTrailRecorder auditTrail;
     private final AccountAccessMailer accountAccessMailer;
@@ -125,7 +125,7 @@ public class AuthService implements IAuthService {
             TenantResolver tenantResolver,
             PlatformAdminUserLookup platformAdminUserLookup,
             TenantContractedSystemsLookup tenantContractedSystemsLookup,
-            AdminClientLookup adminClientLookup,
+            TenantCompanyCodeResolver tenantCompanyCodeResolver,
             BranchAccessResolver branchAccessResolver,
             AuditTrailRecorder auditTrail,
             AccountAccessMailer accountAccessMailer) {
@@ -146,7 +146,7 @@ public class AuthService implements IAuthService {
         this.tenantResolver = tenantResolver;
         this.platformAdminUserLookup = platformAdminUserLookup;
         this.tenantContractedSystemsLookup = tenantContractedSystemsLookup;
-        this.adminClientLookup = adminClientLookup;
+        this.tenantCompanyCodeResolver = tenantCompanyCodeResolver;
         this.branchAccessResolver = branchAccessResolver;
         this.auditTrail = auditTrail;
         this.accountAccessMailer = accountAccessMailer;
@@ -342,19 +342,8 @@ public class AuthService implements IAuthService {
                                 tenant.isDevelopmentPublic()
                                         ? null
                                         : resolveContractedSystemKeys(tenant.clientId()))
-                        .mobileLoginCode(resolveMobileLoginCode(tenant))
+                        .companyCode(tenantCompanyCodeResolver.resolve(tenant).orElse(null))
                         .build());
-    }
-
-    private String resolveMobileLoginCode(TenantContext tenant) {
-        if (tenant.isDevelopmentPublic()) {
-            String code = multiTenantProperties.getDevPublicCompanyCode();
-            return StringUtils.hasText(code) ? code.trim() : null;
-        }
-        if (tenant.clientId() == null) {
-            return null;
-        }
-        return adminClientLookup.findMobileLoginCodeByClientId(tenant.clientId()).orElse(null);
     }
 
     @Override
@@ -454,7 +443,7 @@ public class AuthService implements IAuthService {
         }
 
         TenantContext tenant = tenantResolver
-                .resolveByMobileLoginCode(request.getCompanyCode())
+                .resolveByCompanyCode(request.getCompanyCode())
                 .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
         TenantContextHolder.set(tenant);
     }

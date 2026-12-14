@@ -10,5 +10,5 @@ public interface ClientRepository extends IBaseRepository<Client> {
 
     Optional<Client> findBySlugAndStatusNot(String slug, StatusEnum status);
 
-    boolean existsByMobileLoginCodeAndStatusNot(String mobileLoginCode, StatusEnum status);
+    boolean existsByCompanyCodeAndStatusNot(String companyCode, StatusEnum status);
 }

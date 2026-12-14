@@ -1,21 +1,25 @@
 "use client";
 
+import {useRouter} from "next/navigation";
 import {useState, type FormEvent} from "react";
 
 import {FormNotice, TextField} from "@/components/forms";
 import {CompanyChip, CompanyCodeStep, type FoundCompany} from "@/components/collaborator-portal/entry/CompanyCodeStep";
 import {rememberCompanyCode} from "@/components/collaborator-portal/entry/entry-storage";
-import {Button, ButtonLink} from "@/components/ui";
+import {Button} from "@/components/ui";
+import {portalAction} from "@/collaborator-portal/api";
 import {onlyDigits} from "@/lib/digits";
 import {links} from "@/lib/links";
 
-type Step = "identify" | "pin" | "done";
+type Step = "identify" | "pin";
 
 /**
  * Primeiro acesso: empresa, código do colaborador e data de nascimento confirmam quem é; depois a pessoa cria o PIN.
- * Demonstração: qualquer código de 9 números e data passam. Na integração, chama o primeiro acesso do portal no backend.
+ * O backend confere os dados só no envio final (com o PIN), para não revelar se o código existe; ao criar, já entra no portal.
  */
 export function FirstAccessForm() {
+    const router = useRouter();
+    const [sending, setSending] = useState(false);
     const [company, setCompany] = useState<FoundCompany | null>(null);
     const [step, setStep] = useState<Step>("identify");
     const [collaboratorCode, setCollaboratorCode] = useState("");
@@ -36,7 +40,7 @@ export function FirstAccessForm() {
         setStep("pin");
     }
 
-    function onCreatePin(event: FormEvent<HTMLFormElement>) {
+    async function onCreatePin(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (pin.length !== 6) {
             setError("O PIN tem 6 números.");
@@ -50,20 +54,20 @@ export function FirstAccessForm() {
             setError("Os dois PINs não são iguais.");
             return;
         }
+        if (!company) return;
         setError(null);
-        rememberCompanyCode(company?.code ?? null);
-        setStep("done");
-    }
-
-    if (step === "done") {
-        return (
-            <div className="flex flex-col gap-5">
-                <p className="cp-callout cp-callout--success">Pronto! Seu acesso foi criado. Entre com o seu CPF e o PIN que você escolheu.</p>
-                <ButtonLink href={links.collaboratorLogin} className="w-full justify-center">
-                    Entrar no portal
-                </ButtonLink>
-            </div>
-        );
+        setSending(true);
+        const result = await portalAction("/primeiro-acesso", {body: {companyCode: company.code, collaboratorCode, birthDate, pin}}, false);
+        setSending(false);
+        if (!result.ok) {
+            setError(result.message);
+            // Código ou data errados: volta para a identificação; regra do PIN: fica aqui para escolher outro.
+            if (result.status === 401 || result.status === 409) setStep("identify");
+            return;
+        }
+        rememberCompanyCode(company.code);
+        router.replace(links.collaboratorPortal);
+        router.refresh();
     }
 
     const notice = (
@@ -100,8 +104,8 @@ export function FirstAccessForm() {
                 />
                 <p className="-mt-2 text-small text-muted">É com ele que você entra e registra o ponto. Não compartilhe.</p>
                 {notice}
-                <Button type="submit" className="w-full">
-                    Criar acesso
+                <Button type="submit" className="w-full" disabled={sending}>
+                    {sending ? "Criando…" : "Criar acesso e entrar"}
                 </Button>
             </form>
         );

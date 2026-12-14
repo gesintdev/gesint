@@ -5,7 +5,8 @@ import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {useCallback, useId, useRef, useState} from "react";
 
-import {BellIcon, ChevronDownIcon, LogoutIcon, UserIcon} from "@/components/collaborator-portal/icons";
+import {ChevronDownIcon, LogoutIcon, UserIcon} from "@/components/collaborator-portal/icons";
+import {LogoutButton} from "@/components/LogoutButton";
 import {EASE} from "@/components/motion";
 import {Logo} from "@/components/ui";
 import {initials} from "@/collaborator-portal/format";
@@ -13,10 +14,10 @@ import {isNavActive, portalNav, portalProfileHref} from "@/collaborator-portal/r
 import {links} from "@/lib/links";
 import {useDismiss} from "@/lib/use-dismiss";
 
-type HeaderPerson = {name: string; companyName: string};
+type HeaderPerson = {name: string; companyName?: string};
 
-/** Topo do portal: marca, menu (desktop), avisos e conta. No celular o menu fica na barra de baixo. */
-export function PortalHeader({person, hasUnreadNotices}: {person: HeaderPerson; hasUnreadNotices: boolean}) {
+/** Topo do portal: marca, menu (desktop) e conta. No celular o menu fica na barra de baixo. Sem `person`, enquanto carrega. */
+export function PortalHeader({person}: {person?: HeaderPerson}) {
     const pathname = usePathname();
 
     return (
@@ -40,13 +41,7 @@ export function PortalHeader({person, hasUnreadNotices}: {person: HeaderPerson; 
                     ))}
                 </nav>
 
-                <div className="ml-auto flex items-center gap-1 lg:ml-0">
-                    <Link href={`${links.collaboratorPortal}#avisos`} className="cp-icon-btn" aria-label={hasUnreadNotices ? "Avisos da empresa (há novidades)" : "Avisos da empresa"}>
-                        <BellIcon/>
-                        {hasUnreadNotices ? <span aria-hidden className="cp-dot"/> : null}
-                    </Link>
-                    <AccountMenu person={person}/>
-                </div>
+                <div className="ml-auto flex min-h-11 items-center gap-1 lg:ml-0">{person ? <AccountMenu person={person}/> : null}</div>
             </div>
         </header>
     );
@@ -98,10 +93,15 @@ function AccountMenu({person}: {person: HeaderPerson}) {
                                 Meu perfil
                             </Link>
                             <div aria-hidden className="my-1 h-px bg-line"/>
-                            <Link href={links.collaboratorLogin} role="menuitem" onClick={close} className="site-menu-row site-menu-row--danger">
+                            <LogoutButton
+                                endpoint="/api/colaborador/sair"
+                                redirectTo={links.collaboratorLogin}
+                                role="menuitem"
+                                className="site-menu-row site-menu-row--danger w-full"
+                            >
                                 <LogoutIcon className="size-[18px]"/>
                                 Sair
-                            </Link>
+                            </LogoutButton>
                         </div>
                     </motion.div>
                 )}
