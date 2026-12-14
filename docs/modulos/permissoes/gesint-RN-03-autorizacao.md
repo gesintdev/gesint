@@ -130,6 +130,8 @@ A abrangência fica no perfil de atuação (`acting_profile.data_scope`) e pode 
 - Quem tem abrangência Departamento e não tem admissão com departamento não vê colaborador nem admissão.
 - Leitura consolidada (`BranchContextHolder.runUnscoped`), jobs fora de request e SQL nativo não passam pelo filtro.
 
+**Usuário master.** É o comprador do sistema, criado pelo Admin com o perfil `GLOBAL_ADMIN` sem filial. Vê tudo, em todas as filiais, sem depender de perfil, abrangência ou atuação. O token leva `*`, e esse marcador chega à requisição: é por ele que `AccessScopePolicy.isUnrestricted()` reconhece o master. O vínculo em `user_role` fica sem filial; o backfill de filial do Admin não mexe em `user_role`.
+
 **Ainda sem filtro:** Equipe, Próprio e as demais entidades da D3 (candidatura, afastamento, desempenho, PDI). **Atribuídas** filtra só as vagas.
 
 ---
