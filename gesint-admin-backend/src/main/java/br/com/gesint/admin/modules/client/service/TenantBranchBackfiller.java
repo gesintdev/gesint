@@ -13,8 +13,9 @@ import org.springframework.stereotype.Service;
  * ela, deixando o tenant em estado consistente para o escopo de filial.
  *
  * E idempotente: so age sobre linhas com {@code company_id} nulo e so elege matriz se ainda nao
- * houver uma. {@code acting_profile} fica de fora: nulo vale para todas as filiais, e o catalogo
- * por estabelecimento e inserido pelo seed de atuacao.
+ * houver uma. Ficam de fora as tabelas em que nulo quer dizer "todas as filiais":
+ * {@code acting_profile} (o catalogo por estabelecimento vem do seed de atuacao) e {@code user_role}
+ * (vinculo do usuario master e de quem atua em todas as filiais).
  */
 @Service
 public class TenantBranchBackfiller {
@@ -94,6 +95,7 @@ public class TenantBranchBackfiller {
                    AND column_name = 'company_id'
                    AND table_name <> 'company'
                    AND table_name <> 'acting_profile'
+                   AND table_name <> 'user_role'
                 """,
                 String.class,
                 schema);
