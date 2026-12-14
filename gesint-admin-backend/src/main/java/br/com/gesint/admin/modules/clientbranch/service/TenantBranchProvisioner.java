@@ -71,34 +71,37 @@ public class TenantBranchProvisioner {
         }
 
         Client client = clientRepository.findById(clientId).orElse(null);
-        if (client == null) {
-            return;
-        }
-        String headquartersCnpj = digits(client.getDocument());
-        if (headquartersCnpj.isBlank()) {
-            log.warn("Cliente {} sem CNPJ em Dados Basicos: matriz nao pode ser provisionada.", client.getSlug());
-            return;
-        }
+        if (client != null) {
+            String headquartersCnpj = digits(client.getDocument());
+            if (headquartersCnpj.isBlank()) {
+                log.warn("Cliente {} sem CNPJ em Dados Basicos: matriz nao pode ser provisionada.", client.getSlug());
+            } else {
+                // A matriz precisa existir primeiro: e ela que as filiais referenciam em parent_id.
+                UUID headquartersId = upsertHeadquarters(schema, client, headquartersCnpj);
 
-        // A matriz precisa existir primeiro: e ela que as filiais referenciam em parent_id.
-        UUID headquartersId = upsertHeadquarters(schema, client, headquartersCnpj);
-
-        for (ClientBranch branch : branchRepository.findAllByClientIdAndStatusNotOrderBySortOrderAscLegalNameAsc(
-                clientId, StatusEnum.DELETED)) {
-            if (headquartersCnpj.equals(branch.getCnpj())) {
-                // Cadastro feito quando a matriz ainda era digitada aqui: ela ja foi tratada acima.
-                continue;
+                for (ClientBranch branch : branchRepository.findAllByClientIdAndStatusNotOrderBySortOrderAscLegalNameAsc(
+                        clientId, StatusEnum.DELETED)) {
+                    if (headquartersCnpj.equals(branch.getCnpj())) {
+                        // Cadastro feito quando a matriz ainda era digitada aqui: ela ja foi tratada acima.
+                        continue;
+                    }
+                    upsertBranch(schema, branch, headquartersId);
+                }
             }
-            upsertBranch(schema, branch, headquartersId);
         }
+        // Roda mesmo sem CNPJ: estabelecimento que ja existe tambem precisa do catalogo.
         seedActingProfiles(schema);
     }
 
     /**
-     * A matriz sempre recebe os perfis de atuacao. Cada filial cadastrada recebe o mesmo
-     * conjunto. A funcao nao reescreve nome nem descricao que o cliente ja alterou.
+     * Cada estabelecimento ativo recebe os perfis de atuacao. A funcao nao reescreve nome
+     * nem descricao que o cliente ja alterou.
      */
-    private void seedActingProfiles(String schema) {
+    public void seedActingProfiles(String rawSchema) {
+        if (!StringUtils.hasText(rawSchema)) {
+            return;
+        }
+        String schema = TenantSchemaProvisioner.requireSafeSchema(rawSchema);
         try {
             Integer inserted = jdbcTemplate.queryForObject(
                     "SELECT public.gesint_seed_acting_profile_presets(?)", Integer.class, schema);

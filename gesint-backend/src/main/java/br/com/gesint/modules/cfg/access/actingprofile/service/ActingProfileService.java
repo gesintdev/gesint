@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.dao.DataAccessException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,6 +49,7 @@ public class ActingProfileService implements IActingProfileService {
     private final BranchCatalogScopeApplier branchCatalogScopeApplier;
     private final UserActingProfileAssignmentRepository assignmentRepository;
     private final AppUserRepository appUserRepository;
+    private final ActingProfilePresetSeeder presetSeeder;
 
     public ActingProfileService(
             ActingProfileRepository repository,
@@ -57,7 +59,8 @@ public class ActingProfileService implements IActingProfileService {
             AuditTrailRecorder auditTrail,
             BranchCatalogScopeApplier branchCatalogScopeApplier,
             UserActingProfileAssignmentRepository assignmentRepository,
-            AppUserRepository appUserRepository) {
+            AppUserRepository appUserRepository,
+            ActingProfilePresetSeeder presetSeeder) {
         this.repository = repository;
         this.mapper = mapper;
         this.accessScopePolicy = accessScopePolicy;
@@ -66,12 +69,18 @@ public class ActingProfileService implements IActingProfileService {
         this.branchCatalogScopeApplier = branchCatalogScopeApplier;
         this.assignmentRepository = assignmentRepository;
         this.appUserRepository = appUserRepository;
+        this.presetSeeder = presetSeeder;
     }
 
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasAuthority('actingprofile:read')")
     public List<ActingProfileResponseDto> findAll(SystemScopeEnum system, boolean includeInactive) {
+        try {
+            presetSeeder.ensureCurrentSchema();
+        } catch (DataAccessException ex) {
+            // O seed ja registrou o motivo. A listagem segue com o que existir.
+        }
         Set<SystemScopeEnum> accessibleSystems = accessScopePolicy.accessibleSystems();
         List<ActingProfile> profiles = system == null
                 ? repository.findAllByStatusNotOrderByNameAsc(StatusEnum.DELETED)

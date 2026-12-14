@@ -87,6 +87,8 @@ public class TenantSchemaBootstrap implements ApplicationRunner {
                 defaultDataProvisioner.seedDefaults(config.getDatabaseSchema());
                 tenantBranchProvisioner.syncBranches(client.getId(), config);
                 branchBackfiller.backfill(config.getDatabaseSchema());
+                // Depois do backfill a matriz ja esta eleita. O seed cobre cada estabelecimento.
+                tenantBranchProvisioner.seedActingProfiles(config.getDatabaseSchema());
                 synced++;
             } catch (Exception ex) {
                 failed++;
