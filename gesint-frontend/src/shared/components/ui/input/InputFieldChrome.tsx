@@ -57,8 +57,8 @@ export function InputFieldChrome({
 
 export function fieldClass(disabled?: boolean, readOnly?: boolean, hasError?: boolean) {
     return clsx(
-        disabled && "pointer-events-none opacity-60",
-        readOnly && "bg-base-200/50",
+        disabled && "gesint-field--disabled",
+        readOnly && "gesint-field--readonly",
         hasError && "border-error/60 focus-within:ring-error/25",
     );
 }

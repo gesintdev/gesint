@@ -110,6 +110,15 @@
     --gesint-surface: #ffffff;
     --gesint-surface-muted: var(--gesint-gray-50);
     --gesint-surface-sunken: var(--gesint-gray-100); /* trilhos de segmented, bandejas, campos lidos */
+    /*
+     * Campo editável: branco com contorno mais firme que o do card (é ele que separa o campo do formulário).
+     * Fundo cinza fica reservado ao campo inerte (desabilitado / somente leitura).
+     */
+    --gesint-field-bg: var(--gesint-surface);
+    --gesint-field-bg-focus: var(--gesint-surface);
+    --gesint-field-border: var(--gesint-border-strong);
+    --gesint-field-border-hover: var(--gesint-gray-400);
+    --gesint-field-bg-inert: var(--gesint-surface-sunken);
     --gesint-surface-accent: var(--gesint-primary-50);
     --gesint-content: var(--gesint-gray-900);
     --gesint-content-muted: var(--gesint-gray-500);
@@ -168,6 +177,12 @@
     --gesint-surface: oklch(20.5% 0.005 260);
     --gesint-surface-muted: oklch(18.5% 0.004 260);
     --gesint-surface-sunken: oklch(15.5% 0.004 260);
+    /* Campo editável rebaixado em relação ao card (20.5%); inerte fica no tom do card, achatado. */
+    --gesint-field-bg: oklch(17.5% 0.004 260);
+    --gesint-field-bg-focus: oklch(17.5% 0.004 260);
+    --gesint-field-border: var(--gesint-border);
+    --gesint-field-border-hover: var(--gesint-border-strong);
+    --gesint-field-bg-inert: var(--gesint-surface);
     --gesint-content: oklch(95% 0.003 260);
     --gesint-content-muted: oklch(70% 0.006 260);
     --gesint-content-subtle: oklch(55% 0.006 260);
@@ -928,6 +943,8 @@ body {
 /* Texto dentro dos campos (inputs/selects): menor que o dos botões */
 .gesint-field {
     font-size: var(--gesint-field-font-size);
+    background: var(--gesint-field-bg);
+    border-color: var(--gesint-field-border);
 }
 
 /*
@@ -964,11 +981,37 @@ textarea.gesint-field.gesint-textarea {
     border-color: var(--gesint-border-strong);
 }
 
+.gesint-field:hover {
+    border-color: var(--gesint-field-border-hover);
+}
+
 .gesint-field:focus-within,
 .gesint-control:focus-visible {
     outline: none;
     border-color: var(--gesint-border-focus);
     box-shadow: var(--gesint-shadow-xs);
+}
+
+.gesint-field:focus-within {
+    background: var(--gesint-field-bg-focus);
+}
+
+/*
+ * Campo inerte: sem relevo, contorno suave e fundo próprio (cinza no claro, tom do card no escuro).
+ * Somente leitura mantém o texto em cor cheia (lê e copia); desabilitado apaga o texto.
+ * Sem opacidade no bloco: ela apagava também ícones e valores, com cara de erro de carregamento.
+ */
+.gesint-field.gesint-field--readonly,
+.gesint-field.gesint-field--readonly:hover,
+.gesint-field.gesint-field--readonly:focus-within,
+.gesint-field.gesint-field--disabled,
+.gesint-field.gesint-field--disabled:hover,
+.gesint-field[data-disabled],
+.gesint-control.gesint-field--disabled,
+.gesint-control.gesint-field--readonly {
+    background: var(--gesint-field-bg-inert);
+    border-color: var(--gesint-border-subtle);
+    box-shadow: none;
 }
 
 /* Error state */
@@ -1013,7 +1056,7 @@ textarea.gesint-field.gesint-textarea {
 /* Disabled / readonly */
 .gesint-field--disabled,
 .gesint-field[data-disabled] {
-    opacity: 0.55;
+    color: var(--gesint-content-subtle);
     cursor: not-allowed;
     pointer-events: none;
 }
@@ -1223,7 +1266,8 @@ textarea.gesint-control::placeholder {
     line-height: 1.35;
     font-weight: var(--gesint-font-weight-medium);
     letter-spacing: 0;
-    color: color-mix(in srgb, var(--color-base-content) 82%, transparent);
+    /* Rótulo secundário: o valor digitado (cor cheia) é o que se destaca. */
+    color: var(--gesint-content-muted);
 }
 
 .gesint-label--required::after {

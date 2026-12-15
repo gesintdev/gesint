@@ -531,7 +531,7 @@ export function OffboardingFormClient() {
                                                     type="text"
                                                     className={clsx(
                                                         "gesint-control h-10 w-full px-3 text-sm",
-                                                        readOnly && "gesint-field--disabled",
+                                                        readOnly && "gesint-field--readonly",
                                                     )}
                                                     value={item.notes ?? ""}
                                                     disabled={readOnly}
