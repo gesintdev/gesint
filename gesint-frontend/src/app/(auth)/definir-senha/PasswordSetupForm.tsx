@@ -24,6 +24,12 @@ function tokenValidationErrorMessage(error: unknown): string {
         if (error.code === "TENANT_SUSPENDED") {
             return "Licença suspensa ou cancelada.";
         }
+        if (error.code === "TENANT_BLOCKED") {
+            return "Acesso bloqueado. Fale com o administrador da sua empresa ou com a Gesint.";
+        }
+        if (error.code === "TENANT_INACTIVE") {
+            return "Cliente inativo. Fale com o administrador da sua empresa ou com a Gesint.";
+        }
         return error.displayMessage || "Token inválido.";
     }
     return "Token inválido.";

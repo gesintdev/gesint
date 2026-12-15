@@ -167,7 +167,10 @@ export async function listHubClients(email: string): Promise<HubClient[]> {
         LEFT JOIN admin.client_environment_config cfg
           ON cfg.client_id = c.id
          AND cfg.status = 'ACTIVE'::gesint_types.status_enum
+        LEFT JOIN admin.client_access_state acc ON acc.client_id = c.id
         WHERE c.status = 'ACTIVE'::gesint_types.status_enum
+          AND NOT COALESCE(acc.blocked, false)
+          AND NOT COALESCE(acc.inactive, false)
         ORDER BY c.id,
                  CASE WHEN cfg.provisioning_status = 'READY' THEN 0 ELSE 1 END,
                  cfg.updated_at DESC NULLS LAST
@@ -185,8 +188,11 @@ export async function listHubClients(email: string): Promise<HubClient[]> {
         `SELECT c.slug
          FROM admin.client_user u
          JOIN admin.client c ON c.id = u.client_id
+         LEFT JOIN admin.client_access_state acc ON acc.client_id = c.id
          WHERE u.status = 'ACTIVE'::gesint_types.status_enum
            AND c.status = 'ACTIVE'::gesint_types.status_enum
+           AND NOT COALESCE(acc.blocked, false)
+           AND NOT COALESCE(acc.inactive, false)
            AND lower(u.email) = $1`,
         [email],
     );

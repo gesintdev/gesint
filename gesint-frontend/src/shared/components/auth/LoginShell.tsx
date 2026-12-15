@@ -23,14 +23,14 @@ const BRAND_MODULES: BrandModule[] = [
         description: "Admissões, férias, afastamentos e desligamentos",
     },
     {
-        icon: Fingerprint,
-        title: "Gestão de Ponto",
-        description: "Jornada, banco de horas, espelho de ponto e alertas da CLT",
-    },
-    {
         icon: Users,
         title: "Recursos Humanos",
         description: "Recrutamento, experiência, PDI e feedback",
+    },
+    {
+        icon: Fingerprint,
+        title: "Gestão de Ponto",
+        description: "Jornada, banco de horas, espelho de ponto e alertas da CLT",
     }
 ];
 
@@ -66,7 +66,7 @@ export function LoginShell({children}: LoginShellProps) {
 
                     <div className="login-brand__copy">
                         <p className="login-brand__eyebrow">Plataforma de gestão de pessoas</p>
-                        <h2 className="login-brand__headline">DP e RH em uma só plataforma.</h2>
+                        <h2 className="login-brand__headline">DP, RH e Gestão de Ponto em uma só plataforma.</h2>
                         <p className="login-brand__lead">
                             Cada processo no lugar certo.
                         </p>

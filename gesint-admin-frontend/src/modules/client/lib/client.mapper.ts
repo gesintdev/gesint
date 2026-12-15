@@ -3,6 +3,7 @@ import type {
     ClientContactDto,
     ClientCreateDto,
     ClientFormDto,
+    ClientStatusAction,
 } from "@/modules/client/dto/client.dto";
 import { digitsOnly } from "@/shared/lib/input/digits";
 import { maskSinglePhone } from "@/shared/lib/input/phone";
@@ -127,4 +128,35 @@ export function statusLabel(status?: string): string {
         default:
             return status ?? "—";
     }
+}
+
+/** Situação vigente do cliente: bloqueio vence inativação, que vence ativo. */
+export function clientAccessLabel(client: Client): string {
+    if (client.blocked) return "Bloqueado";
+    if (client.inactive) return "Inativo";
+    return statusLabel(client.status);
+}
+
+export const CLIENT_STATUS_ACTION_LABELS: Record<ClientStatusAction, string> = {
+    BLOCK: "Bloqueio",
+    UNBLOCK: "Desbloqueio",
+    INACTIVATE: "Inativação",
+    ACTIVATE: "Ativação",
+};
+
+/** yyyy-MM-dd → dd/MM/yyyy, sem passar por Date (evita deslocar o dia pelo fuso). */
+export function formatIsoDate(value?: string | null): string {
+    if (!value) return "";
+    const [year, month, day] = value.slice(0, 10).split("-");
+    return year && month && day ? `${day}/${month}/${year}` : value;
+}
+
+/** Hoje em America/Sao_Paulo, no formato yyyy-MM-dd do campo de data. */
+export function todayIsoDate(): string {
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Sao_Paulo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    }).format(new Date());
 }

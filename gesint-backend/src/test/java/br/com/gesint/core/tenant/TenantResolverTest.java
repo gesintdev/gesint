@@ -117,6 +117,44 @@ class TenantResolverTest {
     }
 
     @Test
+    void rejectsBlockedClient() {
+        TenantContext blocked = new TenantContext(
+                UUID.randomUUID(),
+                "empresa-a",
+                "tenant_empresa_a",
+                "Empresa A",
+                TenantProvisioningStatus.READY,
+                "ACTIVE",
+                true,
+                false);
+        when(adminClientLookup.findBySubdomain("empresa-a")).thenReturn(Optional.of(blocked));
+
+        assertThatThrownBy(() -> resolver.resolve("empresa-a.gesint.com.br", null))
+                .isInstanceOf(BusinessException.class)
+                .extracting(ex -> ((BusinessException) ex).getCode())
+                .isEqualTo(TenantExceptions.BLOCKED_CODE);
+    }
+
+    @Test
+    void rejectsInactiveClient() {
+        TenantContext inactive = new TenantContext(
+                UUID.randomUUID(),
+                "empresa-a",
+                "tenant_empresa_a",
+                "Empresa A",
+                TenantProvisioningStatus.READY,
+                "ACTIVE",
+                false,
+                true);
+        when(adminClientLookup.findByCompanyCode("123456789")).thenReturn(Optional.of(inactive));
+
+        assertThatThrownBy(() -> resolver.resolveByCompanyCode("123456789"))
+                .isInstanceOf(BusinessException.class)
+                .extracting(ex -> ((BusinessException) ex).getCode())
+                .isEqualTo(TenantExceptions.INACTIVE_CODE);
+    }
+
+    @Test
     void ignoresSlugThatDiffersFromTheDefinedSubdomain() {
         UUID clientId = UUID.randomUUID();
         TenantContext context = new TenantContext(

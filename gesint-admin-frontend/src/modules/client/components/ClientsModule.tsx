@@ -5,11 +5,12 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { ClientCadastro } from "@/modules/client/components/ClientCadastro";
+import { type ClientStatusAxis, ClientStatusModal } from "@/modules/client/components/ClientStatusModal";
 import type { Client } from "@/modules/client/dto/client.dto";
 import {
+    clientAccessLabel,
     clientPhonesLabel,
     clientPrimaryEmail,
-    statusLabel,
 } from "@/modules/client/lib/client.mapper";
 import {
     collectTenantSchemaSyncWarnings,
@@ -24,13 +25,13 @@ import { AdminPagination } from "@/shared/components/ui/admin/AdminPagination";
 import { AdminSearchBar } from "@/shared/components/ui/admin/AdminSearchBar";
 import { ExceptionCapture } from "@/shared/exceptions/exception-capture";
 import { useOptimisticPath } from "@/shared/hooks/useOptimisticPath";
-import { SystemAlert } from "@/shared/system-alert";
 import {
     clientsFormPath,
     clientsListPath,
     type ClientSubTabKey,
     isClientSubTab,
 } from "@/shared/routing/admin-nav";
+import { SystemAlert } from "@/shared/system-alert";
 import { DataType } from "@/shared/types/data-type";
 
 type ClientsPathState = {
@@ -59,6 +60,7 @@ export function ClientsModule() {
     const [selectedClient, setSelectedClient] = useState<Client | null>(null);
     const [loading, setLoading] = useState(true);
     const [syncingAll, setSyncingAll] = useState(false);
+    const [statusTarget, setStatusTarget] = useState<{ client: Client; axis: ClientStatusAxis } | null>(null);
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
     const perPage = 10;
@@ -134,6 +136,9 @@ export function ClientsModule() {
         ...client,
         contactEmail: clientPrimaryEmail(client),
         contactPhone: clientPhonesLabel(client),
+        accessLabel: clientAccessLabel(client),
+        accessAction: "",
+        activityAction: "",
     }));
 
     const openForm = (client: Client) => {
@@ -190,6 +195,17 @@ export function ClientsModule() {
                 subTab,
             }, "replace");
         }
+    };
+
+    const handleStatusChanged = async (client: Client) => {
+        setClients((prev) => prev.map((item) => (item.id === client.id ? client : item)));
+        setSelectedClient((prev) => (prev?.id === client.id ? client : prev));
+    };
+
+    const handlePurged = async () => {
+        setSelectedClient(null);
+        navigate(clientsListPath(), { view: "list", recordId: "", subTab: "basics" }, "replace");
+        await loadClients();
     };
 
     const syncAllSchemas = async () => {
@@ -303,10 +319,44 @@ export function ClientsModule() {
                                 { key: "contactEmail", label: "Email", dataType: DataType.EMAIL },
                                 { key: "contactPhone", label: "Telefones", width: 160, dataType: DataType.PHONE },
                                 {
-                                    key: "status",
+                                    key: "accessLabel",
                                     label: "Status",
-                                    width: 90,
-                                    render: (value) => <AdminBadge status={statusLabel(String(value))} />,
+                                    width: 100,
+                                    render: (value) => <AdminBadge status={String(value)} />,
+                                },
+                                {
+                                    key: "accessAction",
+                                    label: "Acesso",
+                                    width: 110,
+                                    render: (_value, row) => {
+                                        const client = row as unknown as Client;
+                                        return (
+                                            <AdminBtn
+                                                size="xs"
+                                                variant={client.blocked ? "secondary" : "danger"}
+                                                onClick={() => setStatusTarget({ client, axis: "access" })}
+                                            >
+                                                {client.blocked ? "Desbloquear" : "Bloquear"}
+                                            </AdminBtn>
+                                        );
+                                    },
+                                },
+                                {
+                                    key: "activityAction",
+                                    label: "Situação",
+                                    width: 100,
+                                    render: (_value, row) => {
+                                        const client = row as unknown as Client;
+                                        return (
+                                            <AdminBtn
+                                                size="xs"
+                                                variant="secondary"
+                                                onClick={() => setStatusTarget({ client, axis: "activity" })}
+                                            >
+                                                {client.inactive ? "Ativar" : "Inativar"}
+                                            </AdminBtn>
+                                        );
+                                    },
                                 },
                             ]}
                             rows={paged as unknown as Record<string, unknown>[]}
@@ -355,6 +405,7 @@ export function ClientsModule() {
                             });
                         }}
                         onSaved={handleSaved}
+                        onPurged={handlePurged}
                         onCancel={() =>
                             navigate(clientsListPath(), {
                                 view: "list",
@@ -367,6 +418,13 @@ export function ClientsModule() {
                     <div style={{ fontSize: 13, color: "var(--ga-text-muted)" }}>Carregando cliente...</div>
                 )}
             </div>
+
+            <ClientStatusModal
+                client={statusTarget?.client ?? null}
+                axis={statusTarget?.axis ?? "access"}
+                onClose={() => setStatusTarget(null)}
+                onChanged={handleStatusChanged}
+            />
         </div>
     );
 }
