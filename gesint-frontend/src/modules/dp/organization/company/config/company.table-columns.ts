@@ -13,7 +13,7 @@ export const COMPANY_TABLE_COLUMNS: TableColumnConfig[] = [
         id: "cnpj",
         columnName: "CNPJ",
         fieldValue: "cnpj",
-        dataType: TableDataType.TEXT,
+        dataType: TableDataType.CNPJ,
     },
     {
         id: "city",

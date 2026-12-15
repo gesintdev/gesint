@@ -8,6 +8,8 @@ import { medicalClinicKeys } from "@/modules/dp/occupational-exam/clinic/medical
 import { medicalClinicService } from "@/modules/dp/occupational-exam/clinic/services/medical-clinic.service";
 import { TablePagination } from "@/shared/components/data/TablePagination";
 import { ExceptionCapture } from "@/shared/exceptions";
+import { maskCnpj } from "@/shared/lib/input/cnpj";
+import { maskPhone } from "@/shared/lib/input/phone";
 
 type PhysicianClinicPickerProps = {
     selectedIds: string[];
@@ -98,8 +100,8 @@ export function PhysicianClinicPicker({ selectedIds, onChange, disabled }: Physi
                                         />
                                     </td>
                                     <td className="font-medium">{clinic.corporateName}</td>
-                                    <td className="hidden md:table-cell">{clinic.cnpj}</td>
-                                    <td className="hidden lg:table-cell">{clinic.phone ?? "—"}</td>
+                                    <td className="hidden md:table-cell">{maskCnpj(clinic.cnpj)}</td>
+                                    <td className="hidden lg:table-cell">{clinic.phone ? maskPhone(clinic.phone) : "—"}</td>
                                 </tr>
                             );
                         })}
