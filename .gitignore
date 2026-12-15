@@ -40,3 +40,5 @@ Thumbs.db
 
 # --- Storage local de uploads (dev) ---
 /data/
+gesint-backend/data/
+gesint-admin-backend/data/
