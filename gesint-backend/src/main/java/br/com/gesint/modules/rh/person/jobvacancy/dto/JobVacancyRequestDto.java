@@ -95,4 +95,13 @@ public class JobVacancyRequestDto {
 
     @JsonProperty("publishGoogleJobs")
     private Boolean publishGoogleJobs;
+
+    @JsonProperty("jobBoard")
+    private Boolean jobBoard;
+
+    private Boolean confidential;
+
+    private UUID stateId;
+
+    private UUID cityId;
 }

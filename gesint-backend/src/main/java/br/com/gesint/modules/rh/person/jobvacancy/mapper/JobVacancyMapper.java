@@ -8,12 +8,21 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Component;
 
+import br.com.gesint.modules.rh.person.collaborators.address.service.AddressReferenceResolver;
+import br.com.gesint.modules.rh.person.collaborators.address.service.AddressReferenceResolver.AddressReference;
 import br.com.gesint.modules.rh.person.jobvacancy.dto.JobVacancyRequestDto;
 import br.com.gesint.modules.rh.person.jobvacancy.dto.JobVacancyResponseDto;
 import br.com.gesint.modules.rh.person.jobvacancy.entity.JobVacancy;
 
 @Component
 public class JobVacancyMapper {
+
+    private final AddressReferenceResolver addressReferenceResolver;
+
+    public JobVacancyMapper(AddressReferenceResolver addressReferenceResolver) {
+        this.addressReferenceResolver = addressReferenceResolver;
+    }
+
     public JobVacancy toEntity(JobVacancyRequestDto dto) {
         JobVacancy entity = JobVacancy.builder()
                 .jobPositionId(dto.getJobPositionId())
@@ -41,8 +50,11 @@ public class JobVacancyMapper {
                 .candidateReturnSlaBusinessDays(resolveSlaDays(dto.getCandidateReturnSlaBusinessDays()))
                 .affirmativePcd(Boolean.TRUE.equals(dto.getAffirmativePcd()))
                 .publishGoogleJobs(resolvePublishGoogleJobs(dto.getPublishGoogleJobs()))
+                .jobBoard(!Boolean.FALSE.equals(dto.getJobBoard()))
+                .confidential(Boolean.TRUE.equals(dto.getConfidential()))
                 .build();
         applyRequirements(entity, dto);
+        applyLocation(entity, dto);
         return entity;
     }
 
@@ -73,6 +85,16 @@ public class JobVacancyMapper {
         entity.setCandidateReturnSlaBusinessDays(resolveSlaDays(dto.getCandidateReturnSlaBusinessDays()));
         entity.setAffirmativePcd(Boolean.TRUE.equals(dto.getAffirmativePcd()));
         entity.setPublishGoogleJobs(resolvePublishGoogleJobs(dto.getPublishGoogleJobs()));
+        entity.setJobBoard(!Boolean.FALSE.equals(dto.getJobBoard()));
+        entity.setConfidential(Boolean.TRUE.equals(dto.getConfidential()));
+        applyLocation(entity, dto);
+    }
+
+    /** UF e cidade do catalogo (filtro de local do Portal de Vagas). */
+    private void applyLocation(JobVacancy entity, JobVacancyRequestDto dto) {
+        AddressReference reference = addressReferenceResolver.resolve(dto.getStateId(), dto.getCityId());
+        entity.setState(reference.state());
+        entity.setCity(reference.city());
     }
 
     public JobVacancyResponseDto toResponse(JobVacancy entity) {
@@ -112,6 +134,12 @@ public class JobVacancyMapper {
                 .candidateReturnSlaBusinessDays(resolveSlaDays(entity.getCandidateReturnSlaBusinessDays()))
                 .affirmativePcd(Boolean.TRUE.equals(entity.getAffirmativePcd()))
                 .publishGoogleJobs(resolvePublishGoogleJobs(entity.getPublishGoogleJobs()))
+                .jobBoard(!Boolean.FALSE.equals(entity.getJobBoard()))
+                .confidential(Boolean.TRUE.equals(entity.getConfidential()))
+                .stateId(entity.getState() != null ? entity.getState().getId() : null)
+                .stateCode(entity.getState() != null ? entity.getState().getAbbreviation() : null)
+                .cityId(entity.getCity() != null ? entity.getCity().getId() : null)
+                .cityName(entity.getCity() != null ? entity.getCity().getName() : null)
                 .candidateCount(candidateCount)
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())

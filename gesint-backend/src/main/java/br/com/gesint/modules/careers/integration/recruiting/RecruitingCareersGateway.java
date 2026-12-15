@@ -282,6 +282,12 @@ public class RecruitingCareersGateway implements CareersPlatformGateway {
                 .publishedAt(vacancy.getPublishedAt())
                 .expectedCompletionDate(vacancy.getExpectedCompletionDate())
                 .publishGoogleJobs(vacancy.getPublishGoogleJobs() == null || Boolean.TRUE.equals(vacancy.getPublishGoogleJobs()))
+                .jobBoard(!Boolean.FALSE.equals(vacancy.getJobBoard()))
+                .confidential(Boolean.TRUE.equals(vacancy.getConfidential()))
+                .affirmativePcd(Boolean.TRUE.equals(vacancy.getAffirmativePcd()))
+                .candidateReturnSlaBusinessDays(vacancy.getCandidateReturnSlaBusinessDays())
+                .cityName(vacancy.getCity() == null ? null : vacancy.getCity().getName())
+                .stateCode(vacancy.getState() == null ? null : vacancy.getState().getAbbreviation())
                 .build();
     }
 }

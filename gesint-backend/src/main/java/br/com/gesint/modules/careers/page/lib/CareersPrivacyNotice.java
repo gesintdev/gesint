@@ -27,7 +27,18 @@ public final class CareersPrivacyNotice {
             (LGPD, art. 18), pelo contato do recrutador.
             """;
 
+    /** Versao do aviso mostrado na vaga confidencial do Portal de Vagas. */
+    public static final String CONFIDENTIAL_VERSION = "padrao-confidencial-v1";
+
     private CareersPrivacyNotice() {}
+
+    /**
+     * Vaga confidencial: a empresa nao aparece no Portal de Vagas. O aviso diz quem trata os dados sem
+     * nomear a empresa, que se identifica ao candidato no contato do processo.
+     */
+    public static String confidentialText() {
+        return DEFAULT_TEMPLATE.formatted("A empresa responsável por esta vaga (que se identifica a você no contato do processo)");
+    }
 
     public static String defaultText(String organizationName) {
         String name = organizationName == null || organizationName.isBlank() ? "A empresa" : organizationName.trim();

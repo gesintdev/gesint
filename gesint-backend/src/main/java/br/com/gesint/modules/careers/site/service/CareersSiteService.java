@@ -105,7 +105,42 @@ public class CareersSiteService {
                 .build();
     }
 
+    /** Recorte da empresa para o indice do Portal de Vagas (so vagas marcadas para a vitrine geral). */
+    public CareersBoardSnapshot boardSnapshot() {
+        String organizationName = platformGateway.organizationName();
+        CareersPageSnapshotDto published = pageService.findPublished().orElse(null);
+        CareersThemeDto theme = published == null ? null : published.getTheme();
+        boolean showSalary = theme == null || !Boolean.FALSE.equals(theme.getShowSalary());
+        String displayName = theme == null ? null : trimToNull(theme.getDisplayName());
+        return new CareersBoardSnapshot(
+                displayName == null ? organizationName : displayName,
+                theme == null ? null : theme.getLogoObjectId(),
+                showSalary,
+                platformGateway.listPublishedVacancies().stream().filter(CareersVacancy::isJobBoard).toList());
+    }
+
+    /** Aviso de privacidade da vaga; na vaga confidencial, o padrao sem o nome da empresa. */
+    public CareersPrivacyDto privacyFor(boolean confidential) {
+        if (confidential) {
+            return CareersPrivacyDto.builder()
+                    .notice(CareersPrivacyNotice.confidentialText())
+                    .version(CareersPrivacyNotice.CONFIDENTIAL_VERSION)
+                    .talentPoolMonths(talentPoolMonths(pageService.findPublished().orElse(null)))
+                    .build();
+        }
+        return toPrivacy(pageService.findPublished().orElse(null), platformGateway.organizationName());
+    }
+
     public CareersApplicationResponseDto apply(String slug, CareersApplicationRequestDto request, MultipartFile resume) {
+        return apply(slug, request, resume, false);
+    }
+
+    /**
+     * Candidatura. {@code confidential}: veio do Portal de Vagas numa vaga confidencial; o candidato leu o
+     * aviso padrao sem o nome da empresa e e essa versao que fica gravada.
+     */
+    public CareersApplicationResponseDto apply(
+            String slug, CareersApplicationRequestDto request, MultipartFile resume, boolean confidential) {
         CareersVacancy vacancy = platformGateway.findPublishedVacancy(slug).orElseThrow(CareersSiteException::vacancyNotFound);
 
         String fullName = trimToNull(request.getFullName());
@@ -132,8 +167,7 @@ public class CareersSiteService {
             throw CareersSiteException.resumeOrExperienceRequired();
         }
 
-        CareersPageSnapshotDto published = pageService.findPublished().orElse(null);
-        CareersPrivacyDto privacy = toPrivacy(published, platformGateway.organizationName());
+        CareersPrivacyDto privacy = privacyFor(confidential && vacancy.isConfidential());
         OffsetDateTime now = OffsetDateTime.now();
         boolean talentPool = Boolean.TRUE.equals(request.getTalentPoolConsent());
 
@@ -171,9 +205,36 @@ public class CareersSiteService {
     private static void validateResume(MultipartFile resume) {
         String name = resume.getOriginalFilename() == null ? "" : resume.getOriginalFilename().toLowerCase(Locale.ROOT);
         boolean allowedExtension = RESUME_EXTENSIONS.stream().anyMatch(name::endsWith);
-        if (!allowedExtension || resume.getSize() > MAX_RESUME_BYTES) {
+        if (!allowedExtension || resume.getSize() > MAX_RESUME_BYTES || !hasDocumentSignature(resume, name)) {
             throw CareersSiteException.resumeInvalid();
         }
+    }
+
+    /**
+     * O conteudo precisa ser do tipo da extensao (PDF: %PDF; DOCX: zip PK; DOC: OLE D0CF11E0). Barra
+     * executavel ou pagina renomeada para .pdf antes de chegar ao storage e a leitura por IA.
+     */
+    static boolean hasDocumentSignature(MultipartFile resume, String lowerName) {
+        byte[] head = new byte[8];
+        int read;
+        try (java.io.InputStream in = resume.getInputStream()) {
+            read = in.readNBytes(head, 0, head.length);
+        } catch (java.io.IOException ex) {
+            return false;
+        }
+        if (lowerName.endsWith(".pdf")) {
+            return read >= 4 && head[0] == 0x25 && head[1] == 0x50 && head[2] == 0x44 && head[3] == 0x46;
+        }
+        if (lowerName.endsWith(".docx")) {
+            return read >= 4 && head[0] == 0x50 && head[1] == 0x4B && head[2] == 0x03 && head[3] == 0x04;
+        }
+        if (lowerName.endsWith(".doc")) {
+            return read >= 8
+                    && (head[0] & 0xFF) == 0xD0 && (head[1] & 0xFF) == 0xCF && (head[2] & 0xFF) == 0x11
+                    && (head[3] & 0xFF) == 0xE0 && (head[4] & 0xFF) == 0xA1 && (head[5] & 0xFF) == 0xB1
+                    && (head[6] & 0xFF) == 0x1A && (head[7] & 0xFF) == 0xE1;
+        }
+        return false;
     }
 
     private static List<CareersBlockDto> fallbackBlocks(String organizationName) {
@@ -202,6 +263,11 @@ public class CareersSiteService {
                 .seoDescription(theme.getSeoDescription())
                 .socialLinks(theme.getSocialLinks() == null ? new LinkedHashMap<>() : theme.getSocialLinks())
                 .build();
+    }
+
+    private static int talentPoolMonths(CareersPageSnapshotDto published) {
+        Integer months = published == null || published.getTheme() == null ? null : published.getTheme().getTalentPoolMonths();
+        return months == null ? 12 : months;
     }
 
     private static CareersPrivacyDto toPrivacy(CareersPageSnapshotDto published, String organizationName) {

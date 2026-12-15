@@ -34,4 +34,13 @@ public class CareersVacancy {
     private final LocalDate expectedCompletionDate;
     /** Quando false, a página pública omite o JSON-LD JobPosting (Google for Jobs). Default true. */
     private final Boolean publishGoogleJobs;
+    /** Entra no Portal de Vagas do gesint-site. */
+    private final boolean jobBoard;
+    /** No Portal de Vagas a empresa nao aparece. */
+    private final boolean confidential;
+    private final boolean affirmativePcd;
+    private final Integer candidateReturnSlaBusinessDays;
+    /** Cidade e UF do catalogo (null quando a vaga so tem o texto livre em location). */
+    private final String cityName;
+    private final String stateCode;
 }

@@ -47,7 +47,7 @@ public class ClientPurgeService implements IClientPurgeService {
 
     private static final Pattern SAFE_SCHEMA = Pattern.compile("^[a-zA-Z_][a-zA-Z0-9_]*$");
     private static final Set<String> RESERVED_SCHEMAS =
-            Set.of("admin", "gesint_types", "site", "information_schema");
+            Set.of("admin", "gesint_types", "site", "talent", "information_schema");
     private static final String PUBLIC_SCHEMA = "public";
 
     private final ClientRepository clientRepository;
@@ -98,6 +98,7 @@ public class ClientPurgeService implements IClientPurgeService {
             }
         }
 
+        deleteTalentRows(clientId);
         deleteAdminRows(clientId);
         log.warn(
                 "Cliente #{} ({}) excluido fisicamente pelo operador {}. Dados do tenant: {}",
@@ -105,6 +106,20 @@ public class ClientPurgeService implements IClientPurgeService {
                 clientId,
                 operatorId,
                 schema == null ? "nenhum schema provisionado" : schema);
+    }
+
+    /**
+     * Linhas da empresa no schema de plataforma do Portal de Vagas (gesint-backend): vagas indexadas e
+     * vinculos das contas de candidato. A identidade do candidato fica: ela e do candidato, nao da empresa.
+     */
+    private void deleteTalentRows(UUID clientId) {
+        for (String table : List.of("job_board_listing", "candidate_identity_link")) {
+            Boolean exists = jdbcTemplate.queryForObject(
+                    "SELECT to_regclass('talent." + table + "') IS NOT NULL", Boolean.class);
+            if (Boolean.TRUE.equals(exists)) {
+                jdbcTemplate.update("DELETE FROM talent." + table + " WHERE client_id = ?", clientId);
+            }
+        }
     }
 
     private UUID assertOperatorPassword(String password) {

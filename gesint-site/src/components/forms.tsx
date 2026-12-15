@@ -50,13 +50,14 @@ function FieldShell({
 type TextFieldProps = Omit<ComponentProps<"input">, "id"> & {label: string; hint?: ReactNode};
 
 /** Campo de texto. Senha mostra/oculta. E-mail valida. Telefone usa a máscara do sistema. */
-export function TextField({label, hint, className, type = "text", required, onBlur, onChange, value, ...props}: TextFieldProps) {
+export function TextField({label, hint, className, type = "text", required, onBlur, onChange, value, defaultValue, ...props}: TextFieldProps) {
     const id = useId();
     const errorId = `${id}-error`;
     const inputRef = useRef<HTMLInputElement>(null);
     const [visible, setVisible] = useState(false);
     const [revealed, setRevealed] = useState(false);
-    const [draft, setDraft] = useState("");
+    // `defaultValue` vira o valor inicial do rascunho: o campo é sempre controlado por aqui.
+    const [draft, setDraft] = useState(defaultValue == null ? "" : String(defaultValue));
     const isPassword = type === "password";
     const isEmail = type === "email";
     const isPhone = type === "tel";

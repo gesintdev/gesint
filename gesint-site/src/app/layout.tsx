@@ -1,5 +1,6 @@
 import type {Metadata} from "next";
 import {Inter, Outfit} from "next/font/google";
+import {Suspense} from "react";
 import {BackToTop} from "@/components/BackToTop";
 import {GDustBackground} from "@/components/GDustBackground";
 import {MotionProvider} from "@/components/motion";
@@ -29,10 +30,15 @@ export default function RootLayout({children}: LayoutProps<"/">) {
             className={`${inter.variable} ${outfit.variable} h-full antialiased`}
         >
         <body className="min-h-full flex flex-col">
-        <GDustBackground/>
+        {/* Decorativos que leem a rota (usePathname): em Suspense para não travar o pré-render de rotas com parâmetro. */}
+        <Suspense fallback={null}>
+            <GDustBackground/>
+        </Suspense>
         <MotionProvider>
             {children}
-            <BackToTop/>
+            <Suspense fallback={null}>
+                <BackToTop/>
+            </Suspense>
         </MotionProvider>
         </body>
         </html>

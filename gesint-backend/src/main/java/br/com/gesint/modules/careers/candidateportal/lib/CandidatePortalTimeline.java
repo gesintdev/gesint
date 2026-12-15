@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import br.com.gesint.modules.careers.candidateportal.dto.CandidatePortalTimelineStepDto;
+import br.com.gesint.modules.rh.person.jobvacancyapplication.entity.CandidateAcceptanceEnum;
 import br.com.gesint.modules.rh.person.jobvacancyapplication.entity.JobVacancyApplication;
 import br.com.gesint.modules.rh.person.jobvacancyapplication.entity.JobVacancyApplicationStatusEnum;
 
@@ -56,6 +57,14 @@ public final class CandidatePortalTimeline {
             case WITHDRAWN -> "Candidatura retirada";
             default -> null;
         };
+    }
+
+    /** Proposta enviada aguardando o aceite do candidato (ainda sem admissao aberta). */
+    public static boolean offerPending(JobVacancyApplication application) {
+        return application.getApplicationStatus() == JobVacancyApplicationStatusEnum.OFFER
+                && application.getCandidateAcceptance() == CandidateAcceptanceEnum.PENDING
+                && application.getOfferSentAt() != null
+                && application.getAdmissionProcessId() == null;
     }
 
     public static boolean withdrawable(JobVacancyApplication application) {

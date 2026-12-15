@@ -50,7 +50,7 @@ export function SiteHeader() {
                         <Logo className="h-7 lg:h-[34px]"/>
                     </SmartLink>
 
-                    <nav aria-label="Principal" className="hidden items-center gap-8 lg:flex xl:justify-center xl:gap-11">
+                    <nav aria-label="Principal" className="hidden items-center gap-6 lg:flex xl:justify-center xl:gap-8">
                         {navItems.map((item) => (
                             <SmartLink key={item.href} href={item.href} className="site-nav-link group">
                                 {item.label}

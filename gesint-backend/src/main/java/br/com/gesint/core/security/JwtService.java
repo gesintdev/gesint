@@ -33,6 +33,9 @@ public class JwtService {
     public static final String TYPE_COLLABORATOR_REFRESH = "collaborator_refresh";
     public static final String CLAIM_COLLABORATOR_ID = "collaboratorId";
     public static final String CLAIM_SESSION_ID = "sessionId";
+    /** Conta unica do candidato no Portal de Vagas (schema talent). Sem tenant e sem permissions. */
+    public static final String PRINCIPAL_TALENT = "talent";
+    public static final String TYPE_TALENT_SESSION = "talent_session";
     /**
      * Excecoes de permissao por filial: {@code {"<branchId>": ["payroll:read", ...]}}.
      *
@@ -172,6 +175,38 @@ public class JwtService {
                     && TYPE_CANDIDATE_REFRESH.equals(claims.get("type", String.class));
         } catch (io.jsonwebtoken.JwtException ex) {
             return false;
+        }
+    }
+
+    /**
+     * Sessao do candidato no Portal de Vagas. Vai no cabecalho X-Talent-Session (nunca em Authorization,
+     * que e da sessao de empresa) e so vale com a sessao {@code sessionId} ativa no schema talent.
+     */
+    public String generateTalentSessionToken(UUID identityId, UUID sessionId, Instant expiresAt) {
+        return Jwts.builder()
+                .subject(identityId.toString())
+                .claim("type", TYPE_TALENT_SESSION)
+                .claim(CLAIM_PRINCIPAL, PRINCIPAL_TALENT)
+                .claim(CLAIM_SESSION_ID, sessionId.toString())
+                .claim("permissions", List.of())
+                .issuedAt(new Date())
+                .expiration(Date.from(expiresAt))
+                .signWith(secretKey)
+                .compact();
+    }
+
+    /** Claims da sessao do Portal de Vagas, ou vazio se o token for de outro tipo, invalido ou vencido. */
+    public Optional<Claims> parseTalentSession(String token) {
+        if (token == null || token.isBlank()) {
+            return Optional.empty();
+        }
+        try {
+            Claims claims = parseClaims(token.trim());
+            boolean talent = PRINCIPAL_TALENT.equals(claims.get(CLAIM_PRINCIPAL, String.class))
+                    && TYPE_TALENT_SESSION.equals(claims.get("type", String.class));
+            return talent ? Optional.of(claims) : Optional.empty();
+        } catch (io.jsonwebtoken.JwtException | IllegalArgumentException ex) {
+            return Optional.empty();
         }
     }
 

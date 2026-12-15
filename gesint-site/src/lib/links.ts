@@ -14,6 +14,8 @@ export const links = {
     collaboratorPortal: "/colaborador",
     collaboratorLogin: "/colaborador/entrar",
     collaboratorFirstAccess: "/colaborador/primeiro-acesso",
+    /** Portal de Vagas: vagas abertas de todas as empresas que usam o Gesint. */
+    jobs: "/vagas",
     contact: "/contato",
     privacy: "/privacidade",
     terms: "/termos",
@@ -28,6 +30,7 @@ export const links = {
 
 /** Menu principal (cabeçalho no desktop e no celular). */
 export const navItems = [
+    {label: "Vagas", href: links.jobs},
     {label: "Soluções", href: links.solutions},
     {label: "Recursos", href: links.features},
     {label: "Assistente I.A.", href: links.assistant},

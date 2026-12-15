@@ -11,7 +11,7 @@ import {isEmail} from "@/lib/fields";
 const SCHEMA_NAME = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
 const SLUG = /^[a-z0-9][a-z0-9_-]{0,62}$/i;
 const RESERVED_SLUGS = new Set(["www", "api", "admin", "app", "ponto", "public", "dev-public"]);
-const NON_TENANT_SCHEMAS = new Set(["public", "admin", "site", "gesint_types"]);
+const NON_TENANT_SCHEMAS = new Set(["public", "admin", "site", "talent", "gesint_types"]);
 
 export type HubUser = {
     id: string;
