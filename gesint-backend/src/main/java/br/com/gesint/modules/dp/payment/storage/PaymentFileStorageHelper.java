@@ -1,56 +1,56 @@
 package br.com.gesint.modules.dp.payment.storage;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.InputStream;
 import java.security.MessageDigest;
 import java.util.HashMap;
 import java.util.HexFormat;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.stereotype.Component;
 
 import br.com.gesint.core.entity.StatusEnum;
-import br.com.gesint.modules.storage.config.StorageProperties;
 import br.com.gesint.modules.storage.entity.StorageObject;
 import br.com.gesint.modules.storage.repository.StorageObjectRepository;
+import br.com.gesint.modules.storage.service.StorageBlobStore;
 
 @Component
 public class PaymentFileStorageHelper {
 
     private final StorageObjectRepository objectRepository;
-    private final StorageProperties properties;
+    private final StorageBlobStore blobStore;
 
-    public PaymentFileStorageHelper(StorageObjectRepository objectRepository, StorageProperties properties) {
+    public PaymentFileStorageHelper(StorageObjectRepository objectRepository, StorageBlobStore blobStore) {
         this.objectRepository = objectRepository;
-        this.properties = properties;
+        this.blobStore = blobStore;
     }
 
     public UUID storePdfBytes(byte[] bytes, String filename) {
         try {
-            UUID objectId = UUID.randomUUID();
             String safeName = sanitizeFilename(filename);
-            Path basePath = Path.of(properties.localBasePath()).toAbsolutePath().normalize();
-            Path targetDir = basePath.resolve(objectId.toString());
-            Files.createDirectories(targetDir);
-            Path targetFile = targetDir.resolve(safeName);
-            Files.write(targetFile, bytes);
+            StorageBlobStore.StoredBlob stored = blobStore.put(
+                    blobStore.objectKey(UUID.randomUUID(), safeName),
+                    new ByteArrayInputStream(bytes),
+                    bytes.length,
+                    "application/pdf");
 
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             String sha256Hex = HexFormat.of().formatHex(digest.digest(bytes));
 
             StorageObject entity = StorageObject.builder()
-                    .bucket(properties.bucket() != null ? properties.bucket() : "gesint-local")
-                    .objectKey(objectId + "/" + safeName)
+                    .bucket(stored.bucket())
+                    .objectKey(stored.objectKey())
                     .versionId("null")
                     .isLatest(true)
                     .contentType("application/pdf")
                     .contentLength((long) bytes.length)
                     .etag(sha256Hex)
                     .storageClass("STANDARD")
-                    .localFilePath(targetFile.toString())
+                    .localFilePath(stored.localFilePath())
                     .sha256Hex(sha256Hex)
-                    .metadata(new HashMap<>())
+                    .metadata(new HashMap<>(Map.of("environment", blobStore.environment())))
                     .build();
             entity.setStatus(StatusEnum.ACTIVE);
             return objectRepository.save(entity).getId();
@@ -64,8 +64,8 @@ public class PaymentFileStorageHelper {
                 .findById(objectId)
                 .filter(item -> item.getStatus() != StatusEnum.DELETED)
                 .orElseThrow(() -> new IllegalStateException("Storage object not found"));
-        try {
-            return Files.readAllBytes(Path.of(object.getLocalFilePath()));
+        try (InputStream in = blobStore.open(object)) {
+            return in.readAllBytes();
         } catch (IOException ex) {
             throw new IllegalStateException("Failed to read storage object", ex);
         }

@@ -19,7 +19,7 @@ Estes arquivos são a fonte das regras. O nome certo é `.agents/rules/*.mdc` pa
 | `.agents/rules/gesint-payroll-module.mdc` | Folha de pagamento (CTB) | Qualquer alteração de folha |
 | `docs/modulos/` | Regras de negócio do módulo (férias, folha, recesso, permissões) | Antes de mudar a regra daquele módulo |
 | `docs/arquitetura/multi-tenant.md` | DNS, tenant, control plane / data plane | Host, login, schema de cliente |
-| `docs/arquitetura/armazenamento.md` | Disco local hoje; nuvem futura é Cloudflare R2 | Upload, anexo, object storage |
+| `docs/arquitetura/armazenamento.md` | Disco local ou Cloudflare R2 (`STORAGE_PROVIDER`) | Upload, anexo, object storage |
 | `docs/ops/producao-gesint.md` | Hosts de produção, boot e ordem de deploy no Coolify | Deploy, DNS, Coolify |
 
 Não criar um segundo design system, um segundo modal, um segundo select nem uma regra de negócio paralela à que já está nesses arquivos.
@@ -105,7 +105,7 @@ Novos módulos devem seguir o mesmo caminho do menu lateral. Exemplo: se a sideb
 - RBAC com `@PreAuthorize` no service do módulo.
 - Entidades: `BaseEntity` (UUID, status) + `AuditEntity` (created/updated by/at).
 - Soft delete: `status = DELETED`; nunca DELETE físico para entidades de negócio.
-  - Única exceção: a exclusão do cliente no Admin (`ClientPurgeService`, `POST /api/v1/clients/{id}/actions/purge`). Ela apaga o schema do tenant e toda linha `admin.*` com `client_id`, depois de conferir o slug digitado e a senha do operador. Os arquivos passam por `TenantFileStoragePurger`: hoje não apagam nada, porque estão no disco do Client; a implementação do R2 entra nesse ponto. Cliente no schema `public` (só dev) esvazia o `public` quando `gesint-admin.client-purge.allow-public-reset=true`. Não criar outro DELETE físico sem pedido explícito.
+  - Única exceção: a exclusão do cliente no Admin (`ClientPurgeService`, `POST /api/v1/clients/{id}/actions/purge`). Ela apaga o schema do tenant e toda linha `admin.*` com `client_id`, depois de conferir o slug digitado e a senha do operador. Os arquivos passam por `TenantFileStoragePurger`: com `STORAGE_PROVIDER=r2` são apagados do bucket depois do commit; no disco local do Client não são apagados. Cliente no schema `public` (só dev) esvazia o `public` quando `gesint-admin.client-purge.allow-public-reset=true`. Não criar outro DELETE físico sem pedido explícito.
 - Histórico obrigatório (Hibernate Envers): toda entidade com CRUD (e filhos do agregado) leva `@Audited`. Ver seção "Auditoria (Envers)".
 - Flyway para toda alteração de schema: `V{n}__descricao_snake_case.sql`.
 - API versionada: `/api/v1/...`.
@@ -199,9 +199,13 @@ Bloqueio e inativação do cliente (Admin › Clientes, botões da listagem):
 
 ## Armazenamento de arquivos
 
-O blob fica no disco do Client backend (`STORAGE_LOCAL_PATH`; em produção, volume `/data/storage`). Metadados em `storage_object`. O contrato dos módulos é `IStorageService`.
+O blob fica no disco do Client backend (`STORAGE_PROVIDER=local`, padrão; `STORAGE_LOCAL_PATH`) ou no Cloudflare R2 (`STORAGE_PROVIDER=r2`). Metadados em `storage_object`. O contrato dos módulos é `IStorageService`; gravar e ler o blob passa sempre por `StorageBlobStore`, nunca por `Files` ou cliente S3 direto no módulo.
 
-Na integração com object storage, o provedor é Cloudflare R2. Amazon S3 não é o padrão. Detalhe: `docs/arquitetura/armazenamento.md`.
+- Chave do objeto: `<STORAGE_KEY_PREFIX>/<schema do tenant>/<objectId>/<arquivo>`. O prefixo marca o ambiente (`dev`, `prod`) e também vai no metadado. Desenvolvimento usa o bucket `gesint-dev`; o backend recusa subir com prefixo diferente de `prod` num bucket de produção.
+- Objeto com `local_file_path` é lido do disco, mesmo com o R2 ativo (arquivos de antes da troca).
+- Excluir anexo move o arquivo para `trash/<chave>` no mesmo bucket (cópia na transação, original apagado após o commit). A lixeira é esvaziada à mão. Não apagar blob direto em outro ponto.
+- Exclusão física do cliente no Admin: `R2TenantFileStoragePurger` apaga as chaves do `storage_object` e o prefixo do schema, depois do commit.
+- Amazon S3 não é o provedor; o SDK S3 da AWS é só o cliente da API do R2. Detalhe: `docs/arquitetura/armazenamento.md`.
 
 ## Site institucional — regra absoluta
 

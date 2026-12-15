@@ -29,8 +29,17 @@ gesint:
     allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://*.localhost:3000,http://localhost:3001,http://localhost:8090}
   storage:
     local-base-path: ${STORAGE_LOCAL_PATH:./data/storage}
-    bucket: gesint-local
+    # local (padrao) ou r2. Para testar o R2 em dev: STORAGE_PROVIDER=r2, STORAGE_BUCKET=gesint-dev e credenciais R2_* no .env.
+    provider: ${STORAGE_PROVIDER:local}
+    bucket: ${STORAGE_BUCKET:gesint-local}
+    # Primeiro segmento da chave no bucket: tudo que sai do dev fica em dev/... (identifica e apaga o que foi teste).
+    key-prefix: ${STORAGE_KEY_PREFIX:dev}
     max-file-size: ${GESINT_STORAGE_MAX_FILE_SIZE:25MB}
+    r2:
+      account-id: ${R2_ACCOUNT_ID:}
+      access-key-id: ${R2_ACCESS_KEY_ID:}
+      secret-access-key: ${R2_SECRET_ACCESS_KEY:}
+      endpoint: ${R2_ENDPOINT:}
   payment:
     ocr:
       # Vazio = auto-detecta ./data/tessdata e ../data/tessdata (IDE na raiz vs mvn em gesint-backend)
