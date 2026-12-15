@@ -19,6 +19,8 @@ import { POPOVER_EDGE } from "@/shared/components/ui/input/popover-placement";
 
 export type TooltipPlacement = "top" | "bottom" | "left" | "right";
 
+export type TooltipAlign = "center" | "start";
+
 export type TooltipColor = "neutral" | "primary" | "secondary" | "accent" | "info" | "success" | "warning" | "error";
 
 type TooltipProps = {
@@ -31,12 +33,16 @@ type TooltipProps = {
     descriptionDelay?: number;
     /** Lado preferido. Se não couber na tela, troca para o oposto e depois para os laterais. */
     placement?: TooltipPlacement;
+    /** Alinhamento no eixo do gatilho (só em `top`/`bottom`): `start` encosta o balão e a seta no início. */
+    align?: TooltipAlign;
     color?: TooltipColor;
     /** Atraso em ms antes de abrir no hover. */
     delay?: number;
     /** Força aberto (`true`) ou fechado (`false`). Sem valor, abre por hover/foco. */
     open?: boolean;
     disabled?: boolean;
+    /** Gatilho em bloco (`flex`), para envolver um campo de formulário sem herdar o recuo da linha. */
+    block?: boolean;
     /** Classes do wrapper do gatilho. */
     className?: string;
 };
@@ -84,12 +90,21 @@ const COLOR_CLASS: Record<TooltipColor, string> = {
     error: "tooltip-error",
 };
 
-function fitsInViewport(placement: TooltipPlacement, anchor: DOMRect, width: number, height: number) {
+function fitsInViewport(
+    placement: TooltipPlacement,
+    anchor: DOMRect,
+    width: number,
+    height: number,
+    align: TooltipAlign,
+) {
     const maxX = window.innerWidth - POPOVER_EDGE;
     const maxY = window.innerHeight - POPOVER_EDGE;
     const centerX = anchor.left + anchor.width / 2;
     const centerY = anchor.top + anchor.height / 2;
-    const fitsX = centerX - width / 2 >= POPOVER_EDGE && centerX + width / 2 <= maxX;
+    const fitsX =
+        align === "start"
+            ? anchor.left >= POPOVER_EDGE && anchor.left + width <= maxX
+            : centerX - width / 2 >= POPOVER_EDGE && centerX + width / 2 <= maxX;
     const fitsY = centerY - height / 2 >= POPOVER_EDGE && centerY + height / 2 <= maxY;
 
     switch (placement) {
@@ -105,9 +120,15 @@ function fitsInViewport(placement: TooltipPlacement, anchor: DOMRect, width: num
 }
 
 /** Primeiro lado que cabe inteiro: preferido, oposto, laterais. Nenhum cabe: fica no preferido. */
-function resolvePlacement(preferred: TooltipPlacement, anchor: DOMRect, width: number, height: number) {
+function resolvePlacement(
+    preferred: TooltipPlacement,
+    anchor: DOMRect,
+    width: number,
+    height: number,
+    align: TooltipAlign,
+) {
     const candidates = [preferred, OPPOSITE[preferred], ...PERPENDICULAR[preferred]];
-    return candidates.find((side) => fitsInViewport(side, anchor, width, height)) ?? preferred;
+    return candidates.find((side) => fitsInViewport(side, anchor, width, height, align)) ?? preferred;
 }
 
 function hasContent(node: ReactNode) {
@@ -140,10 +161,12 @@ export function Tooltip({
     description,
     descriptionDelay = 0,
     placement = "top",
+    align = "center",
     color = "neutral",
     delay = 0,
     open,
     disabled = false,
+    block = false,
     className,
 }: TooltipProps) {
     const tooltipId = useId();
@@ -208,9 +231,9 @@ export function Tooltip({
             width = chromeX + Math.max(textWidth(title), textWidth(descriptionBox));
             height = height - (revealRef.current?.offsetHeight ?? 0) + descriptionBox.offsetHeight;
         }
-        const side = resolvePlacement(placement, rect, width, height);
+        const side = resolvePlacement(placement, rect, width, height, align);
         setLayout((current) => (current ? { ...current, rect, placement: side } : current));
-    }, [placement]);
+    }, [placement, align]);
 
     // 1º render: balão invisível na posição do gatilho, só para medir.
     useLayoutEffect(() => {
@@ -272,7 +295,7 @@ export function Tooltip({
         <>
             <span
                 ref={triggerRef}
-                className={clsx("inline-flex", className)}
+                className={clsx(block ? "flex" : "inline-flex", className)}
                 aria-describedby={layout ? tooltipId : undefined}
                 onPointerEnter={onPointerEnter}
                 onPointerLeave={hide}
@@ -295,6 +318,7 @@ export function Tooltip({
                                   PLACEMENT_CLASS[layout.placement],
                                   COLOR_CLASS[color],
                                   hasDescription && "gesint-tooltip--rich",
+                                  align === "start" && "gesint-tooltip--start",
                                   layout.visible && "tooltip-open",
                               )}
                               style={{

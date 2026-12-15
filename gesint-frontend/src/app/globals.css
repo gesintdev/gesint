@@ -847,6 +847,28 @@ body {
     --gesint-tooltip-pad-y: 0.4375rem;
 }
 
+/*
+ * Alinhado ao início do gatilho (ex.: tooltip de campo): balão e seta encostam na borda esquerda,
+ * no lugar do centro do DaisyUI. Só `top`/`bottom`; nos laterais o centro vertical continua.
+ */
+.gesint-tooltip--start.tooltip-top > .tooltip-content,
+.gesint-tooltip--start.tooltip-bottom > .tooltip-content {
+    left: 0;
+}
+
+.gesint-tooltip--start.tooltip-top > .tooltip-content {
+    transform: translateY(var(--tt-pos, 0.25rem));
+}
+
+.gesint-tooltip--start.tooltip-bottom > .tooltip-content {
+    transform: translateY(var(--tt-pos, -0.25rem));
+}
+
+.gesint-tooltip--start.tooltip-top::after,
+.gesint-tooltip--start.tooltip-bottom::after {
+    left: 1.25rem;
+}
+
 .gesint-tooltip--rich {
     --gesint-tooltip-pad-x: 0.875rem;
     --gesint-tooltip-pad-y: 0.625rem;

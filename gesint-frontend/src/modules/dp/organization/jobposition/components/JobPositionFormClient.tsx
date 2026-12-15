@@ -40,7 +40,7 @@ import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
 import {FormSection} from "@/shared/components/ui/FormSection";
-import {InputSelect, InputSelectAutocomplete, InputString} from "@/shared/components/ui/input/index";
+import {InputSelectAutocomplete, InputString} from "@/shared/components/ui/input/index";
 import {fieldClass, InputFieldChrome} from "@/shared/components/ui/input/InputFieldChrome";
 import {SkeletonStack} from "@/shared/components/ui/SkeletonStack";
 import {useActiveBranch} from "@/shared/context/ActiveBranchContext";
@@ -188,16 +188,15 @@ export function JobPositionFormClient() {
             submitting={saveMutation.isPending}
         >
             <FormSection id="cadastro" title="Cargo">
+                <BranchRecordScopeField
+                    companyId={form.companyId}
+                    onChange={(companyId) => update("companyId", companyId)}
+                />
                 <InputString
                     label="Título do cargo"
                     value={form.title ?? ""}
                     onValueChange={(v) => update("title", v)}
                     required
-                    wrapperClassName="sm:col-span-12"
-                />
-                <BranchRecordScopeField
-                    companyId={form.companyId}
-                    onChange={(companyId) => update("companyId", companyId)}
                     wrapperClassName="sm:col-span-6"
                 />
                 <DepartmentPickerField
@@ -205,11 +204,12 @@ export function JobPositionFormClient() {
                     onValueChange={(v) => update("departmentId", v || undefined)}
                     wrapperClassName="sm:col-span-6"
                 />
-                <InputSelect
+                <InputSelectAutocomplete
                     label="Natureza do cargo"
                     items={JOB_POSITION_NATURE_ITEMS}
                     value={form.nature ?? ""}
                     onValueChange={(v) => update("nature", (v || undefined) as JobPositionNature | undefined)}
+                    placeholder="Busque a natureza do cargo..."
                     wrapperClassName="sm:col-span-6"
                 />
                 <InputSelectAutocomplete
