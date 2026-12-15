@@ -176,7 +176,18 @@ public class TenantResolver {
         return candidate;
     }
 
+    /**
+     * Toda requisicao do tenant passa por aqui ({@link TenantResolutionFilter}). Cliente bloqueado ou
+     * inativo no Admin perde acesso a tudo: login, refresh, API, app de ponto, Portal do Colaborador e
+     * carreiras. Sessao ja aberta cai na proxima requisicao.
+     */
     public void validate(TenantContext context) {
+        if (context.accessBlocked()) {
+            throw TenantException.blocked();
+        }
+        if (context.inactive()) {
+            throw TenantException.inactive();
+        }
         TenantProvisioningStatus status = context.provisioningStatus();
         if (status == TenantProvisioningStatus.SUSPENDED) {
             throw TenantException.suspended();

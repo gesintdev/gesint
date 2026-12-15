@@ -7,6 +7,7 @@ const STATUS_STYLES: Record<string, { bg: string; color: string }> = {
     Inativo: { bg: "var(--ga-badge-inactive-bg)", color: "var(--ga-badge-inactive-fg)" },
     Pausado: { bg: "var(--ga-badge-paused-bg)", color: "var(--ga-badge-paused-fg)" },
     Cancelado: { bg: "var(--ga-badge-cancelled-bg)", color: "var(--ga-badge-cancelled-fg)" },
+    Bloqueado: { bg: "var(--ga-alert-error-icon)", color: "var(--ga-on-primary)" },
 };
 
 export function AdminBadge({ status }: { status: string }) {

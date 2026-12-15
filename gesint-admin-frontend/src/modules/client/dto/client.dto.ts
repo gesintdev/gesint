@@ -25,6 +25,40 @@ export class Client {
     notes?: string;
     createdAt?: string;
     updatedAt?: string;
+    /** Bloqueio vigente hoje (motivo e fim opcional). */
+    blocked?: boolean;
+    blockReason?: string;
+    blockEndDate?: string;
+    /** Inativacao vigente hoje (motivo e fim opcional). */
+    inactive?: boolean;
+    inactiveReason?: string;
+    inactiveEndDate?: string;
+}
+
+export type ClientStatusAction = "BLOCK" | "UNBLOCK" | "INACTIVATE" | "ACTIVATE";
+
+/** Bloquear, desbloquear, inativar ou ativar. Datas em yyyy-MM-dd; inicio vazio vale hoje. */
+export class ClientStatusChangeDto {
+    action!: ClientStatusAction;
+    reason!: string;
+    startDate?: string;
+    endDate?: string;
+}
+
+export class ClientStatusEvent {
+    id!: string;
+    action!: ClientStatusAction;
+    reason!: string;
+    startDate!: string;
+    endDate?: string;
+    createdByName?: string;
+    createdAt?: string;
+}
+
+/** Confirmacao da exclusao fisica: slug digitado e senha do operador. */
+export class ClientPurgeDto {
+    confirmationSlug!: string;
+    password!: string;
 }
 
 /** Payload de create/update enviado à API. */

@@ -12,6 +12,10 @@ gesint-admin:
   # UI + API de Ambiente de desenvolvimento (edicao do admGesint).
   dev-environment:
     enabled: ${GESINT_DEV_ENVIRONMENT_UI:true}
+  # Exclusao fisica de cliente no schema public (so existe em dev): esvazia o public, que volta
+  # populado pelas migrations na proxima subida do gesint-backend. Fora de dev fica false.
+  client-purge:
+    allow-public-reset: ${GESINT_CLIENT_PURGE_ALLOW_PUBLIC_RESET:true}
   tenant-db:
     fallback-password: ${TENANT_DB_FALLBACK_PASSWORD:${DB_PASSWORD:${POSTGRES_PASSWORD:}}}
   security:

@@ -74,6 +74,24 @@ export function TenantEnvironmentGate({ children }: { children: ReactNode }) {
                     });
                     return;
                 }
+                if (code === "TENANT_BLOCKED") {
+                    setState({
+                        status: "error",
+                        title: "Acesso bloqueado",
+                        message: "O acesso deste cliente foi bloqueado. Fale com o administrador da sua empresa ou com a Gesint.",
+                        tenantSlug,
+                    });
+                    return;
+                }
+                if (code === "TENANT_INACTIVE") {
+                    setState({
+                        status: "error",
+                        title: "Cliente inativo",
+                        message: "Este cliente está inativo. Fale com o administrador da sua empresa ou com a Gesint.",
+                        tenantSlug,
+                    });
+                    return;
+                }
                 if (code === "TENANT_SUSPENDED") {
                     setState({
                         status: "error",

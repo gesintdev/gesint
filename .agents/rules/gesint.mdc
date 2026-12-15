@@ -105,6 +105,7 @@ Novos módulos devem seguir o mesmo caminho do menu lateral. Exemplo: se a sideb
 - RBAC com `@PreAuthorize` no service do módulo.
 - Entidades: `BaseEntity` (UUID, status) + `AuditEntity` (created/updated by/at).
 - Soft delete: `status = DELETED`; nunca DELETE físico para entidades de negócio.
+  - Única exceção: a exclusão do cliente no Admin (`ClientPurgeService`, `POST /api/v1/clients/{id}/actions/purge`). Ela apaga o schema do tenant e toda linha `admin.*` com `client_id`, depois de conferir o slug digitado e a senha do operador. Os arquivos passam por `TenantFileStoragePurger`: hoje não apagam nada, porque estão no disco do Client; a implementação do R2 entra nesse ponto. Cliente no schema `public` (só dev) esvazia o `public` quando `gesint-admin.client-purge.allow-public-reset=true`. Não criar outro DELETE físico sem pedido explícito.
 - Histórico obrigatório (Hibernate Envers): toda entidade com CRUD (e filhos do agregado) leva `@Audited`. Ver seção "Auditoria (Envers)".
 - Flyway para toda alteração de schema: `V{n}__descricao_snake_case.sql`.
 - API versionada: `/api/v1/...`.
@@ -174,6 +175,7 @@ Regras:
 
 - Próximo `V{n}` deve considerar apenas o backend/schema correspondente.
 - DDL do Client deve ir no `gesint-backend`.
+- Migration do Client que grava dado padrão (INSERT/UPDATE/DELETE, da V2 em diante) tem que poder rodar de novo: DDL com `IF NOT EXISTS`/`OR REPLACE` e INSERT com `ON CONFLICT` ou `NOT EXISTS`. Quando o `public` é esvaziado em dev, `PublicSeedRestoreFlywayCallback` reexecuta essas migrations na subida. `PublicSeedMigrationRerunTest` quebra o build se a regra não valer.
 - DDL da plataforma Admin deve ir no `gesint-admin-backend`.
 - Integração cross-schema no código não substitui migration no backend dono do schema.
 - `application.yml` deve manter `flyway.schemas`, `default-schema` e `table` explícitos.
@@ -188,6 +190,12 @@ Endereços em produção:
 - `www.gesint.com.br` e `gesint.com.br` (domínio cru, sem subdomínio) são o site da Gesint. Não são tenant e não abrem o ERP.
 - O endereço de cada cliente é `https://{slug}.gesint.com.br`.
 - Slugs que nunca identificam cliente: `www`, `api`, `admin`, `app`, `ponto`.
+
+Bloqueio e inativação do cliente (Admin › Clientes, botões da listagem):
+
+- Cada ação (bloquear, desbloquear, inativar, ativar) é um evento em `admin.client_status_event`, com motivo obrigatório, data início (padrão hoje) e data fim opcional e inclusiva. Em cada eixo vale o último evento cuja vigência cobre o dia. Sem evento vigente, o cliente está liberado e ativo. Com data fim, o estado anterior volta sozinho.
+- O estado de hoje vem só da view `admin.client_access_state`. `admin.client.status` guarda apenas `ACTIVE`/`DELETED`, e o `activate`/`deactivate` genérico é recusado para cliente.
+- No Client, `TenantResolver.validate` recusa com `TENANT_BLOCKED` ou `TENANT_INACTIVE`. Isso vale para toda requisição: login, API, app de ponto, Portal do Colaborador e carreiras. Agendadores (`findAllReadyTenants`) e o hub do `gesint-site` ignoram esses clientes.
 
 ## Armazenamento de arquivos
 

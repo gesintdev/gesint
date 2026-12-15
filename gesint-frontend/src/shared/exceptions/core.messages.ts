@@ -9,4 +9,6 @@ export const CORE_MESSAGES = {
     TENANT_NOT_FOUND: "Ambiente do cliente n\u00e3o encontrado",
     TENANT_NOT_READY: "Ambiente do cliente ainda n\u00e3o est\u00e1 pronto",
     TENANT_SUSPENDED: "Licen\u00e7a suspensa ou cancelada",
+    TENANT_BLOCKED: "Acesso bloqueado. Fale com o administrador da sua empresa ou com a Gesint.",
+    TENANT_INACTIVE: "Cliente inativo. Fale com o administrador da sua empresa ou com a Gesint.",
 } as const;
