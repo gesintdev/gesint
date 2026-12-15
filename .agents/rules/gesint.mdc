@@ -117,6 +117,8 @@ Novos módulos devem seguir o mesmo caminho do menu lateral. Exemplo: se a sideb
 - JWT: access token curto, refresh token com rotação/blacklist.
 - Senha com BCrypt; RBAC por authority de módulo.
 - IDs UUID; timestamps `TIMESTAMPTZ`.
+- **Dado nunca é gravado mascarado (lei do sistema).** CPF, CNPJ, CEP, telefone e qualquer documento ficam no banco só com os caracteres significativos (ex.: dígitos), sem pontos, barras, traços ou parênteses. A máscara existe apenas no frontend (inputs com máscara e colunas `TableDataType.CPF/CNPJ/CEP/PHONE`, ou `maskCnpj`/`maskPhone`/etc. em tabela manual) e nos relatórios. Integrações externas também são normalizadas antes de gravar.
+- `/page` do `BaseController`: chama `findPage(page, size)` pelo proxy, para valer o `@Transactional` e o `@PreAuthorize` do módulo. Só módulo que filtra no backend sobrescreve `findPage(page, size, filters)`, com as próprias anotações (ex.: Admissão, Colaboradores).
 
 ## Frontend — obrigatório
 

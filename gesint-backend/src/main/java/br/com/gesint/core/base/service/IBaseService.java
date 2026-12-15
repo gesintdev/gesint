@@ -27,6 +27,11 @@ public interface IBaseService<RequestDto, ResponseDto> {
 
     PageableResponseDto<ResponseDto> findPage(int page, int size);
 
+    /**
+     * Paginacao com filtros {@code filter.*}. Quem filtra sobrescreve com o proprio {@code @Transactional} e
+     * {@code @PreAuthorize}; o {@code BaseController} so chama este metodo nesse caso, porque o default
+     * chama {@code findPage(page, size)} sem passar pelo proxy e perderia as anotacoes do modulo.
+     */
     default PageableResponseDto<ResponseDto> findPage(int page, int size, Map<String, List<String>> filters) {
         return findPage(page, size);
     }
