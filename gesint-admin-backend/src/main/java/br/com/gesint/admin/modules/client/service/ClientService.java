@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.gesint.admin.core.base.dto.PageableResponseDto;
 import br.com.gesint.admin.core.base.service.BaseService;
 import br.com.gesint.admin.core.entity.StatusEnum;
+import br.com.gesint.admin.core.text.DigitValues;
 import br.com.gesint.admin.modules.client.dto.ClientRequestDto;
 import br.com.gesint.admin.modules.client.dto.ClientResponseDto;
 import br.com.gesint.admin.modules.client.dto.TenantDatabaseTestResultDto;
@@ -35,6 +36,7 @@ import br.com.gesint.admin.modules.client.repository.ClientRepository;
 import br.com.gesint.admin.modules.clientbranch.service.TenantBranchProvisioner;
 import br.com.gesint.admin.modules.clientcontact.dto.ClientContactDto;
 import br.com.gesint.admin.modules.clientcontact.entity.ClientContact;
+import br.com.gesint.admin.modules.clientcontact.entity.ClientContactType;
 import br.com.gesint.admin.modules.clientcontact.repository.ClientContactRepository;
 import br.com.gesint.admin.modules.clientenvironmentconfig.entity.ClientEnvironmentConfig;
 import br.com.gesint.admin.modules.clientenvironmentconfig.repository.ClientEnvironmentConfigRepository;
@@ -258,10 +260,17 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
             if (dto == null || dto.getType() == null || dto.getValue() == null || dto.getValue().isBlank()) {
                 continue;
             }
+            // Telefone so com digitos: nenhum dado mascarado no banco.
+            String value = dto.getType() == ClientContactType.PHONE
+                    ? DigitValues.digits(dto.getValue())
+                    : dto.getValue().trim();
+            if (value == null) {
+                continue;
+            }
             created.add(ClientContact.builder()
                     .clientId(clientId)
                     .type(dto.getType())
-                    .value(dto.getValue().trim())
+                    .value(value)
                     .sortOrder(sortOrder++)
                     .status(StatusEnum.ACTIVE)
                     .build());

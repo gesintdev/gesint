@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import br.com.gesint.admin.core.entity.StatusEnum;
+import br.com.gesint.admin.core.text.DigitValues;
 import br.com.gesint.admin.modules.client.entity.Client;
 import br.com.gesint.admin.modules.client.repository.ClientRepository;
 import br.com.gesint.admin.modules.clientbranch.dto.ClientBranchRequestDto;
@@ -159,14 +160,15 @@ public class ClientBranchService implements IClientBranchService {
         branch.setStateRegistration(trimToNull(request.getStateRegistration()));
         branch.setMunicipalRegistration(trimToNull(request.getMunicipalRegistration()));
         branch.setEmail(trimToNull(request.getEmail()));
-        branch.setPhone(trimToNull(request.getPhone()));
+        // Varios telefones so com digitos, separados por ";": nenhum dado mascarado no banco.
+        branch.setPhone(DigitValues.digitsList(request.getPhone()));
         branch.setStreet(trimToNull(request.getStreet()));
         branch.setNumber(trimToNull(request.getNumber()));
         branch.setComplement(trimToNull(request.getComplement()));
         branch.setDistrict(trimToNull(request.getDistrict()));
         branch.setCity(trimToNull(request.getCity()));
         branch.setStateCode(trimToNull(request.getStateCode()));
-        branch.setZipCode(trimToNull(request.getZipCode()));
+        branch.setZipCode(DigitValues.digits(request.getZipCode()));
     }
 
     private void validateUniqueCnpj(UUID clientId, UUID id, String cnpj) {
