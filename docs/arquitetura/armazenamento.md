@@ -44,7 +44,9 @@ dev/public/3f2c.../aso.pdf  ->  trash/dev/public/3f2c.../aso.pdf
 - O R2 não tem "mover": a cópia para `trash/` acontece na transação e o original é apagado depois do commit. Um rollback deixa no máximo uma cópia sobrando na lixeira, nunca perde o arquivo.
 - O registro passa a apontar para a chave da lixeira, com `metadata.trashedFrom` e `metadata.trashedAt`. Restaurar é copiar de volta e reativar o registro.
 - Anexo substituído por vínculo (`softDeleteLinksByEntityAndRole`) vai para a lixeira quando não sobra nenhum vínculo ativo para o arquivo.
-- Foto e logo gravadas direto na entidade (`photoObjectId`, `logoObjectId`) ainda não vão para a lixeira ao serem trocadas: o mesmo id pode estar em mais de uma entidade (admissão e colaborador, por exemplo).
+- Foto e logo gravadas direto na entidade (`photoObjectId`, `logoObjectId`) vão para a lixeira quando são trocadas ou removidas, por `releaseReplacedObjectInternal(anterior, atual)`. Antes, o storage confere se nada mais usa o arquivo: nenhum vínculo ativo e nenhum `StorageObjectReferences` (colaborador, admissão e marcação de ponto, por consulta nativa, ou seja, em todas as filiais e com os registros excluídos). A mesma foto costuma estar na admissão e no colaborador; só vai para a lixeira quando sai das duas.
+- Logo da página de carreiras: só vai para a lixeira quando sai do rascunho, dos blocos e da versão publicada (salvar, publicar, descartar e tirar do ar). Até lá continua na galeria da página.
+- Novo campo que guarda id de arquivo direto na entidade: chamar `releaseReplacedObjectInternal` depois de gravar e criar um `StorageObjectReferences` para ele.
 - A lixeira não tem prazo e só é esvaziada à mão: no painel do R2, abrir o bucket, entrar em `trash/` e apagar. Ela ocupa a mesma cota grátis da conta.
 - A exclusão física do cliente no Admin varre também `trash/<prefixo>/<schema>/`.
 

@@ -203,7 +203,7 @@ O blob fica no disco do Client backend (`STORAGE_PROVIDER=local`, padrão; `STOR
 
 - Chave do objeto: `<STORAGE_KEY_PREFIX>/<schema do tenant>/<objectId>/<arquivo>`. O prefixo marca o ambiente (`dev`, `prod`) e também vai no metadado. Desenvolvimento usa o bucket `gesint-dev`; o backend recusa subir com prefixo diferente de `prod` num bucket de produção.
 - Objeto com `local_file_path` é lido do disco, mesmo com o R2 ativo (arquivos de antes da troca).
-- Excluir anexo move o arquivo para `trash/<chave>` no mesmo bucket (cópia na transação, original apagado após o commit). A lixeira é esvaziada à mão. Não apagar blob direto em outro ponto.
+- Excluir anexo move o arquivo para `trash/<chave>` no mesmo bucket (cópia na transação, original apagado após o commit). A lixeira é esvaziada à mão. Não apagar blob direto em outro ponto. Campo com id de arquivo na entidade (foto, logo): ao trocar ou limpar, chamar `releaseReplacedObjectInternal(anterior, atual)` e registrar um `StorageObjectReferences` (consulta nativa, todas as filiais) para o campo.
 - Exclusão física do cliente no Admin: `R2TenantFileStoragePurger` apaga as chaves do `storage_object` e o prefixo do schema, depois do commit.
 - Amazon S3 não é o provedor; o SDK S3 da AWS é só o cliente da API do R2. Detalhe: `docs/arquitetura/armazenamento.md`.
 

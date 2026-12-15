@@ -2,6 +2,7 @@ package br.com.gesint.modules.rh.person.collaborators.people.repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -54,4 +55,8 @@ public interface CollaboratorRepository extends IBaseRepository<Collaborator> {
             """)
     List<Collaborator> searchForGlobal(
             @Param("deleted") StatusEnum deleted, @Param("pattern") String pattern, Pageable pageable);
+
+    /** Qualquer registro, de qualquer filial e status, com esta foto (sem filtro de filial: consulta nativa). */
+    @Query(value = "SELECT EXISTS (SELECT 1 FROM collaborator WHERE photo_object_id = :objectId)", nativeQuery = true)
+    boolean existsAnyByPhotoObjectId(@Param("objectId") UUID objectId);
 }

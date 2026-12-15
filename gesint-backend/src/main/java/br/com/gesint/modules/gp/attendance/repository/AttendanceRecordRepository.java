@@ -79,4 +79,8 @@ public interface AttendanceRecordRepository extends IBaseRepository<AttendanceRe
             @Param("periodStart") LocalDate periodStart,
             @Param("periodEnd") LocalDate periodEnd,
             @Param("deletedStatus") StatusEnum deletedStatus);
+
+    /** Qualquer registro, de qualquer filial e status, com esta foto (sem filtro de filial: consulta nativa). */
+    @Query(value = "SELECT EXISTS (SELECT 1 FROM attendance_record WHERE photo_object_id = :objectId)", nativeQuery = true)
+    boolean existsAnyByPhotoObjectId(@Param("objectId") UUID objectId);
 }

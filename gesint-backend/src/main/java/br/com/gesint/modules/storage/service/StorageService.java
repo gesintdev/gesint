@@ -53,6 +53,7 @@ public class StorageService implements IStorageService {
     private final StorageAttachmentAccessGuard attachmentAccessGuard;
     private final AuditTrailRecorder auditTrail;
     private final StorageBlobStore blobStore;
+    private final List<StorageObjectReferences> objectReferences;
 
     public StorageService(
             StorageObjectRepository objectRepository,
@@ -61,7 +62,8 @@ public class StorageService implements IStorageService {
             StorageProperties properties,
             StorageAttachmentAccessGuard attachmentAccessGuard,
             AuditTrailRecorder auditTrail,
-            StorageBlobStore blobStore) {
+            StorageBlobStore blobStore,
+            List<StorageObjectReferences> objectReferences) {
         this.objectRepository = objectRepository;
         this.linkRepository = linkRepository;
         this.mapper = mapper;
@@ -69,6 +71,7 @@ public class StorageService implements IStorageService {
         this.attachmentAccessGuard = attachmentAccessGuard;
         this.auditTrail = auditTrail;
         this.blobStore = blobStore;
+        this.objectReferences = objectReferences;
     }
 
     @Override
@@ -219,14 +222,45 @@ public class StorageService implements IStorageService {
                     linkRepository.save(link);
                     unlinkedObjectIds.add(link.getStorageObjectId());
                 });
-        // Arquivo substituido que nao tem mais nenhum vinculo ativo vai para a lixeira.
-        unlinkedObjectIds.stream()
-                .filter(objectId -> linkRepository
+        // Arquivo substituido que nada mais usa vai para a lixeira.
+        unlinkedObjectIds.forEach(this::trashIfUnused);
+    }
+
+    @Override
+    @Transactional
+    public void releaseReplacedObjectInternal(UUID previousObjectId, UUID currentObjectId) {
+        if (previousObjectId != null && !previousObjectId.equals(currentObjectId)) {
+            trashIfUnused(previousObjectId);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void releaseObjectInternal(String entityType, UUID entityId, UUID objectId) {
+        if (objectId == null) {
+            return;
+        }
+        if (entityType != null && entityId != null) {
+            linkRepository.findAllByStorageObjectIdAndStatusNot(objectId, StatusEnum.DELETED).stream()
+                    .filter(link -> entityType.equals(link.getEntityType()) && entityId.equals(link.getEntityId()))
+                    .forEach(link -> {
+                        link.setStatus(StatusEnum.DELETED);
+                        linkRepository.save(link);
+                    });
+        }
+        trashIfUnused(objectId);
+    }
+
+    /** Lixeira so quando nenhum vinculo ativo e nenhum campo de outro modulo aponta para o objeto. */
+    private void trashIfUnused(UUID objectId) {
+        if (objectId == null
+                || !linkRepository
                         .findAllByStorageObjectIdAndStatusNot(objectId, StatusEnum.DELETED)
-                        .isEmpty())
-                .forEach(objectId -> objectRepository
-                        .findByIdAndStatusNot(objectId, StatusEnum.DELETED)
-                        .ifPresent(this::deleteAndTrash));
+                        .isEmpty()
+                || objectReferences.stream().anyMatch(references -> references.isReferenced(objectId))) {
+            return;
+        }
+        objectRepository.findByIdAndStatusNot(objectId, StatusEnum.DELETED).ifPresent(this::deleteAndTrash);
     }
 
     @Override

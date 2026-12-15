@@ -93,6 +93,7 @@ public class CareersPageService {
         validateBlocks(incoming);
 
         CareersPage page = findPage().orElseGet(this::newPage);
+        UUID previousLogoObjectId = page.getLogoObjectId();
         UUID logoObjectId = request.getTheme().getLogoObjectId();
         if (logoObjectId != null) {
             if (page.getId() == null) {
@@ -105,6 +106,7 @@ public class CareersPageService {
         page = pageRepository.save(page);
 
         syncBlocks(page.getId(), incoming);
+        releaseLogoIfUnused(page, previousLogoObjectId);
         return toResponse(page);
     }
 
@@ -116,6 +118,8 @@ public class CareersPageService {
         validateImageConsent(blocks);
 
         CareersPageSnapshotDto previous = readSnapshot(page).orElse(null);
+        UUID previousPublishedLogoObjectId =
+                previous == null || previous.getTheme() == null ? null : previous.getTheme().getLogoObjectId();
         boolean everCustom = previous != null && Boolean.TRUE.equals(previous.getCustomNoticeEverPublished());
         String previousNotice = previous == null || previous.getTheme() == null
                 ? null
@@ -140,7 +144,9 @@ public class CareersPageService {
         page.setPublishedRevision(page.getDraftRevision());
         page.setPublishedAt(now);
         page.setPublishedBy(CurrentAuditor.userId().orElse(null));
-        return toResponse(pageRepository.save(page));
+        CareersPage saved = pageRepository.save(page);
+        releaseLogoIfUnused(saved, previousPublishedLogoObjectId);
+        return toResponse(saved);
     }
 
     /** Descarta o rascunho e volta ao que esta publicado. */
@@ -150,10 +156,12 @@ public class CareersPageService {
         CareersPage page = findPage().orElseThrow(CareersPageException::nothingPublished);
         CareersPageSnapshotDto snapshot = readSnapshot(page).orElseThrow(CareersPageException::nothingPublished);
 
+        UUID previousLogoObjectId = page.getLogoObjectId();
         mapper.applyTheme(page, snapshot.getTheme() == null ? mapper.defaultTheme() : snapshot.getTheme());
         page.setDraftRevision(page.getPublishedRevision() == null ? page.getDraftRevision() : page.getPublishedRevision());
         page = pageRepository.save(page);
         restoreBlocks(page.getId(), snapshot.getBlocks());
+        releaseLogoIfUnused(page, previousLogoObjectId);
         return toResponse(page);
     }
 
@@ -173,7 +181,11 @@ public class CareersPageService {
         if (previous != null && Boolean.TRUE.equals(previous.getCustomNoticeEverPublished())) {
             page.setPrivacyNoticeVersion(page.getPrivacyNoticeVersion() + 1);
         }
-        return toResponse(pageRepository.save(page));
+        CareersPage saved = pageRepository.save(page);
+        if (previous != null && previous.getTheme() != null) {
+            releaseLogoIfUnused(saved, previous.getTheme().getLogoObjectId());
+        }
+        return toResponse(saved);
     }
 
     @Transactional
@@ -320,6 +332,24 @@ public class CareersPageService {
 
     private List<CareersPageBlock> activeBlocks(UUID pageId) {
         return blockRepository.findAllByPageIdAndStatusNotOrderByDisplayOrderAsc(pageId, StatusEnum.DELETED);
+    }
+
+    /**
+     * Logo que saiu do rascunho ou do publicado vai para a lixeira quando nem o rascunho, nem um bloco, nem a versao
+     * publicada a usam mais. Ate la continua na galeria da pagina, porque o descarte do rascunho pode trazer de volta.
+     */
+    private void releaseLogoIfUnused(CareersPage page, UUID logoObjectId) {
+        if (logoObjectId == null || page.getId() == null || pageUses(page, logoObjectId.toString())) {
+            return;
+        }
+        storageService.releaseObjectInternal(CareersAssets.ENTITY_TYPE, page.getId(), logoObjectId);
+    }
+
+    private boolean pageUses(CareersPage page, String objectId) {
+        return objectId.equals(String.valueOf(page.getLogoObjectId()))
+                || String.valueOf(page.getPublishedSnapshot()).contains(objectId)
+                || activeBlocks(page.getId()).stream()
+                        .anyMatch(block -> String.valueOf(block.getContent()).contains(objectId));
     }
 
     private void validateTheme(CareersThemeDto theme) {
