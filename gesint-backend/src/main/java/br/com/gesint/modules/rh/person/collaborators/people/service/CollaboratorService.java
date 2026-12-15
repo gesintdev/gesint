@@ -39,6 +39,7 @@ import br.com.gesint.modules.root.repository.AppUserRepository;
 import br.com.gesint.modules.root.search.document.SearchDocumentType;
 import br.com.gesint.modules.root.search.document.service.ISearchDocumentIndexer;
 import br.com.gesint.modules.root.search.service.provider.CollaboratorGlobalSearchProvider;
+import br.com.gesint.modules.storage.service.IStorageService;
 
 @Service
 public class CollaboratorService extends BaseService<Collaborator, CollaboratorRequestDto, CollaboratorResponseDto>
@@ -58,6 +59,7 @@ public class CollaboratorService extends BaseService<Collaborator, CollaboratorR
     private final ISearchDocumentIndexer searchDocumentIndexer;
     private final CollaboratorAccessCodeGenerator accessCodeGenerator;
     private final AdmissionProcessService admissionProcessService;
+    private final IStorageService storageService;
 
     public CollaboratorService(
             CollaboratorRepository CollaboratorRepository,
@@ -69,7 +71,8 @@ public class CollaboratorService extends BaseService<Collaborator, CollaboratorR
             AppUserRepository appUserRepository,
             ISearchDocumentIndexer searchDocumentIndexer,
             CollaboratorAccessCodeGenerator accessCodeGenerator,
-            AdmissionProcessService admissionProcessService) {
+            AdmissionProcessService admissionProcessService,
+            IStorageService storageService) {
         super(CollaboratorRepository, CollaboratorMapper::toResponse, CollaboratorMapper::toEntity);
         this.CollaboratorRepository = CollaboratorRepository;
         this.CollaboratorMapper = CollaboratorMapper;
@@ -81,6 +84,7 @@ public class CollaboratorService extends BaseService<Collaborator, CollaboratorR
         this.searchDocumentIndexer = searchDocumentIndexer;
         this.accessCodeGenerator = accessCodeGenerator;
         this.admissionProcessService = admissionProcessService;
+        this.storageService = storageService;
     }
 
     @Override
@@ -334,10 +338,12 @@ public class CollaboratorService extends BaseService<Collaborator, CollaboratorR
                 .ifPresent(p -> {
                     throw CollaboratorException.cpfAlreadyExists();
                 });
+        UUID previousPhotoObjectId = findEntity(id).getPhotoObjectId();
         CollaboratorResponseDto updated = super.update(id, request);
         Collaborator saved = findEntity(id);
         indexCollaborator(saved);
         admissionProcessService.copyIdentityFromCollaborator(saved);
+        storageService.releaseReplacedObjectInternal(previousPhotoObjectId, saved.getPhotoObjectId());
         return updated;
     }
 

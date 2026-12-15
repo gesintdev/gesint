@@ -53,6 +53,7 @@ import br.com.gesint.modules.root.search.document.SearchDocumentType;
 import br.com.gesint.modules.root.search.document.service.ISearchDocumentIndexer;
 import br.com.gesint.modules.root.search.service.provider.AdmissionGlobalSearchProvider;
 import br.com.gesint.modules.storage.repository.StorageObjectLinkRepository;
+import br.com.gesint.modules.storage.service.IStorageService;
 
 @Service
 public class AdmissionProcessService
@@ -65,6 +66,7 @@ public class AdmissionProcessService
     private final CollaboratorRepository collaboratorRepository;
     private final CollaboratorProfileService collaboratorProfileService;
     private final StorageObjectLinkRepository storageObjectLinkRepository;
+    private final IStorageService storageService;
     private final ContractRecessProvisioningService contractRecessProvisioningService;
     private final AddressReferenceResolver addressReferenceResolver;
     private final DepartmentRepository departmentRepository;
@@ -83,6 +85,7 @@ public class AdmissionProcessService
             CollaboratorRepository collaboratorRepository,
             CollaboratorProfileService collaboratorProfileService,
             StorageObjectLinkRepository storageObjectLinkRepository,
+            IStorageService storageService,
             ContractRecessProvisioningService contractRecessProvisioningService,
             AddressReferenceResolver addressReferenceResolver,
             DepartmentRepository departmentRepository,
@@ -100,6 +103,7 @@ public class AdmissionProcessService
         this.collaboratorRepository = collaboratorRepository;
         this.collaboratorProfileService = collaboratorProfileService;
         this.storageObjectLinkRepository = storageObjectLinkRepository;
+        this.storageService = storageService;
         this.contractRecessProvisioningService = contractRecessProvisioningService;
         this.addressReferenceResolver = addressReferenceResolver;
         this.departmentRepository = departmentRepository;
@@ -197,6 +201,7 @@ public class AdmissionProcessService
         normalizeRequest(request);
         AdmissionProcess entity = findEntity(id);
         assertCpfAvailable(request.getCpf(), id, entity.getCollaboratorId());
+        UUID previousPhotoObjectId = entity.getPhotoObjectId();
         mapper.updateEntity(entity, request);
         applyAddressReferences(entity, request);
         applyDefaults(entity);
@@ -207,6 +212,7 @@ public class AdmissionProcessService
         assertAdmissionalExamIfCompleting(entity);
         applyCompletionDates(entity);
         AdmissionProcess saved = repository.save(entity);
+        storageService.releaseReplacedObjectInternal(previousPhotoObjectId, saved.getPhotoObjectId());
         contractRecessProvisioningService.sync(saved);
         syncExperiencePeriod(
                 saved,
