@@ -17,7 +17,7 @@ Estes arquivos são a fonte das regras. O nome certo é `.agents/rules/*.mdc` pa
 | `.agents/rules/gesint-ui-system.mdc` | Layout e componentes visuais do **Client** (tokens, casca, botão, input, tabela, modal, login, dashboard) | Qualquer tela, CSS ou componente do `gesint-frontend` |
 | `.agents/rules/gesint-frontend-ui.mdc` | Frontend do Client: dados, filial, workspace, React Query | Qualquer `.tsx`/`.css` do `gesint-frontend` |
 | `.agents/rules/gesint-payroll-module.mdc` | Folha de pagamento (CTB) | Qualquer alteração de folha |
-| `docs/modulos/` | Regras de negócio do módulo (férias, folha, recesso, permissões) | Antes de mudar a regra daquele módulo |
+| `docs/modulos/` | Regras de negócio do módulo (férias, folha, recesso, permissões, Portal do Colaborador, Portal de Vagas) | Antes de mudar a regra daquele módulo |
 | `docs/arquitetura/multi-tenant.md` | DNS, tenant, control plane / data plane | Host, login, schema de cliente |
 | `docs/arquitetura/armazenamento.md` | Disco local ou Cloudflare R2 (`STORAGE_PROVIDER`) | Upload, anexo, object storage |
 | `docs/ops/producao-gesint.md` | Hosts de produção, boot e ordem de deploy no Coolify | Deploy, DNS, Coolify |
@@ -172,6 +172,7 @@ Os apps compartilham um PostgreSQL, com históricos de schema independentes.
 | `gesint-backend` | `gesint-backend/src/main/resources/db/migration/` | `public` | `public.flyway_schema_history` |
 | `gesint-admin-backend` | `gesint-admin-backend/src/main/resources/db/migration/` | `admin` | `admin.flyway_schema_history` |
 | `gesint-site` | aplicado pelo app na subida (`src/server/db.ts`) | `site` | `site.schema_migration` |
+| `gesint-backend` (plataforma) | `gesint-backend/src/main/resources/db/talent/` (`TalentSchemaMigrator`) | `talent` | `talent.flyway_schema_history` |
 
 Regras:
 
@@ -182,6 +183,7 @@ Regras:
 - Integração cross-schema no código não substitui migration no backend dono do schema.
 - `application.yml` deve manter `flyway.schemas`, `default-schema` e `table` explícitos.
 - O schema `site` é do hub de acesso do `gesint-site`. O DDL não entra no Flyway do Client nem do Admin, e a tabela não entra no catálogo de tenant.
+- O schema `talent` é da plataforma (Portal de Vagas e conta do candidato), dono `gesint-backend`, com Flyway próprio. Não é tenant: as tabelas não entram no catálogo de tenant nem no sync de schema, e o hub do site o ignora. Só guarda o índice público das vagas, a identidade do candidato e os vínculos; dado de candidatura fica no schema da empresa.
 
 ## Multi-tenant
 
@@ -221,6 +223,7 @@ O site da Gesint é um aplicativo separado. Não entra no `gesint-frontend`.
 6. Enquanto `gesint-site` não existir, `www.gesint.com.br` e `gesint.com.br` respondem 404 com `noindex` pelo Worker `gesint-site-placeholder` na Cloudflare. Esses hosts não apontam para o container do ERP.
 7. O wildcard `*.gesint.com.br` no Coolify do `gesint-frontend` não recebe `www` nem o apex. O registro DNS de `www` é específico e fica na frente do wildcard.
 8. O site tem duas entradas, lado a lado no cabeçalho, no menu do celular e no rodapé: **Área do cliente** (`/cliente`, o hub acima; `/entrar` redireciona para lá) e **Portal do Colaborador** (`/colaborador`, ver `docs/modulos/portal-do-colaborador.md`). As telas do portal ficam em `gesint-site/src/app/colaborador/**`, os componentes em `src/components/collaborator-portal/` e o visual em classes `.cp-*` do `globals.css`, sobre os mesmos tokens do site. Os dados vêm do `gesint-backend`: as telas leem por `src/collaborator-portal/data.ts` (só servidor) e as ações passam pelos Route Handlers de `src/app/api/colaborador/**`, com a sessão em cookies `httpOnly` (ver o módulo).
+9. **Portal de Vagas** (`/vagas`, primeiro item do menu do site): vagas de todas as empresas, busca e conta única do candidato com login Google (ver `docs/modulos/portal-de-vagas.md`). Telas em `src/app/(site)/vagas/**`, componentes em `src/components/job-board/`, visual em classes `.jb-*`, chamadas ao backend em `src/server/job-board/` (só servidor). A API é `/api/v1/public/talent/**` do `gesint-backend`, fora da resolução de tenant. A sessão do candidato vai no cabeçalho `X-Talent-Session`, nunca em `Authorization`, e nunca vale como acesso ao ERP. O secret do OAuth do Google fica só no servidor do site. A página de carreiras de cada empresa continua no Client.
 
 Ao criar tabela/entidade de negócio:
 
@@ -232,7 +235,7 @@ Ao criar tabela/entidade de negócio:
 6. Nunca filtrar tenant manualmente no service; usar `TenantSchemaDataSource` + JWT/header (`X-Tenant-Slug`).
 7. Trabalho `@Async` deve usar `TenantContextTaskDecorator` no executor.
 
-Sync de migration para schemas de cliente: iterar **todos** os schemas com `permission`/`app_user` (exceto `public`, `admin`, `gesint_types`, `pg_*`), não só `tenant_%`.
+Sync de migration para schemas de cliente: iterar **todos** os schemas com `permission`/`app_user` (exceto `public`, `admin`, `site`, `talent`, `gesint_types`, `pg_*`), não só `tenant_%`.
 
 **Aviso obrigatório:** sempre que a entrega exigir reprovisionar, sync de schema de tenant, restart com Flyway, ou novo login para pegar authorities, dizer isso de forma clara ao usuário — não assumir que ele descubra sozinho.
 
