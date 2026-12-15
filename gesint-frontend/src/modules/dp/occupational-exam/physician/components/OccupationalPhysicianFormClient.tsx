@@ -14,6 +14,7 @@ import {
 } from "@/modules/dp/occupational-exam/physician/lib/occupational-physician.mapper";
 import {
     BRAZIL_UF_ITEMS,
+    CRM_MAX_DIGITS,
     OCCUPATIONAL_PHYSICIAN_ROLE_ITEMS,
 } from "@/modules/dp/occupational-exam/physician/lib/occupational-physician.options";
 import { occupationalPhysicianKeys } from "@/modules/dp/occupational-exam/physician/occupational-physician.query";
@@ -26,6 +27,7 @@ import { FormSection } from "@/shared/components/ui/FormSection";
 import { InputPhone, InputSelect, InputSelectAutocomplete, InputString } from "@/shared/components/ui/input/index";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { ExceptionCapture } from "@/shared/exceptions";
+import { digitsOnly } from "@/shared/lib/input/digits";
 
 export function OccupationalPhysicianFormClient() {
     const { editingId, isEditing, goToList, showSavedRecord } = useCrudScreen();
@@ -155,7 +157,8 @@ export function OccupationalPhysicianFormClient() {
                 <InputString
                     label="CRM"
                     value={form.crm}
-                    onValueChange={(v) => update("crm", v)}
+                    onValueChange={(v) => update("crm", digitsOnly(v))}
+                    maxLength={CRM_MAX_DIGITS}
                     required
                     wrapperClassName="sm:col-span-3"
                 />

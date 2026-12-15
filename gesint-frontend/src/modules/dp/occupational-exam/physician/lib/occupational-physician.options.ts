@@ -14,3 +14,6 @@ export const BRAZIL_UF_ITEMS: SelectItem[] = BRAZIL_STATE_CODES.map((code) => ({
     value: code,
     label: code,
 }));
+
+/** CRM: só dígitos, até 8 (limite do nrCRM no eSocial S-2220; cobre o CRM-RJ 52.XXXXX-X). */
+export const CRM_MAX_DIGITS = 8;
