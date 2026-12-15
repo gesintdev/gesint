@@ -67,4 +67,4 @@ Edição exclusiva: Admin → Configurações → **Ambiente de desenvolvimento*
 
 ## Arquivos
 
-Uploads ficam no volume do Client backend (`STORAGE_LOCAL_PATH=/data/storage`). A integração futura com object storage usa Cloudflare R2, não Amazon S3. Ver `docs/arquitetura/armazenamento.md`.
+Uploads ficam no volume do Client backend (`STORAGE_LOCAL_PATH=/data/storage`). Com `STORAGE_PROVIDER=r2` (e as variáveis `R2_*`), os arquivos novos vão para o Cloudflare R2; os antigos seguem lidos do volume. Ver `docs/arquitetura/armazenamento.md`.

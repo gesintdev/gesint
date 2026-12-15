@@ -6,11 +6,9 @@ import java.util.UUID;
  * Apaga os arquivos (blobs) do cliente na exclusao fisica. E chamado antes de o schema do tenant
  * cair, enquanto {@code storage_object} ainda lista as chaves dos objetos.
  *
- * <p>Hoje os arquivos ficam no disco do gesint-backend, fora do alcance do Admin, e a implementacao
- * ativa e {@link LocalDiskTenantFileStoragePurger} (nao apaga nada). Com o Cloudflare R2 (ver
- * {@code docs/arquitetura/armazenamento.md}), uma implementacao nova le as chaves em
- * {@code "<schema>".storage_object} e apaga os objetos no bucket. Falha deve lancar excecao: a
- * exclusao inteira volta atras e nada fica orfao.
+ * <p>{@code STORAGE_PROVIDER=local}: {@link LocalDiskTenantFileStoragePurger}, que nao apaga nada (o disco e do
+ * gesint-backend). {@code STORAGE_PROVIDER=r2}: {@code R2TenantFileStoragePurger}, que le as chaves agora e
+ * apaga no bucket depois do commit da exclusao. Ver {@code docs/arquitetura/armazenamento.md}.
  */
 public interface TenantFileStoragePurger {
 

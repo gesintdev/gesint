@@ -8,6 +8,15 @@ spring:
     password: ${DB_PASSWORD}
 
 gesint-admin:
+  storage:
+    provider: ${STORAGE_PROVIDER:local}
+    bucket: ${STORAGE_BUCKET:gesint-prod}
+    key-prefix: ${STORAGE_KEY_PREFIX:prod}
+    r2:
+      account-id: ${R2_ACCOUNT_ID:}
+      access-key-id: ${R2_ACCESS_KEY_ID:}
+      secret-access-key: ${R2_SECRET_ACCESS_KEY:}
+      endpoint: ${R2_ENDPOINT:}
   public-base-url: ${GESINT_ADMIN_PUBLIC_BASE_URL:https://admin.gesint.com.br}
   client-base-domain: ${GESINT_TENANT_BASE_DOMAIN:gesint.com.br}
   # Producao: sem UI de ambiente de desenvolvimento e sem espelho em public.app_user.

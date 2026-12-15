@@ -115,8 +115,8 @@ export function ClientPurgeModal({
                             </div>
                         ) : null}
                         <div style={{ ...textStyle, fontSize: 12, color: "var(--ga-text-muted)" }}>
-                            Os arquivos enviados (documentos, selfies do ponto, anexos) ainda ficam no disco do
-                            servidor e não são apagados por esta ação.
+                            Arquivos enviados (documentos, selfies do ponto, anexos) guardados no Cloudflare R2 são
+                            apagados junto. Os que estiverem no disco do servidor continuam lá.
                         </div>
                         <label style={{ display: "flex", gap: 8, alignItems: "flex-start", ...textStyle, cursor: "pointer" }}>
                             <input

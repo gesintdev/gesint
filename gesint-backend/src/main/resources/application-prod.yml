@@ -22,4 +22,12 @@ gesint:
     password: ""
   storage:
     local-base-path: ${STORAGE_LOCAL_PATH:/data/storage}
+    # local ate o R2 ser ligado no Coolify (STORAGE_PROVIDER=r2 + R2_*). Arquivos antigos seguem lidos do volume.
+    provider: ${STORAGE_PROVIDER:local}
     bucket: ${STORAGE_BUCKET:gesint-prod}
+    key-prefix: ${STORAGE_KEY_PREFIX:prod}
+    r2:
+      account-id: ${R2_ACCOUNT_ID:}
+      access-key-id: ${R2_ACCESS_KEY_ID:}
+      secret-access-key: ${R2_SECRET_ACCESS_KEY:}
+      endpoint: ${R2_ENDPOINT:}
