@@ -10,4 +10,10 @@ public final class AddressExceptions {
     public static final String POSTAL_CODE_NOT_FOUND_MSG = "CEP nao encontrado.";
     public static final String PROVIDER_UNAVAILABLE_CODE = "ADDRESS_PROVIDER_UNAVAILABLE";
     public static final String PROVIDER_UNAVAILABLE_MSG = "Nao foi possivel consultar o CEP. Tente novamente.";
+    public static final String INVALID_CNPJ_CODE = "ADDRESS_INVALID_CNPJ";
+    public static final String INVALID_CNPJ_MSG = "Informe um CNPJ valido com 14 digitos.";
+    public static final String CNPJ_NOT_FOUND_CODE = "ADDRESS_CNPJ_NOT_FOUND";
+    public static final String CNPJ_NOT_FOUND_MSG = "CNPJ nao encontrado na base publica.";
+    public static final String CNPJ_PROVIDER_UNAVAILABLE_CODE = "ADDRESS_CNPJ_PROVIDER_UNAVAILABLE";
+    public static final String CNPJ_PROVIDER_UNAVAILABLE_MSG = "Nao foi possivel consultar o CNPJ. Tente novamente.";
 }

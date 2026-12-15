@@ -26,4 +26,20 @@ public final class AddressException {
                 AddressExceptions.PROVIDER_UNAVAILABLE_MSG,
                 HttpStatus.BAD_GATEWAY);
     }
+
+    public static BusinessException invalidCnpj() {
+        return new BusinessException(AddressExceptions.INVALID_CNPJ_CODE, AddressExceptions.INVALID_CNPJ_MSG);
+    }
+
+    public static BusinessException cnpjNotFound() {
+        return new BusinessException(
+                AddressExceptions.CNPJ_NOT_FOUND_CODE, AddressExceptions.CNPJ_NOT_FOUND_MSG, HttpStatus.NOT_FOUND);
+    }
+
+    public static BusinessException cnpjProviderUnavailable() {
+        return new BusinessException(
+                AddressExceptions.CNPJ_PROVIDER_UNAVAILABLE_CODE,
+                AddressExceptions.CNPJ_PROVIDER_UNAVAILABLE_MSG,
+                HttpStatus.BAD_GATEWAY);
+    }
 }
