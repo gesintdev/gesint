@@ -46,20 +46,3 @@ export function examRequirementToRequestDto(form: ExamRequirementCreateDto): Exa
     };
 }
 
-/** Soma meses a uma data ISO (yyyy-MM-dd), preservando o dia quando possivel. */
-export function addMonthsToIsoDate(isoDate: string, months: number): string {
-    if (!isoDate || !Number.isFinite(months)) return "";
-    const [yearRaw, monthRaw, dayRaw] = isoDate.split("-").map(Number);
-    if (!yearRaw || !monthRaw || !dayRaw) return "";
-    const date = new Date(Date.UTC(yearRaw, monthRaw - 1, dayRaw));
-    if (Number.isNaN(date.getTime())) return "";
-    const day = date.getUTCDate();
-    date.setUTCMonth(date.getUTCMonth() + months);
-    if (date.getUTCDate() < day) {
-        date.setUTCDate(0);
-    }
-    const y = date.getUTCFullYear();
-    const m = String(date.getUTCMonth() + 1).padStart(2, "0");
-    const d = String(date.getUTCDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
-}

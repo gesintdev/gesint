@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { memo, useCallback, useEffect, useMemo } from "react";
 
 import type { ExamRequirementCreateDto } from "@/modules/dp/occupational-exam/exam-requirement/dto/exam-requirement.dto";
-import { addMonthsToIsoDate } from "@/modules/dp/occupational-exam/exam-requirement/lib/exam-requirement.mapper";
 import { OCCUPATIONAL_EXAM_TYPE_ITEMS } from "@/modules/dp/occupational-exam/lib/occupational-exam.options";
 import { esocialTable27ProcedureService } from "@/modules/dp/occupational-exam/procedure/services/esocial-table27-procedure.service";
 import { FormSection } from "@/shared/components/ui/FormSection";
@@ -33,18 +32,10 @@ export function ExamRequirementFormFields({
     const selectedCodes = form.complementaryProcedureCodes ?? EMPTY_CODES;
 
     useEffect(() => {
-        if (!isPeriodic) {
-            if (form.periodicityMonths != null) onChange("periodicityMonths", undefined);
-            return;
-        }
-        if (!form.validFrom || !form.periodicityMonths || form.periodicityMonths <= 0) {
-            if (form.validUntil) onChange("validUntil", "");
-            return;
-        }
-        const next = addMonthsToIsoDate(form.validFrom, form.periodicityMonths);
-        if (next && next !== form.validUntil) onChange("validUntil", next);
+        // "Vigente ate" encerra esta versao da matriz; a periodicidade so define o vencimento de cada exame.
+        if (!isPeriodic && form.periodicityMonths != null) onChange("periodicityMonths", undefined);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isPeriodic, form.validFrom, form.periodicityMonths]);
+    }, [isPeriodic]);
 
     const handleCodesChange = useCallback(
         (codes: string[]) => onChange("complementaryProcedureCodes", codes),
@@ -96,7 +87,7 @@ export function ExamRequirementFormFields({
                     label="Vigente ate"
                     value={form.validUntil ?? ""}
                     onValueChange={(v) => onChange("validUntil", v)}
-                    disabled={isPeriodic}
+                    hint="Deixe em branco enquanto a matriz valer."
                     wrapperClassName={isPeriodic ? "sm:col-span-5" : "sm:col-span-4"}
                 />
                 <InputString
