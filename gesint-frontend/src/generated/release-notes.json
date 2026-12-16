@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.119.0",
+      "hash": "a0626ce3",
+      "date": "2026-12-16T15:33:15-03:00",
+      "type": "merge",
+      "scope": null,
+      "breaking": false,
+      "title": "Develop into main (conta Gesint unica com login em popup, portal do colaborador e portal de vagas)",
+      "body": "**Commits incluídos**\n\n- docs: plano do Gesint Ponto, plataforma de ponto do colaborador\n- refactor: código da empresa no admin (etapa expand)\n- refactor: código da empresa no Client (etapa contract)\n- feat: acesso do colaborador ao Gesint Ponto (fase 1)\n- docs: plano do Gesint Ponto alinhado à implementação da fase 1\n- docs: corrige campos auditados no plano do Gesint Ponto\n- refactor: Gesint Ponto vira Portal do Colaborador\n- docs: plano vira Portal do Colaborador\n- feat: portal do colaborador consome ponto, perfil e documentos do backend\n- feat: portal do colaborador ligado ao backend no gesint-site\n- fix: aviso de ajuste de ponto chega na hora e só para quem revisa ajustes\n- feat: bloqueio, inativação e exclusão física de cliente no Admin\n- feat: arquivos no Cloudflare R2 com lixeira\n- feat: foto e logo trocadas vao para a lixeira do storage\n- chore: remove upload de teste do git e ignora storage local dos backends\n- style: campos editaveis, desabilitados e somente leitura distintos\n- feat: tooltip no Valido para e layout do cadastro de cargo\n- feat: incluir varias competencias de uma vez no cadastro de cargo\n- fix: matriz de exames nao encerra a vigencia do periodico sozinha\n- fix: paginacao do BaseController passa pelo proxy do servico\n- feat: busca de CNPJ pelo backend no cadastro de clinica\n- fix: mascara de CNPJ e telefone nas tabelas de clinica, empresa e medico\n- feat: busca de CNPJ do admin pelo admin-backend\n- fix: admin grava telefone e CEP da filial so com digitos\n- fix: CRM do medico so com digitos e no maximo 8\n- feat: portal de vagas no site com login Google do candidato\n- docs: modulo Portal de Vagas e regras do schema talent\n- feat: aviso em tempo real de nova candidatura no ERP\n- feat: conta Gesint por e-mail com codigo e avisos ao candidato\n- feat: encerrar vaga, campo de texto padrao e ajustes do ERP\n- feat: login e cadastro do candidato na pagina de carreiras da empresa\n- feat: Portal de Vagas como area propria do site\n- feat: landing com granulado em historia e login do ERP com G em fumaca\n- feat: entrada em cascata no formulario de login sem desfoque\n- feat: entrada suave do painel do login sem pisca e leve no Firefox\n- feat: site com palco navy, portais repaginados e seletor proprio\n- feat: titulo do topo alterna variacoes com troca por desfoque\n- feat: ida suave as secoes da home pulando o trilho de solucoes\n- feat: conta gesint unica com login em popup para portal e empresas\n- fix: popup da conta abre do zero e valida e-mail so ao enviar",
+      "pullRequest": null
+    },
+    {
       "version": "1.118.2",
       "hash": "16a76313",
       "date": "2026-12-14T11:23:30-03:00",
