@@ -23,7 +23,6 @@ export function goAfterSignIn(redirect: string | undefined) {
     window.location.assign(redirect ?? "/vagas/minhas-candidaturas");
 }
 
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const PASSWORD_RULE = "De 8 a 72 caracteres, com letras e números.";
 
 export function weakPassword(password: string): boolean {

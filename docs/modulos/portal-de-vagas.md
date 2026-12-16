@@ -140,6 +140,10 @@ Tabelas em `talent`: `candidate_identity` (e-mail único, nome, id do Google e/o
   duas). A aba confirma, fecha o popup e recarrega com a conta (na vaga, já no formulário). Sem confirmação em
   1,5 s (a aba saiu, ou a tela foi aberta à mão), o popup segue para a página de volta. No celular, sem
   JavaScript ou com o popup bloqueado, é a navegação comum na própria aba.
+- **Popup sempre do zero**: cada abertura (portal ou empresa) usa uma janela de nome novo e fecha a anterior, e a
+  página da conta recarrega se o navegador a devolver do cache. Ajuda, Privacidade e Termos abrem numa aba nova;
+  dentro do popup, ele volta para a frente em seguida, para não sumir atrás da página. Erros dos campos só aparecem
+  ao enviar o formulário (`TextField` do site).
 - **Criar conta por e-mail** (`/account/signup`): nome, e-mail e senha (8 a 72 caracteres, letras e números).
   O backend manda um código de 6 números ao e-mail; a conta só nasce quando o código é confirmado, e já entra.
   Código guardado só com hash (BCrypt), vale 10 minutos e 5 tentativas; reenvio depois de 1 minuto, até 5 códigos

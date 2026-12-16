@@ -4,11 +4,12 @@ import Link from "next/link";
 import {useState, type FormEvent} from "react";
 
 import {type AccountTarget, accountHref} from "@/account/target";
-import {accountAction, EMAIL_PATTERN, goAfterSignIn, PASSWORD_RULE, weakPassword} from "@/components/account/account-actions";
+import {accountAction, goAfterSignIn, PASSWORD_RULE, weakPassword} from "@/components/account/account-actions";
 import {AccountActions, AccountPanel, type AccountAudience} from "@/components/account/AccountPanel";
 import {CodeField} from "@/components/account/CodeField";
 import {ResendCodeButton} from "@/components/account/ResendCodeButton";
 import {FormNotice, TextField} from "@/components/forms";
+import {emailError} from "@/lib/fields";
 import {Button} from "@/components/ui";
 
 /**
@@ -26,7 +27,7 @@ export function RecoveryFlow({target, audience}: {target: AccountTarget; audienc
 
     async function requestCode(event?: FormEvent<HTMLFormElement>) {
         event?.preventDefault();
-        if (!EMAIL_PATTERN.test(email.trim())) return setError("Informe um e-mail válido.");
+        if (emailError(email, true)) return setError(null); // o próprio campo mostra o erro
         setError(null);
         setSending(true);
         const result = await accountAction("/recovery", {email: email.trim()}, target);

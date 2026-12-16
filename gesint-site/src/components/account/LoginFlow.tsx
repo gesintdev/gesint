@@ -4,10 +4,11 @@ import Link from "next/link";
 import {useState, type FormEvent} from "react";
 
 import {type AccountTarget, accountHref} from "@/account/target";
-import {accountAction, EMAIL_PATTERN, goAfterSignIn} from "@/components/account/account-actions";
+import {accountAction, goAfterSignIn} from "@/components/account/account-actions";
 import {AccountActions, AccountAvatar, AccountPanel, type AccountAudience, OrDivider} from "@/components/account/AccountPanel";
 import {GoogleButton} from "@/components/account/GoogleButton";
 import {FormNotice, TextField} from "@/components/forms";
+import {emailError} from "@/lib/fields";
 import {Button} from "@/components/ui";
 
 type Person = {fullName: string; email: string};
@@ -60,7 +61,7 @@ export function LoginFlow({
 
     function submitEmail(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!EMAIL_PATTERN.test(email.trim())) return setError("Informe um e-mail válido.");
+        if (emailError(email, true)) return setError(null); // o próprio campo mostra o erro
         setPassword("");
         go("password");
     }

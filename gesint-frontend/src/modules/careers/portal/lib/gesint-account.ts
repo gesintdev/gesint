@@ -61,13 +61,24 @@ export function prefersPopup(): boolean {
     return window.matchMedia("(pointer: fine)").matches && window.innerWidth >= 720;
 }
 
-/** Janela centralizada sobre a página, no tamanho da tela da conta em uma coluna. */
+/** Último popup aberto por esta aba: fechado antes de abrir outro, para a conta sempre começar do zero. */
+let lastPopup: Window | null = null;
+
+/**
+ * Janela centralizada sobre a página, no tamanho da tela da conta em uma coluna. Cada abertura usa um nome novo
+ * (prefixo `gesint-account`, que a tela da conta usa para saber que está num popup) e fecha a anterior: o navegador
+ * nunca reaproveita uma janela antiga com o formulário preenchido.
+ */
 export function openAccountPopup(url: string): Window | null {
+    if (lastPopup && !lastPopup.closed) {
+        lastPopup.close();
+    }
     const width = 520;
     const height = 720;
     const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - width) / 2));
     const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - height) / 2));
-    return window.open(url, "gesint-account", `popup=yes,width=${width},height=${height},left=${left},top=${top}`);
+    lastPopup = window.open(url, `gesint-account-${Date.now()}`, `popup=yes,width=${width},height=${height},left=${left},top=${top}`);
+    return lastPopup;
 }
 
 /** Lê o fragmento do retorno (`#code=...&next=...&ref=...&popup=1`). */

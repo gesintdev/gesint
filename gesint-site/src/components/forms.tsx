@@ -50,7 +50,10 @@ function FieldShell({
 
 type TextFieldProps = Omit<ComponentProps<"input">, "id"> & {label: string; hint?: ReactNode};
 
-/** Campo de texto. Senha mostra/oculta. E-mail valida. Telefone usa a máscara do sistema. */
+/**
+ * Campo de texto. Senha mostra/oculta. E-mail valida. Telefone usa a máscara do sistema.
+ * O erro só aparece depois de enviar o formulário (sair do campo não acusa nada); daí em diante acompanha a digitação.
+ */
 export function TextField({label, hint, className, type = "text", required, onBlur, onChange, value, defaultValue, ...props}: TextFieldProps) {
     const id = useId();
     const errorId = `${id}-error`;
@@ -92,10 +95,7 @@ export function TextField({label, hint, className, type = "text", required, onBl
                 aria-invalid={message ? true : undefined}
                 aria-describedby={message ? errorId : undefined}
                 className={`${fieldBox} h-control ${message ? fieldBad : fieldOk} ${isPassword ? "pr-20" : ""}`}
-                onBlur={(event) => {
-                    setRevealed(true);
-                    onBlur?.(event);
-                }}
+                onBlur={onBlur}
                 onChange={(event) => {
                     const next = isPhone ? maskPhone(event.target.value) : event.target.value;
                     event.target.value = next;
