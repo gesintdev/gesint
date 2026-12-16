@@ -9,14 +9,17 @@ import {Hero} from "@/components/home/Hero";
 import {HowItWorks} from "@/components/home/HowItWorks";
 import {OperationVisibility} from "@/components/home/OperationVisibility";
 import {Security} from "@/components/home/Security";
-import {Solutions} from "@/components/home/Solutions";
+import {SolutionStory} from "@/components/home/SolutionStory";
+import {GDustBackground} from "@/components/GDustBackground";
 
 export default function Home() {
     return (
         <>
+            {/* Granulado só na página inicial: o G no topo e os símbolos dos produtos nas soluções. */}
+            <GDustBackground/>
             <Hero/>
             <ContextStrip/>
-            <Solutions/>
+            <SolutionStory/>
             <OperationVisibility/>
             <AdmissionFlow/>
             <Features/>

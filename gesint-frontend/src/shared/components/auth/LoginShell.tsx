@@ -75,7 +75,7 @@ export function LoginShell({children}: LoginShellProps) {
                                 <li
                                     key={title}
                                     className="login-brand__module"
-                                    style={{animationDelay: `${0.25 + index * 0.08}s`}}
+                                    style={{animationDelay: `${0.6 + index * 0.22}s`}}
                                 >
                                     <span className="login-brand__module-icon">
                                         <Icon className="size-4" strokeWidth={2}/>

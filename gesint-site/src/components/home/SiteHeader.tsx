@@ -47,7 +47,7 @@ export function SiteHeader() {
             <Container>
                 <div className="flex h-header items-center justify-between gap-6 whitespace-nowrap lg:h-header-lg xl:grid xl:grid-cols-[300fr_612fr_352fr]">
                     <SmartLink href={links.home} aria-label="Gesint — início">
-                        <Logo className="h-7 lg:h-[34px]"/>
+                        <Logo className="h-6 lg:h-7"/>
                     </SmartLink>
 
                     <nav aria-label="Principal" className="hidden items-center gap-6 lg:flex xl:justify-center xl:gap-8">

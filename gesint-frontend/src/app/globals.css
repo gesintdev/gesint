@@ -6251,7 +6251,8 @@ html:has(.login-page) body {
     background: color-mix(in srgb, white 4%, transparent);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
-    animation: login-module-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    /* Entra como o G: só desfoque e opacidade (atraso escalonado no LoginShell). */
+    animation: login-module-in 1.6s cubic-bezier(0.33, 0, 0.3, 1) both;
     transition:
         border-color 0.2s ease,
         background 0.2s ease;
@@ -6265,11 +6266,11 @@ html:has(.login-page) body {
 @keyframes login-module-in {
     from {
         opacity: 0;
-        transform: translateY(8px);
+        filter: blur(10px);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        filter: blur(0);
     }
 }
 
@@ -6311,6 +6312,24 @@ html:has(.login-page) body {
     inset: 0;
     z-index: 0;
     pointer-events: none;
+}
+
+/* Gradiente animado (LoginGradient). Pronto, ele substitui os brilhos em CSS. */
+.login-stage__gradient {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+
+.login-stage__gradient[data-ready] {
+    opacity: 1;
+}
+
+.login-stage:has(.login-stage__gradient[data-ready]) .login-stage__glow {
+    display: none;
 }
 
 .login-stage__grid {
@@ -6375,8 +6394,29 @@ html:has(.login-page) body {
     opacity: 0.22;
     filter: saturate(1.1) drop-shadow(0 30px 60px rgb(0 0 0 / 0.45));
     transform: translateY(-50%) rotate(-8deg);
-    animation: login-mark-float 14s ease-in-out infinite alternate;
-    will-change: transform;
+    /* Entrada suave e depois a flutuação; o cursor mexe em `translate` (LoginMark). */
+    animation:
+        login-mark-in 2.8s cubic-bezier(0.33, 0, 0.3, 1) 0.05s backwards,
+        login-mark-float 14s ease-in-out infinite alternate;
+    will-change: transform, translate;
+}
+
+@keyframes login-mark-in {
+    from {
+        opacity: 0;
+    }
+}
+
+/* Entrada em fumaça (LoginMark): o filtro SVG só vale até a entrada terminar. */
+.login-stage__mark:not([data-settled]) {
+    filter: url("#login-mark-smoke") saturate(1.1) drop-shadow(0 30px 60px rgb(0 0 0 / 0.45));
+}
+
+.login-stage__smoke {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
 }
 
 @keyframes login-mark-float {
@@ -6604,6 +6644,10 @@ html:has(.login-page) body {
     .login-stage__mark,
     .login-brand__module {
         animation: none;
+    }
+
+    .login-stage__mark:not([data-settled]) {
+        filter: saturate(1.1) drop-shadow(0 30px 60px rgb(0 0 0 / 0.45));
     }
 }
 

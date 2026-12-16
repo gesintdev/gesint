@@ -33,29 +33,29 @@
   --text-label: 12px;
   --text-small: 13px;
   --text-ui: 14px;
-  --text-body: 15px;
-  --text-lead: 16px;
-  --text-lead-lg: 17px;
-  --text-title-sm: 22px;
-  --text-title: 24px;
-  --text-section-sm: 32px;
-  --text-section-md: 42px;
-  --text-section: 48px;
-  --text-lead-xl: 18px;
-  --text-accordion-open: 19px;
-  --text-card: 20px;
-  --text-feature: 25px;
-  --text-feature-lg: 26px;
-  --text-cta: 34px;
-  --text-cta-lg: 47px;
-  --text-page: 40px;
-  --text-page-md: 56px;
-  --text-page-lg: 64px;
-  --text-display-sm: 44px;
-  --text-display: 52px;
-  --text-hero: 46px;
-  --text-hero-md: 64px;
-  --text-hero-lg: 76px;
+  --text-body: 14px;
+  --text-lead: 15px;
+  --text-lead-lg: 16px;
+  --text-title-sm: 20px;
+  --text-title: 22px;
+  --text-section-sm: 28px;
+  --text-section-md: 36px;
+  --text-section: 40px;
+  --text-lead-xl: 17px;
+  --text-accordion-open: 17px;
+  --text-card: 18px;
+  --text-feature: 22px;
+  --text-feature-lg: 23px;
+  --text-cta: 30px;
+  --text-cta-lg: 40px;
+  --text-page: 34px;
+  --text-page-md: 46px;
+  --text-page-lg: 52px;
+  --text-display-sm: 38px;
+  --text-display: 44px;
+  --text-hero: 40px;
+  --text-hero-md: 54px;
+  --text-hero-lg: 64px;
 
   --leading-section: 1.15;
   --tracking-section: -0.031em;
@@ -80,9 +80,9 @@
   /* Medidas de layout */
   --container-page: 1264px;
   --spacing-page-x: 88px;
-  --spacing-header: 72px;
-  --spacing-header-lg: 95px;
-  --spacing-control: 50px;
+  --spacing-header: 64px;
+  --spacing-header-lg: 72px;
+  --spacing-control: 42px;
   --spacing-portal-header: 64px;
   --spacing-tabbar: 64px;
 }
@@ -93,7 +93,7 @@
  */
 @layer components {
   .site-btn {
-    @apply inline-flex h-control items-center whitespace-pre rounded-control px-5 text-body font-medium transition-colors duration-500 ease-gesint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex h-control items-center whitespace-pre rounded-control px-4 text-ui font-medium transition-colors duration-500 ease-gesint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
   }
   .site-btn--primary {
     @apply bg-brand text-white hover:bg-brand-hover;
@@ -119,7 +119,7 @@
 
   /* Link do menu principal; o filete cresce da esquerda no hover (pai com a classe group). */
   .site-nav-link {
-    @apply relative py-1 text-body text-ink transition-colors hover:text-brand;
+    @apply relative py-1 text-ui text-ink/80 transition-colors hover:text-ink;
   }
   .site-nav-link__line {
     @apply absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-brand transition-transform duration-500 ease-gesint group-hover:scale-x-100;

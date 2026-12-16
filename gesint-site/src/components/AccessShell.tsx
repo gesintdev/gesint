@@ -13,7 +13,7 @@ export function AccessShell({aside, children}: {aside?: ReactNode; children: Rea
         <div className="flex min-h-screen flex-1 flex-col px-5 md:px-10">
             <header className="mx-auto flex h-header w-full max-w-page items-center justify-between gap-3 lg:h-header-lg">
                 <Link href={links.home} aria-label="Gesint — voltar ao início" className="shrink-0">
-                    <Logo className="h-7 lg:h-[34px]"/>
+                    <Logo className="h-6 lg:h-7"/>
                 </Link>
                 <div className="flex min-w-0 items-center gap-3 sm:gap-5">
                     <Link href={links.home} className="shrink-0 text-ui text-muted transition-colors hover:text-ink">

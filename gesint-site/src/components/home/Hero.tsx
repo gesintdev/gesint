@@ -1,39 +1,6 @@
-import Image from "next/image";
-
-import painelDp from "@/assets/painel-dp.png";
-import {Enter, LineReveal, Parallax, Reveal} from "@/components/motion";
+import {Enter, LineReveal, Reveal} from "@/components/motion";
 import {Br, ButtonLink, Container, Divider, Eyebrow} from "@/components/ui";
 import {links} from "@/lib/links";
-
-function OperationPreview() {
-    return (
-        // Mesmo card branco das outras seções (ex.: "Cada etapa, no seu tempo."): o hero não ganha uma massa escura
-        // só dele, e o título do card fica menor que o da página para não competir com ele.
-        <div className="group flex flex-col rounded-md bg-white px-5 pt-6 pb-5 md:px-8 md:pt-[28px] md:pb-6 lg:h-[572px]">
-            <Eyebrow>UMA ROTINA MAIS CONECTADA</Eyebrow>
-            <LineReveal
-                as="p"
-                lines={["Tudo em seu lugar.", "Seu time à frente."]}
-                delay={0.55}
-                className="mt-3 text-title-sm font-light leading-[1.3] text-ink md:text-title"
-            />
-            <Divider className="mt-[25px]"/>
-
-            <Enter delay={0.75} y={24} className="mt-6 overflow-hidden rounded-control border border-line bg-white">
-                <Image
-                    src={painelDp}
-                    alt="Painel DP do Gesint com os indicadores de colaboradores, admissões e férias e o gráfico de movimentação da semana"
-                    sizes="(min-width: 1024px) 528px, 100vw"
-                    placeholder="blur"
-                    preload
-                    className="block h-auto w-full transition-transform duration-700 ease-gesint group-hover:scale-[1.02]"
-                />
-            </Enter>
-
-            <p className="mt-auto pt-5 text-caption text-muted">Exemplo ilustrativo da experiência Gesint</p>
-        </div>
-    );
-}
 
 export function Hero() {
     return (
@@ -72,11 +39,8 @@ export function Hero() {
                         </div>
                     </div>
 
-                    <Enter delay={0.3} y={40}>
-                        <Parallax distance={18}>
-                            <OperationPreview/>
-                        </Parallax>
-                    </Enter>
+                    {/* Lugar do G de triângulos (GDustBackground). No celular, só o texto. */}
+                    <div aria-hidden data-gdust="hero" className="hidden h-[480px] lg:block xl:h-[540px]"/>
                 </div>
 
                 <Reveal y={12}>
