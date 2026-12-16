@@ -3,22 +3,33 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import clsx from "clsx";
 import {AnimatePresence, motion} from "framer-motion";
-import {useEffect, useRef, useState} from "react";
+import {useCallback, useEffect, useMemo, useRef, useState} from "react";
+import {toast} from "sonner";
 
 import type {SystemNotification} from "@/modules/cfg/settings/notification/dto/notification.dto";
 import {notificationKeys} from "@/modules/cfg/settings/notification/notification.query";
 import {systemNotificationService} from "@/modules/cfg/settings/notification/services/notification.service";
+import {jobVacancyKeys} from "@/modules/rh/person/jobvacancy/jobvacancy.query";
+import {jobVacancyApplicationKeys} from "@/modules/rh/person/jobvacancyapplication/job-vacancy-application.query";
 import {useHasPermission} from "@/shared/auth/permissions";
 import {ArrowUpRight, Bell, Check, CheckCheck, Clock} from "@/shared/components/icons";
 import {Button} from "@/shared/components/ui/Button";
 import {ExceptionCapture} from "@/shared/exceptions";
 import {useWorkspaceLink} from "@/shared/workspace/WorkspaceLink";
 
+import {useNotificationStream} from "./useNotificationStream";
+
 /** Tela que resolve cada tipo de aviso (o clique abre direto no workspace). */
 const NOTIFICATION_TARGET: Record<string, string> = {
     VACATION_DUE: "/leave",
     ATTENDANCE_ADJUSTMENT_REQUEST: "/attendance/requests",
     ATTENDANCE_HEALTH_SUMMARY: "/attendance/status",
+    JOB_APPLICATION_RECEIVED: "/job-vacancy",
+};
+
+/** Listagens que mudam junto com o aviso em tempo real. */
+const REFRESH_ON_SIGNAL: Record<string, readonly (readonly string[])[]> = {
+    JOB_APPLICATION_RECEIVED: [jobVacancyKeys.all, jobVacancyApplicationKeys.all],
 };
 
 /** Avisos de ponto guardam o dia de referência (não um vencimento). */
@@ -121,6 +132,31 @@ export function HeaderNotifications() {
     const unreadCount = summaryQuery.data?.unreadCount ?? 0;
     const notifications = summaryQuery.data?.notifications ?? [];
     const {navigate} = useWorkspaceLink();
+    const announce = useCallback(
+        (items: SystemNotification[]) => {
+            for (const item of items.slice(0, 3)) {
+                const target = item.personal ? undefined : NOTIFICATION_TARGET[item.notificationType];
+                toast(item.title, {
+                    description: item.message,
+                    duration: 10_000,
+                    action: target ? {label: "Abrir", onClick: () => navigate(target)} : undefined,
+                });
+            }
+        },
+        [navigate],
+    );
+    const handlers = useMemo(
+        () => ({
+            onNew: announce,
+            onSignal: (type: string) => {
+                for (const queryKey of REFRESH_ON_SIGNAL[type] ?? []) {
+                    void queryClient.invalidateQueries({queryKey});
+                }
+            },
+        }),
+        [announce, queryClient],
+    );
+    useNotificationStream(canReadNotifications, handlers);
     const markAllMutation = useMutation({
         mutationFn: () => systemNotificationService.markAllAsRead(),
         onSuccess: async () => {

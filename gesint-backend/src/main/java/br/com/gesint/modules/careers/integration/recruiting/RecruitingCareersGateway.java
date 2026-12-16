@@ -22,6 +22,7 @@ import br.com.gesint.modules.careers.integration.CareersApplicationOutcome;
 import br.com.gesint.modules.careers.integration.CareersExperience;
 import br.com.gesint.modules.careers.integration.CareersPlatformGateway;
 import br.com.gesint.modules.careers.integration.CareersVacancy;
+import br.com.gesint.modules.cfg.settings.notification.service.SystemNotificationService;
 import br.com.gesint.modules.rh.person.admissionprocess.kanbancolumn.entity.AdmissionProcessKanbanColumn;
 import br.com.gesint.modules.rh.person.admissionprocess.kanbancolumn.repository.AdmissionProcessKanbanColumnRepository;
 import br.com.gesint.modules.rh.person.candidate.dto.CandidateExperienceDto;
@@ -53,6 +54,7 @@ public class RecruitingCareersGateway implements CareersPlatformGateway {
     private final CandidateExperienceService experienceService;
     private final IStorageService storageService;
     private final ApplicationAiAnalysisService applicationAiAnalysisService;
+    private final SystemNotificationService notificationService;
 
     public RecruitingCareersGateway(
             JobVacancyRepository jobVacancyRepository,
@@ -61,7 +63,8 @@ public class RecruitingCareersGateway implements CareersPlatformGateway {
             AdmissionProcessKanbanColumnRepository kanbanColumnRepository,
             CandidateExperienceService experienceService,
             IStorageService storageService,
-            ApplicationAiAnalysisService applicationAiAnalysisService) {
+            ApplicationAiAnalysisService applicationAiAnalysisService,
+            SystemNotificationService notificationService) {
         this.jobVacancyRepository = jobVacancyRepository;
         this.candidateRepository = candidateRepository;
         this.applicationRepository = applicationRepository;
@@ -69,6 +72,7 @@ public class RecruitingCareersGateway implements CareersPlatformGateway {
         this.experienceService = experienceService;
         this.storageService = storageService;
         this.applicationAiAnalysisService = applicationAiAnalysisService;
+        this.notificationService = notificationService;
     }
 
     @Override
@@ -148,6 +152,8 @@ public class RecruitingCareersGateway implements CareersPlatformGateway {
                 .build();
         application = applicationRepository.save(application);
         enqueueAnalysisAfterCommit(application.getId());
+        notificationService.notifyJobApplicationReceived(
+                application.getId(), command.getCompanyId(), command.getFullName(), command.getVacancyTitle());
         return CareersApplicationOutcome.CREATED;
     }
 

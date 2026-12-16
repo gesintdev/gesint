@@ -81,6 +81,19 @@ Regras da busca:
 - **Com conta**: o e-mail da candidatura é sempre o da conta (o backend sobrescreve o que vier no formulário) e o
   vínculo com a empresa é criado logo depois.
 
+## Aviso de nova candidatura no ERP
+
+- Toda candidatura nova (página de carreiras da empresa ou Portal de Vagas) cria a notificação
+  `JOB_APPLICATION_RECEIVED` na caixa do RH, na filial da vaga, visível só para quem tem
+  `jobvacancyapplication:read`. O clique abre Vagas (o Kanban de cada vaga).
+- Tempo real por SSE em `GET /api/v1/notifications/stream` (`NotificationStreamHub`): depois do commit, quem
+  pode ver a notificação recebe só o tipo dela; o sino busca o conteúdo pela API de sempre e mostra um aviso na
+  tela. Pulsação a cada 25 s, conexão renovada a cada 10 min (permissões conferidas de novo), até 5 abas por
+  usuário. O polling de 60 s do sino continua como garantia.
+- SSE e não WebSocket: usa o mesmo caminho do assistente (sem configuração de servidor) e o token vai em
+  `Authorization`, nunca na URL. As conexões ficam na memória da instância: com mais de uma instância do
+  backend, o aviso precisa de um canal compartilhado (ex.: LISTEN/NOTIFY do Postgres).
+
 ## Conta do candidato
 
 Tabelas em `talent`: `candidate_identity` (id do Google, e-mail, nome, situação), `candidate_session` e

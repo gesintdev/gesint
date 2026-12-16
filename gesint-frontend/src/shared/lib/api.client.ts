@@ -66,6 +66,24 @@ export const apiFetch = httpClient.apiFetch;
 export const setAuthToken = httpClient.setAuthToken;
 export const resolveAuthToken = httpClient.resolveAuthToken;
 
+/**
+ * Fluxo de eventos aberto por GET (ex.: aviso em tempo real do sino). Mesmos cabeçalhos das outras chamadas,
+ * com o token em `Authorization` (nunca na URL).
+ */
+export async function apiOpenEventStream(path: string, signal?: AbortSignal): Promise<Response> {
+    const bearer = await resolveAuthToken();
+    const headers = await resolveClientTenantHeaders({
+        Accept: "text/event-stream",
+        "X-Correlation-ID": crypto.randomUUID(),
+        ...(bearer ? {Authorization: `Bearer ${bearer}`} : {}),
+    });
+    const response = await fetch(`${resolveApiBaseUrl()}${path}`, {headers, cache: "no-store", signal});
+    if (!response.ok) {
+        throw AppException.fromApiResponse(await readErrorPayload(response), response.status);
+    }
+    return response;
+}
+
 /** POST com corpo JSON que devolve um fluxo de eventos, sem parsear o corpo. */
 export async function apiFetchStream(path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
     const bearer = await resolveAuthToken();

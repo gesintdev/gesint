@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -24,10 +25,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.com.gesint.core.branch.BranchContextHolder;
 import br.com.gesint.core.entity.StatusEnum;
+import br.com.gesint.core.tenant.TenantContext;
+import br.com.gesint.core.tenant.TenantContextHolder;
 import br.com.gesint.modules.cfg.settings.notification.dto.NotificationSummaryResponseDto;
 import br.com.gesint.modules.cfg.settings.notification.dto.SystemNotificationResponseDto;
 import br.com.gesint.modules.cfg.settings.notification.entity.SystemNotification;
 import br.com.gesint.modules.cfg.settings.notification.exception.NotificationException;
+import br.com.gesint.modules.cfg.settings.notification.realtime.SystemNotificationCreatedEvent;
 import br.com.gesint.modules.cfg.settings.notification.repository.SystemNotificationRepository;
 import br.com.gesint.modules.gp.attendance.entity.AttendanceRequest;
 import br.com.gesint.modules.gp.attendance.entity.AttendanceRequestTypeEnum;
@@ -55,6 +59,9 @@ public class SystemNotificationService {
     public static final String ATTENDANCE_ADJUSTMENT_REQUEST = "ATTENDANCE_ADJUSTMENT_REQUEST";
     public static final String ATTENDANCE_RECORD_REQUEST = "ATTENDANCE_RECORD_REQUEST";
     public static final String ATTENDANCE_REQUEST_REVIEWED = "ATTENDANCE_REQUEST_REVIEWED";
+    /** Candidatura recebida pela pagina de carreiras da empresa ou pelo Portal de Vagas. */
+    public static final String JOB_APPLICATION_RECEIVED = "JOB_APPLICATION_RECEIVED";
+    private static final String JOB_APPLICATION_REFERENCE = "JOB_VACANCY_APPLICATION";
 
     /** Tipos com dono: so aparecem para quem tem a permissao deles. */
     private static final Set<String> OWNED_TYPES = Set.copyOf(NotificationInboxAccess.AUTHORITY_BY_TYPE.keySet());
@@ -70,6 +77,7 @@ public class SystemNotificationService {
     private final AttendanceRequestRepository attendanceRequestRepository;
     private final AppUserRepository appUserRepository;
     private final CollaboratorRepository collaboratorRepository;
+    private final ApplicationEventPublisher events;
 
     public SystemNotificationService(
             SystemNotificationRepository repository,
@@ -77,13 +85,15 @@ public class SystemNotificationService {
             ILeaveRequestService leaveRequestService,
             AttendanceRequestRepository attendanceRequestRepository,
             AppUserRepository appUserRepository,
-            CollaboratorRepository collaboratorRepository) {
+            CollaboratorRepository collaboratorRepository,
+            ApplicationEventPublisher events) {
         this.repository = repository;
         this.settingsService = settingsService;
         this.leaveRequestService = leaveRequestService;
         this.attendanceRequestRepository = attendanceRequestRepository;
         this.appUserRepository = appUserRepository;
         this.collaboratorRepository = collaboratorRepository;
+        this.events = events;
     }
 
     /** Sino do web: notificacoes pessoais + caixa do RH (quando o usuario tem acesso de gestao). */
@@ -164,6 +174,25 @@ public class SystemNotificationService {
             repository.save(item);
         });
         return getSummary();
+    }
+
+    /**
+     * Caixa do RH: chegou uma candidatura. Fica na filial da vaga e so aparece para quem ve as candidaturas
+     * ({@code jobvacancyapplication:read}). Quem esta com o sistema aberto recebe o aviso na hora.
+     */
+    @Transactional
+    public void notifyJobApplicationReceived(UUID applicationId, UUID branchId, String candidateName, String vacancyTitle) {
+        SystemNotification notification = SystemNotification.builder()
+                .notificationType(JOB_APPLICATION_RECEIVED)
+                .referenceType(JOB_APPLICATION_REFERENCE)
+                .referenceId(applicationId)
+                .title("Nova candidatura")
+                .message(candidateName + " se candidatou \u00e0 vaga " + vacancyTitle + ".")
+                .status(StatusEnum.ACTIVE)
+                .build();
+        notification.setCompanyId(branchId);
+        repository.save(notification);
+        publishCreated(notification);
     }
 
     @Transactional
@@ -427,6 +456,13 @@ public class SystemNotificationService {
                 .companyId(record.getCompanyId())
                 .status(StatusEnum.ACTIVE)
                 .build();
+    }
+
+    /** Aviso em tempo real; sai depois do commit (NotificationStreamListener). */
+    private void publishCreated(SystemNotification notification) {
+        TenantContextHolder.getOptional().map(TenantContext::schema).ifPresent(schema -> events.publishEvent(
+                new SystemNotificationCreatedEvent(
+                        schema, notification.getNotificationType(), notification.getRecipientUserId())));
     }
 
     private UUID currentUserIdOrNull() {

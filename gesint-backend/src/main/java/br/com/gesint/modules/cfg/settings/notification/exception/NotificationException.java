@@ -14,4 +14,11 @@ public final class NotificationException {
                 NotificationExceptions.NOTIFICATION_NOT_FOUND_MSG,
                 HttpStatus.NOT_FOUND);
     }
+
+    public static BusinessException streamUnavailable() {
+        return new BusinessException(
+                NotificationExceptions.NOTIFICATION_STREAM_UNAVAILABLE,
+                NotificationExceptions.NOTIFICATION_STREAM_UNAVAILABLE_MSG,
+                HttpStatus.TOO_MANY_REQUESTS);
+    }
 }

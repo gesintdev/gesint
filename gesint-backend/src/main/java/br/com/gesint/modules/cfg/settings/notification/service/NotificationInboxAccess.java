@@ -26,7 +26,8 @@ public final class NotificationInboxAccess {
             SystemNotificationService.ATTENDANCE_ADJUSTMENT_REQUEST, "attendancerequest:read",
             SystemNotificationService.VACATION_DUE, "leave:read",
             AttendanceHealthService.HEALTH_SUMMARY, "attendance:read",
-            JobVacancyApplicationKanbanSlaReminderService.NOTIFICATION_TYPE, "jobvacancyapplication:read");
+            JobVacancyApplicationKanbanSlaReminderService.NOTIFICATION_TYPE, "jobvacancyapplication:read",
+            SystemNotificationService.JOB_APPLICATION_RECEIVED, "jobvacancyapplication:read");
 
     /** Acesso de gestao: abre a caixa do RH e, sozinho, os tipos sem dono em {@link #AUTHORITY_BY_TYPE}. */
     public static final List<String> MANAGEMENT_AUTHORITIES = List.of(
