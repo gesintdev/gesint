@@ -44,19 +44,10 @@ public class ClientPublicUrl {
     }
 
     /**
-     * Página pública de registro de ponto, sem login. O host precisa do slug da empresa:
-     * {@code localhost/ponto} sem subdomínio é recusado pela própria página.
+     * Portal do Colaborador, no site: e onde o colaborador registra o ponto (login, PIN, aparelho e as regras de
+     * foto e localizacao da empresa). Substitui a antiga pagina publica {@code /ponto} da empresa.
      */
-    public String pontoPage() {
-        TenantContext tenant = TenantContextHolder.getOptional().orElse(null);
-        String slug = tenant == null || tenant.slug() == null || tenant.slug().isBlank()
-                ? properties.getDevTenantSlug()
-                : tenant.slug();
-        String domain = properties.getBaseDomain();
-        boolean local = domain == null || domain.isBlank() || "localhost".equalsIgnoreCase(domain);
-        if (local && slug != null && !slug.isBlank()) {
-            return "http://" + slug + ".localhost:3000/ponto";
-        }
-        return appBase(slug) + "/ponto";
+    public String collaboratorPortalPage() {
+        return siteBase() + "/colaborador";
     }
 }

@@ -85,13 +85,13 @@ public class GuideFlowSkill implements AssistantSkill {
             if (item.getGuidance() != null && !item.getGuidance().isEmpty()) {
                 row.put("guidance", item.getGuidance());
             }
-            String href = CLOCK_IN_ID.equals(item.getId()) ? clientPublicUrl.pontoPage() : item.getHref();
+            String href = CLOCK_IN_ID.equals(item.getId()) ? clientPublicUrl.collaboratorPortalPage() : item.getHref();
             if (StringUtils.hasText(href)) {
                 row.put("href", href);
                 boolean publicPage = CLOCK_IN_ID.equals(item.getId());
                 links.add(AssistantDeepLinkDto.builder()
                         .label(publicPage
-                                ? "Abrir página de ponto"
+                                ? "Abrir Portal do Colaborador"
                                 : item.getSystem() + " → " + item.getMenu() + " → " + item.getTopic())
                         .href(href)
                         .build());

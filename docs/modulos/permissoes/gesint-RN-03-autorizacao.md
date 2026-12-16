@@ -92,6 +92,10 @@ A mitigação existente é parcial. `StorageObject` e `StorageObjectLink` são e
 
 ### SEG-05: Ponto público sem limite de tentativas (severidade média)
 
+**Resolvido (2026-12-16):** o endpoint `/api/v1/public/ponto` e a página foram removidos. O ponto é registrado no
+Portal do Colaborador (login com CPF e PIN, bloqueio por tentativas, aparelho e as regras de foto e localização da
+empresa), e `{empresa}/ponto` redireciona para ele. A página antiga também ignorava as regras de foto e localização.
+
 **Leitura do código:** `/api/v1/public/ponto/clock` aceita o código do colaborador (9 dígitos com dígito verificador) e uma foto. Não há limite de tentativas, e a resposta devolve o nome do colaborador (`PublicPontoService`, linhas 66-69 e 103-114). Dá para descobrir códigos válidos e registrar ponto falso.
 
 **Correção:** limite de tentativas por IP e por código, resposta sem o nome completo e, se possível, vínculo com dispositivo ou geolocalização (com base legal declarada, LGPD-02).

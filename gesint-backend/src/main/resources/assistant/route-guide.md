@@ -96,7 +96,7 @@ Acesse pelo ícone GP (impressão digital) no rail. Ao abrir, a aba fixa Painel 
 
 ### Registro do próprio ponto
 
-- Relógio no cabeçalho do Gesint, aplicativo Gesint Tick ou página pública `/ponto` com o Código do Colaborador
+- Relógio no cabeçalho do Gesint, aplicativo Gesint Tick ou Portal do Colaborador (site da Gesint, `/colaborador`)
 
 ## Contabilidade
 

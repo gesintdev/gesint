@@ -835,7 +835,7 @@
       "availableWithoutContract": true,
       "menu": "Registro de ponto",
       "topic": "Registrar o próprio ponto",
-      "action": "Bater o próprio ponto pelo Gesint, pelo Gesint Tick ou pela página pública",
+      "action": "Bater o próprio ponto pelo Gesint, pelo Gesint Tick ou pelo Portal do Colaborador",
       "href": null,
       "routeId": null,
       "permission": null,
@@ -865,16 +865,18 @@
         "jornada concluída",
         "jornada concluida",
         "câmera",
-        "camera"
+        "camera",
+        "portal do colaborador",
+        "portal"
       ],
       "guidance": [
-        "Há três formas: o relógio do cabeçalho do Gesint, o aplicativo Gesint Tick e a página pública no endereço da empresa terminando em /ponto. Quando pedirem o link, responda com o endereço completo desta empresa seguido de /ponto. Essa página não é o Controle de ponto.",
-        "Na página pública, informe o Código do Colaborador e tire a selfie (a foto é sempre obrigatória ali). O código aparece no menu do seu usuário, em Configurações › Acesso pelo aplicativo; o RH também consegue gerar.",
+        "Há três formas: o relógio do cabeçalho do Gesint, o aplicativo Gesint Tick e o Portal do Colaborador, no site da Gesint (www.gesint.com.br/colaborador). Quando pedirem o link, responda com o endereço do portal. Não existe mais página pública de ponto no endereço da empresa, e o portal não é o Controle de ponto.",
+        "No portal, o primeiro acesso usa o código da empresa, o Código do Colaborador e a data de nascimento, e o colaborador cria um PIN; depois entra com o código da empresa, o CPF e o PIN. O RH vê e entrega esses códigos no cadastro do colaborador, no bloco Portal do Colaborador.",
         "A ordem das marcações é sempre: entrada, saída para o intervalo, retorno do intervalo e fim do expediente. Depois da quarta marcação a jornada do dia está concluída e não aceita outra ('A jornada de hoje já está concluída.').",
         "Foto e localização podem ser exigidas pela empresa. Mensagens 'Permissão da câmera necessária' ou 'Não foi possível obter a localização': autorize câmera e localização no navegador ou no celular e tente de novo.",
         "Registrar num dia fora da escala (folga, por exemplo) grava o ponto e cria sozinho uma solicitação Ponto fora da escala; o RH decide se vira banco de horas ou hora extra ('Ponto registrado e enviado para aprovação').",
         "Mensagem 'Seu usuário não está vinculado a um colaborador': sem esse vínculo o registro não é possível; peça ao RH para vincular o usuário ao cadastro.",
-        "Na página pública: 'Código do colaborador inválido' (código errado ou colaborador inativo), 'Informe o código do colaborador' e 'A foto é obrigatória para registrar o ponto'. 'Acesse o ponto pelo endereço da sua empresa' aparece quando a página é aberta fora do endereço da empresa.",
+        "No portal: 5 erros seguidos de CPF ou PIN bloqueiam o acesso por um tempo. Se o colaborador esqueceu o PIN, o RH usa Redefinir acesso no cadastro dele e ele refaz o primeiro acesso.",
         "Esqueceu ou errou a marcação? Peça o ajuste pelo Histórico da semana, dentro do relógio do cabeçalho, ou pelo Gesint Tick."
       ],
       "steps": [
@@ -2717,7 +2719,7 @@
       ],
       "guidance": [
         "Mudar tolerância, banco de horas, início da apuração ou hora extra recalcula todos os dias, inclusive os passados, em todas as telas do ponto. Por isso, ajuste antes de fechar os espelhos do período.",
-        "Exigir foto vale para o relógio do cabeçalho e o Gesint Tick; a página pública de ponto sempre pede a selfie.",
+        "Exigir foto vale para o relógio do cabeçalho e o Gesint Tick; o Portal do Colaborador segue as mesmas Preferências.",
         "Exigir localização faz o registro só ser aceito com a localização do aparelho; o navegador ou o celular precisa autorizar.",
         "O botão 'Enviar avisos de ontem agora' (em Avisos por e-mail) dispara na hora o resumo do dia anterior que normalmente sai às 07:30. Se ninguém teve pendência, aparece 'Ontem não houve pendência para avisar.'",
         "Os destinatários do resumo por e-mail são separados por vírgula. Sem servidor de e-mail configurado pela Gesint, os avisos ficam só no sino.",

@@ -1,17 +1,10 @@
 /**
- * Rotas públicas do Client (sem login). Espelha o `authorized` em auth.ts — careers e ponto.
+ * Rotas públicas do Client (sem login). Espelha o `authorized` em auth.ts.
+ * `/ponto` também é pública, mas só redireciona para o Portal do Colaborador no servidor: não chega a renderizar.
  */
 export function isPublicAppPath(pathname: string | null | undefined): boolean {
     if (!pathname) {
         return false;
     }
-    return pathname.startsWith("/careers") || isPublicPontoPath(pathname);
-}
-
-/** Landing pública de ponto — sempre light (`data-theme="gesint"`), independente da preferência. */
-export function isPublicPontoPath(pathname: string | null | undefined): boolean {
-    if (!pathname) {
-        return false;
-    }
-    return pathname === "/ponto" || pathname.startsWith("/ponto/");
+    return pathname.startsWith("/careers") || pathname === "/ponto" || pathname.startsWith("/ponto/");
 }

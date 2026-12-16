@@ -119,8 +119,9 @@ O assistente conhece o GP por três fontes, todas em `gesint-backend/src/main/re
 - `knowledge-catalog.json`: um item por tela do GP (`gp-*`) e itens de regra (cálculo do dia, alertas da CLT, registro
   do próprio ponto). Abertura pelo menu e pergunta "onde fica" usam esse texto. Outras perguntas de ponto vão para o
   modelo.
-- `route-guide.md`: seção GP do rail. Pedido de link da página de registro responde com a URL pública da empresa
-  (`https://{slug}.{domínio}/ponto`), não com o Controle de ponto.
+- `route-guide.md`: seção GP do rail. Pedido de link para registrar o ponto responde com o Portal do Colaborador
+  (`https://www.{domínio}/colaborador`), não com o Controle de ponto. A antiga página pública `/ponto` da empresa
+  foi desligada e só redireciona para o portal.
 - Cliente sem o produto no contrato: o catálogo diz de qual sistema é a pergunta e o contrato filtra.
   Se o produto não está contratado, o assistente não explica o módulo: diz que o recurso está naquele
   sistema, sugere contratar com a Gesint e encerra com o site (`https://www.gesint.com.br`). Vale para

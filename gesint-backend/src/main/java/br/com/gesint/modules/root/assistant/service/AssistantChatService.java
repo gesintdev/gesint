@@ -173,7 +173,7 @@ public class AssistantChatService implements IAssistantChatService {
             return clockAccessCodeAssistant.reply(latestUser);
         }
 
-        // Registrar o próprio ponto vale para todo cliente (relógio do cabeçalho ou página).
+        // Registrar o próprio ponto vale para todo cliente (relógio do cabeçalho ou Portal do Colaborador).
         // O Gestão de Ponto é o gerenciamento e continua no filtro de contrato.
         AssistantCatalogItem openAccess = catalogLoader.leadingOpenAccessItem(latestUser);
         if (openAccess != null && "gp-clock-in".equals(openAccess.getId())) {
@@ -202,7 +202,7 @@ public class AssistantChatService implements IAssistantChatService {
             return vacationListing;
         }
         if (TimeManagementQuestion.asksForPublicPageLink(latestUser)) {
-            return publicPontoLinkReply();
+            return collaboratorPortalLinkReply();
         }
 
         // Só a abertura do menu é texto do catálogo. A pergunta seguinte vai para a I.A.
@@ -436,30 +436,31 @@ public class AssistantChatService implements IAssistantChatService {
     }
 
     private AssistantChatResponseDto clockInReply() {
-        String url = clientPublicUrl.pontoPage();
-        String reply = "O ponto é registrado pelo relógio no cabeçalho do Gesint ou pela página da empresa:\n\n"
+        String url = clientPublicUrl.collaboratorPortalPage();
+        String reply = "O ponto é registrado pelo relógio no cabeçalho do Gesint ou pelo Portal do Colaborador:\n\n"
                 + url
                 + "\n\nNo cabeçalho, clique no relógio e confirme. "
-                + "Na página, informe o Código do Colaborador. O aplicativo Gesint Tick também registra.";
+                + "No portal, o colaborador entra com o código da empresa, o CPF e o PIN dele e registra com a selfie. "
+                + "O aplicativo Gesint Tick também registra.";
         return AssistantChatResponseDto.builder()
                 .reply(reply)
                 .links(List.of(AssistantDeepLinkDto.builder()
-                        .label("Abrir página de ponto")
+                        .label("Abrir Portal do Colaborador")
                         .href(url)
                         .build()))
                 .build();
     }
 
-    private AssistantChatResponseDto publicPontoLinkReply() {
-        String url = clientPublicUrl.pontoPage();
-        String reply = "A página de registro de ponto da empresa é:\n\n"
+    private AssistantChatResponseDto collaboratorPortalLinkReply() {
+        String url = clientPublicUrl.collaboratorPortalPage();
+        String reply = "O colaborador registra o ponto pelo Portal do Colaborador:\n\n"
                 + url
-                + "\n\nO colaborador abre esse endereço, informa o Código do Colaborador e registra a marcação. "
-                + "Não precisa entrar no Gesint.";
+                + "\n\nNo primeiro acesso ele usa o código da empresa, o Código do Colaborador e a data de nascimento, "
+                + "e cria um PIN. Depois entra com o código da empresa, o CPF e o PIN. Não precisa de usuário no Gesint.";
         return AssistantChatResponseDto.builder()
                 .reply(reply)
                 .links(List.of(AssistantDeepLinkDto.builder()
-                        .label("Abrir página de ponto")
+                        .label("Abrir Portal do Colaborador")
                         .href(url)
                         .build()))
                 .build();
@@ -482,10 +483,11 @@ public class AssistantChatService implements IAssistantChatService {
                     .append(today.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.forLanguageTag("pt-BR")))
                     .append("). Use esta data para converter ontem, esta semana, mês passado etc. em datas AAAA-MM-DD.\n\n")
                     .append(knowledgeLoader.timeManagementGuideFor(AssistantAuthorities.current()))
-                    .append("\n\nA URL da página pública de registro de ponto desta empresa é ")
-                    .append(clientPublicUrl.pontoPage())
-                    .append(". Quando pedirem o link, a URL ou o endereço dessa página, responda com ela por extenso. ")
-                    .append("Controle de ponto é a tela interna da equipe, não essa página.");
+                    .append("\n\nO colaborador registra o ponto no Portal do Colaborador: ")
+                    .append(clientPublicUrl.collaboratorPortalPage())
+                    .append(". Quando pedirem o link ou o endereço para bater o ponto, responda com ele por extenso. ")
+                    .append("Não existe mais página pública de ponto no endereço da empresa. ")
+                    .append("Controle de ponto é a tela interna da equipe, não o portal.");
         }
         if (focusedFollowUp) {
             AssistantCatalogItem item = catalogLoader.findForMenu(focus.getRouteId(), focus.getLabel());

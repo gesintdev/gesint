@@ -1,7 +1,7 @@
 <!-- auth: * -->
 # Gestão de Ponto (GP)
 
-Registrar o próprio ponto é pelo relógio do cabeçalho, pelo aplicativo Gesint Tick ou pela página pública da empresa.
+Registrar o próprio ponto é pelo relógio do cabeçalho, pelo aplicativo Gesint Tick ou pelo Portal do Colaborador.
 
 <!-- auth: attendance:read -->
 ### Painel
@@ -82,7 +82,7 @@ origem (Férias ou Afastamento). A agenda só mostra; o lançamento é feito no 
 <!-- auth: attendancesettings:read -->
 ### Preferências de ponto
 
-- Registro de ponto: Exigir foto (selfie no Gesint Tick e na página pública) e Exigir localização (o Tick só registra
+- Registro de ponto: Exigir foto (selfie no Gesint Tick e no Portal do Colaborador) e Exigir localização (o Tick só registra
   com latitude e longitude).
 - Jornada e saldo: Tolerância diária (0 a 60 min, padrão 10), Banco de horas com Início da apuração (padrão 1º de
   janeiro do ano corrente) e Horas extras pagas em folha.
@@ -96,9 +96,10 @@ origem (Férias ou Afastamento). A agenda só mostra; o lançamento é feito no 
 
 - **Relógio do cabeçalho** (Registro de ponto): abre a câmera e registra a próxima marcação do dia.
 - **Gesint Tick** (aplicativo): registra com foto e localização, conforme as Preferências, e permite pedir ajuste.
-- **Página pública de ponto** (endereço da empresa terminando em `/ponto`): o colaborador informa o Código do
-  Colaborador e tira a selfie. Quando pedirem o link ou a URL, responda com o endereço completo desta empresa. Essa
-  página não é o Controle de ponto.
+- **Portal do Colaborador** (site da Gesint, `/colaborador`): o colaborador entra com o código da empresa, o CPF e o
+  PIN e registra com a selfie, seguindo as Preferências de foto e localização. Quando pedirem o link, responda com o
+  endereço do portal. Não existe mais página pública de ponto no endereço da empresa, e o portal não é o Controle de
+  ponto.
 - A ordem das marcações é sempre: entrada, saída para o intervalo, retorno do intervalo, fim do expediente. Depois da
   quarta marcação a jornada do dia está concluída e não aceita outra.
 - Registrar em dia fora da escala (folga, por exemplo) grava o ponto e cria sozinho uma solicitação "Ponto fora da

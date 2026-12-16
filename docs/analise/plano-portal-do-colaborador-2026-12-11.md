@@ -456,7 +456,8 @@ usuário" (`AttendanceRecordController`, todos com `isAuthenticated()` e
 ## 11. Fase 4 — limpeza (`chore/collaborator-portal-legacy-cleanup`)
 
 - Remover `/api/v1/public/ponto` (`PublicPontoController`, `PublicPontoService` e DTOs) e a página
-  `(public)/ponto` do `gesint-frontend` (redirecionar para `https://www.gesint.com.br/colaborador`).
+  `(public)/ponto` do `gesint-frontend` (redirecionar para `https://www.gesint.com.br/colaborador`). **Feito em
+  2026-12-16** (S6 do levantamento de segurança), com o assistente apontando para o portal.
 - Remover `AccountMobileAccessSection`, `/notifications/mobile` se não foi reaproveitado, e o login
   do ERP por código da empresa em `AuthService` (fluxo do app antigo), se nada mais usar.
 - Atualizar o assistente (`ClockAccessCodeAssistant`, base de conhecimento) e os documentos.
