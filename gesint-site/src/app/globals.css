@@ -1065,6 +1065,13 @@ summary::-webkit-details-marker {
   .stage-title {
     @apply text-giant-sm leading-stage font-light tracking-stage text-white md:text-giant-md xl:text-giant;
   }
+  /*
+   * Título que troca as variações (RotatingTitle): no desktop largo avança um pouco sobre o vão antes do G,
+   * para as frases mais longas caberem em 2 linhas.
+   */
+  .stage-title--rotating {
+    @apply xl:w-[calc(100%+6rem)];
+  }
   /* Botão principal sobre o palco: o azul da marca, um pouco mais alto. */
   .site-btn--stage {
     @apply h-12 px-6;

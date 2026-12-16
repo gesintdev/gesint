@@ -3,8 +3,9 @@
 import {motion, useReducedMotion, useScroll, useTransform} from "framer-motion";
 import {useRef} from "react";
 
+import {RotatingTitle} from "@/components/home/RotatingTitle";
 import {StageCanvas} from "@/components/home/StageCanvas";
-import {Enter, LineReveal} from "@/components/motion";
+import {Enter} from "@/components/motion";
 import {ButtonLink, Container} from "@/components/ui";
 import {links} from "@/lib/links";
 
@@ -39,11 +40,7 @@ export function Hero() {
                                 <Enter y={8}>
                                     <p className="stage-eyebrow">Gestão de DP e RH, com mais clareza</p>
                                 </Enter>
-                                <LineReveal
-                                    lines={["Menos rotina.", "Mais espaço", "para pessoas."]}
-                                    delay={0.15}
-                                    className="stage-title mt-6"
-                                />
+                                <RotatingTitle className="stage-title stage-title--rotating mt-6"/>
                                 <Enter delay={0.6}>
                                     <p className="mt-8 max-w-[520px] text-lead-lg font-light text-white/70 md:text-lead-xl">
                                         Conecte processos, organize informações e dê ao seu time a tranquilidade de cuidar
