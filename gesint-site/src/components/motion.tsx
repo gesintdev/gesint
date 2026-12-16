@@ -15,7 +15,7 @@ import {
 import Lenis from "lenis";
 import {useEffect, useRef, useState, type PointerEvent, type ReactNode} from "react";
 
-import {bindPageScroll} from "@/lib/page-scroll";
+import {bindPageScroll, scrollPageTo} from "@/lib/page-scroll";
 
 /** Mesma curva do `gesint-frontend` (gesint-ui-system.mdc §12). */
 export const EASE = [0.22, 1, 0.36, 1] as const;
@@ -36,10 +36,27 @@ export function MotionProvider({children}: {children: ReactNode}) {
             autoRaf: true,
             // 0.09 deixava a página "pesada": a rolagem ia atrás da roda e engasgava no meio.
             lerp: 0.18,
-            anchors: {offset: -HEADER_OFFSET, duration: 0.9},
         });
         bindPageScroll(lenis);
+
+        // Âncoras da própria página (menu do cabeçalho, "Explore as soluções"...): ida macia, no tempo da distância
+        // (scrollPageTo), parando logo abaixo do cabeçalho. O endereço ganha o #seção, como num link comum.
+        const onClick = (event: MouseEvent) => {
+            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const link = (event.target as Element | null)?.closest?.("a[href*='#']");
+            if (!(link instanceof HTMLAnchorElement)) return;
+            const url = new URL(link.href);
+            if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
+            const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+            if (!target) return;
+            event.preventDefault();
+            history.pushState(null, "", url.hash);
+            scrollPageTo(target.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET);
+        };
+        document.addEventListener("click", onClick);
+
         return () => {
+            document.removeEventListener("click", onClick);
             bindPageScroll(null);
             lenis.destroy();
         };

@@ -6,6 +6,7 @@ import {useEffect, useRef, type ReactNode} from "react";
 import {EASE} from "@/components/motion";
 import {Eyebrow, SectionTitle} from "@/components/ui";
 import {links} from "@/lib/links";
+import {registerPinnedZone} from "@/lib/page-scroll";
 import {DESKTOP_QUERY, useMediaQuery} from "@/lib/use-media-query";
 
 type Product = {
@@ -92,8 +93,24 @@ export function SolutionStory() {
 
     const {scrollYProgress} = useScroll({target: sectionRef, offset: ["start start", "end end"]});
     const distance = useMotionValue(0);
-    const x = useTransform(() => -scrollYProgress.get() * distance.get());
-    const progress = useTransform(scrollYProgress, [0, 1], [0, 1]);
+    // Durante a ida automática por um link (page-scroll), o trilho fica parado onde estava: a página atravessa
+    // o trecho preso sem o carrossel passar de lado.
+    const frozenAt = useMotionValue<number | null>(null);
+    const at = () => frozenAt.get() ?? scrollYProgress.get();
+    const x = useTransform(() => -at() * distance.get());
+    const progress = useTransform(() => at());
+
+    useEffect(() => {
+        const section = sectionRef.current;
+        if (!section || !rail) return;
+        return registerPinnedZone({
+            range: () => {
+                const top = section.getBoundingClientRect().top + window.scrollY;
+                return {start: top, end: top + section.offsetHeight - window.innerHeight};
+            },
+            freeze: (frozen) => frozenAt.set(frozen ? scrollYProgress.get() : null),
+        });
+    }, [rail, frozenAt, scrollYProgress]);
 
     // Quanto o trilho precisa andar: a largura dele menos a da tela.
     useEffect(() => {
