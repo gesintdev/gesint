@@ -81,13 +81,19 @@ public interface AppUserRepository extends IBaseRepository<AppUser> {
 
     Optional<AppUser> findFirstByCollaboratorIdAndStatusNot(UUID collaboratorId, StatusEnum status);
 
+    /**
+     * Conta uma conferencia do codigo de acesso e devolve o total. Atomico (UPDATE ... RETURNING): pedidos
+     * em paralelo nao conseguem passar do limite de tentativas. Tabela do schema do tenant via search_path.
+     */
     @Query(
-            """
-            SELECT u FROM AppUser u
-            WHERE u.accessTokenHash = :tokenHash AND u.status <> :deleted
-            """)
-    Optional<AppUser> findActiveByAccessTokenHash(
-            @Param("tokenHash") String tokenHash, @Param("deleted") StatusEnum deleted);
+            value = """
+                    UPDATE app_user
+                    SET access_token_attempts = access_token_attempts + 1
+                    WHERE id = :id
+                    RETURNING access_token_attempts
+                    """,
+            nativeQuery = true)
+    Integer registerAccessCodeAttempt(@Param("id") UUID id);
 
     @Query(
             """

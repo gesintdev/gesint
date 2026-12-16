@@ -1,5 +1,6 @@
 package br.com.gesint.modules.root.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -15,7 +16,8 @@ import lombok.Setter;
 @AllArgsConstructor
 public class PasswordSetupRequestDto {
 
-    @NotBlank private String token;
+    @NotBlank @Email @Size(max = 200) private String email;
+    @NotBlank @Size(max = 12) private String code;
 
     @NotBlank @Size(min = 8, max = 100) private String password;
 

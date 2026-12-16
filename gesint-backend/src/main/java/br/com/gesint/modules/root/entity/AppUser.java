@@ -20,6 +20,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -53,9 +54,23 @@ public class AppUser extends AuditEntity {
     @Column(name = "password_hash")
     private String passwordHash;
 
+    /** Hash bcrypt do codigo de primeiro acesso/redefinicao ({@code AccessTokenSupport}). */
     @NotAudited
     @Column(name = "access_token_hash", length = 64)
     private String accessTokenHash;
+
+    @NotAudited
+    @Column(name = "access_token_expires_at")
+    private OffsetDateTime accessTokenExpiresAt;
+
+    @NotAudited
+    @Column(name = "access_token_attempts", nullable = false)
+    @Builder.Default
+    private int accessTokenAttempts = 0;
+
+    @NotAudited
+    @Column(name = "access_token_sent_at")
+    private OffsetDateTime accessTokenSentAt;
 
     @Column(name = "first_access_completed", nullable = false)
     @Builder.Default
@@ -91,4 +106,19 @@ public class AppUser extends AuditEntity {
             inverseJoinColumns = @JoinColumn(name = "role_id"))
     @Builder.Default
     private Set<Role> roles = new HashSet<>();
+
+    /** Troca o codigo pendente por um novo: o anterior deixa de valer e as tentativas recomecam. */
+    public void issueAccessCode(String codeHash, OffsetDateTime now, Duration ttl) {
+        this.accessTokenHash = codeHash;
+        this.accessTokenExpiresAt = now.plus(ttl);
+        this.accessTokenAttempts = 0;
+        this.accessTokenSentAt = now;
+    }
+
+    public void clearAccessCode() {
+        this.accessTokenHash = null;
+        this.accessTokenExpiresAt = null;
+        this.accessTokenAttempts = 0;
+        this.accessTokenSentAt = null;
+    }
 }

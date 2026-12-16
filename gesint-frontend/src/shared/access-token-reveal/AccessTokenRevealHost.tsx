@@ -39,17 +39,17 @@ export function AccessTokenRevealHost() {
         setCopying(true);
         try {
             await navigator.clipboard.writeText(current.token);
-            toast.success("Token Copiado");
+            toast.success("Código copiado");
             window.setTimeout(() => {
                 handleClose();
             }, CLOSE_AFTER_COPY_MS);
         } catch {
             setCopying(false);
-            toast.error("Não foi possível copiar o token.");
+            toast.error("Não foi possível copiar o código.");
         }
     };
 
-    const title = current?.context === "create" ? "Usuário cadastrado" : "Novo token gerado";
+    const title = current?.context === "create" ? "Usuário cadastrado" : "Novo código gerado";
 
     return (
         <dialog
@@ -74,7 +74,7 @@ export function AccessTokenRevealHost() {
                     icon={KeyRound}
                     title={title}
                     titleId="access-token-reveal-title"
-                    message="Copie o token e compartilhe com o usuário. Ele não será exibido novamente. Se perder, use Gerar novo token."
+                    message="O código também foi enviado para o e-mail do usuário. Ele vale por 7 dias e só funciona com esse e-mail. Não será exibido novamente: se perder, use Gerar novo código."
                     messageId="access-token-reveal-message"
                     onClose={handleClose}
                     closeDisabled={copying}
@@ -90,12 +90,12 @@ export function AccessTokenRevealHost() {
                                 loading={copying}
                                 onClick={() => void handleCopy()}
                             >
-                                Copiar token
+                                Copiar código
                             </Button>
                         </>
                     }
                 >
-                    <span className="gesint-label">Token de acesso</span>
+                    <span className="gesint-label">Código de acesso</span>
                     <code className="gesint-alert-dialog__token">{current.token}</code>
                 </AlertDialogPanel>
             ) : null}

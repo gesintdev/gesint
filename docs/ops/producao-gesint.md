@@ -62,8 +62,8 @@ Edição exclusiva: Admin → Configurações → **Ambiente de desenvolvimento*
 
 1. Admin → Clientes → cadastro (comprador/CEO).
 2. Config. do Ambiente → provisionar schema `tenant_{slug}`.
-3. Aba Usuários → criar usuário com token de primeiro acesso.
-4. CEO define senha em `https://{slug}.gesint.com.br/definir-senha`.
+3. Aba Usuários → criar usuário: o Admin mostra o código de primeiro acesso (6 números, vale 7 dias) e o envia por e-mail.
+4. CEO abre o link do e-mail (`https://{slug}.gesint.com.br/definir-senha?email=…`), digita o código e define a senha. Código vencido: "Reenviar código" na mesma tela.
 
 ## Arquivos
 

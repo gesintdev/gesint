@@ -108,14 +108,14 @@ export function ClientUsuarios({ clientId }: { clientId: string }) {
 
     const resetAccess = async () => {
         if (!selected || creating) {
-            toast.message("Salve o usuário antes de gerar um novo token.");
+            toast.message("Salve o usuário antes de gerar um novo código.");
             return;
         }
         const confirmed = await SystemAlert.confirm({
-            title: "Gerar novo token",
+            title: "Gerar novo código de acesso",
             message:
-                "A senha atual será removida e um novo token de acesso será gerado. O token anterior deixará de valer. Deseja continuar?",
-            confirmLabel: "Gerar novo token",
+                "A senha atual será removida e um novo código de acesso será enviado para o e-mail do usuário. O código anterior deixará de valer. Deseja continuar?",
+            confirmLabel: "Gerar novo código",
             cancelLabel: "Cancelar",
         });
         if (!confirmed) return;
@@ -126,12 +126,12 @@ export function ClientUsuarios({ clientId }: { clientId: string }) {
             if (saved.accessToken) {
                 await showAccessTokenReveal(saved.accessToken, "reset");
             } else {
-                toast.success("Novo token gerado.");
+                toast.success("Novo código gerado.");
             }
             setSelected(saved);
             await load();
         } catch (err) {
-            ExceptionCapture.handle(err, { fallbackMessage: "Falha ao gerar novo token." });
+            ExceptionCapture.handle(err, { fallbackMessage: "Falha ao gerar novo código." });
         } finally {
             setResetting(false);
         }
@@ -184,12 +184,12 @@ export function ClientUsuarios({ clientId }: { clientId: string }) {
                                     onClick={() => void resetAccess()}
                                     disabled={saving || resetting}
                                 >
-                                    {resetting ? "Gerando..." : "Gerar novo token"}
+                                    {resetting ? "Gerando..." : "Gerar novo código"}
                                 </AdminBtn>
                             </div>
                         ) : (
                             <div style={{ gridColumn: "span 2", fontSize: 11, color: "var(--ga-text-muted)" }}>
-                                Um token de acesso será gerado ao salvar o usuário.
+                                Um código de acesso será enviado ao e-mail do usuário ao salvar.
                             </div>
                         )}
                     </AdminFormGrid>

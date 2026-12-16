@@ -70,8 +70,9 @@ public class TenantUserProvisioner {
                 """
                 INSERT INTO "%s".app_user (
                     id, status, name, username, email, password_hash, access_token_hash,
+                    access_token_expires_at, access_token_attempts, access_token_sent_at,
                     first_access_completed, code, created_at, updated_at
-                ) VALUES (?, 'ACTIVE', ?, ?, ?, ?, ?, ?, ?, now(), now())
+                ) VALUES (?, 'ACTIVE', ?, ?, ?, ?, ?, ?, 0, now(), ?, ?, now(), now())
                 """
                         .formatted(schema),
                 userId,
@@ -80,6 +81,7 @@ public class TenantUserProvisioner {
                 link.getEmail(),
                 link.getPasswordHash(),
                 link.getAccessTokenHash(),
+                link.getAccessTokenExpiresAt(),
                 link.isFirstAccessCompleted(),
                 nextCode);
 
@@ -131,6 +133,7 @@ public class TenantUserProvisioner {
                 """
                 UPDATE "%s".app_user
                 SET name = ?, username = ?, email = ?, password_hash = ?, access_token_hash = ?,
+                    access_token_expires_at = ?, access_token_attempts = 0, access_token_sent_at = now(),
                     first_access_completed = ?, updated_at = now()
                 WHERE id = ? AND status <> 'DELETED'
                 """
@@ -140,6 +143,7 @@ public class TenantUserProvisioner {
                 link.getEmail(),
                 link.getPasswordHash(),
                 link.getAccessTokenHash(),
+                link.getAccessTokenExpiresAt(),
                 link.isFirstAccessCompleted(),
                 link.getTenantAppUserId());
     }

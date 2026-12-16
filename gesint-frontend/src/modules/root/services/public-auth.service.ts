@@ -6,17 +6,19 @@ export type PasswordSetupValidateResponse = {
 };
 
 export const publicAuthService = {
-    validatePasswordSetupToken(token: string): Promise<PasswordSetupValidateResponse> {
+    /** Confere e-mail + código (conta uma tentativa no backend). */
+    validatePasswordSetupCode(email: string, code: string): Promise<PasswordSetupValidateResponse> {
         return doRequest<PasswordSetupValidateResponse>("/api/v1/auth/password-setup/validate", {
             method: "POST",
-            body: { token },
+            body: { email, code },
             skipAuth: true,
             skipAuthRetry: true,
         });
     },
 
     setupPassword(payload: {
-        token: string;
+        email: string;
+        code: string;
         password: string;
         passwordConfirmation: string;
     }): Promise<void> {
@@ -29,6 +31,7 @@ export const publicAuthService = {
         });
     },
 
+    /** Envia um código novo para o e-mail. Responde igual exista ou não a conta. */
     forgotPassword(email: string): Promise<void> {
         return doRequest<void>("/api/v1/auth/forgot-password", {
             method: "POST",

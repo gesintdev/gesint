@@ -287,25 +287,25 @@ export function AppUserFormClient() {
             if (saved.accessToken) {
                 await showAccessTokenReveal(saved.accessToken, "reset");
             } else {
-                toast.success("Novo token gerado");
+                toast.success("Novo código gerado");
             }
         },
         onError: (err: unknown) => {
-            const ex = ExceptionCapture.handle(err, {fallbackMessage: "Não foi possível gerar um novo token."});
+            const ex = ExceptionCapture.handle(err, {fallbackMessage: "Não foi possível gerar um novo código."});
             toast.error(ex.displayMessage);
         },
     });
 
     const handleResetAccess = async () => {
         if (!isEditing || !editingId) {
-            toast.message("Salve o usuário antes de gerar um novo token.");
+            toast.message("Salve o usuário antes de gerar um novo código.");
             return;
         }
         const confirmed = await SystemAlert.confirm({
-            title: "Gerar novo token",
+            title: "Gerar novo código de acesso",
             message:
-                "A senha atual será removida e um novo token de acesso será gerado. O token anterior deixará de valer. Deseja continuar?",
-            confirmLabel: "Gerar novo token",
+                "A senha atual será removida e um novo código de acesso será enviado para o e-mail do usuário. O código anterior deixará de valer. Deseja continuar?",
+            confirmLabel: "Gerar novo código",
             cancelLabel: "Cancelar",
         });
         if (!confirmed) return;
@@ -343,7 +343,7 @@ export function AppUserFormClient() {
             }}
         >
             <FormSection id="dados" title="Dados do usuário">
-                {/* Aviso em linha própria: abaixo do campo ele desalinhava o botão do token. */}
+                {/* Aviso em linha própria: abaixo do campo ele desalinhava o botão do código. */}
                 <p className="gesint-hint mt-0 sm:col-span-12">
                     Somente colaboradores com admissão concluída podem receber usuário.
                 </p>
@@ -376,9 +376,9 @@ export function AppUserFormClient() {
                         disabled={!isEditing || resetAccessMutation.isPending}
                         loading={resetAccessMutation.isPending}
                         onClick={handleResetAccess}
-                        title={isEditing ? "Gerar novo token de acesso" : "Disponível após salvar o usuário"}
+                        title={isEditing ? "Gerar novo código de acesso" : "Disponível após salvar o usuário"}
                     >
-                        Gerar novo token
+                        Gerar novo código
                     </Button>
                 </div>
             </FormSection>

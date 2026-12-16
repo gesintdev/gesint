@@ -32,8 +32,6 @@ import br.com.gesint.admin.modules.root.entity.AdminRefreshTokenBlacklist;
 import br.com.gesint.admin.modules.root.exception.AuthException;
 import br.com.gesint.admin.modules.root.repository.AdminRefreshTokenBlacklistRepository;
 import br.com.gesint.admin.modules.root.repository.AdminRefreshTokenRepository;
-import br.com.gesint.admin.modules.platformemail.service.PlatformOutboundMail;
-import br.com.gesint.admin.modules.root.security.AccessTokenSupport;
 
 @Service
 public class AuthService implements IAuthService {
@@ -48,7 +46,7 @@ public class AuthService implements IAuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final JwtProperties jwtProperties;
-    private final PlatformOutboundMail platformOutboundMail;
+    private final PasswordAccessCodeService passwordAccessCodeService;
 
     public AuthService(
             AdminUserRepository adminUserRepository,
@@ -58,7 +56,7 @@ public class AuthService implements IAuthService {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             JwtProperties jwtProperties,
-            PlatformOutboundMail platformOutboundMail) {
+            PasswordAccessCodeService passwordAccessCodeService) {
         this.adminUserRepository = adminUserRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.blacklistRepository = blacklistRepository;
@@ -66,7 +64,7 @@ public class AuthService implements IAuthService {
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.jwtProperties = jwtProperties;
-        this.platformOutboundMail = platformOutboundMail;
+        this.passwordAccessCodeService = passwordAccessCodeService;
     }
 
     @Override
@@ -138,31 +136,20 @@ public class AuthService implements IAuthService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public PasswordSetupValidateResponseDto validatePasswordSetupToken(PasswordSetupValidateRequestDto request) {
-        String token = request.getToken() != null ? request.getToken().trim() : "";
-        if (token.isBlank()) {
-            return PasswordSetupValidateResponseDto.builder().valid(false).firstAccessCompleted(false).build();
-        }
-        return adminUserRepository
-                .findActiveByAccessTokenHash(AccessTokenSupport.hashToken(token), StatusEnum.DELETED)
-                .map(user -> PasswordSetupValidateResponseDto.builder()
-                        .valid(true)
-                        .firstAccessCompleted(user.isFirstAccessCompleted())
-                        .build())
-                .orElseGet(() ->
-                        PasswordSetupValidateResponseDto.builder().valid(false).firstAccessCompleted(false).build());
+        AdminUser user = passwordAccessCodeService.verify(request.getEmail(), request.getCode());
+        return PasswordSetupValidateResponseDto.builder()
+                .valid(true)
+                .firstAccessCompleted(user.isFirstAccessCompleted())
+                .build();
     }
 
     @Override
     @Transactional
     public void setupPassword(PasswordSetupRequestDto request) {
-        String token = request.getToken() != null ? request.getToken().trim() : "";
         String password = request.getPassword();
         String confirmation = request.getPasswordConfirmation();
-        if (token.isBlank()) {
-            throw AuthException.invalidAccessToken();
-        }
         if (password == null || password.length() < 8) {
             throw AuthException.passwordTooShort();
         }
@@ -170,30 +157,18 @@ public class AuthService implements IAuthService {
             throw AuthException.passwordMismatch();
         }
 
-        AdminUser user = adminUserRepository
-                .findActiveByAccessTokenHash(AccessTokenSupport.hashToken(token), StatusEnum.DELETED)
-                .orElseThrow(AuthException::invalidAccessToken);
-
+        AdminUser user = passwordAccessCodeService.verify(request.getEmail(), request.getCode());
         user.setPasswordHash(passwordEncoder.encode(password));
-        user.setAccessTokenHash(null);
+        user.clearAccessCode();
         user.setFirstAccessCompleted(true);
         adminUserRepository.save(user);
     }
 
+    /** Envia o codigo de nova senha. A senha atual continua valendo ate o codigo ser usado. */
     @Override
     @Transactional
     public void forgotPassword(ForgotPasswordRequestDto request) {
-        String email = request.getEmail() != null ? request.getEmail().trim() : "";
-        if (email.isBlank()) {
-            return;
-        }
-        adminUserRepository.findActiveByEmail(email, StatusEnum.DELETED).ifPresent(user -> {
-            String plainToken = AccessTokenSupport.generatePlainToken();
-            user.setPasswordHash(null);
-            user.setAccessTokenHash(AccessTokenSupport.hashToken(plainToken));
-            adminUserRepository.save(user);
-            platformOutboundMail.sendAdminPasswordReset(user.getEmail(), plainToken);
-        });
+        passwordAccessCodeService.requestReset(request.getEmail());
     }
 
     private boolean isWithinReplayGrace(AdminRefreshTokenBlacklist blacklisted, OffsetDateTime now) {

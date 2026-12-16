@@ -29,7 +29,6 @@ import br.com.gesint.core.audit.trail.AuditActionEnum;
 import br.com.gesint.core.audit.trail.AuditTrailEntry;
 import br.com.gesint.core.audit.trail.AuditTrailRecorder;
 import br.com.gesint.core.entity.StatusEnum;
-import br.com.gesint.core.mail.AccountAccessMailer;
 import br.com.gesint.core.security.JwtProperties;
 import br.com.gesint.core.security.JwtService;
 import br.com.gesint.core.tenant.MultiTenantProperties;
@@ -69,7 +68,6 @@ import br.com.gesint.modules.root.repository.AppUserRepository;
 import br.com.gesint.modules.root.repository.PermissionRepository;
 import br.com.gesint.modules.root.repository.RefreshTokenBlacklistRepository;
 import br.com.gesint.modules.root.repository.RefreshTokenRepository;
-import br.com.gesint.modules.root.security.AccessTokenSupport;
 import br.com.gesint.modules.root.security.BranchAccessResolver;
 import br.com.gesint.modules.root.security.SystemAdminUsers;
 
@@ -105,7 +103,7 @@ public class AuthService implements IAuthService {
     private final TenantCompanyCodeResolver tenantCompanyCodeResolver;
     private final BranchAccessResolver branchAccessResolver;
     private final AuditTrailRecorder auditTrail;
-    private final AccountAccessMailer accountAccessMailer;
+    private final PasswordAccessCodeService passwordAccessCodeService;
 
     public AuthService(
             AppUserRepository appUserRepository,
@@ -128,7 +126,7 @@ public class AuthService implements IAuthService {
             TenantCompanyCodeResolver tenantCompanyCodeResolver,
             BranchAccessResolver branchAccessResolver,
             AuditTrailRecorder auditTrail,
-            AccountAccessMailer accountAccessMailer) {
+            PasswordAccessCodeService passwordAccessCodeService) {
         this.appUserRepository = appUserRepository;
         this.permissionRepository = permissionRepository;
         this.collaboratorRepository = collaboratorRepository;
@@ -149,7 +147,7 @@ public class AuthService implements IAuthService {
         this.tenantCompanyCodeResolver = tenantCompanyCodeResolver;
         this.branchAccessResolver = branchAccessResolver;
         this.auditTrail = auditTrail;
-        this.accountAccessMailer = accountAccessMailer;
+        this.passwordAccessCodeService = passwordAccessCodeService;
     }
 
     @Override
@@ -347,31 +345,20 @@ public class AuthService implements IAuthService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public PasswordSetupValidateResponseDto validatePasswordSetupToken(PasswordSetupValidateRequestDto request) {
-        String token = request.getToken() != null ? request.getToken().trim() : "";
-        if (!StringUtils.hasText(token)) {
-            return PasswordSetupValidateResponseDto.builder().valid(false).firstAccessCompleted(false).build();
-        }
-        return appUserRepository
-                .findActiveByAccessTokenHash(AccessTokenSupport.hashToken(token), StatusEnum.DELETED)
-                .map(user -> PasswordSetupValidateResponseDto.builder()
-                        .valid(true)
-                        .firstAccessCompleted(user.isFirstAccessCompleted())
-                        .build())
-                .orElseGet(() ->
-                        PasswordSetupValidateResponseDto.builder().valid(false).firstAccessCompleted(false).build());
+        AppUser user = passwordAccessCodeService.verify(request.getEmail(), request.getCode());
+        return PasswordSetupValidateResponseDto.builder()
+                .valid(true)
+                .firstAccessCompleted(user.isFirstAccessCompleted())
+                .build();
     }
 
     @Override
     @Transactional
     public void setupPassword(PasswordSetupRequestDto request) {
-        String token = request.getToken() != null ? request.getToken().trim() : "";
         String password = request.getPassword();
         String confirmation = request.getPasswordConfirmation();
-        if (!StringUtils.hasText(token)) {
-            throw AuthException.invalidAccessToken();
-        }
         if (!StringUtils.hasText(password) || password.length() < 8) {
             throw AuthException.passwordTooShort();
         }
@@ -379,32 +366,18 @@ public class AuthService implements IAuthService {
             throw AuthException.passwordMismatch();
         }
 
-        AppUser user = appUserRepository
-                .findActiveByAccessTokenHash(AccessTokenSupport.hashToken(token), StatusEnum.DELETED)
-                .orElseThrow(AuthException::invalidAccessToken);
-
+        AppUser user = passwordAccessCodeService.verify(request.getEmail(), request.getCode());
         user.setPasswordHash(passwordEncoder.encode(password));
-        user.setAccessTokenHash(null);
+        user.clearAccessCode();
         user.setFirstAccessCompleted(true);
         appUserRepository.save(user);
     }
 
+    /** Envia o codigo de nova senha. A senha atual continua valendo ate o codigo ser usado. */
     @Override
     @Transactional
     public void forgotPassword(ForgotPasswordRequestDto request) {
-        String email = request.getEmail() != null ? request.getEmail().trim() : "";
-        if (!StringUtils.hasText(email)) {
-            return;
-        }
-        appUserRepository
-                .findActiveByEmail(email, StatusEnum.DELETED)
-                .ifPresent(user -> {
-                    String plainToken = AccessTokenSupport.generatePlainToken();
-                    user.setPasswordHash(null);
-                    user.setAccessTokenHash(AccessTokenSupport.hashToken(plainToken));
-                    appUserRepository.save(user);
-                    accountAccessMailer.sendPasswordReset(user.getEmail(), plainToken);
-                });
+        passwordAccessCodeService.requestReset(request.getEmail());
     }
 
     @Override

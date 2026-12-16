@@ -31,17 +31,17 @@ export function AccessTokenRevealHost() {
         setCopying(true);
         try {
             await navigator.clipboard.writeText(current.token);
-            toast.success("Token Copiado");
+            toast.success("Código copiado");
             window.setTimeout(() => {
                 handleClose();
             }, CLOSE_AFTER_COPY_MS);
         } catch {
             setCopying(false);
-            toast.error("Não foi possível copiar o token.");
+            toast.error("Não foi possível copiar o código.");
         }
     };
 
-    const title = current.context === "create" ? "Usuário cadastrado" : "Novo token gerado";
+    const title = current.context === "create" ? "Usuário cadastrado" : "Novo código gerado";
 
     return (
         <div
@@ -76,8 +76,8 @@ export function AccessTokenRevealHost() {
                     <div style={{ minWidth: 0, flex: 1, paddingRight: 28 }}>
                         <div style={{ fontWeight: 600, fontSize: 14, color: "var(--ga-text)" }}>{title}</div>
                         <div style={{ marginTop: 6, fontSize: 13, color: "var(--ga-text-muted)" }}>
-                            Copie o token e compartilhe com o usuário. Ele não será exibido novamente. Se
-                            perder, use Gerar novo token.
+                            O código também foi enviado para o e-mail do usuário. Ele vale por 7 dias e só funciona com esse
+                            e-mail. Não será exibido novamente: se perder, use Gerar novo código.
                         </div>
                     </div>
                     <button
@@ -103,7 +103,7 @@ export function AccessTokenRevealHost() {
 
                 <div style={{ padding: "14px 16px" }}>
                     <div style={{ fontSize: 12, fontWeight: 500, marginBottom: 6, color: "var(--ga-text)" }}>
-                        Token de acesso
+                        Código de acesso
                     </div>
                     <code
                         style={{
@@ -140,7 +140,7 @@ export function AccessTokenRevealHost() {
                         onClick={() => void handleCopy()}
                         disabled={copying}
                     >
-                        {copying ? "Copiando..." : "Copiar token"}
+                        {copying ? "Copiando..." : "Copiar código"}
                     </AdminBtn>
                 </div>
             </div>

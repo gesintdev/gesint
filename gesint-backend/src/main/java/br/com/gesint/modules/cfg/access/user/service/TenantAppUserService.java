@@ -33,6 +33,7 @@ import br.com.gesint.modules.root.repository.RoleRepository;
 import br.com.gesint.modules.root.repository.UserActingProfileAssignmentRepository;
 import br.com.gesint.modules.root.repository.UserRoleAssignmentRepository;
 import br.com.gesint.modules.root.security.AccessTokenSupport;
+import br.com.gesint.modules.root.service.PasswordAccessCodeService;
 import br.com.gesint.modules.root.security.SystemAdminUsers;
 
 @Service
@@ -54,6 +55,7 @@ public class TenantAppUserService implements ITenantAppUserService {
     private final TenantAppUserMapper mapper;
     private final AuditTrailRecorder auditTrail;
     private final AccountAccessMailer accountAccessMailer;
+    private final PasswordAccessCodeService passwordAccessCodeService;
 
     public TenantAppUserService(
         AppUserRepository appUserRepository,
@@ -65,7 +67,8 @@ public class TenantAppUserService implements ITenantAppUserService {
         CompanyRepository companyRepository,
         TenantAppUserMapper mapper,
         AuditTrailRecorder auditTrail,
-        AccountAccessMailer accountAccessMailer) {
+        AccountAccessMailer accountAccessMailer,
+        PasswordAccessCodeService passwordAccessCodeService) {
         this.appUserRepository = appUserRepository;
         this.roleRepository = roleRepository;
         this.actingProfileLookup = actingProfileLookup;
@@ -76,6 +79,7 @@ public class TenantAppUserService implements ITenantAppUserService {
         this.mapper = mapper;
         this.auditTrail = auditTrail;
         this.accountAccessMailer = accountAccessMailer;
+        this.passwordAccessCodeService = passwordAccessCodeService;
     }
 
     @Override
@@ -102,23 +106,22 @@ public class TenantAppUserService implements ITenantAppUserService {
         validateCreate(request);
         Collaborator collaborator = resolveActiveCollaborator(request.getCollaboratorId());
         assertCollaboratorNotLinkedToSystemAdmin(collaborator.getId());
-        String plainToken = AccessTokenSupport.generatePlainToken();
         AppUser user = AppUser.builder()
             .collaboratorId(collaborator.getId())
             .username(request.getUsername().trim())
             .name(Objects.isNull(request.getName()) ? collaborator.getFullName() : request.getName().trim())
             .email(request.getEmail().trim().toLowerCase())
             .passwordHash(null)
-            .accessTokenHash(AccessTokenSupport.hashToken(plainToken))
             .firstAccessCompleted(false)
             .status(StatusEnum.ACTIVE)
             .build();
+        String plainToken = passwordAccessCodeService.issue(user, AccessTokenSupport.INVITE_TTL);
         AppUser saved = appUserRepository.save(user);
         auditTrail.record(AuditTrailEntry.of(AuditActionEnum.CREATE, saved));
         replaceAssignments(saved, request);
         AppUserResponseDto response = toResponse(saved, collaborator);
         response.setAccessToken(plainToken);
-        accountAccessMailer.sendFirstAccess(saved.getEmail(), plainToken);
+        accountAccessMailer.sendFirstAccess(saved.getEmail(), plainToken, AccessTokenSupport.INVITE_TTL);
         return response;
     }
 
@@ -170,14 +173,13 @@ public class TenantAppUserService implements ITenantAppUserService {
     public AppUserResponseDto resetPassword(UUID id) {
         AppUser user = findVisibleUser(id);
         assertMutableUser(user);
-        String plainToken = AccessTokenSupport.generatePlainToken();
         user.setPasswordHash(null);
-        user.setAccessTokenHash(AccessTokenSupport.hashToken(plainToken));
+        String plainToken = passwordAccessCodeService.issue(user, AccessTokenSupport.INVITE_TTL);
         AppUser saved = appUserRepository.save(user);
         auditTrail.record(AuditTrailEntry.of(AuditActionEnum.PASSWORD_RESET, saved));
         AppUserResponseDto response = toResponse(saved);
         response.setAccessToken(plainToken);
-        accountAccessMailer.sendPasswordReset(saved.getEmail(), plainToken);
+        accountAccessMailer.sendAccessReset(saved.getEmail(), plainToken, AccessTokenSupport.INVITE_TTL);
         return response;
     }
 

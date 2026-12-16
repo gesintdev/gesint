@@ -6649,6 +6649,82 @@ html:has(.login-page) body {
     color: var(--color-base-content);
 }
 
+/*
+ * Código enviado por e-mail (InputCode): uma caixa por número, larguras iguais ocupando a coluna.
+ * Mesmo contorno dos campos do login; o número em 22px/600 com algarismos de largura fixa.
+ */
+.gesint-code-input {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.gesint-code-input__box {
+    width: 100%;
+    height: 3.25rem;
+    padding: 0;
+    border: 1px solid var(--gesint-border);
+    border-radius: var(--gesint-control-radius);
+    background: var(--color-base-100);
+    box-shadow: var(--gesint-shadow-xs);
+    color: var(--color-base-content);
+    font-family: inherit;
+    font-size: 1.375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    caret-color: var(--gesint-primary);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gesint-code-input__box:hover {
+    border-color: var(--gesint-border-strong);
+}
+
+.gesint-code-input__box:focus {
+    border-color: var(--gesint-border-focus);
+    box-shadow: var(--gesint-shadow-xs), var(--gesint-focus-ring);
+}
+
+.gesint-code-input__box:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.gesint-code-input--invalid .gesint-code-input__box {
+    border-color: var(--color-error);
+}
+
+/* Passo do código: e-mail em destaque e "Reenviar código" abaixo das caixas, como no padrão do mercado. */
+.login-code__email {
+    margin-top: 0.125rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-base-content);
+    overflow-wrap: anywhere;
+}
+
+.login-code__error {
+    margin-top: -0.25rem;
+    font-size: 0.8125rem;
+    color: var(--color-error);
+}
+
+.login-code__resend {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    text-align: center;
+}
+
+.login-code__resend-hint {
+    font-size: 0.8125rem;
+    color: color-mix(in srgb, var(--color-base-content) 62%, transparent);
+}
+
 .login-form__meta {
     display: flex;
     align-items: center;

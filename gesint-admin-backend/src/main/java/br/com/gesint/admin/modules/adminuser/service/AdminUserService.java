@@ -17,6 +17,7 @@ import br.com.gesint.admin.modules.adminuser.mapper.AdminUserMapper;
 import br.com.gesint.admin.modules.adminuser.repository.AdminUserRepository;
 import br.com.gesint.admin.modules.platformemail.service.PlatformOutboundMail;
 import br.com.gesint.admin.modules.root.security.AccessTokenSupport;
+import br.com.gesint.admin.modules.root.service.PasswordAccessCodeService;
 
 @Service
 public class AdminUserService implements IAdminUserService {
@@ -24,12 +25,17 @@ public class AdminUserService implements IAdminUserService {
     private final AdminUserRepository repository;
     private final AdminUserMapper mapper;
     private final PlatformOutboundMail platformOutboundMail;
+    private final PasswordAccessCodeService passwordAccessCodeService;
 
     public AdminUserService(
-            AdminUserRepository repository, AdminUserMapper mapper, PlatformOutboundMail platformOutboundMail) {
+            AdminUserRepository repository,
+            AdminUserMapper mapper,
+            PlatformOutboundMail platformOutboundMail,
+            PasswordAccessCodeService passwordAccessCodeService) {
         this.repository = repository;
         this.mapper = mapper;
         this.platformOutboundMail = platformOutboundMail;
+        this.passwordAccessCodeService = passwordAccessCodeService;
     }
 
     @Override
@@ -77,19 +83,18 @@ public class AdminUserService implements IAdminUserService {
         if (repository.existsActiveByEmail(request.getEmail(), StatusEnum.DELETED)) {
             throw AdminUserException.emailExists();
         }
-        String plainToken = AccessTokenSupport.generatePlainToken();
         AdminUser entity = AdminUser.builder()
                 .username(request.getUsername())
                 .email(request.getEmail())
                 .fullName(request.getFullName())
                 .passwordHash(null)
-                .accessTokenHash(AccessTokenSupport.hashToken(plainToken))
                 .firstAccessCompleted(false)
                 .status(StatusEnum.ACTIVE)
                 .build();
+        String plainToken = passwordAccessCodeService.issue(entity, AccessTokenSupport.INVITE_TTL);
         AdminUserResponseDto response = mapper.toResponse(repository.save(entity));
         response.setAccessToken(plainToken);
-        platformOutboundMail.sendAdminFirstAccess(entity.getEmail(), plainToken);
+        platformOutboundMail.sendAdminFirstAccess(entity.getEmail(), plainToken, AccessTokenSupport.INVITE_TTL);
         return response;
     }
 
@@ -115,12 +120,11 @@ public class AdminUserService implements IAdminUserService {
     @PreAuthorize("hasAuthority('platform:admin')")
     public AdminUserResponseDto resetAccess(UUID id) {
         AdminUser entity = findEntity(id);
-        String plainToken = AccessTokenSupport.generatePlainToken();
         entity.setPasswordHash(null);
-        entity.setAccessTokenHash(AccessTokenSupport.hashToken(plainToken));
+        String plainToken = passwordAccessCodeService.issue(entity, AccessTokenSupport.INVITE_TTL);
         AdminUserResponseDto response = mapper.toResponse(repository.save(entity));
         response.setAccessToken(plainToken);
-        platformOutboundMail.sendAdminPasswordReset(entity.getEmail(), plainToken);
+        platformOutboundMail.sendAdminAccessReset(entity.getEmail(), plainToken, AccessTokenSupport.INVITE_TTL);
         return response;
     }
 

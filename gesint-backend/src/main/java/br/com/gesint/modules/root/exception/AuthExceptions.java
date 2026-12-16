@@ -27,7 +27,15 @@ public final class AuthExceptions {
             "N\u00e3o foi poss\u00edvel acessar o sistema. Entre em contato com seu departamento administrativo";
 
     public static final String INVALID_ACCESS_TOKEN_CODE = "AUTH_INVALID_ACCESS_TOKEN";
-    public static final String INVALID_ACCESS_TOKEN_MSG = "Token de acesso inv\u00e1lido";
+    public static final String INVALID_ACCESS_TOKEN_MSG =
+            "C\u00f3digo inv\u00e1lido ou expirado. Confira os n\u00fameros ou pe\u00e7a um novo c\u00f3digo.";
+
+    public static final String ACCESS_CODE_ATTEMPTS_CODE = "AUTH_ACCESS_CODE_ATTEMPTS";
+    public static final String ACCESS_CODE_ATTEMPTS_MSG =
+            "Muitas tentativas com este c\u00f3digo. Pe\u00e7a um novo c\u00f3digo.";
+
+    public static final String TOO_MANY_REQUESTS_CODE = "AUTH_TOO_MANY_REQUESTS";
+    public static final String TOO_MANY_REQUESTS_MSG = "Muitas tentativas. Aguarde alguns minutos e tente de novo.";
 
     public static final String PASSWORD_MISMATCH_CODE = "AUTH_PASSWORD_MISMATCH";
     public static final String PASSWORD_MISMATCH_MSG = "A senha e a confirma\u00e7\u00e3o n\u00e3o conferem";

@@ -42,6 +42,20 @@ public final class AuthException {
                 HttpStatus.BAD_REQUEST);
     }
 
+    public static BusinessException accessCodeAttempts() {
+        return new BusinessException(
+                AuthExceptions.ACCESS_CODE_ATTEMPTS_CODE,
+                AuthExceptions.ACCESS_CODE_ATTEMPTS_MSG,
+                HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    public static BusinessException tooManyRequests() {
+        return new BusinessException(
+                AuthExceptions.TOO_MANY_REQUESTS_CODE,
+                AuthExceptions.TOO_MANY_REQUESTS_MSG,
+                HttpStatus.TOO_MANY_REQUESTS);
+    }
+
     public static BusinessException passwordMismatch() {
         return new BusinessException(
                 AuthExceptions.PASSWORD_MISMATCH_CODE,

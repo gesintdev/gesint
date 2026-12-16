@@ -65,6 +65,9 @@ public class TenantSchemaProvisioner {
                         email                   VARCHAR(200) NOT NULL,
                         password_hash           VARCHAR(255),
                         access_token_hash       VARCHAR(64),
+                        access_token_expires_at TIMESTAMPTZ,
+                        access_token_attempts   INTEGER NOT NULL DEFAULT 0,
+                        access_token_sent_at    TIMESTAMPTZ,
                         first_access_completed  BOOLEAN NOT NULL DEFAULT false,
                         last_login              TIMESTAMPTZ,
                         report_pdf_delivery_mode VARCHAR(20) NOT NULL DEFAULT 'DOWNLOAD',
@@ -94,6 +97,14 @@ public class TenantSchemaProvisioner {
                     """
                     ALTER TABLE "%s".app_user
                         ADD COLUMN IF NOT EXISTS access_token_hash VARCHAR(64)
+                    """
+                            .formatted(schema));
+            jdbcTemplate.execute(
+                    """
+                    ALTER TABLE "%s".app_user
+                        ADD COLUMN IF NOT EXISTS access_token_expires_at TIMESTAMPTZ,
+                        ADD COLUMN IF NOT EXISTS access_token_attempts INTEGER NOT NULL DEFAULT 0,
+                        ADD COLUMN IF NOT EXISTS access_token_sent_at TIMESTAMPTZ
                     """
                             .formatted(schema));
             jdbcTemplate.execute(

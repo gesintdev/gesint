@@ -20,7 +20,14 @@ public final class AuthExceptions {
     public static final String USER_NOT_FOUND_MSG = "Usuário não encontrado";
 
     public static final String INVALID_ACCESS_TOKEN_CODE = "AUTH_INVALID_ACCESS_TOKEN";
-    public static final String INVALID_ACCESS_TOKEN_MSG = "Token de acesso inválido";
+    public static final String INVALID_ACCESS_TOKEN_MSG =
+            "Código inválido ou expirado. Confira os números ou peça um novo código.";
+
+    public static final String ACCESS_CODE_ATTEMPTS_CODE = "AUTH_ACCESS_CODE_ATTEMPTS";
+    public static final String ACCESS_CODE_ATTEMPTS_MSG = "Muitas tentativas com este código. Peça um novo código.";
+
+    public static final String TOO_MANY_REQUESTS_CODE = "AUTH_TOO_MANY_REQUESTS";
+    public static final String TOO_MANY_REQUESTS_MSG = "Muitas tentativas. Aguarde alguns minutos e tente de novo.";
 
     public static final String PASSWORD_MISMATCH_CODE = "AUTH_PASSWORD_MISMATCH";
     public static final String PASSWORD_MISMATCH_MSG = "A senha e a confirmação não conferem";

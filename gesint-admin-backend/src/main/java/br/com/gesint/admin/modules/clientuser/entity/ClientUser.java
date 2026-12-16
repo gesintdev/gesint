@@ -39,8 +39,12 @@ public class ClientUser extends AuditEntity {
     @Column(name = "password_hash")
     private String passwordHash;
 
+    /** Hash bcrypt do codigo de primeiro acesso; o gesint-backend confere depois de copiado para o tenant. */
     @Column(name = "access_token_hash", length = 64)
     private String accessTokenHash;
+
+    @Column(name = "access_token_expires_at")
+    private OffsetDateTime accessTokenExpiresAt;
 
     @Column(name = "first_access_completed", nullable = false)
     @Builder.Default

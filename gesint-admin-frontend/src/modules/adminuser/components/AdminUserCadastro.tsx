@@ -86,14 +86,14 @@ export function AdminUserCadastro({
 
     const resetAccess = async () => {
         if (!user || isNew) {
-            toast.message("Salve o usuário antes de gerar um novo token.");
+            toast.message("Salve o usuário antes de gerar um novo código.");
             return;
         }
         const confirmed = await SystemAlert.confirm({
-            title: "Gerar novo token",
+            title: "Gerar novo código de acesso",
             message:
-                "A senha atual será removida e um novo token de acesso será gerado. O token anterior deixará de valer. Deseja continuar?",
-            confirmLabel: "Gerar novo token",
+                "A senha atual será removida e um novo código de acesso será enviado para o e-mail do usuário. O código anterior deixará de valer. Deseja continuar?",
+            confirmLabel: "Gerar novo código",
             cancelLabel: "Cancelar",
         });
         if (!confirmed) return;
@@ -104,11 +104,11 @@ export function AdminUserCadastro({
             if (saved.accessToken) {
                 await showAccessTokenReveal(saved.accessToken, "reset");
             } else {
-                toast.success("Novo token gerado.");
+                toast.success("Novo código gerado.");
             }
             await onSaved(saved);
         } catch (err) {
-            ExceptionCapture.handle(err, { fallbackMessage: "Falha ao gerar novo token." });
+            ExceptionCapture.handle(err, { fallbackMessage: "Falha ao gerar novo código." });
         } finally {
             setResetting(false);
         }
@@ -177,11 +177,11 @@ export function AdminUserCadastro({
                         onClick={() => void resetAccess()}
                         disabled={isNew || !user || saving || deleting || resetting}
                     >
-                        {resetting ? "Gerando..." : "Gerar novo token"}
+                        {resetting ? "Gerando..." : "Gerar novo código"}
                     </AdminBtn>
                     {isNew ? (
                         <div style={{ fontSize: 11, color: "var(--ga-text-muted)" }}>
-                            Um token de acesso será gerado ao salvar o usuário.
+                            Um código de acesso será enviado ao e-mail do usuário ao salvar.
                         </div>
                     ) : null}
                 </AdminFormGrid>

@@ -1,11 +1,13 @@
 package br.com.gesint.admin.modules.clientuser.service;
 
+import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -40,6 +42,7 @@ public class ClientUserService implements IClientUserService {
     private final TenantUserProvisioner tenantUserProvisioner;
     private final IClientContractedSystemService contractedSystemService;
     private final PlatformOutboundMail platformOutboundMail;
+    private final PasswordEncoder passwordEncoder;
 
     public ClientUserService(
             ClientUserRepository clientUserRepository,
@@ -47,13 +50,15 @@ public class ClientUserService implements IClientUserService {
             ClientEnvironmentConfigRepository environmentConfigRepository,
             TenantUserProvisioner tenantUserProvisioner,
             IClientContractedSystemService contractedSystemService,
-            PlatformOutboundMail platformOutboundMail) {
+            PlatformOutboundMail platformOutboundMail,
+            PasswordEncoder passwordEncoder) {
         this.clientUserRepository = clientUserRepository;
         this.clientRepository = clientRepository;
         this.environmentConfigRepository = environmentConfigRepository;
         this.tenantUserProvisioner = tenantUserProvisioner;
         this.contractedSystemService = contractedSystemService;
         this.platformOutboundMail = platformOutboundMail;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -109,13 +114,14 @@ public class ClientUserService implements IClientUserService {
 
         validateUniqueCredentials(request.getClientId(), null, request.getUsername(), request.getEmail());
 
-        String plainToken = AccessTokenSupport.generatePlainToken();
+        String plainToken = AccessTokenSupport.generateCode();
         ClientUser link = ClientUser.builder()
                 .clientId(client.getId())
                 .username(request.getUsername().trim())
                 .email(request.getEmail().trim())
                 .passwordHash(null)
-                .accessTokenHash(AccessTokenSupport.hashToken(plainToken))
+                .accessTokenHash(passwordEncoder.encode(plainToken))
+                .accessTokenExpiresAt(OffsetDateTime.now().plus(AccessTokenSupport.INVITE_TTL))
                 .firstAccessCompleted(false)
                 .displayName(
                         StringUtils.hasText(request.getDisplayName())
@@ -133,7 +139,8 @@ public class ClientUserService implements IClientUserService {
         ClientUserResponseDto response = toResponse(link, client);
         response.setAccessToken(plainToken);
         platformOutboundMail.sendClientFirstAccess(
-                link.getEmail(), plainToken, client.getSlug(), buildFirstAccessMailContext(link, client));
+                link.getEmail(), plainToken, client.getSlug(), buildFirstAccessMailContext(link, client),
+                AccessTokenSupport.INVITE_TTL);
         return response;
     }
 
@@ -170,9 +177,10 @@ public class ClientUserService implements IClientUserService {
     @PreAuthorize("hasAuthority('platform:admin')")
     public ClientUserResponseDto resetAccess(UUID id) {
         ClientUser link = findEntity(id);
-        String plainToken = AccessTokenSupport.generatePlainToken();
+        String plainToken = AccessTokenSupport.generateCode();
         link.setPasswordHash(null);
-        link.setAccessTokenHash(AccessTokenSupport.hashToken(plainToken));
+        link.setAccessTokenHash(passwordEncoder.encode(plainToken));
+        link.setAccessTokenExpiresAt(OffsetDateTime.now().plus(AccessTokenSupport.INVITE_TTL));
         clientUserRepository.save(link);
 
         ClientEnvironmentConfig config = findEnvironmentConfig(link.getClientId());
@@ -192,7 +200,8 @@ public class ClientUserService implements IClientUserService {
                 link.getEmail(),
                 plainToken,
                 client != null ? client.getSlug() : null,
-                client == null ? null : buildFirstAccessMailContext(link, client));
+                client == null ? null : buildFirstAccessMailContext(link, client),
+                AccessTokenSupport.INVITE_TTL);
         return response;
     }
 

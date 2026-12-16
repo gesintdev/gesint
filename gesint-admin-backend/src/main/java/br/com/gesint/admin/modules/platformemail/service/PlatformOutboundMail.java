@@ -2,8 +2,11 @@ package br.com.gesint.admin.modules.platformemail.service;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.Executor;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -16,62 +19,93 @@ public class PlatformOutboundMail {
     private final PlatformEmailSettingsService settingsService;
     private final String adminPublicBaseUrl;
     private final String clientBaseDomain;
+    private final Executor mailExecutor;
 
     public PlatformOutboundMail(
             PlatformEmailSettingsService settingsService,
             @Value("${gesint-admin.public-base-url:http://localhost:3001}") String adminPublicBaseUrl,
-            @Value("${gesint-admin.client-base-domain:localhost}") String clientBaseDomain) {
+            @Value("${gesint-admin.client-base-domain:localhost}") String clientBaseDomain,
+            @Qualifier("mailExecutor") Executor mailExecutor) {
         this.settingsService = settingsService;
         this.adminPublicBaseUrl = adminPublicBaseUrl;
         this.clientBaseDomain = clientBaseDomain;
+        this.mailExecutor = mailExecutor;
     }
 
-    public void sendAdminPasswordReset(String email, String token) {
-        send(email, "Redefinição de senha — Gesint Admin", "criar uma nova senha", adminSetupUrl(token));
-    }
-
-    public void sendAdminFirstAccess(String email, String token) {
-        send(email, "Primeiro acesso — Gesint Admin", "criar sua senha de acesso", adminSetupUrl(token));
-    }
-
-    public void sendClientFirstAccess(String email, String token, String slug) {
-        sendClientFirstAccess(email, token, slug, null);
-    }
-
-    public void sendClientFirstAccess(String email, String token, String slug, ClientFirstAccessMailContext context) {
-        String link = clientSetupUrl(slug, token);
-        if (email == null || email.isBlank() || link == null) {
+    /** "Esqueci a senha" do Admin, pedido pela propria pessoa: a senha atual continua valendo. */
+    public void sendAdminPasswordReset(String email, String code, Duration validity) {
+        String to = trimmed(email);
+        if (to == null || code == null) {
             return;
         }
-        String subject = "Primeiro acesso — Gesint";
-        String body = context == null ? simpleFirstAccessBody(link) : detailedFirstAccessBody(context, link);
-        String to = email.trim();
-        Runnable task = () -> settingsService.sendPlain(to, subject, body);
-        if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    task.run();
-                }
-            });
-            return;
-        }
-        task.run();
+        dispatch(to, code + " é o seu código para nova senha — Gesint Admin", codeBody(
+                "Use o código abaixo para criar uma nova senha no Gesint Admin:", code, adminSetupUrl(to), validity,
+                "Se você não pediu, ignore este e-mail: sua senha continua a mesma."));
     }
 
-    private static String simpleFirstAccessBody(String link) {
+    /** "Redefinir acesso" feito por outro administrador da plataforma: a senha anterior ja foi removida. */
+    public void sendAdminAccessReset(String email, String code, Duration validity) {
+        String to = trimmed(email);
+        if (to == null || code == null) {
+            return;
+        }
+        dispatch(to, code + " é o seu código para nova senha — Gesint Admin", codeBody(
+                "Seu acesso ao Gesint Admin foi redefinido. Use o código abaixo para criar uma nova senha:", code,
+                adminSetupUrl(to), validity, "Se não reconhece este pedido, fale com a equipe Gesint."));
+    }
+
+    public void sendAdminFirstAccess(String email, String code, Duration validity) {
+        String to = trimmed(email);
+        if (to == null || code == null) {
+            return;
+        }
+        dispatch(to, code + " é o seu código de primeiro acesso — Gesint Admin", codeBody(
+                "Sua conta no Gesint Admin foi criada. Use o código abaixo para criar sua senha de acesso:", code,
+                adminSetupUrl(to), validity, "Se você não esperava este e-mail, ignore-o."));
+    }
+
+    /** Primeiro usuario do cliente: o codigo e conferido pelo gesint-backend, no endereco da licenca. */
+    public void sendClientFirstAccess(
+            String email, String code, String slug, ClientFirstAccessMailContext context, Duration validity) {
+        String to = trimmed(email);
+        if (to == null || code == null) {
+            return;
+        }
+        String instructions = codeBody(
+                "Use o código abaixo para criar sua senha de acesso:", code, clientSetupUrl(slug, to), validity,
+                "Se você não esperava este e-mail, ignore-o.");
+        String body = context == null ? "Olá,\n\n" + instructions : detailedFirstAccessBody(context, instructions);
+        dispatch(to, code + " é o seu código de primeiro acesso — Gesint", body);
+    }
+
+    private static String codeBody(String intro, String code, String link, Duration validity, String closing) {
         return """
-                Olá,
-
-                Para criar sua senha de acesso no Gesint, abra o link abaixo:
+                %s
 
                 %s
 
-                Se você não solicitou, ignore este e-mail.
-                """.formatted(link);
+                Abra %s e digite o código. Ele vale por %s e só funciona com este e-mail.
+                Não compartilhe este código com ninguém.
+
+                %s
+                """.formatted(intro, code, link, describe(validity), closing);
     }
 
-    private static String detailedFirstAccessBody(ClientFirstAccessMailContext context, String link) {
+    /** "15 minutos", "7 dias": a validade como a pessoa le no e-mail. */
+    static String describe(Duration validity) {
+        long days = validity.toDays();
+        if (days >= 1 && validity.equals(Duration.ofDays(days))) {
+            return days == 1 ? "1 dia" : days + " dias";
+        }
+        long hours = validity.toHours();
+        if (hours >= 1 && validity.equals(Duration.ofHours(hours))) {
+            return hours == 1 ? "1 hora" : hours + " horas";
+        }
+        long minutes = Math.max(1, validity.toMinutes());
+        return minutes == 1 ? "1 minuto" : minutes + " minutos";
+    }
+
+    private static String detailedFirstAccessBody(ClientFirstAccessMailContext context, String instructions) {
         String greeting = context.getDisplayName() != null && !context.getDisplayName().isBlank()
                 ? "Olá, " + context.getDisplayName().trim() + ","
                 : "Olá,";
@@ -130,9 +164,7 @@ public class PlatformOutboundMail {
             }
             body.append('\n');
         }
-        body.append("Para criar sua senha de acesso, abra o link abaixo:\n\n");
-        body.append(link).append("\n\n");
-        body.append("Se você não solicitou, ignore este e-mail.\n");
+        body.append(instructions);
         return body.toString();
     }
 
@@ -150,21 +182,13 @@ public class PlatformOutboundMail {
         return value != null && !value.isBlank();
     }
 
-    private void send(String email, String subject, String action, String link) {
-        if (email == null || email.isBlank() || link == null) {
-            return;
-        }
-        String body = """
-                Olá,
+    private static String trimmed(String email) {
+        return email == null || email.isBlank() ? null : email.trim();
+    }
 
-                Para %s no Gesint, abra o link abaixo:
-
-                %s
-
-                Se você não solicitou, ignore este e-mail.
-                """.formatted(action, link);
-        String to = email.trim();
-        Runnable task = () -> settingsService.sendPlain(to, subject, body);
+    /** Com transacao, envia so depois do commit: um cadastro desfeito nao manda codigo a ninguem. */
+    private void dispatch(String to, String subject, String body) {
+        Runnable task = () -> mailExecutor.execute(() -> settingsService.sendPlain(to, subject, body));
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
@@ -177,12 +201,12 @@ public class PlatformOutboundMail {
         task.run();
     }
 
-    private String adminSetupUrl(String token) {
-        return strip(adminPublicBaseUrl) + "/definir-senha?token=" + encode(token);
+    private String adminSetupUrl(String email) {
+        return strip(adminPublicBaseUrl) + "/definir-senha?email=" + encode(email);
     }
 
-    private String clientSetupUrl(String slug, String token) {
-        return clientBase(slug) + "/definir-senha?token=" + encode(token);
+    private String clientSetupUrl(String slug, String email) {
+        return clientBase(slug) + "/definir-senha?email=" + encode(email);
     }
 
     private String clientBase(String slug) {
@@ -202,7 +226,7 @@ public class PlatformOutboundMail {
         return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
     }
 
-    private static String encode(String token) {
-        return URLEncoder.encode(token, StandardCharsets.UTF_8);
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 }

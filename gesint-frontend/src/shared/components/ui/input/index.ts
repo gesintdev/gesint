@@ -8,6 +8,8 @@ export type { CheckboxState, InputCheckboxProps } from "./InputCheckbox";
 export { InputCheckbox, resolveCheckboxState } from "./InputCheckbox";
 export type { InputCNPJProps } from "./InputCNPJ";
 export { InputCNPJ } from "./InputCNPJ";
+export type { InputCodeProps } from "./InputCode";
+export { InputCode } from "./InputCode";
 export type { InputColorProps } from "./InputColor";
 export { GESINT_SECONDARY_COLOR, InputColor } from "./InputColor";
 export type { InputCPFProps } from "./InputCPF";

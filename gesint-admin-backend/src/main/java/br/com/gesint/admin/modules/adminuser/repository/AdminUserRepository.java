@@ -1,6 +1,7 @@
 package br.com.gesint.admin.modules.adminuser.repository;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.data.jpa.repository.Query;
 
@@ -22,12 +23,16 @@ public interface AdminUserRepository extends IBaseRepository<AdminUser> {
     @Query("SELECT COUNT(u) > 0 FROM AdminUser u WHERE u.email = :email AND u.status <> :deleted")
     boolean existsActiveByEmail(String email, StatusEnum deleted);
 
+    /** Conta uma conferencia do codigo de acesso e devolve o total (atomico: pedidos em paralelo nao passam do limite). */
     @Query(
-            """
-            SELECT u FROM AdminUser u
-            WHERE u.accessTokenHash = :tokenHash AND u.status <> :deleted
-            """)
-    Optional<AdminUser> findActiveByAccessTokenHash(String tokenHash, StatusEnum deleted);
+            value = """
+                    UPDATE admin.admin_user
+                    SET access_token_attempts = access_token_attempts + 1
+                    WHERE id = :id
+                    RETURNING access_token_attempts
+                    """,
+            nativeQuery = true)
+    Integer registerAccessCodeAttempt(UUID id);
 
     @Query(
             """
