@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import br.com.gesint.core.tenant.ClientPublicUrl;
 import br.com.gesint.modules.careers.integration.CareersApplicationCommand;
 import br.com.gesint.modules.careers.integration.CareersExperience;
 import br.com.gesint.modules.careers.integration.CareersPlatformGateway;
@@ -44,10 +45,13 @@ public class CareersSiteService {
 
     private final CareersPlatformGateway platformGateway;
     private final CareersPageService pageService;
+    private final ClientPublicUrl clientPublicUrl;
 
-    public CareersSiteService(CareersPlatformGateway platformGateway, CareersPageService pageService) {
+    public CareersSiteService(
+            CareersPlatformGateway platformGateway, CareersPageService pageService, ClientPublicUrl clientPublicUrl) {
         this.platformGateway = platformGateway;
         this.pageService = pageService;
+        this.clientPublicUrl = clientPublicUrl;
     }
 
     public CareersSiteResponseDto getSite() {
@@ -69,6 +73,8 @@ public class CareersSiteService {
                         .map(vacancy -> toSummary(vacancy, showSalary))
                         .toList())
                 .privacy(toPrivacy(published, organizationName))
+                .accountUrl(clientPublicUrl.siteBase() + "/account")
+                .accountCompany(clientPublicUrl.currentSlug())
                 .build();
     }
 

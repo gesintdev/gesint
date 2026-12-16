@@ -10,6 +10,7 @@ export const CANDIDATE_PORTAL_MESSAGES = {
     CANDIDATE_PORTAL_APPLICATION_NOT_FOUND: "Candidatura não encontrada",
     CANDIDATE_PORTAL_WITHDRAW_NOT_ALLOWED: "Esta candidatura não pode ser retirada neste momento",
     CANDIDATE_PORTAL_UNAUTHORIZED: "Sessão do candidato inválida ou expirada",
+    TALENT_HANDOFF_INVALID: "O acesso expirou. Entre de novo pela página da vaga.",
     CANDIDATE_PORTAL_OFFER_NOT_FOUND: "Proposta de contratação não encontrada",
     CANDIDATE_PORTAL_OFFER_NOT_ACTIONABLE: "Esta proposta já foi respondida ou não está disponível",
     CANDIDATE_PORTAL_PRE_ADMISSION_NOT_FOUND: "Pré-admissão não encontrada para esta conta",

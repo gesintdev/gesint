@@ -780,14 +780,7 @@ export function CareersVacancyPageClient({ slug, initialData }: { slug: string; 
                                     Sair
                                 </button>
                             </>
-                        ) : (
-                            <a
-                                href="#sua-candidatura"
-                                className="text-[13px] font-semibold text-primary hover:underline"
-                            >
-                                Entrar
-                            </a>
-                        )}
+                        ) : null}
                         {candidateLoggedIn && !myApplicationQuery.data ? (
                             <>
                                 <span className="hidden text-[13px] text-base-content/45 sm:inline">

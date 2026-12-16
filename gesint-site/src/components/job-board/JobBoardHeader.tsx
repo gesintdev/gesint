@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import {usePathname} from "next/navigation";
 
+import {AccountLink} from "@/components/account/AccountLink";
 import {BriefcaseIcon, LogoutIcon} from "@/components/collaborator-portal/icons";
 import {LogoutButton} from "@/components/LogoutButton";
 import {PortalAccountMenu} from "@/components/PortalAccountMenu";
@@ -18,12 +18,7 @@ const LOGOUT = {endpoint: "/api/vagas/sair", redirectTo: links.jobs};
 /** "Vagas" fica ativo na busca, na vaga e na página da empresa; o resto pelo próprio endereço. */
 function isActive(pathname: string, href: string): boolean {
     if (href === links.jobs) {
-        return (
-            pathname.startsWith(links.jobs) &&
-            !pathname.startsWith(links.myApplications) &&
-            !pathname.startsWith(links.jobsSignIn) &&
-            !pathname.startsWith(links.jobsSignUp)
-        );
+        return pathname.startsWith(links.jobs) && !pathname.startsWith(links.myApplications);
     }
     return pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -54,10 +49,6 @@ export function JobBoardHeaderFallback() {
  */
 export function JobBoardHeader({person}: {person?: Person}) {
     const pathname = usePathname();
-    const returnTo = pathname.startsWith(links.jobsSignIn) || pathname.startsWith(links.jobsSignUp) ? null : pathname;
-    const withReturn = (href: string) => (returnTo ? `${href}?voltar=${encodeURIComponent(returnTo)}` : href);
-    const signIn = withReturn(links.jobsSignIn);
-    const signUp = withReturn(links.jobsSignUp);
 
     return (
         <SiteHeaderShell
@@ -76,12 +67,12 @@ export function JobBoardHeader({person}: {person?: Person}) {
                         </>
                     ) : (
                         <>
-                            <Link href={signIn} className="site-nav-link">
+                            <AccountLink page="/account/login" returnTo={pathname} className="site-nav-link">
                                 Entrar
-                            </Link>
-                            <Link href={signUp} className="site-btn site-btn--primary">
+                            </AccountLink>
+                            <AccountLink page="/account/signup" returnTo={pathname} className="site-btn site-btn--primary">
                                 Criar conta
-                            </Link>
+                            </AccountLink>
                         </>
                     )}
                 </>
@@ -105,12 +96,12 @@ export function JobBoardHeader({person}: {person?: Person}) {
                     ) : null}
                     {person ? null : (
                         <div className="mt-1 grid grid-cols-2 gap-2 border-t border-line pt-3">
-                            <Link href={signIn} className="site-btn site-btn--outline justify-center">
+                            <AccountLink page="/account/login" returnTo={pathname} className="site-btn site-btn--outline justify-center">
                                 Entrar
-                            </Link>
-                            <Link href={signUp} className="site-btn site-btn--primary justify-center">
+                            </AccountLink>
+                            <AccountLink page="/account/signup" returnTo={pathname} className="site-btn site-btn--primary justify-center">
                                 Criar conta
-                            </Link>
+                            </AccountLink>
                         </div>
                     )}
                 </>

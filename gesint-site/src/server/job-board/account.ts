@@ -99,13 +99,13 @@ export async function loginWithPassword(email: string, password: string): Promis
     return (await (await postAccount("/login", {email, password})).json()) as TalentSession;
 }
 
-/** Pede a conta: o backend manda o código ao e-mail. A conta só nasce na confirmação. */
-export async function startSignup(fullName: string, email: string, password: string): Promise<void> {
-    await postAccount("/signup", {fullName, email, password});
+/** Pede a conta: o backend manda o código ao e-mail. A conta só nasce na confirmação. `company` põe o nome da empresa no e-mail. */
+export async function startSignup(fullName: string, email: string, password: string, company: string | null): Promise<void> {
+    await postAccount("/signup", {fullName, email, password, company});
 }
 
-export async function resendSignupCode(email: string): Promise<void> {
-    await postAccount("/signup/resend", {email});
+export async function resendSignupCode(email: string, company: string | null): Promise<void> {
+    await postAccount("/signup/resend", {email, company});
 }
 
 /** Confirma o código, cria a conta e devolve a sessão. */
@@ -114,11 +114,32 @@ export async function confirmSignup(email: string, code: string): Promise<Talent
 }
 
 /** Manda o código para nova senha (mesma resposta exista ou não a conta). */
-export async function forgotPassword(email: string): Promise<void> {
-    await postAccount("/password/forgot", {email});
+export async function forgotPassword(email: string, company: string | null): Promise<void> {
+    await postAccount("/password/forgot", {email, company});
 }
 
 /** Nova senha com o código; encerra as outras sessões e devolve uma nova. */
 export async function resetPassword(email: string, code: string, password: string): Promise<TalentSession> {
     return (await (await postAccount("/password/reset", {email, code, password})).json()) as TalentSession;
+}
+
+/** Nome da empresa que abriu o login ("para continuar em ..."); `null` quando ela não existe ou está bloqueada. */
+export async function fetchCompanyName(company: string): Promise<string | null> {
+    const response = await call(`/handoff/target?company=${encodeURIComponent(company)}`);
+    if (response.status === 404) return null;
+    if (!response.ok) throw new JobBoardApiError(response.status, await readError(response));
+    return ((await response.json()) as {companyName: string}).companyName;
+}
+
+/**
+ * Código de uso único para levar o login à página de carreiras da empresa. Devolve o endereço de volta, montado
+ * pelo backend a partir do cadastro da empresa, com o código no fragmento (`#code=`).
+ */
+export async function createHandoff(
+    session: string,
+    target: {company: string; next: string; ref: string | null; popup: boolean},
+): Promise<string> {
+    const response = await call("/handoff", {method: "POST", session, body: JSON.stringify(target)});
+    if (!response.ok) throw new JobBoardApiError(response.status, await readError(response));
+    return ((await response.json()) as {redirectUrl: string}).redirectUrl;
 }

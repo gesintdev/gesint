@@ -16,8 +16,10 @@ export const links = {
     collaboratorFirstAccess: "/colaborador/primeiro-acesso",
     /** Portal de Vagas: vagas abertas de todas as empresas que usam o Gesint. */
     jobs: "/vagas",
-    jobsSignIn: "/vagas/entrar",
-    jobsSignUp: "/vagas/cadastrar",
+    /** Conta Gesint: entrar, criar conta e recuperar (Portal de Vagas e páginas de carreiras das empresas). */
+    accountLogin: "/account/login",
+    accountSignup: "/account/signup",
+    accountRecovery: "/account/recovery",
     myApplications: "/vagas/minhas-candidaturas",
     contact: "/contato",
     privacy: "/privacidade",

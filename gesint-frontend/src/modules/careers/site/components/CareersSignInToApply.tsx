@@ -1,12 +1,16 @@
 "use client";
 
-import { CandidateAccountForm } from "@/modules/careers/portal/components/CandidateAccountForm";
+import { usePathname } from "next/navigation";
+
+import { GesintAccountSignIn } from "@/modules/careers/portal/components/GesintAccountSignIn";
+import { safeCandidateNext } from "@/modules/careers/portal/lib/candidate-next";
 
 /**
- * Candidatura só com conta (e-mail confirmado). Sem login, a vaga mostra aqui mesmo o formulário de entrar ou
- * criar a conta; ao entrar, o formulário de candidatura aparece no lugar, já com nome e e-mail da conta.
+ * Candidatura só com conta. Sem login, a vaga mostra aqui a entrada pela conta Gesint (popup do site); ao entrar,
+ * o formulário de candidatura aparece no lugar, já com nome e e-mail da conta.
  */
 export function CareersSignInToApply({ organization }: { organization: string }) {
+    const pathname = usePathname();
     return (
         <section
             id="sua-candidatura"
@@ -18,7 +22,7 @@ export function CareersSignInToApply({ organization }: { organization: string })
                 triagem desta vaga por aqui.
             </p>
             <div className="max-w-md">
-                <CandidateAccountForm organization={organization} />
+                <GesintAccountSignIn organization={organization} next={safeCandidateNext(pathname)} />
             </div>
         </section>
     );

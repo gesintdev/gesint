@@ -65,5 +65,5 @@ public final class CandidatePortalExceptions {
             "Informe o tipo do documento (ex.: RG, CPF, COMPROVANTE_ENDERECO)";
     public static final String EMAIL_NOT_VERIFIED_CODE = "CANDIDATE_PORTAL_EMAIL_NOT_VERIFIED";
     public static final String EMAIL_NOT_VERIFIED_MSG =
-            "Para se candidatar, confirme seu e-mail: saia e crie sua conta com este e-mail (enviamos um código para confirmar).";
+            "Para se candidatar, saia e entre de novo com a sua conta Gesint.";
 }

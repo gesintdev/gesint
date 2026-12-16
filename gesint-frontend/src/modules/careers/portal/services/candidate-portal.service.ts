@@ -1,6 +1,5 @@
 import type {
     CandidatePortalApplication,
-    CandidatePortalLoginPayload,
     CandidatePortalMe,
     CandidatePortalOffer,
     CandidatePortalPreAdmission,
@@ -77,37 +76,9 @@ function persistTokens(response: CandidatePortalTokenResponse) {
 }
 
 class CandidatePortalService {
-    async login(payload: CandidatePortalLoginPayload): Promise<CandidatePortalTokenResponse> {
-        const response = await apiFetch<CandidatePortalTokenResponse>(`${AUTH_BASE}/login`, {
-            method: "POST",
-            body: payload,
-            skipAuth: true,
-            skipAuthRetry: true,
-        });
-        return persistTokens(response);
-    }
-
-    /** Cria a conta: o backend manda o código ao e-mail (resposta igual exista ou não a conta). */
-    startSignup(payload: { fullName: string; email: string; password: string }): Promise<void> {
-        return publicPost<void>("/signup", payload);
-    }
-
-    resendSignupCode(email: string): Promise<void> {
-        return publicPost<void>("/signup/resend", { email });
-    }
-
-    async confirmSignup(email: string, code: string): Promise<CandidatePortalTokenResponse> {
-        return persistTokens(await publicPost<CandidatePortalTokenResponse>("/signup/confirm", { email, code }));
-    }
-
-    forgotPassword(email: string): Promise<void> {
-        return publicPost<void>("/password/forgot", { email });
-    }
-
-    async resetPassword(email: string, code: string, password: string): Promise<CandidatePortalTokenResponse> {
-        return persistTokens(
-            await publicPost<CandidatePortalTokenResponse>("/password/reset", { email, code, password }),
-        );
+    /** Troca o código de uso único que o site emitiu depois do login com a conta Gesint pela sessão desta empresa. */
+    async loginWithHandoff(code: string): Promise<CandidatePortalTokenResponse> {
+        return persistTokens(await publicPost<CandidatePortalTokenResponse>("/handoff", { code }));
     }
 
     logout(): void {

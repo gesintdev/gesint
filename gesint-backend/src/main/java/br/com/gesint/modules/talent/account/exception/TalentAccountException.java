@@ -73,6 +73,20 @@ public final class TalentAccountException {
                 TalentAccountExceptions.PASSWORD_LOGIN_INVALID_CODE, TalentAccountExceptions.PASSWORD_LOGIN_INVALID_MSG, HttpStatus.UNAUTHORIZED);
     }
 
+    public static BusinessException handoffTargetInvalid() {
+        return new BusinessException(
+                TalentAccountExceptions.HANDOFF_TARGET_INVALID_CODE,
+                TalentAccountExceptions.HANDOFF_TARGET_INVALID_MSG,
+                HttpStatus.NOT_FOUND);
+    }
+
+    public static BusinessException handoffInvalid() {
+        return new BusinessException(
+                TalentAccountExceptions.HANDOFF_INVALID_CODE,
+                TalentAccountExceptions.HANDOFF_INVALID_MSG,
+                HttpStatus.UNAUTHORIZED);
+    }
+
     public static BusinessException emailTaken() {
         return new BusinessException(
                 TalentAccountExceptions.EMAIL_TAKEN_CODE, TalentAccountExceptions.EMAIL_TAKEN_MSG, HttpStatus.CONFLICT);

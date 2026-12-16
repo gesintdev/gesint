@@ -16,11 +16,15 @@ public class ClientPublicUrl {
 
     /** Origem do ERP desta licença, sem barra no final. */
     public String appBase() {
+        return appBase(currentSlug());
+    }
+
+    /** Slug da licenca atual (no localhost sem subdominio, o tenant de desenvolvimento). */
+    public String currentSlug() {
         TenantContext tenant = TenantContextHolder.getOptional().orElse(null);
-        String slug = tenant == null || tenant.slug() == null || tenant.slug().isBlank()
+        return tenant == null || tenant.slug() == null || tenant.slug().isBlank()
                 ? properties.getDevTenantSlug()
                 : tenant.slug();
-        return appBase(slug);
     }
 
     public String appBase(String slug) {

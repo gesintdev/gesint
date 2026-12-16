@@ -94,8 +94,12 @@ public class TalentEmailAccountService {
         }
     }
 
+    private Brand orSite(Brand brand) {
+        return brand == null ? siteBrand() : brand;
+    }
+
     private Brand siteBrand() {
-        return new Brand(null, clientPublicUrl.siteBase() + "/vagas/entrar");
+        return new Brand(null, clientPublicUrl.siteBase() + "/account/login");
     }
 
     /** Pede a criacao da conta: manda o codigo ao e-mail. A conta ainda nao existe. */
@@ -104,6 +108,7 @@ public class TalentEmailAccountService {
     }
 
     public void startSignup(String fullName, String email, String password, Brand brand) {
+        brand = orSite(brand);
         throttle(sendLimiter);
         String name = normalizeName(fullName);
         String address = normalizeEmail(email);
@@ -121,6 +126,7 @@ public class TalentEmailAccountService {
     }
 
     public void resendSignup(String email, Brand brand) {
+        brand = orSite(brand);
         throttle(sendLimiter);
         String address = normalizeEmail(email);
         Optional<TalentEmailCode> pending = repository.findEmailCode(SIGNUP, address);
@@ -172,6 +178,7 @@ public class TalentEmailAccountService {
     }
 
     public void forgotPassword(String email, Brand brand) {
+        brand = orSite(brand);
         throttle(sendLimiter);
         String address = normalizeEmail(email);
         Optional<TalentPasswordLogin> found = repository.findPasswordLogin(address);
@@ -250,10 +257,8 @@ public class TalentEmailAccountService {
         String text = "Olá.\n\n"
                 + "Alguém, talvez você, tentou criar " + where + " com este e-mail, mas ele já tem uma conta.\n\n"
                 + "Para entrar, acesse " + brand.loginUrl() + ". Se não lembra a senha, use "
-                + "\"Esqueci minha senha\" na mesma tela"
-                + (brand.site()
-                        ? ". Se a conta foi criada pelo Google, use \"Entrar com Google\".\n\n"
-                        : ": ela também cria uma senha para quem entrou pelo Google.\n\n")
+                + "\"Esqueceu a senha?\" na tela de login, que também cria uma senha para quem entrou pelo Google. "
+                + "Se a conta foi criada pelo Google, você também pode usar \"Continuar com Google\".\n\n"
                 + "Se não foi você, ignore este e-mail: nada muda na sua conta."
                 + accountNote(brand);
         String subject = brand.site() ? "Você já tem uma conta Gesint" : "Você já tem uma conta — " + brand.company();

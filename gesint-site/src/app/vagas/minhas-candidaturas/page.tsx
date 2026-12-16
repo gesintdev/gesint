@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     robots: {index: false},
 };
 
-const SIGN_IN = "/vagas/entrar?voltar=/vagas/minhas-candidaturas";
+const SIGN_IN = "/account/login?voltar=/vagas/minhas-candidaturas";
 
 /** Candidaturas do candidato em todas as empresas, com a etapa de cada processo. Só com login. */
 export default function MyApplicationsPage() {

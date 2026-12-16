@@ -128,18 +128,30 @@ Tabelas em `talent`: `candidate_identity` (e-mail único, nome, id do Google e/o
 `candidate_session`, `candidate_identity_link` (conta ↔ candidato de cada empresa) e `candidate_email_code`
 (códigos de confirmação pendentes).
 
-- **Entrar com Google ou com e-mail e senha**, sempre em `www.gesint.com.br/vagas/entrar`. Google e senha com o
-  mesmo e-mail são a mesma conta.
-- **Criar conta por e-mail** (`/vagas/cadastrar`): nome, e-mail e senha (8 a 72 caracteres, letras e números).
+- **Conta Gesint num lugar só**, no site: `www.gesint.com.br/account/login` (entrar), `/account/signup` (criar conta) e
+  `/account/recovery` (recuperar). As mesmas telas atendem o Portal de Vagas e as páginas de carreiras das empresas
+  (ver "Conta na página de carreiras de cada empresa"). Google e senha com o mesmo e-mail são a mesma conta.
+- **Entrar** em etapas, como nas contas do Google: primeiro o e-mail (ou "Continuar com Google"), depois a senha. A
+  etapa da senha aparece para qualquer e-mail (a tela não revela quais e-mails têm conta). Com a conta já aberta no
+  site e o login pedido por uma empresa, a tela começa em "Escolha uma conta" (Continuar / Usar outra conta).
+- **Popup também no Portal de Vagas**: no computador, "Entrar" / "Criar conta" do topo e da vaga (`AccountLink`)
+  abrem as telas da conta num popup (`popup=1`, 520×720). Depois do login a janela vai a `/account/concluido`, que
+  avisa a aba de origem por `BroadcastChannel` (`gesint-site-account`, mesma origem: o cookie da sessão já vale nas
+  duas). A aba confirma, fecha o popup e recarrega com a conta (na vaga, já no formulário). Sem confirmação em
+  1,5 s (a aba saiu, ou a tela foi aberta à mão), o popup segue para a página de volta. No celular, sem
+  JavaScript ou com o popup bloqueado, é a navegação comum na própria aba.
+- **Criar conta por e-mail** (`/account/signup`): nome, e-mail e senha (8 a 72 caracteres, letras e números).
   O backend manda um código de 6 números ao e-mail; a conta só nasce quando o código é confirmado, e já entra.
   Código guardado só com hash (BCrypt), vale 10 minutos e 5 tentativas; reenvio depois de 1 minuto, até 5 códigos
   por hora para o mesmo e-mail. Se o e-mail já tem conta, a resposta é a mesma e o e-mail recebido diz para entrar
   (a tela não revela quais e-mails têm conta).
-- **Esqueci minha senha** (`/vagas/senha`): código no e-mail e nova senha; encerra todas as outras sessões.
+- **Recuperar a conta** (`/account/recovery`, "Esqueceu a senha?"): código no e-mail e nova senha; encerra todas as outras sessões.
   Responde igual exista ou não a conta. Conta criada pelo Google também pode ganhar senha por aqui.
 - Login por senha com resposta única ("E-mail ou senha incorretos") e o mesmo tempo para e-mail inexistente.
   Limites por IP: 10 envios de código e 30 conferências (login e código) a cada 10 minutos.
-- Ações da conta só por `fetch` do próprio site (`/api/vagas/conta/**`, `Origin` obrigatório).
+- Ações da conta só por `fetch` do próprio site (`/api/account/**`, `Origin` obrigatório): `login`, `signup`,
+  `signup/resend`, `signup/confirm`, `recovery`, `recovery/reset`, `continue` (conta já aberta → empresa) e
+  `switch` (usar outra conta).
 - No Google, o site faz o fluxo de código com PKCE
   (S256), `state` conferido em tempo constante e `nonce`; o secret do OAuth fica só no servidor do site. O backend
   confere o ID token no Google, exige e-mail verificado, a audiência do nosso Client ID e o mesmo `nonce`.
@@ -149,8 +161,10 @@ Tabelas em `talent`: `candidate_identity` (e-mail único, nome, id do Google e/o
   do ERP só aceita `type = access`, então a sessão do candidato nunca vira acesso de empresa.
 - No navegador a sessão é o cookie `httpOnly` `gesint_vagas_sessao` (`SameSite=Lax`, `Secure` em produção). O
   cookie temporário do login (`gesint_vagas_oauth`, 10 min) fica restrito a `/api/vagas/google`.
-- O retorno depois do login só aceita caminhos do próprio portal (`/vagas...`); qualquer outro vira
-  `/vagas/minhas-candidaturas`.
+- Destino depois do login (`src/account/target.ts`): `voltar` só aceita caminhos do Portal de Vagas (`/vagas...`;
+  qualquer outro vira `/vagas/minhas-candidaturas`); `company` + `next` levam à empresa, pelo código de uso único,
+  com o endereço da empresa montado no backend. O destino viaja na URL das telas, no corpo das ações e no cookie do
+  Google, e é conferido de novo no servidor.
 - **Vínculo com as empresas só pelo e-mail verificado** (Google ou código): no login, em todas as empresas prontas; e
   depois de cada candidatura feita com a conta. Candidatura feita antes com o mesmo e-mail aparece; com outro
   e-mail, não.
@@ -172,10 +186,12 @@ Tabelas em `talent`: `candidate_identity` (e-mail único, nome, id do Google e/o
 | `/vagas` | topo escuro com título e busca (cargo, cidade e UF), filtros numa linha de botões e vagas em grade (1 a 3 colunas, pela largura da tela) |
 | `/vagas/[slug]` | topo com a vaga, salário e o botão de candidatura; abaixo, o conteúdo ao lado do resumo fixo. JSON-LD `JobPosting`, candidatura. Com conta: formulário com nome e e-mail da conta; já candidatado, a etapa no lugar do formulário e o botão "Ver minha candidatura" |
 | `/vagas/empresa/[slug]` | vagas de uma empresa |
-| `/vagas/entrar`, `/vagas/cadastrar`, `/vagas/senha` | entrar (Google ou e-mail), criar conta e nova senha (`noindex`) |
+| `/account/login`, `/account/signup`, `/account/recovery` | conta Gesint: entrar, criar conta e recuperar (`noindex`). `/vagas/entrar`, `/vagas/cadastrar` e `/vagas/senha` redirecionam para elas (`next.config.ts`) |
+| `/account/concluido` | fim do login no popup do Portal de Vagas: avisa a aba de origem e fecha (`noindex`) |
 | `/vagas/minhas-candidaturas` | candidaturas da conta (`noindex`) |
 | `/api/vagas/[slug]/candidatura` | envia a candidatura ao backend |
-| `/api/vagas/google` e `/google/callback` | início e retorno do OAuth |
+| `/api/account/**` | ações da conta (POST, mesma origem) |
+| `/api/vagas/google` e `/google/callback` | início e retorno do OAuth (o caminho fica em `/vagas` porque a volta é o endereço cadastrado no Google) |
 | `/api/vagas/sair` | encerra a sessão (POST, mesma origem) |
 
 - Área própria com a carcaça do site: `src/app/vagas/layout.tsx` usa o cabeçalho do site (`SiteHeaderShell`, via
@@ -186,6 +202,10 @@ Tabelas em `talent`: `candidate_identity` (e-mail único, nome, id do Google e/o
   "Acessar" do cabeçalho, junto da Área do cliente e do Portal do Colaborador.
 - Código: telas em `src/app/vagas/**`, componentes em `src/components/job-board/`, visual em classes
   `.jb-*` do `globals.css`, chamadas ao backend em `src/server/job-board/` (só servidor).
+- Conta Gesint: telas em `src/app/account/**` (sem o cabeçalho do site: cartão único e rodapé curto, como as contas
+  do Google; no desktop a marca e o título à esquerda e o formulário à direita, no popup e no celular uma coluna),
+  componentes em `src/components/account/` (`AccountPanel`, `LoginFlow`, `SignUpFlow`, `RecoveryFlow`), visual em
+  `.account-*` do `globals.css`.
 - Leituras públicas ficam em cache por 30 s (`JOBS_CACHE`): vaga que vira confidencial ou empresa bloqueada some
   do site nesse prazo. Dados da conta nunca entram em cache.
 
@@ -202,29 +222,39 @@ teste, só os usuários de teste cadastrados conseguem entrar.
 
 ## Conta na página de carreiras de cada empresa
 
-- A página da vaga da empresa (`/careers/{slug}`, no ERP) tem o próprio formulário de **entrar**, **criar conta**
-  (código de 6 números no e-mail) e **esqueci minha senha**, no visual da empresa. O candidato **não vai ao
-  site** para entrar. `/careers/portal/login` e `/careers/portal/register` usam o mesmo formulário
-  (`CandidateAccountForm`).
-- A conta é a mesma conta Gesint do Portal de Vagas (`talent.candidate_identity`), com as mesmas regras (código
-  de 10 minutos, 5 tentativas, limites por IP, resposta igual exista ou não o e-mail). Os e-mails saem com o nome
-  da empresa e dizem que a conta é da plataforma Gesint (vale em outras empresas que usam o Gesint).
-- API (com a empresa resolvida pelo `TenantResolver`): `POST /api/v1/public/candidate/auth/login`,
-  `/signup`, `/signup/resend`, `/signup/confirm`, `/password/forgot`, `/password/reset`. A sessão
-  devolvida é a do portal daquela empresa; a conta Gesint fica ligada a ela (as candidaturas aparecem no Portal de
-  Vagas). `CandidatePortalAccountService` não roda em transação: a tentativa errada de código precisa ficar
-  contada.
-- Quem só tinha senha no portal antigo da empresa continua entrando pelo mesmo formulário (mesma mensagem de erro
-  para e-mail inexistente e senha errada).
-- Google não aparece na página da empresa: cada subdomínio teria de ser cadastrado no Google. Quem criou a conta
-  pelo Google cria uma senha em "Esqueci minha senha".
+- A página da vaga da empresa (`/careers/{slug}`, no ERP) não tem formulário de conta. "Entrar com a conta Gesint"
+  e "Criar conta" (`GesintAccountSignIn`) abrem a conta Gesint do site num **popup** (520×720, centralizado), com
+  "para continuar em {Empresa}". `/careers/portal/login` e `/careers/portal/register` usam o mesmo componente.
+- Por que no site: o Google só aceita endereços de volta cadastrados um a um. Com o login no site, Google, senha e
+  recuperação valem em todas as empresas sem cadastrar subdomínio nenhum.
+- Fluxo:
+  1. A aba da empresa gera uma marca aleatória (`ref`) e abre
+     `{accountUrl}/login?company={slug}&next=/careers/...&ref=...&popup=1`. O `accountUrl` vem do backend em
+     `GET /api/v1/public/careers` (`ClientPublicUrl.siteBase() + "/account"`).
+  2. Depois do login (Google, senha, código de cadastro ou nova senha), ou de "Continuar" com a conta já aberta, o
+     site pede `POST /api/v1/public/talent/account/handoff` (sessão em `X-Talent-Session`). O backend resolve a
+     empresa pelo `TenantResolver` (bloqueada, inativa ou não pronta é recusada), emite um código de 256 bits que
+     vale 60 s, uma vez e só nela (`talent.candidate_login_handoff`, só o hash SHA-256, `V6`) e devolve
+     `https://{slug}.gesint.com.br/careers/portal/retorno#code=...&next=...&ref=...&popup=1`. O código vai no
+     **fragmento**: não chega a servidor nenhum nem ao Referer.
+  3. A página de retorno (ERP, mesma origem da vaga) tira o fragmento da barra de endereço e entrega o código à aba
+     que abriu o popup por `BroadcastChannel`. Só a aba com aquela `ref` aceita: ela confirma, troca o código em
+     `POST /api/v1/public/candidate/auth/handoff` pela sessão da empresa (sessionStorage da aba) e o popup fecha.
+  4. Sem popup (bloqueado, ou celular/tela estreita, que vão e voltam na mesma aba) ou se a aba de origem já fechou,
+     a própria página de retorno troca o código, desde que a `ref` seja a guardada no sessionStorage daquela aba.
+     Link de retorno forjado por outra pessoa não entra.
+- A troca cria ou reaproveita a conta do candidato da empresa pela conta Google ou pelo e-mail (sempre verificado)
+  e liga a conta Gesint a ela (as candidaturas aparecem no Portal de Vagas). Limite de 30 trocas por IP a cada 10 min.
+- Os e-mails de código pedidos a partir de uma empresa (`company` em `signup`, `signup/resend`, `password/forgot`)
+  saem com o nome dela e dizem que a conta é da plataforma Gesint.
+- Quem só tinha senha no portal antigo da empresa (sem conta Gesint) cria a conta Gesint com o mesmo e-mail ou entra
+  pelo Google: a conta da empresa é encontrada pelo e-mail. O login por senha da empresa e os endpoints
+  `/candidate/auth/login`, `/signup*`, `/password*` e `/google` saíram; ficaram `/handoff` e `/refresh`.
 - Na página da empresa o candidato vê **só a vaga do link e a candidatura dele nela** (etapas, retirar, proposta).
   `/careers/portal` virou "Minha conta": proposta pendente, pré-admissão, contato e privacidade (banco de
   talentos). A visão de todas as candidaturas fica no Portal de Vagas do site.
 - O e-mail de etapa leva à página da vaga; o de vaga encerrada leva a "Minha conta" (para autorizar o banco de
   talentos). Vaga confidencial leva ao Portal de Vagas do site.
-- O login único pelo site (fase 3: código de uso único, `/careers/portal/retorno`) saiu; a tabela
-  `talent.candidate_login_handoff` foi removida (`V5`).
 
 ## Ainda não
 

@@ -18,4 +18,8 @@ public class CareersSiteResponseDto {
     private final List<CareersBlockDto> blocks;
     private final List<CareersVacancySummaryDto> vacancies;
     private final CareersPrivacyDto privacy;
+    /** Conta Gesint no site ({@code https://www.gesint.com.br/account}): a pagina da vaga abre o login dela num popup. */
+    private final String accountUrl;
+    /** Endereco desta empresa para a conta Gesint ({@code company} da tela de login do site). */
+    private final String accountCompany;
 }

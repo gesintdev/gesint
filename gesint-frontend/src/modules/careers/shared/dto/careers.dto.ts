@@ -90,6 +90,10 @@ export type CareersSite = {
     blocks: CareersBlock[];
     vacancies: CareersVacancySummary[];
     privacy: CareersPrivacy;
+    /** Conta Gesint no site (`https://www.gesint.com.br/account`): o login abre nela, num popup. */
+    accountUrl: string;
+    /** Endereço desta empresa na conta Gesint (`company` da tela de login). */
+    accountCompany: string;
 };
 
 export type CareersVacancy = CareersVacancySummary & {

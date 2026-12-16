@@ -20,7 +20,9 @@ const WORDS = PARTS.flatMap((part) => part.text.split(" ").map((word) => ({word,
 export function Manifesto() {
     const ref = useRef<HTMLParagraphElement>(null);
     const reduce = useReducedMotion();
-    const {scrollYProgress} = useScroll({target: ref, offset: ["start 0.85", "end 0.45"]});
+    // Termina cedo: a última palavra acende com o fim do parágrafo ainda a 72% da altura da tela, para a frase
+    // estar inteira quando chega à altura dos olhos (antes terminava a 45%, com o texto já no alto).
+    const {scrollYProgress} = useScroll({target: ref, offset: ["start 0.92", "end 0.72"]});
 
     return (
         <section className="pt-28 pb-24 md:pt-40 md:pb-32">

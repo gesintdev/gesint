@@ -102,8 +102,3 @@ export type CandidatePortalPreAdmission = {
     pendingItems?: CandidatePortalPreAdmissionItem[];
     documents?: CandidatePortalPreAdmissionDocument[];
 };
-
-export type CandidatePortalLoginPayload = {
-    email: string;
-    password: string;
-};

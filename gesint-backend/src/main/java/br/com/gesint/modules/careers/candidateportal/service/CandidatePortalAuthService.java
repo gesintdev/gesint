@@ -1,11 +1,9 @@
 package br.com.gesint.modules.careers.candidateportal.service;
 
 import java.time.OffsetDateTime;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,8 +13,6 @@ import br.com.gesint.core.security.JwtService;
 import br.com.gesint.core.tenant.TenantContext;
 import br.com.gesint.core.tenant.TenantContextHolder;
 import br.com.gesint.modules.careers.candidateportal.auth.GoogleIdTokenVerifier;
-import br.com.gesint.modules.careers.candidateportal.dto.CandidatePortalGoogleLoginRequestDto;
-import br.com.gesint.modules.careers.candidateportal.dto.CandidatePortalLoginRequestDto;
 import br.com.gesint.modules.careers.candidateportal.dto.CandidatePortalRefreshRequestDto;
 import br.com.gesint.modules.careers.candidateportal.dto.CandidatePortalTokenResponseDto;
 import br.com.gesint.modules.careers.candidateportal.entity.CandidateAccount;
@@ -24,53 +20,49 @@ import br.com.gesint.modules.careers.candidateportal.exception.CandidatePortalEx
 import br.com.gesint.modules.careers.candidateportal.repository.CandidateAccountRepository;
 import br.com.gesint.modules.rh.person.candidate.entity.Candidate;
 import br.com.gesint.modules.rh.person.candidate.repository.CandidateRepository;
-import br.com.gesint.modules.talent.account.dto.TalentIdentity;
+import br.com.gesint.modules.talent.account.dto.TalentHandoffIdentity;
+import br.com.gesint.modules.talent.account.service.TalentHandoffService;
 import io.jsonwebtoken.Claims;
 
+/**
+ * Sessao do candidato no portal desta empresa. O login e sempre o da conta Gesint, feito no site
+ * ({@code www.gesint.com.br/account/login}, aberto num popup pela pagina da vaga): o portal so troca o codigo de uso
+ * unico que o site emitiu para esta empresa.
+ */
 @Service
 public class CandidatePortalAuthService {
 
     private final CandidateAccountRepository accountRepository;
     private final CandidateRepository candidateRepository;
-    private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    private final GoogleIdTokenVerifier googleIdTokenVerifier;
     private final JwtProperties jwtProperties;
+    private final TalentHandoffService handoffService;
 
     public CandidatePortalAuthService(
             CandidateAccountRepository accountRepository,
             CandidateRepository candidateRepository,
-            PasswordEncoder passwordEncoder,
             JwtService jwtService,
-            GoogleIdTokenVerifier googleIdTokenVerifier,
-            JwtProperties jwtProperties) {
+            JwtProperties jwtProperties,
+            TalentHandoffService handoffService) {
         this.accountRepository = accountRepository;
         this.candidateRepository = candidateRepository;
-        this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
-        this.googleIdTokenVerifier = googleIdTokenVerifier;
         this.jwtProperties = jwtProperties;
+        this.handoffService = handoffService;
     }
 
+    /**
+     * Troca o codigo de uso unico pelo token de candidato desta empresa. Cria ou reaproveita a conta da empresa pela
+     * conta Google (ou pelo e-mail, sempre verificado) e liga a conta Gesint ao candidato daqui.
+     */
     @Transactional
-    public CandidatePortalTokenResponseDto login(CandidatePortalLoginRequestDto request) {
-        String email = normalizeEmail(request.getEmail());
-        CandidateAccount account = accountRepository
-                .findByEmailIgnoreCaseAndStatusNot(email, StatusEnum.DELETED)
-                .orElseThrow(CandidatePortalException::invalidCredentials);
-        if (account.getPasswordHash() == null
-                || request.getPassword() == null
-                || !passwordEncoder.matches(request.getPassword(), account.getPasswordHash())) {
-            throw CandidatePortalException.invalidCredentials();
-        }
-        account.setLastLoginAt(OffsetDateTime.now());
-        accountRepository.save(account);
-        return issueTokens(account);
-    }
-
-    @Transactional
-    public CandidatePortalTokenResponseDto loginWithGoogle(CandidatePortalGoogleLoginRequestDto request) {
-        return signInVerified(googleIdTokenVerifier.verify(request.getIdToken()));
+    public CandidatePortalTokenResponseDto loginWithHandoff(String code) {
+        TenantContext tenant = TenantContextHolder.getOptional().orElseThrow(CandidatePortalException::unauthorized);
+        TalentHandoffIdentity identity = handoffService.consume(code, tenant);
+        CandidatePortalTokenResponseDto tokens = signInVerified(new GoogleIdTokenVerifier.GoogleIdentity(
+                identity.googleSub(), identity.email(), identity.fullName()));
+        handoffService.link(identity, tenant);
+        return tokens;
     }
 
     /**
@@ -94,15 +86,6 @@ public class CandidatePortalAuthService {
         account.setLastLoginAt(OffsetDateTime.now());
         accountRepository.save(account);
         return issueTokens(account);
-    }
-
-    /**
-     * Conta Gesint conferida na propria pagina da empresa (e-mail e senha, ou codigo no e-mail): abre a conta
-     * desta empresa pelo e-mail, que ja esta verificado.
-     */
-    @Transactional
-    public CandidatePortalTokenResponseDto signInWithAccount(TalentIdentity identity) {
-        return signInVerified(new GoogleIdTokenVerifier.GoogleIdentity(null, identity.email(), identity.fullName()));
     }
 
     @Transactional(readOnly = true)
@@ -161,9 +144,5 @@ public class CandidatePortalAuthService {
                 .tenantSlug(tenantSlug)
                 .tenantName(tenantName)
                 .build();
-    }
-
-    private static String normalizeEmail(String email) {
-        return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }
 }

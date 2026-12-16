@@ -2,22 +2,24 @@ import "server-only";
 
 import {createHash, randomBytes} from "node:crypto";
 
+import {type AccountTarget, readTarget, targetFields} from "@/account/target";
 import {siteUrl} from "@/lib/site-url";
 
 /**
  * Login do candidato com Google pelo servidor do site: "authorization code" com PKCE, `state` e `nonce`.
  * O secret só existe aqui (variável de ambiente); o navegador vê apenas o redirecionamento.
  * Quem confere o ID token (assinatura, audiência, e-mail verificado e nonce) é o gesint-backend.
+ * As rotas ficam em `/api/vagas/google` porque a volta (`/callback`) é o endereço cadastrado no Google Cloud; a
+ * tela que as usa é a da conta Gesint (`/account/*`), para o Portal de Vagas e para as páginas das empresas.
  */
 
 export const OAUTH_COOKIE = "gesint_vagas_oauth";
 export const OAUTH_COOKIE_PATH = "/api/vagas/google";
 const AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const DEFAULT_RETURN = "/vagas/minhas-candidaturas";
 
 /** O que fica no cookie entre a ida ao Google e a volta (10 minutos, `httpOnly`, só na rota do Google). */
-export type OAuthAttempt = {state: string; verifier: string; nonce: string; next: string};
+export type OAuthAttempt = {state: string; verifier: string; nonce: string; target: Record<string, string>};
 
 export function googleConfigured(): boolean {
     return Boolean(process.env.GOOGLE_OAUTH_CLIENT_ID?.trim() && process.env.GOOGLE_OAUTH_CLIENT_SECRET?.trim());
@@ -31,8 +33,8 @@ function random(): string {
     return randomBytes(32).toString("base64url");
 }
 
-export function newAttempt(next: string | null): OAuthAttempt {
-    return {state: random(), verifier: random(), nonce: random(), next: safeReturnPath(next)};
+export function newAttempt(target: AccountTarget): OAuthAttempt {
+    return {state: random(), verifier: random(), nonce: random(), target: targetFields(target)};
 }
 
 export function encodeAttempt(attempt: OAuthAttempt): string {
@@ -44,7 +46,7 @@ export function decodeAttempt(raw: string | undefined): OAuthAttempt | null {
     try {
         const value = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as Partial<OAuthAttempt>;
         if (!value.state || !value.verifier || !value.nonce) return null;
-        return {state: value.state, verifier: value.verifier, nonce: value.nonce, next: safeReturnPath(value.next ?? null)};
+        return {state: value.state, verifier: value.verifier, nonce: value.nonce, target: targetFields(readTarget(value.target ?? {}))};
     } catch {
         return null;
     }
@@ -93,12 +95,3 @@ export async function exchangeCode(code: string, verifier: string): Promise<stri
     }
 }
 
-/**
- * Para onde voltar depois do login: só páginas do Portal de Vagas deste site. Qualquer outra coisa (outro
- * domínio, `//`, `\`, protocolo) cai na lista de candidaturas — evita redirecionamento aberto.
- */
-export function safeReturnPath(raw: string | null | undefined): string {
-    if (!raw || raw.length > 900) return DEFAULT_RETURN;
-    if (/^\/vagas(\/[a-z0-9-]+)*(#candidatar)?$/.test(raw)) return raw;
-    return DEFAULT_RETURN;
-}

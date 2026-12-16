@@ -29,4 +29,8 @@ public final class TalentAccountExceptions {
     public static final String PASSWORD_LOGIN_INVALID_MSG = "E-mail ou senha incorretos.";
     public static final String EMAIL_TAKEN_CODE = "TALENT_EMAIL_TAKEN";
     public static final String EMAIL_TAKEN_MSG = "Este e-mail já tem uma conta Gesint. Entre com ele.";
+    public static final String HANDOFF_TARGET_INVALID_CODE = "TALENT_HANDOFF_TARGET_INVALID";
+    public static final String HANDOFF_TARGET_INVALID_MSG = "Não encontramos a página de carreiras dessa empresa.";
+    public static final String HANDOFF_INVALID_CODE = "TALENT_HANDOFF_INVALID";
+    public static final String HANDOFF_INVALID_MSG = "O acesso expirou. Entre de novo pela página da vaga.";
 }

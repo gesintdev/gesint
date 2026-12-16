@@ -4,7 +4,7 @@ import {connection} from "next/server";
 
 import {CompanyLogo} from "@/components/job-board/CompanyLogo";
 import {JobApplyForm} from "@/components/job-board/JobApplyForm";
-import {accountHref} from "@/components/job-board/account-actions";
+import {AccountLink} from "@/components/account/AccountLink";
 import {TalentApplicationCard} from "@/components/job-board/TalentApplicationCard";
 import {fetchMe, fetchMyApplications, readTalentSession} from "@/server/job-board/account";
 import {JobCard, JobTags} from "@/components/job-board/JobCard";
@@ -245,10 +245,12 @@ async function ApplySection({job, companyName}: {job: JobDetail; companyName: st
                     Gesint e você acompanha cada etapa do processo.
                 </p>
                 <div className="flex flex-wrap gap-3">
-                    <ButtonLink href={accountHref("/vagas/entrar", returnTo)}>Entrar para se candidatar</ButtonLink>
-                    <ButtonLink href={accountHref("/vagas/cadastrar", returnTo)} variant="outline">
+                    <AccountLink page="/account/login" returnTo={returnTo} className="site-btn site-btn--primary">
+                        Entrar para se candidatar
+                    </AccountLink>
+                    <AccountLink page="/account/signup" returnTo={returnTo} className="site-btn site-btn--outline">
                         Criar conta
-                    </ButtonLink>
+                    </AccountLink>
                 </div>
             </div>
         );
