@@ -60,13 +60,17 @@ export function CandidateVacancyStatusPanel({ slug }: { slug: string }) {
                 <p className="mt-3 text-sm font-medium">{application.resultLabel}</p>
             ) : (
                 <p className="mt-3 text-sm text-base-content/65">
-                    Acompanhe a triagem por aqui. Voce tambem pode ver todas as candidaturas no{" "}
-                    <Link href="/careers/portal" className="font-semibold text-primary">
-                        portal do candidato
-                    </Link>
-                    .
+                    Acompanhe a triagem por aqui. Avisamos por e-mail quando sua candidatura avançar.
                 </p>
             )}
+            {application.offerPending ? (
+                <Link
+                    href="/careers/portal"
+                    className="mt-3 inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-content"
+                >
+                    Ver proposta
+                </Link>
+            ) : null}
             {withdraw.isError ? (
                 <p className="mt-2 text-sm text-error">
                     {ExceptionCapture.displayMessage(withdraw.error, "Nao foi possivel retirar a candidatura.")}

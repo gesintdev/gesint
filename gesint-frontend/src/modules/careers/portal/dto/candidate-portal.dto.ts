@@ -1,11 +1,3 @@
-export type CandidatePortalProviders = {
-    password: boolean;
-    google: boolean;
-    googleClientId: string;
-    /** Login unico: tela do site que devolve o candidato a este portal ja conectado. */
-    siteLoginUrl?: string;
-};
-
 export type CandidatePortalTokenResponse = {
     accessToken: string;
     refreshToken: string;

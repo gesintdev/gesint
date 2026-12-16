@@ -7,7 +7,7 @@ export async function POST(request: Request) {
     if (foreign) return foreign;
     const {email, code, password, voltar} = await readFields(request, ["email", "code", "password", "voltar"] as const);
     try {
-        return await signedIn(await resetPassword(email, code, password), voltar);
+        return signedIn(await resetPassword(email, code, password), voltar);
     } catch (error) {
         return accountError(error);
     }

@@ -551,8 +551,7 @@ export function CareersVacancyPageClient({ slug, initialData }: { slug: string; 
     const [error, setError] = useState<string | null>(null);
     const [submitted, setSubmitted] = useState(false);
     const [privacyOpen, setPrivacyOpen] = useState(false);
-    const { isAuthenticated: candidateLoggedIn } = useCandidateSession();
-    const portalNext = `/careers/${encodeURIComponent(slug)}`;
+    const { isAuthenticated: candidateLoggedIn, session: candidateSession, logout } = useCandidateSession();
 
     useEffect(() => {
         const referral = referralFromSearch(window.location.search);
@@ -589,6 +588,14 @@ export function CareersVacancyPageClient({ slug, initialData }: { slug: string; 
         retry: false,
     });
     const account = meQuery.data;
+    const candidateEmail = candidateSession?.email ?? null;
+    useEffect(() => {
+        // Trocou a conta (entrou, saiu ou outra pessoa): o formulário começa limpo.
+        setForm((prev) => ({ ...emptyForm(), referralSource: prev.referralSource }));
+        setResumeFile(null);
+        setSubmitted(false);
+        setError(null);
+    }, [candidateEmail]);
     useEffect(() => {
         if (!account) {
             return;
@@ -761,26 +768,39 @@ export function CareersVacancyPageClient({ slug, initialData }: { slug: string; 
                 actions={
                     <>
                         {candidateLoggedIn ? (
-                            <Link
-                                href="/careers/portal"
-                                className="hidden text-[13px] font-semibold text-primary sm:inline"
-                            >
-                                Meu portal
-                            </Link>
+                            <>
+                                <span className="hidden max-w-[160px] truncate text-[13px] text-base-content/60 sm:inline">
+                                    {candidateSession?.fullName}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={logout}
+                                    className="text-[13px] font-semibold text-primary hover:underline"
+                                >
+                                    Sair
+                                </button>
+                            </>
                         ) : (
-                            <Link
-                                href={`/careers/portal/login?next=${encodeURIComponent(portalNext)}`}
-                                className="hidden text-[13px] font-semibold text-primary sm:inline"
+                            <a
+                                href="#sua-candidatura"
+                                className="text-[13px] font-semibold text-primary hover:underline"
                             >
                                 Entrar
-                            </Link>
+                            </a>
                         )}
-                        <span className="hidden text-[13px] text-base-content/45 sm:inline">
-                            {completedSections}/3 seções preenchidas
-                        </span>
-                        <span
-                            className={clsx("size-2 rounded-full", completedSections === 3 ? "bg-success" : "bg-warning")}
-                        />
+                        {candidateLoggedIn && !myApplicationQuery.data ? (
+                            <>
+                                <span className="hidden text-[13px] text-base-content/45 sm:inline">
+                                    {completedSections}/3 seções preenchidas
+                                </span>
+                                <span
+                                    className={clsx(
+                                        "size-2 rounded-full",
+                                        completedSections === 3 ? "bg-success" : "bg-warning",
+                                    )}
+                                />
+                            </>
+                        ) : null}
                         <ThemeToggle />
                     </>
                 }
@@ -808,7 +828,7 @@ export function CareersVacancyPageClient({ slug, initialData }: { slug: string; 
                     )}
 
                     {candidateLoggedIn && myApplicationQuery.data ? null : !candidateLoggedIn ? (
-                        <CareersSignInToApply organization={organization} next={portalNext} />
+                        <CareersSignInToApply organization={organization} />
                     ) : submitted ? (
                         <div className="rounded-[var(--careers-radius)] border border-base-content/10 bg-base-100 px-6 py-16 text-center shadow-sm sm:py-20">
                             <div className="mx-auto mb-6 flex size-18 items-center justify-center rounded-full bg-primary text-primary-content">
@@ -816,16 +836,10 @@ export function CareersVacancyPageClient({ slug, initialData }: { slug: string; 
                             </div>
                             <h3 className="mb-3 text-[26px] font-extrabold text-base-content">Candidatura recebida!</h3>
                             <p className="mx-auto mb-8 max-w-md text-[15px] leading-relaxed text-base-content/55">
-                                Obrigado pelo interesse na {organization}. Entre com a sua conta Gesint para acompanhar a
-                                triagem desta vaga.
+                                Obrigado pelo interesse na {organization}. Você acompanha cada etapa da triagem desta vaga
+                                por aqui, com a sua conta.
                             </p>
                             <div className="flex flex-wrap justify-center gap-2">
-                                <Link
-                                    href={`/careers/portal/login?next=${encodeURIComponent(portalNext)}`}
-                                    className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-content"
-                                >
-                                    Entrar e acompanhar
-                                </Link>
                                 <Link
                                     href="/careers"
                                     className="inline-flex h-9 items-center rounded-lg border border-base-content/15 px-4 text-sm font-medium text-base-content hover:bg-base-200"

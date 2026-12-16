@@ -3,39 +3,14 @@ import "server-only";
 import {NextResponse} from "next/server";
 
 import {siteUrl} from "@/lib/site-url";
-import {createHandoff, sessionCookie, type TalentSession} from "@/server/job-board/account";
+import {sessionCookie, type TalentSession} from "@/server/job-board/account";
 import {JobBoardApiError, JOBS_UNAVAILABLE} from "@/server/job-board/backend";
-import {safeCompany, safeCompanyDestination, safeReturnPath} from "@/server/job-board/google";
+import {safeReturnPath} from "@/server/job-board/google";
 import {isSameOrigin} from "@/server/request";
 
-const COMPANY_SIGN_IN = "/vagas/entrar?";
-
-/**
- * Para onde vai quem acabou de entrar com e-mail e senha (ou criou a conta) a partir do portal de uma empresa:
- * direto de volta ao portal dela, já conectado. A pessoa digitou a senha ou o código numa tela com o nome da
- * empresa, então não há confirmação a mais. Qualquer falha cai na tela de confirmação, que tenta de novo.
- */
-export async function destinationAfterSignIn(token: string, rawReturnTo: string | null | undefined): Promise<string> {
-    const returnTo = safeReturnPath(rawReturnTo);
-    if (!returnTo.startsWith(COMPANY_SIGN_IN)) return siteUrl(returnTo);
-    const params = new URLSearchParams(returnTo.slice(COMPANY_SIGN_IN.length));
-    const company = safeCompany(params.get("empresa"));
-    if (!company) return siteUrl(returnTo);
-    try {
-        const redirectUrl = await createHandoff(token, company, safeCompanyDestination(params.get("destino")));
-        if (!redirectUrl) return siteUrl(returnTo);
-        const target = new URL(redirectUrl);
-        if (!/^https?:$/.test(target.protocol) || target.pathname !== "/careers/portal/retorno") return siteUrl(returnTo);
-        return target.toString();
-    } catch (error) {
-        console.error("[vagas] login na empresa", error instanceof Error ? error.message : "falha");
-        return siteUrl(returnTo);
-    }
-}
-
 /** Resposta de login bem-sucedido: grava o cookie httpOnly e diz ao navegador para onde ir. */
-export async function signedIn(session: TalentSession, returnTo: string | null | undefined): Promise<NextResponse> {
-    const response = NextResponse.json({redirect: await destinationAfterSignIn(session.token, returnTo)});
+export function signedIn(session: TalentSession, returnTo: string | null | undefined): NextResponse {
+    const response = NextResponse.json({redirect: siteUrl(safeReturnPath(returnTo))});
     response.cookies.set(sessionCookie(session));
     response.headers.set("Referrer-Policy", "no-referrer");
     return response;

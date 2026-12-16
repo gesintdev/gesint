@@ -161,7 +161,7 @@ public class JobVacancyApplicationCandidateNoticeService {
         String text = "Olá, " + CandidateEmail.firstName(recipient.candidate().getFullName()) + ".\n\n"
                 + "Sua candidatura para a vaga " + recipient.vacancyTitle() + recipient.atCompany()
                 + " avançou para a etapa: " + column.getName().trim() + ".\n\n"
-                + "Acompanhe o andamento em " + recipient.portalUrl() + ".\n\n"
+                + "Acompanhe o andamento em " + recipient.vacancyUrl() + ".\n\n"
                 + recipient.signature();
         return CandidateEmail.of(
                 recipient.candidate().getEmail(), "Sua candidatura avançou - " + recipient.vacancyTitle(), text);
@@ -205,12 +205,15 @@ public class JobVacancyApplicationCandidateNoticeService {
         TenantContext tenant = TenantContextHolder.getOptional().orElse(null);
         String organization = tenant != null && tenant.name() != null && !tenant.name().isBlank() ? tenant.name() : null;
         if (confidential || organization == null) {
-            return new Recipient(
-                    candidate, title, "", clientPublicUrl.siteBase() + "/vagas/minhas-candidaturas", "Equipe de recrutamento");
+            String site = clientPublicUrl.siteBase() + "/vagas/minhas-candidaturas";
+            return new Recipient(candidate, title, "", site, site, "Equipe de recrutamento");
         }
-        String slug = tenant.slug();
-        return new Recipient(
-                candidate, title, " na " + organization, clientPublicUrl.appBase(slug) + "/careers/portal", organization);
+        String base = clientPublicUrl.appBase(tenant.slug());
+        // A pagina da vaga mostra a candidatura daquela vaga para o candidato que entra com a conta dele.
+        String vacancyUrl = vacancy != null && vacancy.getSlug() != null && !vacancy.getSlug().isBlank()
+                ? base + "/careers/" + vacancy.getSlug().trim()
+                : base + "/careers";
+        return new Recipient(candidate, title, " na " + organization, vacancyUrl, base + "/careers/portal", organization);
     }
 
     private static boolean stillInProgress(JobVacancyApplication application) {
@@ -218,5 +221,10 @@ public class JobVacancyApplicationCandidateNoticeService {
     }
 
     private record Recipient(
-            Candidate candidate, String vacancyTitle, String atCompany, String portalUrl, String signature) {}
+            Candidate candidate,
+            String vacancyTitle,
+            String atCompany,
+            String vacancyUrl,
+            String portalUrl,
+            String signature) {}
 }

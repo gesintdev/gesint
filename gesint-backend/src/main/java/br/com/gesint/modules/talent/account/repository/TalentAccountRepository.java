@@ -12,7 +12,6 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import br.com.gesint.modules.talent.account.dto.TalentEmailCode;
-import br.com.gesint.modules.talent.account.dto.TalentHandoffIdentity;
 import br.com.gesint.modules.talent.account.dto.TalentIdentity;
 import br.com.gesint.modules.talent.account.dto.TalentIdentityLink;
 import br.com.gesint.modules.talent.account.dto.TalentPasswordLogin;
@@ -267,57 +266,5 @@ public class TalentAccountRepository {
                         rs.getObject("client_id", UUID.class),
                         rs.getString("tenant_slug"),
                         rs.getObject("candidate_id", UUID.class)));
-    }
-
-    /** Codigo de uso unico para levar o login ao portal de uma empresa. So o hash fica gravado. */
-    public void createHandoff(
-            String codeHash, UUID identityId, UUID clientId, String tenantSlug, String tenantSchema, Instant expiresAt) {
-        jdbc.update(
-                """
-                INSERT INTO talent.candidate_login_handoff
-                    (code_hash, identity_id, client_id, tenant_slug, tenant_schema, expires_at)
-                VALUES (:hash, :identityId, :clientId, :tenantSlug, :tenantSchema, :expiresAt)
-                """,
-                new MapSqlParameterSource()
-                        .addValue("hash", codeHash)
-                        .addValue("identityId", identityId)
-                        .addValue("clientId", clientId)
-                        .addValue("tenantSlug", tenantSlug)
-                        .addValue("tenantSchema", tenantSchema)
-                        .addValue("expiresAt", Timestamp.from(expiresAt)));
-        // Limpeza oportunista: codigos vencidos ha mais de um dia nao servem nem para auditoria.
-        jdbc.update(
-                "DELETE FROM talent.candidate_login_handoff WHERE expires_at < now() - interval '1 day'",
-                new MapSqlParameterSource());
-    }
-
-    /**
-     * Gasta o codigo numa operacao so (nao pode ser usado duas vezes, nem em paralelo) e devolve a identidade, se
-     * o codigo existe, nao venceu, nao foi usado e foi emitido para esta empresa.
-     */
-    public Optional<TalentHandoffIdentity> consumeHandoff(String codeHash, UUID clientId, String tenantSchema) {
-        return jdbc.query(
-                        """
-                        WITH used AS (
-                            UPDATE talent.candidate_login_handoff SET used_at = now()
-                            WHERE code_hash = :hash AND used_at IS NULL AND expires_at > now()
-                            RETURNING identity_id, client_id, tenant_schema
-                        )
-                        SELECT i.id, i.email, i.full_name, i.google_sub
-                        FROM used u
-                        JOIN talent.candidate_identity i ON i.id = u.identity_id
-                        WHERE u.client_id = :clientId AND u.tenant_schema = :tenantSchema AND i.status = 'ACTIVE'
-                        """,
-                        new MapSqlParameterSource()
-                                .addValue("hash", codeHash)
-                                .addValue("clientId", clientId)
-                                .addValue("tenantSchema", tenantSchema),
-                        (rs, rowNum) -> new TalentHandoffIdentity(
-                                rs.getObject("id", UUID.class),
-                                rs.getString("email"),
-                                rs.getString("full_name"),
-                                rs.getString("google_sub")))
-                .stream()
-                .findFirst();
     }
 }

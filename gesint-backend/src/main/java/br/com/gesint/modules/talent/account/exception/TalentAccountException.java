@@ -28,20 +28,6 @@ public final class TalentAccountException {
                 HttpStatus.TOO_MANY_REQUESTS);
     }
 
-    public static BusinessException handoffTargetInvalid() {
-        return new BusinessException(
-                TalentAccountExceptions.HANDOFF_TARGET_INVALID_CODE,
-                TalentAccountExceptions.HANDOFF_TARGET_INVALID_MSG,
-                HttpStatus.NOT_FOUND);
-    }
-
-    public static BusinessException handoffInvalid() {
-        return new BusinessException(
-                TalentAccountExceptions.HANDOFF_INVALID_CODE,
-                TalentAccountExceptions.HANDOFF_INVALID_MSG,
-                HttpStatus.UNAUTHORIZED);
-    }
-
     public static BusinessException nameRequired() {
         return new BusinessException(
                 TalentAccountExceptions.NAME_REQUIRED_CODE, TalentAccountExceptions.NAME_REQUIRED_MSG, HttpStatus.BAD_REQUEST);

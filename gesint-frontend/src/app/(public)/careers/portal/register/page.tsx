@@ -1,10 +1,16 @@
-import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
-import { safeCandidateNext } from "@/modules/careers/portal/lib/candidate-next";
+import { CandidateAuthForm } from "@/modules/careers/portal/components/CandidateAuthForm";
+import { CandidatePortalShell } from "@/modules/careers/portal/components/CandidatePortalShell";
 
-/** Conta nova e pela conta Gesint (login unico): o cadastro antigo leva a tela de entrada. */
-export default async function CandidatePortalRegisterPage({ searchParams }: PageProps<"/careers/portal/register">) {
-    const params = await searchParams;
-    const next = safeCandidateNext(typeof params.next === "string" ? params.next : null);
-    redirect(`/careers/portal/login?next=${encodeURIComponent(next)}`);
+export default function CandidatePortalRegisterPage() {
+    return (
+        <CandidatePortalShell title="Criar conta">
+            <div className="rounded-xl border border-base-content/10 bg-base-100 p-5 sm:p-6">
+                <Suspense fallback={<div className="skeleton-shimmer h-64 rounded-lg" />}>
+                    <CandidateAuthForm initialMode="signup" />
+                </Suspense>
+            </div>
+        </CandidatePortalShell>
+    );
 }

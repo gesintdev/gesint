@@ -8,14 +8,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.gesint.modules.talent.account.dto.TalentApplicationDto;
 import br.com.gesint.modules.talent.account.dto.TalentGoogleLoginRequestDto;
-import br.com.gesint.modules.talent.account.dto.TalentHandoffDto;
-import br.com.gesint.modules.talent.account.dto.TalentHandoffRequestDto;
-import br.com.gesint.modules.talent.account.dto.TalentHandoffTargetDto;
 import br.com.gesint.modules.talent.account.dto.TalentMeDto;
 import br.com.gesint.modules.talent.account.dto.TalentSessionDto;
 import br.com.gesint.modules.talent.account.service.TalentAccountService;
@@ -25,7 +21,6 @@ import br.com.gesint.modules.talent.account.dto.TalentEmailRequestDto;
 import br.com.gesint.modules.talent.account.dto.TalentPasswordLoginRequestDto;
 import br.com.gesint.modules.talent.account.dto.TalentPasswordResetRequestDto;
 import br.com.gesint.modules.talent.account.dto.TalentSignupRequestDto;
-import br.com.gesint.modules.talent.account.service.TalentHandoffService;
 import jakarta.validation.Valid;
 
 /**
@@ -39,15 +34,12 @@ public class TalentAccountController {
     public static final String SESSION_HEADER = "X-Talent-Session";
 
     private final TalentAccountService service;
-    private final TalentHandoffService handoffService;
     private final TalentEmailAccountService emailAccountService;
 
     public TalentAccountController(
             TalentAccountService service,
-            TalentHandoffService handoffService,
             TalentEmailAccountService emailAccountService) {
         this.service = service;
-        this.handoffService = handoffService;
         this.emailAccountService = emailAccountService;
     }
 
@@ -83,20 +75,6 @@ public class TalentAccountController {
     @PostMapping("/password/reset")
     public ResponseEntity<TalentSessionDto> resetPassword(@Valid @RequestBody TalentPasswordResetRequestDto request) {
         return ResponseEntity.ok(emailAccountService.resetPassword(request.email(), request.code(), request.password()));
-    }
-
-    /** Empresa em que o candidato vai entrar (tela de confirmacao do site). */
-    @GetMapping("/handoff/target")
-    public ResponseEntity<TalentHandoffTargetDto> handoffTarget(@RequestParam String empresa) {
-        return ResponseEntity.ok(handoffService.target(empresa));
-    }
-
-    /** Codigo de uso unico para levar o login ao portal da empresa. */
-    @PostMapping("/handoff")
-    public ResponseEntity<TalentHandoffDto> handoff(
-            @RequestHeader(value = SESSION_HEADER, required = false) String session,
-            @Valid @RequestBody TalentHandoffRequestDto request) {
-        return ResponseEntity.ok(handoffService.create(session, request));
     }
 
     @PostMapping("/google")

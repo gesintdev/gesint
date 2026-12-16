@@ -80,32 +80,63 @@ public class TalentEmailAccountService {
         this.dummyHash = passwordEncoder.encode("gesint-dummy-password-1");
     }
 
+    /**
+     * Quem manda o e-mail: o site (conta Gesint) ou a pagina de carreiras de uma empresa. A conta e a mesma; muda
+     * o nome no assunto e no texto, e o link de entrada.
+     *
+     * @param company nome da empresa; null quando o pedido vem do site
+     * @param loginUrl tela de entrada para quem ja tem conta
+     */
+    public record Brand(String company, String loginUrl) {
+
+        boolean site() {
+            return company == null || company.isBlank();
+        }
+    }
+
+    private Brand siteBrand() {
+        return new Brand(null, clientPublicUrl.siteBase() + "/vagas/entrar");
+    }
+
     /** Pede a criacao da conta: manda o codigo ao e-mail. A conta ainda nao existe. */
     public void startSignup(String fullName, String email, String password) {
+        startSignup(fullName, email, password, siteBrand());
+    }
+
+    public void startSignup(String fullName, String email, String password, Brand brand) {
         throttle(sendLimiter);
         String name = normalizeName(fullName);
         String address = normalizeEmail(email);
         validatePassword(password);
         if (repository.emailExists(address)) {
-            sendAlreadyRegistered(address);
+            sendAlreadyRegistered(address, brand);
             return;
         }
-        issueCode(SIGNUP, address, name, passwordEncoder.encode(password));
+        issueCode(SIGNUP, address, name, passwordEncoder.encode(password), brand);
     }
 
     /** Novo codigo para um cadastro pendente; sem cadastro pendente, nada acontece (mesma resposta). */
     public void resendSignup(String email) {
+        resendSignup(email, siteBrand());
+    }
+
+    public void resendSignup(String email, Brand brand) {
         throttle(sendLimiter);
         String address = normalizeEmail(email);
         Optional<TalentEmailCode> pending = repository.findEmailCode(SIGNUP, address);
         if (pending.isEmpty()) {
             return;
         }
-        issueCode(SIGNUP, address, pending.get().fullName(), pending.get().passwordHash());
+        issueCode(SIGNUP, address, pending.get().fullName(), pending.get().passwordHash(), brand);
     }
 
     /** Confere o codigo, cria a conta e ja abre a sessao. */
     public TalentSessionDto confirmSignup(String email, String code) {
+        return accountService.openSession(confirmSignupIdentity(email, code));
+    }
+
+    /** Confere o codigo e cria a conta; quem chama abre a sessao (site ou portal da empresa). */
+    public TalentIdentity confirmSignupIdentity(String email, String code) {
         throttle(checkLimiter);
         String address = normalizeEmail(email);
         TalentEmailCode pending = repository.findEmailCode(SIGNUP, address).orElseThrow(TalentAccountException::codeExpired);
@@ -114,10 +145,15 @@ public class TalentEmailAccountService {
                 .createPasswordIdentity(pending.email(), pending.fullName(), pending.passwordHash())
                 .orElseThrow(TalentAccountException::emailTaken);
         repository.deleteEmailCode(pending.id());
-        return accountService.openSession(identity);
+        return identity;
     }
 
     public TalentSessionDto login(String email, String password) {
+        return accountService.openSession(authenticate(email, password));
+    }
+
+    /** Confere e-mail e senha; erro unico para e-mail inexistente e senha errada, no mesmo tempo. */
+    public TalentIdentity authenticate(String email, String password) {
         throttle(checkLimiter);
         String address = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
         Optional<TalentPasswordLogin> found = address.isEmpty() ? Optional.empty() : repository.findPasswordLogin(address);
@@ -127,11 +163,15 @@ public class TalentEmailAccountService {
             throw TalentAccountException.passwordLoginInvalid();
         }
         repository.touchLogin(found.get().identity().id());
-        return accountService.openSession(found.get().identity());
+        return found.get().identity();
     }
 
     /** Manda o codigo para criar uma nova senha. Responde igual exista ou nao a conta. */
     public void forgotPassword(String email) {
+        forgotPassword(email, siteBrand());
+    }
+
+    public void forgotPassword(String email, Brand brand) {
         throttle(sendLimiter);
         String address = normalizeEmail(email);
         Optional<TalentPasswordLogin> found = repository.findPasswordLogin(address);
@@ -139,7 +179,7 @@ public class TalentEmailAccountService {
             return;
         }
         try {
-            issueCode(PASSWORD_RESET, found.get().identity().email(), null, null);
+            issueCode(PASSWORD_RESET, found.get().identity().email(), null, null, brand);
         } catch (BusinessException ex) {
             // Reenvio cedo demais: o codigo anterior continua valendo; a resposta nao muda.
             log.debug("Codigo de nova senha nao reenviado: {}", ex.getMessage());
@@ -148,6 +188,11 @@ public class TalentEmailAccountService {
 
     /** Confere o codigo, grava a nova senha, encerra as outras sessoes e abre uma nova. */
     public TalentSessionDto resetPassword(String email, String code, String newPassword) {
+        return accountService.openSession(resetPasswordIdentity(email, code, newPassword));
+    }
+
+    /** Confere o codigo e grava a nova senha (as sessoes do site caem); quem chama abre a sessao. */
+    public TalentIdentity resetPasswordIdentity(String email, String code, String newPassword) {
         throttle(checkLimiter);
         String address = normalizeEmail(email);
         validatePassword(newPassword);
@@ -162,10 +207,10 @@ public class TalentEmailAccountService {
         repository.updatePassword(identity.id(), passwordEncoder.encode(newPassword));
         repository.deleteEmailCode(pending.id());
         repository.touchLogin(identity.id());
-        return accountService.openSession(identity);
+        return identity;
     }
 
-    private void issueCode(String purpose, String email, String fullName, String passwordHash) {
+    private void issueCode(String purpose, String email, String fullName, String passwordHash, Brand brand) {
         Instant now = Instant.now();
         Optional<TalentEmailCode> previous = repository.findEmailCode(purpose, email);
         if (previous.isPresent()) {
@@ -183,26 +228,45 @@ public class TalentEmailAccountService {
                 purpose, email, fullName, passwordHash, passwordEncoder.encode(code), now.plus(CODE_TTL));
         boolean signup = SIGNUP.equals(purpose);
         String greeting = fullName == null ? "Olá." : "Olá, " + CandidateEmail.firstName(fullName) + ".";
+        String account = brand.site() ? "sua conta Gesint" : "sua conta de candidato na " + brand.company();
         String text = greeting + "\n\n"
                 + (signup
-                        ? "Use o código abaixo para confirmar seu e-mail e criar sua conta Gesint:"
-                        : "Use o código abaixo para criar uma nova senha da sua conta Gesint:")
+                        ? "Use o código abaixo para confirmar seu e-mail e criar " + account + ":"
+                        : "Use o código abaixo para criar uma nova senha da " + account + ":")
                 + "\n\n" + code + "\n\n"
                 + "Ele vale por 10 minutos. Não compartilhe este código com ninguém.\n\n"
                 + (signup
                         ? "Se você não pediu, ignore este e-mail: nenhuma conta será criada."
-                        : "Se você não pediu, ignore este e-mail: sua senha continua a mesma.");
-        String subject = code + (signup ? " é o seu código de confirmação — Gesint" : " é o seu código para nova senha — Gesint");
+                        : "Se você não pediu, ignore este e-mail: sua senha continua a mesma.")
+                + accountNote(brand);
+        String sender = brand.site() ? "Gesint" : brand.company();
+        String subject = code + (signup ? " é o seu código de confirmação — " : " é o seu código para nova senha — ")
+                + sender;
         report(emailService.send(CandidateEmail.of(email, subject, text)));
     }
 
-    private void sendAlreadyRegistered(String email) {
+    private void sendAlreadyRegistered(String email, Brand brand) {
+        String where = brand.site() ? "uma conta Gesint" : "uma conta de candidato na " + brand.company();
         String text = "Olá.\n\n"
-                + "Alguém, talvez você, tentou criar uma conta Gesint com este e-mail, mas ele já tem uma conta.\n\n"
-                + "Para entrar, acesse " + clientPublicUrl.siteBase() + "/vagas/entrar. Se não lembra a senha, use "
-                + "\"Esqueci minha senha\" na mesma tela. Se a conta foi criada pelo Google, use \"Entrar com Google\".\n\n"
-                + "Se não foi você, ignore este e-mail: nada muda na sua conta.";
-        report(emailService.send(CandidateEmail.of(email, "Você já tem uma conta Gesint", text)));
+                + "Alguém, talvez você, tentou criar " + where + " com este e-mail, mas ele já tem uma conta.\n\n"
+                + "Para entrar, acesse " + brand.loginUrl() + ". Se não lembra a senha, use "
+                + "\"Esqueci minha senha\" na mesma tela"
+                + (brand.site()
+                        ? ". Se a conta foi criada pelo Google, use \"Entrar com Google\".\n\n"
+                        : ": ela também cria uma senha para quem entrou pelo Google.\n\n")
+                + "Se não foi você, ignore este e-mail: nada muda na sua conta."
+                + accountNote(brand);
+        String subject = brand.site() ? "Você já tem uma conta Gesint" : "Você já tem uma conta — " + brand.company();
+        report(emailService.send(CandidateEmail.of(email, subject, text)));
+    }
+
+    /** Transparencia (LGPD): a conta pedida na pagina da empresa e a conta de candidato da plataforma Gesint. */
+    private static String accountNote(Brand brand) {
+        if (brand.site()) {
+            return "";
+        }
+        return "\n\nA " + brand.company() + " recruta com a plataforma Gesint: a mesma conta vale para se candidatar "
+                + "em outras empresas que usam o Gesint.";
     }
 
     private void verify(TalentEmailCode pending, String code) {

@@ -1,24 +1,25 @@
-import Link from "next/link";
+"use client";
+
+import { CandidateAccountForm } from "@/modules/careers/portal/components/CandidateAccountForm";
 
 /**
- * Candidatura so com a conta Gesint (e-mail confirmado). Sem login, a vaga mostra este convite no lugar do
- * formulario; a conta se cria na hora (Google ou e-mail com codigo) e o candidato volta para esta vaga.
+ * Candidatura só com conta (e-mail confirmado). Sem login, a vaga mostra aqui mesmo o formulário de entrar ou
+ * criar a conta; ao entrar, o formulário de candidatura aparece no lugar, já com nome e e-mail da conta.
  */
-export function CareersSignInToApply({ organization, next }: { organization: string; next: string }) {
-    const loginHref = `/careers/portal/login?next=${encodeURIComponent(next)}`;
+export function CareersSignInToApply({ organization }: { organization: string }) {
     return (
-        <div className="rounded-[var(--careers-radius)] border border-base-content/10 bg-base-100 px-6 py-12 text-center shadow-sm sm:py-14">
-            <h2 className="mb-3 text-[22px] font-extrabold text-base-content">Sua candidatura</h2>
-            <p className="mx-auto mb-7 max-w-md text-[15px] leading-relaxed text-base-content/55">
-                Para se candidatar na {organization}, entre com a sua conta Gesint. Se ainda não tem, você cria na hora,
-                com Google ou e-mail, e acompanha cada etapa do processo.
+        <section
+            id="sua-candidatura"
+            className="scroll-mt-20 rounded-[var(--careers-radius)] border border-base-content/10 bg-base-100 p-[26px] shadow-sm"
+        >
+            <h2 className="mb-2 text-[22px] font-extrabold text-base-content">Sua candidatura</h2>
+            <p className="mb-6 max-w-xl text-sm leading-relaxed text-base-content/60">
+                Entre ou crie sua conta para se candidatar na {organization}. Com ela você acompanha cada etapa da
+                triagem desta vaga por aqui.
             </p>
-            <Link
-                href={loginHref}
-                className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-content"
-            >
-                Entrar para se candidatar
-            </Link>
-        </div>
+            <div className="max-w-md">
+                <CandidateAccountForm organization={organization} />
+            </div>
+        </section>
     );
 }

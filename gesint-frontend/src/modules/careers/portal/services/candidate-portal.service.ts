@@ -4,7 +4,6 @@ import type {
     CandidatePortalMe,
     CandidatePortalOffer,
     CandidatePortalPreAdmission,
-    CandidatePortalProviders,
     CandidatePortalTokenResponse,
 } from "@/modules/careers/portal/dto/candidate-portal.dto";
 import {
@@ -68,16 +67,16 @@ async function ensureFreshSession() {
     }
 }
 
+function publicPost<T>(path: string, body: unknown): Promise<T> {
+    return apiFetch<T>(`${AUTH_BASE}${path}`, { method: "POST", body, skipAuth: true, skipAuthRetry: true });
+}
+
 function persistTokens(response: CandidatePortalTokenResponse) {
     writeCandidateSession(candidateSessionFromTokenResponse(response));
     return response;
 }
 
 class CandidatePortalService {
-    getProviders(): Promise<CandidatePortalProviders> {
-        return apiFetch<CandidatePortalProviders>(`${AUTH_BASE}/providers`, { skipAuth: true });
-    }
-
     async login(payload: CandidatePortalLoginPayload): Promise<CandidatePortalTokenResponse> {
         const response = await apiFetch<CandidatePortalTokenResponse>(`${AUTH_BASE}/login`, {
             method: "POST",
@@ -88,15 +87,27 @@ class CandidatePortalService {
         return persistTokens(response);
     }
 
-    /** Login unico: troca o codigo de uso unico trazido do site pelo acesso a este portal. */
-    async loginWithHandoff(code: string): Promise<CandidatePortalTokenResponse> {
-        const response = await apiFetch<CandidatePortalTokenResponse>(`${AUTH_BASE}/handoff`, {
-            method: "POST",
-            body: { code },
-            skipAuth: true,
-            skipAuthRetry: true,
-        });
-        return persistTokens(response);
+    /** Cria a conta: o backend manda o código ao e-mail (resposta igual exista ou não a conta). */
+    startSignup(payload: { fullName: string; email: string; password: string }): Promise<void> {
+        return publicPost<void>("/signup", payload);
+    }
+
+    resendSignupCode(email: string): Promise<void> {
+        return publicPost<void>("/signup/resend", { email });
+    }
+
+    async confirmSignup(email: string, code: string): Promise<CandidatePortalTokenResponse> {
+        return persistTokens(await publicPost<CandidatePortalTokenResponse>("/signup/confirm", { email, code }));
+    }
+
+    forgotPassword(email: string): Promise<void> {
+        return publicPost<void>("/password/forgot", { email });
+    }
+
+    async resetPassword(email: string, code: string, password: string): Promise<CandidatePortalTokenResponse> {
+        return persistTokens(
+            await publicPost<CandidatePortalTokenResponse>("/password/reset", { email, code, password }),
+        );
     }
 
     logout(): void {
@@ -238,5 +249,4 @@ export const candidatePortalKeys = {
     offers: ["candidate-portal", "offers"] as const,
     preAdmission: (token?: string | null) => ["candidate-portal", "pre-admission", token ?? ""] as const,
     byVacancy: (slug: string) => ["candidate-portal", "applications", "vacancy", slug] as const,
-    providers: ["candidate-portal", "providers"] as const,
 };

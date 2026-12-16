@@ -194,29 +194,31 @@ Cliente OAuth "Aplicativo da Web" no Google Cloud, com redirecionamento para
 `{SITE_URL}/api/vagas/google/callback` (localhost:3002 e www.gesint.com.br). Enquanto o app do Google estiver em
 teste, só os usuários de teste cadastrados conseguem entrar.
 
-## Login único no portal de cada empresa (fase 3)
+## Conta na página de carreiras de cada empresa
 
-- O "Entrar" do portal do candidato da empresa (`/careers/portal/login`, no ERP) leva para
-  `www.gesint.com.br/vagas/entrar?empresa={slug}&destino=...`. O endereço vem do backend
-  (`GET /api/v1/public/candidate/auth/providers` → `siteLoginUrl`).
-- No site, a pessoa entra com Google (se ainda não estiver conectada) e **confirma** a empresa: só no clique em
-  "Continuar" o nome e o e-mail vão para ela. `POST /api/vagas/empresa` (mesma origem, `Origin` obrigatório) pede
-  ao backend um código de uso único (`POST /api/v1/public/talent/account/handoff`).
-- Código: 256 bits aleatórios, vale 60 s, uma vez, só na empresa emitida (cliente + schema). Só o hash SHA-256
-  fica em `talent.candidate_login_handoff`. A empresa é resolvida pelo mesmo `TenantResolver` das requisições
-  (bloqueada, inativa ou não pronta é recusada) e o endereço de volta é o conhecido dela, nunca um vindo do pedido.
-- O ERP recebe em `/careers/portal/retorno?code=...&next=...` (sem `Referer`, fora de buscadores), tira o código
-  da barra de endereços e troca em `POST /api/v1/public/candidate/auth/handoff` pelo token de candidato daquela
-  empresa. A conta da empresa é reaproveitada pela conta Google ou pelo e-mail verificado, ou criada; o vínculo
-  com a conta Gesint é gravado. Limite de 30 trocas por IP a cada 10 minutos.
-- `destino` e `next` só aceitam páginas de carreiras da empresa (`/careers/...`, com `?token=` da pré-admissão).
-- Conta nova por senha no portal de cada empresa não é mais criada (`register` responde 410): a conta nova é a
-  conta Gesint, criada no site. Quem já tem senha continua entrando por
-  "Já tenho senha neste portal". O botão Google próprio de cada empresa saiu: os subdomínios nunca precisam ser
-  cadastrados no Google.
-- Quem entra por senha ou cria a conta a partir do portal de uma empresa volta direto para ela, já conectado (a
-  pessoa digitou a senha ou o código numa tela com o nome da empresa). Pelo Google, a tela de confirmação continua:
-  o login no Google pode acontecer sem nenhum clique.
+- A página da vaga da empresa (`/careers/{slug}`, no ERP) tem o próprio formulário de **entrar**, **criar conta**
+  (código de 6 números no e-mail) e **esqueci minha senha**, no visual da empresa. O candidato **não vai ao
+  site** para entrar. `/careers/portal/login` e `/careers/portal/register` usam o mesmo formulário
+  (`CandidateAccountForm`).
+- A conta é a mesma conta Gesint do Portal de Vagas (`talent.candidate_identity`), com as mesmas regras (código
+  de 10 minutos, 5 tentativas, limites por IP, resposta igual exista ou não o e-mail). Os e-mails saem com o nome
+  da empresa e dizem que a conta é da plataforma Gesint (vale em outras empresas que usam o Gesint).
+- API (com a empresa resolvida pelo `TenantResolver`): `POST /api/v1/public/candidate/auth/login`,
+  `/signup`, `/signup/resend`, `/signup/confirm`, `/password/forgot`, `/password/reset`. A sessão
+  devolvida é a do portal daquela empresa; a conta Gesint fica ligada a ela (as candidaturas aparecem no Portal de
+  Vagas). `CandidatePortalAccountService` não roda em transação: a tentativa errada de código precisa ficar
+  contada.
+- Quem só tinha senha no portal antigo da empresa continua entrando pelo mesmo formulário (mesma mensagem de erro
+  para e-mail inexistente e senha errada).
+- Google não aparece na página da empresa: cada subdomínio teria de ser cadastrado no Google. Quem criou a conta
+  pelo Google cria uma senha em "Esqueci minha senha".
+- Na página da empresa o candidato vê **só a vaga do link e a candidatura dele nela** (etapas, retirar, proposta).
+  `/careers/portal` virou "Minha conta": proposta pendente, pré-admissão, contato e privacidade (banco de
+  talentos). A visão de todas as candidaturas fica no Portal de Vagas do site.
+- O e-mail de etapa leva à página da vaga; o de vaga encerrada leva a "Minha conta" (para autorizar o banco de
+  talentos). Vaga confidencial leva ao Portal de Vagas do site.
+- O login único pelo site (fase 3: código de uso único, `/careers/portal/retorno`) saiu; a tabela
+  `talent.candidate_login_handoff` foi removida (`V5`).
 
 ## Ainda não
 

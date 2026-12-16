@@ -9,10 +9,6 @@ public final class TalentAccountExceptions {
     public static final String LOGIN_INVALID_MSG = "Não foi possível confirmar o login com o Google. Tente de novo.";
     public static final String TOO_MANY_LOGINS_CODE = "TALENT_TOO_MANY_LOGINS";
     public static final String TOO_MANY_LOGINS_MSG = "Muitas tentativas de login. Aguarde alguns minutos e tente de novo.";
-    public static final String HANDOFF_TARGET_INVALID_CODE = "TALENT_HANDOFF_TARGET_INVALID";
-    public static final String HANDOFF_TARGET_INVALID_MSG = "Não encontramos o portal dessa empresa.";
-    public static final String HANDOFF_INVALID_CODE = "TALENT_HANDOFF_INVALID";
-    public static final String HANDOFF_INVALID_MSG = "O acesso expirou. Entre de novo pelo portal da empresa.";
     public static final String NAME_REQUIRED_CODE = "TALENT_NAME_REQUIRED";
     public static final String NAME_REQUIRED_MSG = "Informe seu nome completo.";
     public static final String EMAIL_INVALID_CODE = "TALENT_EMAIL_INVALID";
