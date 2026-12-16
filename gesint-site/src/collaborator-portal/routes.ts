@@ -12,6 +12,11 @@ export const portalNav = [
 export const portalProfileHref = `${links.collaboratorPortal}/perfil`;
 export const portalNewRequestHref = `${links.collaboratorPortal}/solicitacoes/nova`;
 
+/** Portal de Vagas: área própria, sem o fundo animado do site. */
+export function isJobBoardPath(pathname: string): boolean {
+    return pathname === links.jobs || pathname.startsWith(`${links.jobs}/`);
+}
+
 /** Área logada do portal (sem as telas de entrada), onde o fundo animado e o "voltar ao topo" do site não aparecem. */
 export function isPortalAppPath(pathname: string): boolean {
     if (pathname !== links.collaboratorPortal && !pathname.startsWith(`${links.collaboratorPortal}/`)) return false;

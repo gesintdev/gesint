@@ -1,6 +1,6 @@
 import {SmartLink} from "@/components/SmartLink";
 import {JobCard} from "@/components/job-board/JobCard";
-import {JobFilterPanel} from "@/components/job-board/JobFilterPanel";
+import {JobFilterBar} from "@/components/job-board/JobFilterBar";
 import {JobPagination} from "@/components/job-board/JobPagination";
 import {JobSortSelect} from "@/components/job-board/JobSortSelect";
 import {activeChips, type JobFilters, jobsHref, JOBS_PATH} from "@/job-board/filters";
@@ -35,16 +35,19 @@ export function JobResults({
     );
     return (
         <div className="jb-layout">
-            <JobFilterPanel filters={filters} facets={result.facets} action={basePath}/>
+            <JobFilterBar
+                filters={filters}
+                facets={result.facets}
+                action={basePath}
+                trailing={<JobSortSelect filters={filters} basePath={basePath}/>}
+            />
             <section aria-labelledby="jb-results-title">
                 <div className="jb-results-head">
                     <h2 id="jb-results-title" className="jb-results-count" aria-live="polite">
                         <strong>{result.total.toLocaleString("pt-BR")}</strong>{" "}
                         {result.total === 1 ? "vaga encontrada" : "vagas encontradas"}
                     </h2>
-                    <JobSortSelect filters={filters} basePath={basePath}/>
-                </div>
-                {chips.length ? (
+                    {chips.length ? (
                     <div className="jb-chips">
                         {chips.map((chip) => (
                             <SmartLink key={chip.label} href={chip.href} className="jb-chip" aria-label={`Remover filtro ${chip.label}`}>
@@ -58,7 +61,8 @@ export function JobResults({
                             Limpar filtros
                         </SmartLink>
                     </div>
-                ) : null}
+                    ) : null}
+                </div>
                 {result.items.length ? (
                     <div className="jb-list">
                         {result.items.map((job) => (
@@ -82,11 +86,11 @@ export function JobResults({
 export function JobResultsSkeleton() {
     return (
         <div className="jb-layout" aria-busy="true" aria-label="Carregando vagas">
-            <div className="jb-skeleton hidden h-[520px] lg:block"/>
-            <div className="grid gap-3">
-                <div className="jb-skeleton h-6 w-48"/>
-                {Array.from({length: 5}, (_, index) => (
-                    <div key={index} className="jb-skeleton h-[132px]"/>
+            <div className="jb-skeleton h-10 w-full max-w-[560px]"/>
+            <div className="jb-skeleton h-5 w-48"/>
+            <div className="jb-list">
+                {Array.from({length: 6}, (_, index) => (
+                    <div key={index} className="jb-skeleton h-[148px]"/>
                 ))}
             </div>
         </div>

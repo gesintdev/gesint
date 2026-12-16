@@ -169,16 +169,20 @@ Tabelas em `talent`: `candidate_identity` (e-mail único, nome, id do Google e/o
 
 | Caminho | O que é |
 |---|---|
-| `/vagas` | busca, filtros e resultados; link "Entrar para acompanhar candidaturas" / "Minhas candidaturas" |
+| `/vagas` | busca, filtros numa linha de botões e vagas em duas colunas |
 | `/vagas/[slug]` | vaga, JSON-LD `JobPosting`, candidatura. Com conta: formulário com nome e e-mail da conta; já candidatado, a etapa no lugar do formulário e o botão "Ver minha candidatura" |
 | `/vagas/empresa/[slug]` | vagas de uma empresa |
-| `/vagas/entrar` | login com Google (`noindex`) |
+| `/vagas/entrar`, `/vagas/cadastrar`, `/vagas/senha` | entrar (Google ou e-mail), criar conta e nova senha (`noindex`) |
 | `/vagas/minhas-candidaturas` | candidaturas da conta (`noindex`) |
 | `/api/vagas/[slug]/candidatura` | envia a candidatura ao backend |
 | `/api/vagas/google` e `/google/callback` | início e retorno do OAuth |
 | `/api/vagas/sair` | encerra a sessão (POST, mesma origem) |
 
-- Código: telas em `src/app/(site)/vagas/**`, componentes em `src/components/job-board/`, visual em classes
+- Área própria, como o Portal do Colaborador: `src/app/vagas/layout.tsx` com o topo do portal
+  (`JobBoardHeader`: Vagas, Minhas candidaturas, Entrar / Criar conta ou o menu da conta) e rodapé curto, sem o
+  cabeçalho, o rodapé e o fundo animado do site. No site, "Portal de Vagas" fica ao lado de Área do cliente e Portal
+  do Colaborador. O menu da conta é o mesmo dos dois portais (`PortalAccountMenu`).
+- Código: telas em `src/app/vagas/**`, componentes em `src/components/job-board/`, visual em classes
   `.jb-*` do `globals.css`, chamadas ao backend em `src/server/job-board/` (só servidor).
 - Leituras públicas ficam em cache por 30 s (`JOBS_CACHE`): vaga que vira confidencial ou empresa bloqueada some
   do site nesse prazo. Dados da conta nunca entram em cache.

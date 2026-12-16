@@ -48,20 +48,13 @@ async function MyApplications() {
                 <span aria-hidden>/</span>
                 <span className="text-ink">Minhas candidaturas</span>
             </nav>
-            <header className="mt-5 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <h1 className="jb-job__title">Minhas candidaturas</h1>
-                    <p className="mt-1.5 text-body text-muted">{`${me.fullName} · ${me.email}`}</p>
-                </div>
-                <form action="/api/vagas/sair" method="post">
-                    <button type="submit" className="site-btn site-btn--outline">
-                        Sair
-                    </button>
-                </form>
+            <header className="mt-5">
+                <h1 className="jb-job__title">Minhas candidaturas</h1>
+                <p className="mt-1.5 text-body text-muted">{`${me.fullName} · ${me.email}`}</p>
             </header>
 
             {applications.length ? (
-                <div className="jb-list mt-8">
+                <div className="jb-list mt-6 md:grid-cols-1">
                     {applications.map((application, index) => (
                         <TalentApplicationCard key={`${application.publicSlug ?? application.jobTitle}-${index}`} application={application}/>
                     ))}

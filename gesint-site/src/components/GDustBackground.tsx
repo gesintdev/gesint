@@ -3,7 +3,7 @@
 import {usePathname} from "next/navigation";
 import {useEffect, useRef} from "react";
 
-import {isPortalAppPath} from "@/collaborator-portal/routes";
+import {isJobBoardPath, isPortalAppPath} from "@/collaborator-portal/routes";
 import {DESKTOP_QUERY, useMediaQuery} from "@/lib/use-media-query";
 
 /**
@@ -185,7 +185,7 @@ export function GDustBackground() {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const isDesktop = useMediaQuery(DESKTOP_QUERY);
     const pathname = usePathname();
-    const enabled = isDesktop && !isPortalAppPath(pathname);
+    const enabled = isDesktop && !isPortalAppPath(pathname) && !isJobBoardPath(pathname);
 
     useEffect(() => {
         if (!enabled) return;

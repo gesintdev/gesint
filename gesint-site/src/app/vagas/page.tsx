@@ -2,7 +2,6 @@ import type {Metadata} from "next";
 import {Suspense} from "react";
 import {connection} from "next/server";
 
-import {JobAccountLink} from "@/components/job-board/JobAccountLink";
 import {JobResults, JobResultsSkeleton} from "@/components/job-board/JobResults";
 import {JobSearchForm} from "@/components/job-board/JobSearchForm";
 import {Container} from "@/components/ui";
@@ -24,16 +23,12 @@ export default function JobsPage({searchParams}: PageProps<"/vagas">) {
             <section className="jb-hero">
                 <Container>
                     <div className="jb-hero__inner">
-                        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-                            <h1 className="jb-title">Encontre sua próxima vaga</h1>
-                            <Suspense fallback={null}>
-                                <JobAccountLink/>
-                            </Suspense>
-                        </div>
+                        <h1 className="jb-title">Encontre sua próxima vaga</h1>
                         <p className="jb-subtitle">
-                            Vagas abertas de empresas que fazem a gestão de pessoas com o Gesint. Crie sua conta grátis e candidate-se em poucos minutos.
+                            Vagas abertas de empresas que fazem a gestão de pessoas com o Gesint. Uma conta só para se
+                            candidatar e acompanhar cada etapa.
                         </p>
-                        <Suspense fallback={<div className="jb-search jb-skeleton h-[66px]"/>}>
+                        <Suspense fallback={<div className="jb-search jb-skeleton h-[58px]"/>}>
                             <SearchBar searchParams={searchParams}/>
                         </Suspense>
                     </div>

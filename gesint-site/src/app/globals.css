@@ -99,6 +99,10 @@
     @apply bg-brand text-white hover:bg-brand-hover;
   }
   /* Contorno fino, para a ação secundária ao lado da principal. */
+  /* Botão compacto (topo dos portais). */
+  .site-btn--sm {
+    @apply h-10 px-4 text-ui;
+  }
   .site-btn--outline {
     @apply border border-line bg-white text-ink hover:border-ink/30;
   }
@@ -428,26 +432,27 @@ summary::-webkit-details-marker {
 
 /* ---------------------------------------------------------------------------------------------
  * Portal de Vagas (/vagas). Mesmos tokens do site; prefixo jb- (job board).
- * Busca no topo, filtros à esquerda no desktop (gaveta no celular), cartões de vaga.
+ * Área própria (topo do portal, sem o fundo do site). Busca no topo, filtros numa linha de botões que abrem
+ * listas pequenas, vagas em duas colunas: o máximo de vagas na tela com pouca rolagem.
  * --------------------------------------------------------------------------------------------- */
 @layer components {
   .jb-hero {
     @apply border-b border-line bg-surface;
   }
   .jb-hero__inner {
-    @apply pt-10 pb-8 md:pt-14 md:pb-10;
+    @apply pt-7 pb-6 md:pt-9 md:pb-7;
   }
   .jb-title {
-    @apply text-section-sm leading-section font-light tracking-section text-ink md:text-section-md;
+    @apply text-title font-light tracking-section text-ink md:text-section-sm;
   }
   .jb-subtitle {
-    @apply mt-3 max-w-[640px] text-lead text-muted;
+    @apply mt-1.5 max-w-[640px] text-body text-muted;
   }
   .jb-search {
-    @apply mt-7 grid gap-2 rounded-lg border border-line bg-white p-2 shadow-hairline md:grid-cols-[1fr_1fr_96px_auto];
+    @apply mt-5 grid gap-2 rounded-lg border border-line bg-white p-1.5 shadow-hairline md:grid-cols-[1fr_1fr_96px_auto];
   }
   .jb-search__field {
-    @apply flex h-control items-center gap-2.5 rounded-control px-3.5 text-ink focus-within:ring-4 focus-within:ring-brand/10;
+    @apply flex h-11 items-center gap-2.5 rounded-control px-3.5 text-ink focus-within:ring-4 focus-within:ring-brand/10;
   }
   .jb-search__field + .jb-search__field {
     @apply md:border-l md:border-line;
@@ -459,10 +464,43 @@ summary::-webkit-details-marker {
     @apply h-full w-full cursor-pointer appearance-none bg-transparent text-lead text-ink outline-none md:text-body;
   }
   .jb-layout {
-    @apply grid gap-8 py-8 md:py-10 lg:grid-cols-[264px_1fr] lg:gap-10;
+    @apply grid gap-4 py-6 md:py-7;
+  }
+  .jb-filterbar {
+    @apply flex flex-wrap items-center justify-between gap-3;
+  }
+  .jb-filterbar__pills {
+    @apply flex flex-wrap items-center gap-2;
+  }
+  .jb-pill {
+    @apply inline-flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-small text-ink transition-colors select-none hover:border-ink/30;
+  }
+  .jb-pill::-webkit-details-marker {
+    display: none;
+  }
+  .jb-pill--active {
+    @apply border-brand/40 bg-brand-soft text-brand;
+  }
+  .jb-pill--toggle:has(input:focus-visible) {
+    @apply outline-2 outline-brand;
+  }
+  .jb-pill__count {
+    @apply inline-flex size-5 items-center justify-center rounded-full bg-brand text-caption font-medium text-white;
+  }
+  .jb-pill__chevron {
+    @apply size-4 text-muted transition-transform;
+  }
+  .jb-pill-menu {
+    @apply relative;
+  }
+  .jb-pill-menu[open] .jb-pill__chevron {
+    @apply rotate-180;
+  }
+  .jb-pill-menu__panel {
+    @apply absolute left-0 z-20 mt-2 grid w-64 gap-2.5 rounded-lg border border-line bg-white p-4 shadow-card-hover;
   }
   .jb-filters {
-    @apply self-start rounded-lg border border-line bg-white lg:sticky lg:top-[calc(var(--spacing-header)+16px)] lg:border-0 lg:bg-transparent;
+    @apply self-start rounded-lg border border-line bg-white lg:sticky lg:top-[calc(var(--spacing-portal-header)+16px)] lg:border-0 lg:bg-transparent;
   }
   .jb-filters__summary {
     @apply flex h-control cursor-pointer list-none items-center justify-between px-4 text-ui font-medium text-ink lg:hidden;
@@ -508,7 +546,7 @@ summary::-webkit-details-marker {
     @apply font-medium text-ink;
   }
   .jb-chips {
-    @apply mt-4 flex flex-wrap gap-2;
+    @apply flex flex-wrap gap-2;
   }
   .jb-chip {
     @apply inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-small text-ink transition-colors hover:border-ink/30;
@@ -517,13 +555,13 @@ summary::-webkit-details-marker {
     @apply text-muted;
   }
   .jb-list {
-    @apply mt-5 grid gap-3;
+    @apply grid gap-3 md:grid-cols-2;
   }
   .jb-card {
-    @apply relative flex gap-4 rounded-lg border border-line bg-white p-5 shadow-hairline transition-[border-color,box-shadow] duration-300 hover:border-brand/40 hover:shadow-card-hover;
+    @apply relative flex gap-3.5 rounded-lg border border-line bg-white p-4 shadow-hairline transition-[border-color,box-shadow] duration-300 hover:border-brand/40 hover:shadow-card-hover;
   }
   .jb-card__title {
-    @apply text-lead font-medium text-ink md:text-lead-lg;
+    @apply text-body font-medium text-ink md:text-lead;
   }
   .jb-card__title a::after {
     content: "";
@@ -539,13 +577,13 @@ summary::-webkit-details-marker {
     @apply mt-0.5 text-ui text-muted;
   }
   .jb-card__meta {
-    @apply mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-small text-muted;
+    @apply mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-small text-muted;
   }
   .jb-card__salary {
     @apply font-medium text-ink;
   }
   .jb-tags {
-    @apply mt-3 flex flex-wrap gap-1.5;
+    @apply mt-2.5 flex flex-wrap gap-1.5;
   }
   .jb-tag {
     @apply inline-flex h-6 items-center rounded bg-surface px-2 text-label text-ink;
@@ -578,7 +616,7 @@ summary::-webkit-details-marker {
     @apply pointer-events-none opacity-40;
   }
   .jb-empty {
-    @apply mt-5 rounded-lg border border-dashed border-line bg-white px-6 py-12 text-center;
+    @apply rounded-lg border border-dashed border-line bg-white px-6 py-12 text-center;
   }
   .jb-empty__title {
     @apply text-lead font-medium text-ink;
@@ -616,7 +654,7 @@ summary::-webkit-details-marker {
     @apply mt-3 text-body leading-relaxed text-ink/90;
   }
   .jb-aside {
-    @apply grid gap-4 self-start lg:sticky lg:top-[calc(var(--spacing-header)+16px)];
+    @apply grid gap-4 self-start lg:sticky lg:top-[calc(var(--spacing-portal-header)+16px)];
   }
   .jb-facts {
     @apply grid gap-3.5 rounded-lg border border-line bg-white p-5 shadow-hairline;
@@ -649,9 +687,6 @@ summary::-webkit-details-marker {
 
 /* Portal de Vagas: conta do candidato (login com Google, minhas candidaturas). */
 @layer components {
-  .jb-account-link {
-    @apply inline-flex items-center gap-1.5 text-ui font-medium text-brand transition-colors hover:text-brand-hover;
-  }
   .jb-google-btn {
     @apply inline-flex h-control items-center justify-center gap-3 rounded-control border border-line bg-white px-5 text-ui font-medium text-ink shadow-hairline transition-[border-color,box-shadow] duration-300 hover:border-ink/30 focus-visible:shadow-focus focus-visible:outline-none;
   }

@@ -45,14 +45,18 @@ export function SiteHeader() {
     return (
         <StickyHeader>
             <Container>
-                <div className="flex h-header items-center justify-between whitespace-nowrap lg:h-header-lg xl:grid xl:grid-cols-[300fr_612fr_352fr]">
+                <div className="flex h-header items-center justify-between gap-6 whitespace-nowrap lg:h-header-lg xl:grid xl:grid-cols-[300fr_612fr_352fr]">
                     <SmartLink href={links.home} aria-label="Gesint — início">
                         <Logo className="h-7 lg:h-[34px]"/>
                     </SmartLink>
 
                     <nav aria-label="Principal" className="hidden items-center gap-6 lg:flex xl:justify-center xl:gap-8">
                         {navItems.map((item) => (
-                            <SmartLink key={item.href} href={item.href} className="site-nav-link group">
+                            <SmartLink
+                                key={item.href}
+                                href={item.href}
+                                className={`site-nav-link group ${"wide" in item ? "max-xl:hidden" : ""}`}
+                            >
                                 {item.label}
                                 {/* Filete que cresce da esquerda no hover. */}
                                 <span aria-hidden className="site-nav-link__line"/>
