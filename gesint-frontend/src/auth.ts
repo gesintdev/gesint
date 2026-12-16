@@ -80,11 +80,16 @@ async function loginAgainstHrApi(
     password: string,
     rememberMe: boolean,
     tenantSlug?: string,
+    clientAddress?: string | null,
 ): Promise<TokenResponse> {
     const result = await serverApiPost(
         "/api/v1/auth/login",
         { username, password, rememberMe },
-        buildTenantRequestHeaders(tenantSlug),
+        {
+            ...buildTenantRequestHeaders(tenantSlug),
+            // IP de quem tenta entrar: o limite de tentativas do backend conta por IP.
+            ...(clientAddress ? { "X-Forwarded-For": clientAddress } : {}),
+        },
     );
     if (result.status === 401 || result.status === 403) {
         throw new LoginRejectedError("AUTH_INVALID_CREDENTIALS");
@@ -114,7 +119,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 tenantName: { label: "Tenant name", type: "text" },
                 rememberMe: { label: "Remember me", type: "text" },
             },
-            async authorize(credentials) {
+            async authorize(credentials, request) {
                 if (!credentials) {
                     return null;
                 }
@@ -126,7 +131,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                     const data =
                         fromClient ??
                         (usernameHint && credentials.password
-                            ? await loginAgainstHrApi(usernameHint, String(credentials.password), rememberMe, tenantSlug)
+                            ? await loginAgainstHrApi(
+                                  usernameHint,
+                                  String(credentials.password),
+                                  rememberMe,
+                                  tenantSlug,
+                                  request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip"),
+                              )
                             : null);
                     if (!data) {
                         return null;

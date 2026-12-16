@@ -69,6 +69,7 @@ import br.com.gesint.modules.root.repository.PermissionRepository;
 import br.com.gesint.modules.root.repository.RefreshTokenBlacklistRepository;
 import br.com.gesint.modules.root.repository.RefreshTokenRepository;
 import br.com.gesint.modules.root.security.BranchAccessResolver;
+import br.com.gesint.modules.root.security.LoginThrottle;
 import br.com.gesint.modules.root.security.SystemAdminUsers;
 
 @Service
@@ -104,6 +105,7 @@ public class AuthService implements IAuthService {
     private final BranchAccessResolver branchAccessResolver;
     private final AuditTrailRecorder auditTrail;
     private final PasswordAccessCodeService passwordAccessCodeService;
+    private final LoginThrottle loginThrottle;
 
     public AuthService(
             AppUserRepository appUserRepository,
@@ -126,7 +128,8 @@ public class AuthService implements IAuthService {
             TenantCompanyCodeResolver tenantCompanyCodeResolver,
             BranchAccessResolver branchAccessResolver,
             AuditTrailRecorder auditTrail,
-            PasswordAccessCodeService passwordAccessCodeService) {
+            PasswordAccessCodeService passwordAccessCodeService,
+            LoginThrottle loginThrottle) {
         this.appUserRepository = appUserRepository;
         this.permissionRepository = permissionRepository;
         this.collaboratorRepository = collaboratorRepository;
@@ -148,6 +151,7 @@ public class AuthService implements IAuthService {
         this.branchAccessResolver = branchAccessResolver;
         this.auditTrail = auditTrail;
         this.passwordAccessCodeService = passwordAccessCodeService;
+        this.loginThrottle = loginThrottle;
     }
 
     @Override
@@ -159,18 +163,23 @@ public class AuthService implements IAuthService {
         if (!StringUtils.hasText(login)) {
             throw new BadCredentialsException("Invalid credentials");
         }
+        String throttleScope = loginThrottleScope();
+        loginThrottle.assertAllowed(throttleScope, login);
 
         AppUser user = appUserRepository.findActiveByLogin(login, StatusEnum.DELETED).orElse(null);
         if (user == null) {
+            loginThrottle.recordFailure(throttleScope, login);
             recordLoginFailure(null, login);
             throw new BadCredentialsException("Invalid credentials");
         }
 
         if (!StringUtils.hasText(user.getPasswordHash())
                 || !passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+            loginThrottle.recordFailure(throttleScope, login);
             recordLoginFailure(user, login);
             throw new BadCredentialsException("Invalid credentials");
         }
+        loginThrottle.recordSuccess(throttleScope, login);
 
         try {
             assertLoginAllowed(user.getId(), user.getUsername());
@@ -188,6 +197,11 @@ public class AuthService implements IAuthService {
                 ? OffsetDateTime.now().plusDays(jwtProperties.rememberMeDays())
                 : nextSessionBoundary();
         return buildTokenResponse(user, null, sessionExpiresAt);
+    }
+
+    /** Empresa do login, para o limite de tentativas: o mesmo login em outra empresa e outra conta. */
+    private static String loginThrottleScope() {
+        return TenantContextHolder.getOptional().map(TenantContext::schema).orElse("public");
     }
 
     /**

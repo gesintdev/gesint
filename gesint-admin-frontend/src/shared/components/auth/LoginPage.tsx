@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { signIn, useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 
+import { AUTH_MESSAGES } from "@/modules/root/exceptions/auth.messages";
 import { AdminAuthLayout } from "@/shared/components/auth/AdminAuthLayout";
 import { AdminInput } from "@/shared/components/ui/admin/AdminField";
 import { InputPassword } from "@/shared/components/ui/input/index";
@@ -50,7 +51,9 @@ export function LoginPage() {
                 setError(
                     isAdminApiUnavailable(loginResponse.status)
                         ? ADMIN_API_UNAVAILABLE_MESSAGE
-                        : "Usuário ou senha inválidos.",
+                        : loginResponse.status === 429
+                          ? AUTH_MESSAGES.AUTH_TOO_MANY_REQUESTS
+                          : "Usuário ou senha inválidos.",
                 );
                 return;
             }

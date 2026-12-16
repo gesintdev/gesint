@@ -30,6 +30,9 @@ export async function POST(request: Request) {
         return NextResponse.json({ message: "Usuário e senha obrigatórios" }, { status: 400 });
     }
 
+    // IP de quem tenta entrar: o limite de tentativas do backend conta por IP, e sem isso veria so este servidor.
+    const clientAddress = request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip");
+
     const bases = [
         process.env.ADMIN_API_INTERNAL_URL?.trim(),
         process.env.NEXT_PUBLIC_ADMIN_API_URL?.trim(),
@@ -41,7 +44,11 @@ export async function POST(request: Request) {
         try {
             const response = await fetch(url, {
                 method: "POST",
-                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                    ...(clientAddress ? { "X-Forwarded-For": clientAddress } : {}),
+                },
                 body: JSON.stringify({ username, password }),
                 cache: "no-store",
             });

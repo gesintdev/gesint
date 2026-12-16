@@ -6,7 +6,7 @@ import { signIn, signOut, useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { AUTH_CLIENT_MESSAGES } from "@/modules/root/exceptions/auth.messages";
+import { AUTH_CLIENT_MESSAGES, AUTH_MESSAGES } from "@/modules/root/exceptions/auth.messages";
 import { markSessionActivity } from "@/shared/auth/session-activity";
 import { Button } from "@/shared/components/ui/Button";
 import { FormInput } from "@/shared/components/ui/FormInput";
@@ -90,6 +90,8 @@ export function LoginForm({ initialUsername = "" }: { initialUsername?: string }
                 }
                 if (isSystemUnavailable(loginResponse.status, code)) {
                     toast.error(AUTH_CLIENT_MESSAGES.AUTH_API_UNAVAILABLE);
+                } else if (loginResponse.status === 429) {
+                    toast.error(AUTH_MESSAGES.AUTH_TOO_MANY_REQUESTS);
                 } else if (code === "AUTH_NO_ACTIVE_SYSTEM" || (loginResponse.status >= 500 && tenantSlug)) {
                     toast.error(
                         "Não foi possível acessar o sistema. Entre em contato com seu departamento administrativo",

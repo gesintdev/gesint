@@ -32,9 +32,13 @@ import br.com.gesint.admin.modules.root.entity.AdminRefreshTokenBlacklist;
 import br.com.gesint.admin.modules.root.exception.AuthException;
 import br.com.gesint.admin.modules.root.repository.AdminRefreshTokenBlacklistRepository;
 import br.com.gesint.admin.modules.root.repository.AdminRefreshTokenRepository;
+import br.com.gesint.admin.modules.root.security.LoginThrottle;
 
 @Service
 public class AuthService implements IAuthService {
+
+    /** Chave do limite de login: o Admin tem um so conjunto de usuarios. */
+    private static final String ADMIN_SCOPE = "admin";
 
     private static final String PLATFORM_ADMIN_PERMISSION = "platform:admin";
     private static final int REFRESH_REPLAY_GRACE_SECONDS = 10;
@@ -47,6 +51,7 @@ public class AuthService implements IAuthService {
     private final JwtService jwtService;
     private final JwtProperties jwtProperties;
     private final PasswordAccessCodeService passwordAccessCodeService;
+    private final LoginThrottle loginThrottle;
 
     public AuthService(
             AdminUserRepository adminUserRepository,
@@ -56,7 +61,8 @@ public class AuthService implements IAuthService {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             JwtProperties jwtProperties,
-            PasswordAccessCodeService passwordAccessCodeService) {
+            PasswordAccessCodeService passwordAccessCodeService,
+            LoginThrottle loginThrottle) {
         this.adminUserRepository = adminUserRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.blacklistRepository = blacklistRepository;
@@ -65,20 +71,26 @@ public class AuthService implements IAuthService {
         this.jwtService = jwtService;
         this.jwtProperties = jwtProperties;
         this.passwordAccessCodeService = passwordAccessCodeService;
+        this.loginThrottle = loginThrottle;
     }
 
     @Override
     @Transactional
     public TokenResponseDto login(LoginRequestDto request) {
+        String login = request.getUsername();
+        loginThrottle.assertAllowed(ADMIN_SCOPE, login);
         AdminUser user = adminUserRepository
-                .findActiveByUsername(request.getUsername(), StatusEnum.DELETED)
-                .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
+                .findActiveByUsername(login, StatusEnum.DELETED)
+                .orElse(null);
 
-        if (user.getPasswordHash() == null
+        if (user == null
+                || user.getPasswordHash() == null
                 || user.getPasswordHash().isBlank()
                 || !passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+            loginThrottle.recordFailure(ADMIN_SCOPE, login);
             throw new BadCredentialsException("Invalid credentials");
         }
+        loginThrottle.recordSuccess(ADMIN_SCOPE, login);
 
         user.setLastLogin(OffsetDateTime.now());
         adminUserRepository.save(user);

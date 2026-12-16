@@ -36,6 +36,36 @@ public final class SlidingWindowLimiter {
         return address != null ? address.getHostAddress() : "unknown";
     }
 
+    /** {@code true} quando a chave ja chegou ao limite na janela. So confere: nao conta tentativa. */
+    public boolean isBlocked(String key) {
+        Deque<Instant> attempts = byKey.get(key);
+        if (attempts == null) {
+            return false;
+        }
+        Instant cutoff = clock.instant().minus(window);
+        synchronized (attempts) {
+            while (!attempts.isEmpty() && attempts.peekFirst().isBefore(cutoff)) {
+                attempts.pollFirst();
+            }
+            return attempts.size() >= max;
+        }
+    }
+
+    /** Conta uma tentativa sem conferir o limite (ex.: login recusado, conferido antes com {@link #isBlocked}). */
+    public void record(String key) {
+        Instant now = clock.instant();
+        Deque<Instant> attempts = byKey.computeIfAbsent(key, ignored -> new ArrayDeque<>());
+        synchronized (attempts) {
+            attempts.addLast(now);
+        }
+        sweep(now);
+    }
+
+    /** Esquece as tentativas da chave (ex.: login certo zera as falhas daquela conta). */
+    public void clear(String key) {
+        byKey.remove(key);
+    }
+
     /** Conta a tentativa; {@code false} quando a chave ja passou do limite na janela. */
     public boolean tryAcquire(String key) {
         Instant now = clock.instant();
@@ -50,6 +80,12 @@ public final class SlidingWindowLimiter {
                 attempts.addLast(now);
             }
         }
+        sweep(now);
+        return allowed;
+    }
+
+    /** Muitas chaves em memoria: descarta as que nao tem tentativa na janela. */
+    private void sweep(Instant now) {
         if (byKey.size() > CLEANUP_THRESHOLD) {
             byKey.entrySet().removeIf(entry -> {
                 synchronized (entry.getValue()) {
@@ -58,6 +94,5 @@ public final class SlidingWindowLimiter {
                 }
             });
         }
-        return allowed;
     }
 }
