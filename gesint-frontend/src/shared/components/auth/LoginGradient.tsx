@@ -7,7 +7,7 @@ import {useEffect, useRef, useState} from "react";
  * domínio) e um brilho que segue o cursor com atraso. WebGL com um shader só, em meia resolução e até
  * 30 quadros por segundo; pausa com a aba escondida. Com "reduzir movimento", um quadro parado.
  * As cores saem dos tokens do tema (--gesint-primary-950, --gesint-primary, --gesint-primary-light).
- * Sem WebGL, nada é desenhado e os brilhos em CSS do LoginStage continuam.
+ * Sem WebGL, nada é desenhado e acendem os brilhos em CSS do LoginStage (`data-failed`).
  */
 
 const VERT = `#version 300 es
@@ -81,15 +81,16 @@ function themeColor(element: HTMLElement, token: string): [number, number, numbe
 
 export function LoginGradient() {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const [ready, setReady] = useState(false);
+    // pending: nada desenhado ainda; ready: primeiro quadro pronto; failed: sem WebGL (acendem os brilhos em CSS).
+    const [status, setStatus] = useState<"pending" | "ready" | "failed">("pending");
 
     useEffect(() => {
         const canvas = canvasRef.current;
         if (!canvas) return;
         const gl = canvas.getContext("webgl2", {alpha: false, antialias: false, depth: false, stencil: false});
-        if (!gl) return;
+        if (!gl) return setStatus("failed");
         const program = linkProgram(gl);
-        if (!program) return;
+        if (!program) return setStatus("failed");
 
         const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const buffer = gl.createBuffer();
@@ -145,7 +146,7 @@ export function LoginGradient() {
         const onResize = () => draw(0);
 
         draw(0);
-        setReady(true);
+        setStatus("ready");
         if (still) {
             window.addEventListener("resize", onResize);
         } else {
@@ -162,7 +163,14 @@ export function LoginGradient() {
         };
     }, []);
 
-    return <canvas ref={canvasRef} className="login-stage__gradient" data-ready={ready ? "" : undefined}/>;
+    return (
+        <canvas
+            ref={canvasRef}
+            className="login-stage__gradient"
+            data-ready={status === "ready" ? "" : undefined}
+            data-failed={status === "failed" ? "" : undefined}
+        />
+    );
 }
 
 function linkProgram(gl: WebGL2RenderingContext) {

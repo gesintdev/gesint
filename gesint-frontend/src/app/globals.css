@@ -6274,6 +6274,28 @@ html:has(.login-page) body {
     }
 }
 
+/*
+ * O resto do texto da tela entra como os cards (desfoque e opacidade), na ordem de leitura: no painel da
+ * marca, logo → selo → título → frase, os cards (0.6s em diante, no LoginShell) e o rodapé; na coluna do
+ * formulário, o logo (só abaixo de 1024px) e o rodapé, depois da cascata do formulário.
+ */
+.login-brand__lockup,
+.login-brand__eyebrow,
+.login-brand__headline,
+.login-brand__lead,
+.login-brand__legal,
+.login-main__logo,
+.login-main__legal {
+    animation: login-module-in 1.6s cubic-bezier(0.33, 0, 0.3, 1) both;
+}
+
+.login-brand__lockup { animation-delay: 0.1s; }
+.login-brand__eyebrow { animation-delay: 0.25s; }
+.login-brand__headline { animation-delay: 0.4s; }
+.login-brand__lead { animation-delay: 0.5s; }
+.login-brand__legal { animation-delay: 1.25s; }
+.login-main__legal { animation-delay: 0.45s; }
+
 .login-brand__module-icon {
     display: inline-flex;
     width: 2rem;
@@ -6314,7 +6336,11 @@ html:has(.login-page) body {
     pointer-events: none;
 }
 
-/* Gradiente animado (LoginGradient). Pronto, ele substitui os brilhos em CSS. */
+/*
+ * Gradiente animado (LoginGradient): nasce em opacidade 0 e entra quando o primeiro quadro está pronto.
+ * Os brilhos em CSS são só o substituto sem WebGL: também nascem em 0 e só acendem com `data-failed`.
+ * Antes eles apareciam acesos na primeira pintura e sumiam quando o gradiente ficava pronto (pisca).
+ */
 .login-stage__gradient {
     position: absolute;
     inset: 0;
@@ -6326,6 +6352,10 @@ html:has(.login-page) body {
 
 .login-stage__gradient[data-ready] {
     opacity: 1;
+}
+
+.login-stage:has(.login-stage__gradient[data-failed]) .login-stage__glow {
+    opacity: var(--login-glow-opacity);
 }
 
 .login-stage:has(.login-stage__gradient[data-ready]) .login-stage__glow {
@@ -6345,6 +6375,8 @@ html:has(.login-page) body {
     position: absolute;
     border-radius: 9999px;
     filter: blur(80px);
+    opacity: 0;
+    transition: opacity 1.2s ease;
     will-change: transform;
 }
 
@@ -6354,7 +6386,7 @@ html:has(.login-page) body {
     width: 60%;
     aspect-ratio: 1;
     background: color-mix(in srgb, var(--gesint-primary) 55%, transparent);
-    opacity: 0.55;
+    --login-glow-opacity: 0.55;
     animation: login-glow-a 18s ease-in-out infinite alternate;
 }
 
@@ -6364,7 +6396,7 @@ html:has(.login-page) body {
     width: 55%;
     aspect-ratio: 1;
     background: color-mix(in srgb, var(--gesint-primary-light) 40%, transparent);
-    opacity: 0.35;
+    --login-glow-opacity: 0.35;
     animation: login-glow-b 23s ease-in-out infinite alternate;
 }
 
@@ -6407,6 +6439,14 @@ html:has(.login-page) body {
     }
 }
 
+/*
+ * Até o LoginMark montar, a entrada fica parada no início (opacidade 0 pelo `backwards`): o relógio da
+ * fumaça SVG só zera na montagem, e o G não pode aparecer nítido antes dela.
+ */
+.login-stage__mark:not([data-started]) {
+    animation-play-state: paused;
+}
+
 /* Entrada em fumaça (LoginMark): o filtro SVG só vale até a entrada terminar. */
 .login-stage__mark:not([data-settled]) {
     filter: url("#login-mark-smoke") saturate(1.1) drop-shadow(0 30px 60px rgb(0 0 0 / 0.45));
@@ -6417,6 +6457,31 @@ html:has(.login-page) body {
     width: 0;
     height: 0;
     overflow: hidden;
+}
+
+/*
+ * Firefox (e o Zen, que roda nele): o WebRender não acelera filtro SVG com turbulência e deformação; ele
+ * recalcula a fumaça na CPU, no tamanho do G, a cada quadro, e a entrada engasga. Ali o G entra só com
+ * desfoque CSS (acelerado na GPU) e opacidade, sem o filtro SVG. `-moz-appearance` só o Firefox reconhece.
+ */
+@supports (-moz-appearance: none) {
+    .login-stage__mark:not([data-settled]) {
+        filter: saturate(1.1) drop-shadow(0 30px 60px rgb(0 0 0 / 0.45));
+    }
+
+    .login-stage__mark {
+        animation-name: login-mark-in-blur, login-mark-float;
+    }
+}
+
+@keyframes login-mark-in-blur {
+    from {
+        opacity: 0;
+        filter: blur(24px) saturate(1.1) drop-shadow(0 30px 60px rgb(0 0 0 / 0.45));
+    }
+    to {
+        filter: blur(0) saturate(1.1) drop-shadow(0 30px 60px rgb(0 0 0 / 0.45));
+    }
 }
 
 @keyframes login-mark-float {
@@ -6673,7 +6738,14 @@ html:has(.login-page) body {
 @media (prefers-reduced-motion: reduce) {
     .login-stage__glow,
     .login-stage__mark,
-    .login-brand__module {
+    .login-brand__module,
+    .login-brand__lockup,
+    .login-brand__eyebrow,
+    .login-brand__headline,
+    .login-brand__lead,
+    .login-brand__legal,
+    .login-main__logo,
+    .login-main__legal {
         animation: none;
     }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import {animate} from "framer-motion";
 import {useEffect, useRef, useState} from "react";
 
 /** Quantos pixels o G anda quando o cursor atravessa o painel inteiro. */
@@ -8,6 +9,8 @@ const PARALLAX = 44;
 const MAX_OFFSET = 36;
 /** Duração da entrada em fumaça (igual à animação `login-mark-in` do CSS, com folga). */
 const SMOKE_MS = 3400;
+/** Fumaça máxima: é com ela que o filtro nasce no markup, antes de a animação começar. */
+const SMOKE_START = {baseFrequency: "0.02 0.03", scale: 220, blur: 22};
 
 /**
  * O "G" metálico do painel da marca. Entra como fumaça: um filtro SVG (turbulência que deforma +
@@ -17,18 +20,51 @@ const SMOKE_MS = 3400;
  * ao sair, fica onde está e essa posição vira a base da próxima passagem. O deslocamento vai na
  * propriedade `translate`, separada do `transform` da flutuação, então os dois somam.
  * Com "reduzir movimento" fica parado.
+ *
+ * A fumaça anda por Framer Motion a partir da montagem, não por SMIL: no Firefox o relógio do SMIL só
+ * começa no fim do carregamento, e até lá o filtro ficava nos valores de base (sem fumaça), então o G
+ * aparecia nítido e "piscava". O markup já nasce na fumaça máxima, e até montar as animações CSS do G
+ * ficam pausadas (opacidade 0, `data-started` no globals.css); as duas partes começam juntas.
  */
 export function LoginMark() {
     const ref = useRef<HTMLDivElement>(null);
-    const smokeRef = useRef<SVGSVGElement>(null);
+    const turbulenceRef = useRef<SVGFETurbulenceElement>(null);
+    const displacementRef = useRef<SVGFEDisplacementMapElement>(null);
+    const blurRef = useRef<SVGFEGaussianBlurElement>(null);
+    const [started, setStarted] = useState(false);
     const [settled, setSettled] = useState(false);
 
     useEffect(() => {
-        // O relógio das animações SVG conta desde o carregamento do documento; zera quando o G monta,
-        // para a fumaça andar junto com a opacidade do CSS.
-        smokeRef.current?.setCurrentTime(0);
+        const turbulence = turbulenceRef.current;
+        const displacement = displacementRef.current;
+        const blur = blurRef.current;
+        const controls = [
+            // Turbulência: de grão fino a largo, linear.
+            animate(0, 1, {
+                duration: 3,
+                ease: "linear",
+                onUpdate: (t) =>
+                    turbulence?.setAttribute("baseFrequency", `${0.02 - 0.012 * t} ${0.03 - 0.016 * t}`),
+            }),
+            // Deformação: forte no início, assenta rápido.
+            animate(SMOKE_START.scale, 0, {
+                duration: 3,
+                ease: [0.22, 1, 0.36, 1],
+                onUpdate: (value) => displacement?.setAttribute("scale", String(value)),
+            }),
+            // Desfoque: some um pouco antes da deformação.
+            animate(SMOKE_START.blur, 0, {
+                duration: 2.6,
+                ease: [0.3, 0.6, 0.4, 1],
+                onUpdate: (value) => blur?.setAttribute("stdDeviation", String(value)),
+            }),
+        ];
+        setStarted(true);
         const timer = window.setTimeout(() => setSettled(true), SMOKE_MS);
-        return () => window.clearTimeout(timer);
+        return () => {
+            controls.forEach((control) => control.stop());
+            window.clearTimeout(timer);
+        };
     }, []);
 
     useEffect(() => {
@@ -80,23 +116,35 @@ export function LoginMark() {
     return (
         <>
             {settled ? null : (
-                <svg ref={smokeRef} className="login-stage__smoke" aria-hidden="true" focusable="false">
+                <svg className="login-stage__smoke" aria-hidden="true" focusable="false">
                     <filter id="login-mark-smoke" x="-40%" y="-40%" width="180%" height="180%">
-                        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="noise">
-                            <animate attributeName="baseFrequency" values="0.02 0.03;0.008 0.014" dur="3s" fill="freeze"/>
-                        </feTurbulence>
-                        <feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" result="warp">
-                            <animate attributeName="scale" values="220;0" dur="3s" calcMode="spline" keyTimes="0;1"
-                                     keySplines="0.22 1 0.36 1" fill="freeze"/>
-                        </feDisplacementMap>
-                        <feGaussianBlur in="warp" stdDeviation="0">
-                            <animate attributeName="stdDeviation" values="22;0" dur="2.6s" calcMode="spline" keyTimes="0;1"
-                                     keySplines="0.3 0.6 0.4 1" fill="freeze"/>
-                        </feGaussianBlur>
+                        <feTurbulence
+                            ref={turbulenceRef}
+                            type="fractalNoise"
+                            baseFrequency={SMOKE_START.baseFrequency}
+                            numOctaves={2}
+                            seed={7}
+                            result="noise"
+                        />
+                        <feDisplacementMap
+                            ref={displacementRef}
+                            in="SourceGraphic"
+                            in2="noise"
+                            scale={SMOKE_START.scale}
+                            xChannelSelector="R"
+                            yChannelSelector="G"
+                            result="warp"
+                        />
+                        <feGaussianBlur ref={blurRef} in="warp" stdDeviation={SMOKE_START.blur}/>
                     </filter>
                 </svg>
             )}
-            <div ref={ref} className="login-stage__mark" data-settled={settled ? "" : undefined}/>
+            <div
+                ref={ref}
+                className="login-stage__mark"
+                data-started={started ? "" : undefined}
+                data-settled={settled ? "" : undefined}
+            />
         </>
     );
 }
