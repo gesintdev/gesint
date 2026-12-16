@@ -13,6 +13,12 @@ public final class TenantExceptions {
     public static final String SUSPENDED_CODE = "TENANT_SUSPENDED";
     public static final String SUSPENDED_MSG = "Licenca suspensa ou cancelada";
 
+    public static final String BLOCKED_CODE = "TENANT_BLOCKED";
+    public static final String BLOCKED_MSG = "Acesso bloqueado. Fale com o administrador da sua empresa ou com a Gesint.";
+
+    public static final String INACTIVE_CODE = "TENANT_INACTIVE";
+    public static final String INACTIVE_MSG = "Cliente inativo. Fale com o administrador da sua empresa ou com a Gesint.";
+
     public static final String MISMATCH_CODE = "TENANT_MISMATCH";
     public static final String MISMATCH_MSG = "Token nao pertence a este ambiente";
 

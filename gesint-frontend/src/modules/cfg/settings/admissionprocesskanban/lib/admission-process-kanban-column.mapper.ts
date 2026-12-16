@@ -14,6 +14,7 @@ export function admissionProcessKanbanColumnToFormDto(
         slaEnabled: entity.slaEnabled ?? true,
         slaBusinessDays: entity.slaBusinessDays ?? 5,
         interviewColumn: entity.interviewColumn ?? false,
+        notifyCandidate: entity.notifyCandidate ?? false,
         columnAction: entity.columnAction ?? "NONE",
     };
 }
@@ -26,6 +27,7 @@ export const emptyAdmissionProcessKanbanColumnForm = (): AdmissionProcessKanbanC
     slaEnabled: true,
     slaBusinessDays: 5,
     interviewColumn: false,
+    notifyCandidate: false,
     columnAction: "NONE",
 });
 

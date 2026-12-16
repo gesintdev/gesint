@@ -1,10 +1,9 @@
 package br.com.gesint.modules.careers.candidateportal.service;
 
 import java.time.OffsetDateTime;
-import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,100 +13,71 @@ import br.com.gesint.core.security.JwtService;
 import br.com.gesint.core.tenant.TenantContext;
 import br.com.gesint.core.tenant.TenantContextHolder;
 import br.com.gesint.modules.careers.candidateportal.auth.GoogleIdTokenVerifier;
-import br.com.gesint.modules.careers.candidateportal.dto.CandidatePortalGoogleLoginRequestDto;
-import br.com.gesint.modules.careers.candidateportal.dto.CandidatePortalLoginRequestDto;
 import br.com.gesint.modules.careers.candidateportal.dto.CandidatePortalRefreshRequestDto;
-import br.com.gesint.modules.careers.candidateportal.dto.CandidatePortalRegisterRequestDto;
 import br.com.gesint.modules.careers.candidateportal.dto.CandidatePortalTokenResponseDto;
 import br.com.gesint.modules.careers.candidateportal.entity.CandidateAccount;
 import br.com.gesint.modules.careers.candidateportal.exception.CandidatePortalException;
 import br.com.gesint.modules.careers.candidateportal.repository.CandidateAccountRepository;
 import br.com.gesint.modules.rh.person.candidate.entity.Candidate;
 import br.com.gesint.modules.rh.person.candidate.repository.CandidateRepository;
+import br.com.gesint.modules.talent.account.dto.TalentHandoffIdentity;
+import br.com.gesint.modules.talent.account.service.TalentHandoffService;
 import io.jsonwebtoken.Claims;
 
+/**
+ * Sessao do candidato no portal desta empresa. O login e sempre o da conta Gesint, feito no site
+ * ({@code www.gesint.com.br/account/login}, aberto num popup pela pagina da vaga): o portal so troca o codigo de uso
+ * unico que o site emitiu para esta empresa.
+ */
 @Service
 public class CandidatePortalAuthService {
 
     private final CandidateAccountRepository accountRepository;
     private final CandidateRepository candidateRepository;
-    private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    private final GoogleIdTokenVerifier googleIdTokenVerifier;
     private final JwtProperties jwtProperties;
+    private final TalentHandoffService handoffService;
 
     public CandidatePortalAuthService(
             CandidateAccountRepository accountRepository,
             CandidateRepository candidateRepository,
-            PasswordEncoder passwordEncoder,
             JwtService jwtService,
-            GoogleIdTokenVerifier googleIdTokenVerifier,
-            JwtProperties jwtProperties) {
+            JwtProperties jwtProperties,
+            TalentHandoffService handoffService) {
         this.accountRepository = accountRepository;
         this.candidateRepository = candidateRepository;
-        this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
-        this.googleIdTokenVerifier = googleIdTokenVerifier;
         this.jwtProperties = jwtProperties;
+        this.handoffService = handoffService;
     }
 
+    /**
+     * Troca o codigo de uso unico pelo token de candidato desta empresa. Cria ou reaproveita a conta da empresa pela
+     * conta Google (ou pelo e-mail, sempre verificado) e liga a conta Gesint ao candidato daqui.
+     */
     @Transactional
-    public CandidatePortalTokenResponseDto register(CandidatePortalRegisterRequestDto request) {
-        String email = normalizeEmail(request.getEmail());
-        String fullName = trimRequired(request.getFullName());
-        if (fullName.isBlank()) {
-            throw CandidatePortalException.nameRequired();
-        }
-        if (email.isBlank()) {
-            throw CandidatePortalException.emailRequired();
-        }
-        if (request.getPassword() == null || request.getPassword().length() < 8) {
-            throw CandidatePortalException.passwordRequired();
-        }
-        if (accountRepository.findByEmailIgnoreCaseAndStatusNot(email, StatusEnum.DELETED).isPresent()) {
-            throw CandidatePortalException.emailInUse();
-        }
-
-        Candidate candidate = resolveOrCreateCandidate(email, fullName, blankToNull(request.getPhone()));
-        CandidateAccount account = CandidateAccount.builder()
-                .status(StatusEnum.ACTIVE)
-                .candidateId(candidate.getId())
-                .email(email)
-                .passwordHash(passwordEncoder.encode(request.getPassword()))
-                .fullName(fullName)
-                .phone(blankToNull(request.getPhone()))
-                .emailVerified(false)
-                .lastLoginAt(OffsetDateTime.now())
-                .build();
-        account = accountRepository.save(account);
-        return issueTokens(account);
+    public CandidatePortalTokenResponseDto loginWithHandoff(String code) {
+        TenantContext tenant = TenantContextHolder.getOptional().orElseThrow(CandidatePortalException::unauthorized);
+        TalentHandoffIdentity identity = handoffService.consume(code, tenant);
+        CandidatePortalTokenResponseDto tokens = signInVerified(new GoogleIdTokenVerifier.GoogleIdentity(
+                identity.googleSub(), identity.email(), identity.fullName()));
+        handoffService.link(identity, tenant);
+        return tokens;
     }
 
-    @Transactional
-    public CandidatePortalTokenResponseDto login(CandidatePortalLoginRequestDto request) {
-        String email = normalizeEmail(request.getEmail());
-        CandidateAccount account = accountRepository
-                .findByEmailIgnoreCaseAndStatusNot(email, StatusEnum.DELETED)
-                .orElseThrow(CandidatePortalException::invalidCredentials);
-        if (account.getPasswordHash() == null
-                || request.getPassword() == null
-                || !passwordEncoder.matches(request.getPassword(), account.getPasswordHash())) {
-            throw CandidatePortalException.invalidCredentials();
-        }
-        account.setLastLoginAt(OffsetDateTime.now());
-        accountRepository.save(account);
-        return issueTokens(account);
-    }
-
-    @Transactional
-    public CandidatePortalTokenResponseDto loginWithGoogle(CandidatePortalGoogleLoginRequestDto request) {
-        GoogleIdTokenVerifier.GoogleIdentity identity = googleIdTokenVerifier.verify(request.getIdToken());
-        CandidateAccount account = accountRepository
-                .findByGoogleSubAndStatusNot(identity.subject(), StatusEnum.DELETED)
+    /**
+     * Conta da empresa para uma identidade com e-mail ja verificado (Google ou conta Gesint por e-mail). Conta
+     * Gesint criada por senha nao tem conta Google: a busca pelo Google so acontece com o id presente (consulta com
+     * id nulo viraria "IS NULL" e pegaria a conta de outra pessoa).
+     */
+    private CandidatePortalTokenResponseDto signInVerified(GoogleIdTokenVerifier.GoogleIdentity identity) {
+        String googleSub = identity.subject() == null || identity.subject().isBlank() ? null : identity.subject();
+        CandidateAccount account = Optional.ofNullable(googleSub)
+                .flatMap(sub -> accountRepository.findByGoogleSubAndStatusNot(sub, StatusEnum.DELETED))
                 .or(() -> accountRepository.findByEmailIgnoreCaseAndStatusNot(identity.email(), StatusEnum.DELETED))
                 .orElseGet(() -> createGoogleAccount(identity));
 
-        if (account.getGoogleSub() == null) {
+        if (account.getGoogleSub() == null && googleSub != null) {
             account.setGoogleSub(identity.subject());
         }
         if (!account.isEmailVerified()) {
@@ -174,21 +144,5 @@ public class CandidatePortalAuthService {
                 .tenantSlug(tenantSlug)
                 .tenantName(tenantName)
                 .build();
-    }
-
-    private static String normalizeEmail(String email) {
-        return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
-    }
-
-    private static String trimRequired(String value) {
-        return value == null ? "" : value.trim();
-    }
-
-    private static String blankToNull(String value) {
-        if (value == null) {
-            return null;
-        }
-        String trimmed = value.trim();
-        return trimmed.isEmpty() ? null : trimmed;
     }
 }

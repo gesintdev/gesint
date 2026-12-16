@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import type { CSSProperties, FocusEvent } from "react";
+import { type CSSProperties, type FocusEvent, useState } from "react";
 
 import {
     centsToNumber,
@@ -34,12 +34,12 @@ const controlStyle: CSSProperties = {
     width: "100%",
 };
 
-function applyFocus(e: FocusEvent<HTMLInputElement | HTMLSelectElement>) {
+function applyFocus(e: FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
     e.target.style.borderColor = "var(--ga-primary)";
     e.target.style.boxShadow = "0 0 0 2px rgba(0,123,255,0.12)";
 }
 
-function applyBlur(e: FocusEvent<HTMLInputElement | HTMLSelectElement>) {
+function applyBlur(e: FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
     e.target.style.borderColor = "var(--ga-border-strong)";
     e.target.style.boxShadow = "none";
 }
@@ -53,6 +53,7 @@ export function AdminInput({
     required = false,
     disabled = false,
     autoComplete,
+    blockAutofill = false,
 }: {
     label: string;
     value: string;
@@ -62,7 +63,13 @@ export function AdminInput({
     required?: boolean;
     disabled?: boolean;
     autoComplete?: string;
+    /**
+     * Impede o navegador de preencher o campo sozinho (senha de confirmação de ação crítica).
+     * O campo fica somente leitura até receber foco: o gerenciador de senhas não preenche campo readonly.
+     */
+    blockAutofill?: boolean;
 }) {
+    const [autofillLocked, setAutofillLocked] = useState(blockAutofill);
     return (
         <div className="flex flex-col gap-1">
             <FieldLabel label={label} required={required} />
@@ -71,10 +78,58 @@ export function AdminInput({
                 value={value}
                 onChange={(e) => onChange?.(e.target.value)}
                 placeholder={placeholder}
-                autoComplete={autoComplete}
+                autoComplete={blockAutofill ? "new-password" : autoComplete}
+                readOnly={autofillLocked}
                 disabled={disabled}
                 style={{
                     ...controlStyle,
+                    background: disabled ? "var(--ga-surface-2)" : "var(--ga-surface)",
+                }}
+                onFocus={(e) => {
+                    if (autofillLocked) setAutofillLocked(false);
+                    applyFocus(e);
+                }}
+                onBlur={applyBlur}
+            />
+        </div>
+    );
+}
+
+/** Texto livre em várias linhas (motivo, observação), no mesmo visual do AdminInput. */
+export function AdminTextarea({
+    label,
+    value,
+    onChange,
+    placeholder = "",
+    required = false,
+    disabled = false,
+    rows = 3,
+    maxLength,
+}: {
+    label: string;
+    value: string;
+    onChange?: (value: string) => void;
+    placeholder?: string;
+    required?: boolean;
+    disabled?: boolean;
+    rows?: number;
+    maxLength?: number;
+}) {
+    return (
+        <div className="flex flex-col gap-1">
+            <FieldLabel label={label} required={required} />
+            <textarea
+                value={value}
+                onChange={(e) => onChange?.(e.target.value)}
+                placeholder={placeholder}
+                disabled={disabled}
+                rows={rows}
+                maxLength={maxLength}
+                style={{
+                    ...controlStyle,
+                    resize: "vertical",
+                    lineHeight: 1.45,
+                    fontFamily: "inherit",
                     background: disabled ? "var(--ga-surface-2)" : "var(--ga-surface)",
                 }}
                 onFocus={applyFocus}

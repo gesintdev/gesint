@@ -3,41 +3,22 @@ import {accessItems} from "@/lib/links";
 
 type AccessItem = (typeof accessItems)[number];
 
-/** Só o Portal do Colaborador: com sessão do hub, a área do cliente já está no cartão da conta. */
+/** Sem a Área do cliente: com sessão do hub, ela já está no cartão da conta. */
 export const collaboratorAccessItems: readonly AccessItem[] = accessItems.filter((item) => item.href !== accessItems[0].href);
 
 /**
- * Entradas do site (Área do cliente e Portal do Colaborador).
- * `inline`: links de texto lado a lado no cabeçalho. `menu`: linhas com descrição no menu do celular.
+ * Entradas do site (Área do cliente, Portal do Colaborador e Portal de Vagas) como linhas com descrição,
+ * no menu do celular. No desktop elas ficam no "Acessar" (`AccessMenu`).
  */
-export function AccessLinks({
-    items = accessItems,
-    variant = "inline",
-    onNavigate,
-}: {
-    items?: readonly AccessItem[];
-    variant?: "inline" | "menu";
-    onNavigate?: () => void;
-}) {
-    if (variant === "menu") {
-        return (
-            <>
-                {items.map((item) => (
-                    <SmartLink key={item.href} href={item.href} onClick={onNavigate} className="site-access-row">
-                        <span className="site-access-row__label">{item.label}</span>
-                        <span className="site-access-row__description">{item.description}</span>
-                    </SmartLink>
-                ))}
-            </>
-        );
-    }
+export function AccessLinks({items = accessItems}: {items?: readonly AccessItem[]}) {
     return (
-        <nav aria-label="Entrar" className="site-access-links">
+        <>
             {items.map((item) => (
-                <SmartLink key={item.href} href={item.href} onClick={onNavigate} className="site-access-link">
-                    {item.label}
+                <SmartLink key={item.href} href={item.href} className="site-access-row">
+                    <span className="site-access-row__label">{item.label}</span>
+                    <span className="site-access-row__description">{item.description}</span>
                 </SmartLink>
             ))}
-        </nav>
+        </>
     );
 }

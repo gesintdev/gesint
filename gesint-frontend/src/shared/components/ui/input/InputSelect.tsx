@@ -40,6 +40,7 @@ export function InputSelect({
     wrapperClassName,
     sensitive,
     sensitivePermission,
+    fieldTooltip,
     className,
     wrapItems = false,
 }: InputSelectProps) {
@@ -83,6 +84,7 @@ export function InputSelect({
             wrapperClassName={wrapperClassName}
             sensitive={sensitive}
             sensitivePermission={sensitivePermission}
+            fieldTooltip={fieldTooltip}
         >
             <div ref={rootRef} className="relative">
                 <button

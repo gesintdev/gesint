@@ -11,7 +11,7 @@ import {isEmail} from "@/lib/fields";
 const SCHEMA_NAME = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
 const SLUG = /^[a-z0-9][a-z0-9_-]{0,62}$/i;
 const RESERVED_SLUGS = new Set(["www", "api", "admin", "app", "ponto", "public", "dev-public"]);
-const NON_TENANT_SCHEMAS = new Set(["public", "admin", "site", "gesint_types"]);
+const NON_TENANT_SCHEMAS = new Set(["public", "admin", "site", "talent", "gesint_types"]);
 
 export type HubUser = {
     id: string;
@@ -167,7 +167,10 @@ export async function listHubClients(email: string): Promise<HubClient[]> {
         LEFT JOIN admin.client_environment_config cfg
           ON cfg.client_id = c.id
          AND cfg.status = 'ACTIVE'::gesint_types.status_enum
+        LEFT JOIN admin.client_access_state acc ON acc.client_id = c.id
         WHERE c.status = 'ACTIVE'::gesint_types.status_enum
+          AND NOT COALESCE(acc.blocked, false)
+          AND NOT COALESCE(acc.inactive, false)
         ORDER BY c.id,
                  CASE WHEN cfg.provisioning_status = 'READY' THEN 0 ELSE 1 END,
                  cfg.updated_at DESC NULLS LAST
@@ -185,8 +188,11 @@ export async function listHubClients(email: string): Promise<HubClient[]> {
         `SELECT c.slug
          FROM admin.client_user u
          JOIN admin.client c ON c.id = u.client_id
+         LEFT JOIN admin.client_access_state acc ON acc.client_id = c.id
          WHERE u.status = 'ACTIVE'::gesint_types.status_enum
            AND c.status = 'ACTIVE'::gesint_types.status_enum
+           AND NOT COALESCE(acc.blocked, false)
+           AND NOT COALESCE(acc.inactive, false)
            AND lower(u.email) = $1`,
         [email],
     );

@@ -70,6 +70,7 @@ public class JobVacancyApplicationService
     private final InterviewScorecardService interviewScorecardService;
     private final JobApplicationInterviewEvaluationRepository interviewEvaluationRepository;
     private final AccessScopePolicy accessScopePolicy;
+    private final JobVacancyApplicationCandidateNoticeService candidateNoticeService;
 
     public JobVacancyApplicationService(
             JobVacancyApplicationRepository repository,
@@ -83,7 +84,8 @@ public class JobVacancyApplicationService
             JobVacancyRequirementOptionsService requirementOptionsService,
             InterviewScorecardService interviewScorecardService,
             JobApplicationInterviewEvaluationRepository interviewEvaluationRepository,
-            AccessScopePolicy accessScopePolicy) {
+            AccessScopePolicy accessScopePolicy,
+            JobVacancyApplicationCandidateNoticeService candidateNoticeService) {
         super(repository, entity -> mapper.toResponse(entity, null, null), mapper::toEntity);
         this.repository = repository;
         this.mapper = mapper;
@@ -97,6 +99,7 @@ public class JobVacancyApplicationService
         this.interviewScorecardService = interviewScorecardService;
         this.interviewEvaluationRepository = interviewEvaluationRepository;
         this.accessScopePolicy = accessScopePolicy;
+        this.candidateNoticeService = candidateNoticeService;
     }
 
     @Override
@@ -199,7 +202,32 @@ public class JobVacancyApplicationService
         assertHireTransitionAllowed(entity, target);
         reopenIfRejected(entity);
         assignKanbanColumn(entity, key);
-        return enrich(repository.save(entity));
+        followPublicStage(entity, target);
+        JobVacancyApplication saved = repository.save(entity);
+        if (target.isNotifyCandidate() && !target.isSystemColumn()) {
+            UUID applicationId = saved.getId();
+            runAfterCommit(() -> candidateNoticeService.sendStageNoticeAsync(applicationId, key));
+        }
+        return enrich(saved);
+    }
+
+    /**
+     * Etapa que o candidato ve no portal (Recebida / Triagem / Entrevista): segue o Kanban. Coluna de entrevista
+     * vira Entrevista; qualquer outra mudanca de coluna vira Triagem. Proposta, contratacao, reprovacao e
+     * desistencia tem fluxo proprio e nao mudam aqui.
+     */
+    private static void followPublicStage(JobVacancyApplication entity, AdmissionProcessKanbanColumn target) {
+        JobVacancyApplicationStatusEnum current = entity.getApplicationStatus();
+        boolean open = current == null
+                || current == JobVacancyApplicationStatusEnum.APPLIED
+                || current == JobVacancyApplicationStatusEnum.SCREENING
+                || current == JobVacancyApplicationStatusEnum.INTERVIEW;
+        if (!open || target.isSystemColumn()) {
+            return;
+        }
+        entity.setApplicationStatus(target.isInterviewColumn()
+                ? JobVacancyApplicationStatusEnum.INTERVIEW
+                : JobVacancyApplicationStatusEnum.SCREENING);
     }
 
     private void assertHireTransitionAllowed(JobVacancyApplication entity, AdmissionProcessKanbanColumn target) {

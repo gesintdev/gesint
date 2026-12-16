@@ -154,14 +154,17 @@ export const JobPositionCompetencySection = memo(function JobPositionCompetencyS
         setModalOpen(true);
     };
 
-    const commitLocal = (dto: JobPositionCompetencyCreateDto) => {
-        const items = pendingItems ?? [];
-        const clientId = dto.clientId || crypto.randomUUID();
-        const next = { ...dto, clientId };
-        const exists = items.some((item) => item.clientId === clientId);
-        onPendingItemsChange?.(
-            exists ? items.map((item) => (item.clientId === clientId ? next : item)) : [...items, next],
-        );
+    /** Recebe a lista do modal (ou a linha editada): atualiza quem já está, acrescenta as novas. */
+    const commitLocal = (dtos: JobPositionCompetencyCreateDto[]) => {
+        let items = [...(pendingItems ?? [])];
+        for (const dto of dtos) {
+            const clientId = dto.clientId || crypto.randomUUID();
+            const next = { ...dto, clientId };
+            items = items.some((item) => item.clientId === clientId)
+                ? items.map((item) => (item.clientId === clientId ? next : item))
+                : [...items, next];
+        }
+        onPendingItemsChange?.(items);
     };
 
     const localDraft = isLocal ? (pendingItems ?? []).find((item) => item.clientId === editingId) ?? null : null;
@@ -227,7 +230,7 @@ export const JobPositionCompetencySection = memo(function JobPositionCompetencyS
                         requirementId={isLocal ? null : editingId}
                         onLocalCommit={isLocal ? commitLocal : undefined}
                         localDraft={localDraft}
-                        takenCompetencyIds={isLocal ? (pendingItems ?? []).map((item) => item.competencyId) : undefined}
+                        takenCompetencyIds={rows.map((row) => row.competencyId)}
                         onSaved={() => {
                             void requirementsQuery.refetch();
                         }}

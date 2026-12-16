@@ -45,12 +45,8 @@ export function OperationVisibility() {
 
                     <Reveal delay={0.1} className="order-1 xl:order-2 xl:pt-[9px]">
                         <Eyebrow>CLAREZA EM CADA ETAPA</Eyebrow>
-                        <SectionTitle className="mt-4 md:mt-[23px]">
-                            O dia a dia flui.
-                            <br/>
-                            A gestão evolui.
-                        </SectionTitle>
-                        <p className="mt-6 text-lead-lg text-muted md:mt-[30px]">
+                        <SectionTitle className="mt-4 md:mt-[23px]" lines={["O dia a dia flui.", "A gestão evolui."]}/>
+                        <p className="site-section-lead mt-6 md:mt-[30px]">
                             Troque informações espalhadas por uma visão
                             <Br/> mais organizada da sua operação. Com a Gesint,
                             <Br/> seu time ganha contexto para seguir em frente.

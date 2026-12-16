@@ -17,9 +17,9 @@ Estes arquivos são a fonte das regras. O nome certo é `.agents/rules/*.mdc` pa
 | `.agents/rules/gesint-ui-system.mdc` | Layout e componentes visuais do **Client** (tokens, casca, botão, input, tabela, modal, login, dashboard) | Qualquer tela, CSS ou componente do `gesint-frontend` |
 | `.agents/rules/gesint-frontend-ui.mdc` | Frontend do Client: dados, filial, workspace, React Query | Qualquer `.tsx`/`.css` do `gesint-frontend` |
 | `.agents/rules/gesint-payroll-module.mdc` | Folha de pagamento (CTB) | Qualquer alteração de folha |
-| `docs/modulos/` | Regras de negócio do módulo (férias, folha, recesso, permissões) | Antes de mudar a regra daquele módulo |
+| `docs/modulos/` | Regras de negócio do módulo (férias, folha, recesso, permissões, Portal do Colaborador, Portal de Vagas) | Antes de mudar a regra daquele módulo |
 | `docs/arquitetura/multi-tenant.md` | DNS, tenant, control plane / data plane | Host, login, schema de cliente |
-| `docs/arquitetura/armazenamento.md` | Disco local hoje; nuvem futura é Cloudflare R2 | Upload, anexo, object storage |
+| `docs/arquitetura/armazenamento.md` | Disco local ou Cloudflare R2 (`STORAGE_PROVIDER`) | Upload, anexo, object storage |
 | `docs/ops/producao-gesint.md` | Hosts de produção, boot e ordem de deploy no Coolify | Deploy, DNS, Coolify |
 
 Não criar um segundo design system, um segundo modal, um segundo select nem uma regra de negócio paralela à que já está nesses arquivos.
@@ -105,6 +105,7 @@ Novos módulos devem seguir o mesmo caminho do menu lateral. Exemplo: se a sideb
 - RBAC com `@PreAuthorize` no service do módulo.
 - Entidades: `BaseEntity` (UUID, status) + `AuditEntity` (created/updated by/at).
 - Soft delete: `status = DELETED`; nunca DELETE físico para entidades de negócio.
+  - Única exceção: a exclusão do cliente no Admin (`ClientPurgeService`, `POST /api/v1/clients/{id}/actions/purge`). Ela apaga o schema do tenant e toda linha `admin.*` com `client_id`, depois de conferir o slug digitado e a senha do operador. Os arquivos passam por `TenantFileStoragePurger`: com `STORAGE_PROVIDER=r2` são apagados do bucket depois do commit; no disco local do Client não são apagados. Cliente no schema `public` (só dev) esvazia o `public` quando `gesint-admin.client-purge.allow-public-reset=true`. Não criar outro DELETE físico sem pedido explícito.
 - Histórico obrigatório (Hibernate Envers): toda entidade com CRUD (e filhos do agregado) leva `@Audited`. Ver seção "Auditoria (Envers)".
 - Flyway para toda alteração de schema: `V{n}__descricao_snake_case.sql`.
 - API versionada: `/api/v1/...`.
@@ -116,6 +117,8 @@ Novos módulos devem seguir o mesmo caminho do menu lateral. Exemplo: se a sideb
 - JWT: access token curto, refresh token com rotação/blacklist.
 - Senha com BCrypt; RBAC por authority de módulo.
 - IDs UUID; timestamps `TIMESTAMPTZ`.
+- **Dado nunca é gravado mascarado (lei do sistema).** CPF, CNPJ, CEP, telefone e qualquer documento ficam no banco só com os caracteres significativos (ex.: dígitos), sem pontos, barras, traços ou parênteses. A máscara existe apenas no frontend (inputs com máscara e colunas `TableDataType.CPF/CNPJ/CEP/PHONE`, ou `maskCnpj`/`maskPhone`/etc. em tabela manual) e nos relatórios. Integrações externas também são normalizadas antes de gravar.
+- `/page` do `BaseController`: chama `findPage(page, size)` pelo proxy, para valer o `@Transactional` e o `@PreAuthorize` do módulo. Só módulo que filtra no backend sobrescreve `findPage(page, size, filters)`, com as próprias anotações (ex.: Admissão, Colaboradores).
 
 ## Frontend — obrigatório
 
@@ -169,15 +172,18 @@ Os apps compartilham um PostgreSQL, com históricos de schema independentes.
 | `gesint-backend` | `gesint-backend/src/main/resources/db/migration/` | `public` | `public.flyway_schema_history` |
 | `gesint-admin-backend` | `gesint-admin-backend/src/main/resources/db/migration/` | `admin` | `admin.flyway_schema_history` |
 | `gesint-site` | aplicado pelo app na subida (`src/server/db.ts`) | `site` | `site.schema_migration` |
+| `gesint-backend` (plataforma) | `gesint-backend/src/main/resources/db/talent/` (`TalentSchemaMigrator`) | `talent` | `talent.flyway_schema_history` |
 
 Regras:
 
 - Próximo `V{n}` deve considerar apenas o backend/schema correspondente.
 - DDL do Client deve ir no `gesint-backend`.
+- Migration do Client que grava dado padrão (INSERT/UPDATE/DELETE, da V2 em diante) tem que poder rodar de novo: DDL com `IF NOT EXISTS`/`OR REPLACE` e INSERT com `ON CONFLICT` ou `NOT EXISTS`. Quando o `public` é esvaziado em dev, `PublicSeedRestoreFlywayCallback` reexecuta essas migrations na subida. `PublicSeedMigrationRerunTest` quebra o build se a regra não valer.
 - DDL da plataforma Admin deve ir no `gesint-admin-backend`.
 - Integração cross-schema no código não substitui migration no backend dono do schema.
 - `application.yml` deve manter `flyway.schemas`, `default-schema` e `table` explícitos.
 - O schema `site` é do hub de acesso do `gesint-site`. O DDL não entra no Flyway do Client nem do Admin, e a tabela não entra no catálogo de tenant.
+- O schema `talent` é da plataforma (Portal de Vagas e conta do candidato), dono `gesint-backend`, com Flyway próprio. Não é tenant: as tabelas não entram no catálogo de tenant nem no sync de schema, e o hub do site o ignora. Só guarda o índice público das vagas, a identidade do candidato e os vínculos; dado de candidatura fica no schema da empresa.
 
 ## Multi-tenant
 
@@ -189,11 +195,21 @@ Endereços em produção:
 - O endereço de cada cliente é `https://{slug}.gesint.com.br`.
 - Slugs que nunca identificam cliente: `www`, `api`, `admin`, `app`, `ponto`.
 
+Bloqueio e inativação do cliente (Admin › Clientes, botões da listagem):
+
+- Cada ação (bloquear, desbloquear, inativar, ativar) é um evento em `admin.client_status_event`, com motivo obrigatório, data início (padrão hoje) e data fim opcional e inclusiva. Em cada eixo vale o último evento cuja vigência cobre o dia. Sem evento vigente, o cliente está liberado e ativo. Com data fim, o estado anterior volta sozinho.
+- O estado de hoje vem só da view `admin.client_access_state`. `admin.client.status` guarda apenas `ACTIVE`/`DELETED`, e o `activate`/`deactivate` genérico é recusado para cliente.
+- No Client, `TenantResolver.validate` recusa com `TENANT_BLOCKED` ou `TENANT_INACTIVE`. Isso vale para toda requisição: login, API, app de ponto, Portal do Colaborador e carreiras. Agendadores (`findAllReadyTenants`) e o hub do `gesint-site` ignoram esses clientes.
+
 ## Armazenamento de arquivos
 
-O blob fica no disco do Client backend (`STORAGE_LOCAL_PATH`; em produção, volume `/data/storage`). Metadados em `storage_object`. O contrato dos módulos é `IStorageService`.
+O blob fica no disco do Client backend (`STORAGE_PROVIDER=local`, padrão; `STORAGE_LOCAL_PATH`) ou no Cloudflare R2 (`STORAGE_PROVIDER=r2`). Metadados em `storage_object`. O contrato dos módulos é `IStorageService`; gravar e ler o blob passa sempre por `StorageBlobStore`, nunca por `Files` ou cliente S3 direto no módulo.
 
-Na integração com object storage, o provedor é Cloudflare R2. Amazon S3 não é o padrão. Detalhe: `docs/arquitetura/armazenamento.md`.
+- Chave do objeto: `<STORAGE_KEY_PREFIX>/<schema do tenant>/<objectId>/<arquivo>`. O prefixo marca o ambiente (`dev`, `prod`) e também vai no metadado. Desenvolvimento usa o bucket `gesint-dev`; o backend recusa subir com prefixo diferente de `prod` num bucket de produção.
+- Objeto com `local_file_path` é lido do disco, mesmo com o R2 ativo (arquivos de antes da troca).
+- Excluir anexo move o arquivo para `trash/<chave>` no mesmo bucket (cópia na transação, original apagado após o commit). A lixeira é esvaziada à mão. Não apagar blob direto em outro ponto. Campo com id de arquivo na entidade (foto, logo): ao trocar ou limpar, chamar `releaseReplacedObjectInternal(anterior, atual)` e registrar um `StorageObjectReferences` (consulta nativa, todas as filiais) para o campo.
+- Exclusão física do cliente no Admin: `R2TenantFileStoragePurger` apaga as chaves do `storage_object` e o prefixo do schema, depois do commit.
+- Amazon S3 não é o provedor; o SDK S3 da AWS é só o cliente da API do R2. Detalhe: `docs/arquitetura/armazenamento.md`.
 
 ## Site institucional — regra absoluta
 
@@ -206,7 +222,15 @@ O site da Gesint é um aplicativo separado. Não entra no `gesint-frontend`.
 5. É proibido criar landing, home institucional ou página de marketing dentro de `gesint-frontend`, `gesint-admin-frontend` ou de qualquer backend.
 6. Enquanto `gesint-site` não existir, `www.gesint.com.br` e `gesint.com.br` respondem 404 com `noindex` pelo Worker `gesint-site-placeholder` na Cloudflare. Esses hosts não apontam para o container do ERP.
 7. O wildcard `*.gesint.com.br` no Coolify do `gesint-frontend` não recebe `www` nem o apex. O registro DNS de `www` é específico e fica na frente do wildcard.
-8. O site tem duas entradas, lado a lado no cabeçalho, no menu do celular e no rodapé: **Área do cliente** (`/cliente`, o hub acima; `/entrar` redireciona para lá) e **Portal do Colaborador** (`/colaborador`, ver `docs/modulos/portal-do-colaborador.md`). As telas do portal ficam em `gesint-site/src/app/colaborador/**`, os componentes em `src/components/collaborator-portal/` e o visual em classes `.cp-*` do `globals.css`, sobre os mesmos tokens do site. Enquanto não houver integração, os dados vêm só de `src/collaborator-portal/mocks/`, lidos por `src/collaborator-portal/data.ts`: integrar é trocar `data.ts` e apagar `mocks/`.
+8. O site tem três entradas: **Área do cliente** (`/cliente`, o hub acima; `/entrar` redireciona para lá), **Portal do Colaborador** (`/colaborador`, ver `docs/modulos/portal-do-colaborador.md`) e **Portal de Vagas** (item 9). No cabeçalho do site elas ficam no botão "Acessar" (`src/components/shell/AccessMenu.tsx`, painel com ícone e descrição); no menu do celular e no rodapé, em lista. As telas do Portal do Colaborador ficam em `gesint-site/src/app/colaborador/**`, os componentes em `src/components/collaborator-portal/` e o visual em classes `.cp-*` do `globals.css`, sobre os mesmos tokens do site. Os dados vêm do `gesint-backend`: as telas leem por `src/collaborator-portal/data.ts` (só servidor) e as ações passam pelos Route Handlers de `src/app/api/colaborador/**`, com a sessão em cookies `httpOnly` (ver o módulo).
+9. **Portal de Vagas** (`/vagas`, área própria dentro do site): vagas de todas as empresas, busca e conta única do candidato (Google ou e-mail com código; ver `docs/modulos/portal-de-vagas.md`). Telas em `src/app/vagas/**`, com a carcaça do site: o mesmo cabeçalho (`SiteHeaderShell`, só com o menu do portal e a conta do candidato, sem atalho para a Área do cliente e o Portal do Colaborador), o mesmo fundo, o rodapé do site e os componentes do site (`PageHeading`, `Container`, botões `site-btn`, cards brancos como o `Panel`). O topo da lista é um capítulo escuro (`.site-chapter`, como na home) com o título e a busca; vagas em grade (`.jb-list`: 1, 2 ou 3 colunas). Componentes em `src/components/job-board/`, visual em classes `.jb-*`, chamadas ao backend em `src/server/job-board/` (só servidor). A API é `/api/v1/public/talent/**` do `gesint-backend`, fora da resolução de tenant. A sessão do candidato vai no cabeçalho `X-Talent-Session`, nunca em `Authorization`, e nunca vale como acesso ao ERP. O secret do OAuth do Google fica só no servidor do site. **Conta Gesint** (`/account/login`, `/account/signup`, `/account/recovery`): a mesma tela de entrar, criar conta e recuperar para o Portal de Vagas e para as páginas de carreiras das empresas, que a abrem num popup e recebem um código de uso único (ver o módulo); telas em `src/app/account/**`, componentes em `src/components/account/`, visual em `.account-*`. A página de carreiras de cada empresa continua no Client. Ela não tem formulário de conta próprio.
+10. **Cabeçalho do site** é um componente só, `src/components/shell/SiteHeaderShell.tsx` (logo, menu central, ações à direita e menu do celular). Cada área troca só o menu, as ações e o fim do menu do celular; o logo sempre volta para a página inicial do site e, numa área, o nome dela ao lado do logo leva ao início da área. Não criar outro cabeçalho para uma área nova.
+11. **Home do site** ("a luz que conecta"): o palco navy no topo e no fechamento (`StageCanvas`, WebGL com luz líquida; o G metálico só no topo), o manifesto que acende com a rolagem, as soluções em trilho horizontal e capítulos escuros (`.site-chapter` + `.site-dark`, como Admissão e Assistente) alternando com seções claras. Todo trecho escuro leva `data-header-tone="dark"` para o cabeçalho ficar claro sobre ele. Títulos de seção usam `SectionTitle lines={[...]}` (entram linha a linha). Componentes de texto do site que aparecem num capítulo escuro usam classes (`site-eyebrow`, `site-section-title`, `site-section-lead`, `site-divider`, `site-list__*`), não utilitários de cor, para `.site-dark` poder inverter. Efeitos pesados respeitam "reduzir movimento" e pausam fora da tela; no Firefox, nada de `backdrop-filter` nem filtros SVG.
+12. **Padrões visuais do site** (valem para home, portais e entradas):
+    - Seletor é sempre `Listbox` (`src/components/Listbox.tsx`) ou `SelectField` (formulários, em `forms.tsx`), nunca `<select>` nativo. Lista grande e curta (as UFs) usa `columns`.
+    - Largura útil da página é a utilidade `site-page-width` (1264px; 1440px a partir de 1536px de tela). Não usar `max-w-page` direto.
+    - Telas baixas (notebook com escala de 125–150%) usam a variante `short:` para tirar respiro vertical, sem mudar o layout.
+    - Páginas de entrada (Área do cliente e Portal do Colaborador) usam `AccessShell` com `stage`: no desktop, tela dividida com o painel navy da área (`AccessStage`, a luz e o G da home) à esquerda e o formulário à direita; no celular, só o formulário.
 
 Ao criar tabela/entidade de negócio:
 
@@ -218,7 +242,7 @@ Ao criar tabela/entidade de negócio:
 6. Nunca filtrar tenant manualmente no service; usar `TenantSchemaDataSource` + JWT/header (`X-Tenant-Slug`).
 7. Trabalho `@Async` deve usar `TenantContextTaskDecorator` no executor.
 
-Sync de migration para schemas de cliente: iterar **todos** os schemas com `permission`/`app_user` (exceto `public`, `admin`, `gesint_types`, `pg_*`), não só `tenant_%`.
+Sync de migration para schemas de cliente: iterar **todos** os schemas com `permission`/`app_user` (exceto `public`, `admin`, `site`, `talent`, `gesint_types`, `pg_*`), não só `tenant_%`.
 
 **Aviso obrigatório:** sempre que a entrega exigir reprovisionar, sync de schema de tenant, restart com Flyway, ou novo login para pegar authorities, dizer isso de forma clara ao usuário — não assumir que ele descubra sozinho.
 
@@ -290,6 +314,7 @@ A regra de um módulo está no código do service/domain e, quando existe, no do
 | Férias | `docs/modulos/ferias.md` |
 | Recesso contratual PJ | `docs/modulos/recesso-contratual-pj.md` |
 | Gestão de Ponto (apuração, banco de horas, espelho, alertas) | `docs/modulos/gestao-de-ponto.md` |
+| Portal do Colaborador (acesso, APIs do portal) | `docs/modulos/portal-do-colaborador.md` |
 | Autorização (RN-03) | `docs/modulos/permissoes/gesint-RN-03-autorizacao.md` |
 | Ordem das regras (RN-00 em diante) | `docs/modulos/permissoes/gesint-ordem-regras-de-negocio.md` |
 | Tenant, DNS, site | `docs/arquitetura/multi-tenant.md` e a seção "Site institucional" deste arquivo |

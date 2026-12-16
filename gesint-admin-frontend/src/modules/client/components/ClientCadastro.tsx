@@ -4,16 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { ClientFiliais } from "@/modules/client/components/ClientFiliais";
+import { ClientPurgeModal } from "@/modules/client/components/ClientPurgeModal";
 import { ClientSistemas } from "@/modules/client/components/ClientSistemas";
 import { ClientUsuarios } from "@/modules/client/components/ClientUsuarios";
 import type { Client, ClientFormDto } from "@/modules/client/dto/client.dto";
 import { BRAZIL_UF_OPTIONS } from "@/modules/client/lib/brazil-states";
 import {
+    clientAccessLabel,
     clientToFormDto,
     emptyClientForm,
     formToCreateDto,
     normalizeClientSlug,
-    statusLabel,
 } from "@/modules/client/lib/client.mapper";
 import { lookupCnpj } from "@/modules/client/lib/cnpj-lookup";
 import { formatTenantSchemaSyncSummary } from "@/modules/client/lib/tenant-schema-sync";
@@ -33,9 +34,9 @@ import {
 import { AdminFormGrid, AdminSection } from "@/shared/components/ui/admin/AdminSection";
 import { AdminSubTabBar } from "@/shared/components/ui/admin/AdminTabBar";
 import { ExceptionCapture } from "@/shared/exceptions/exception-capture";
-import { digitsOnly } from "@/shared/lib/input/digits";
-import { isValidCnpj, maskCnpj } from "@/shared/lib/input/cnpj";
 import { maskCep } from "@/shared/lib/input/cep";
+import { isValidCnpj, maskCnpj } from "@/shared/lib/input/cnpj";
+import { digitsOnly } from "@/shared/lib/input/digits";
 import { maskSinglePhone } from "@/shared/lib/input/phone";
 import { CLIENT_SUB_TABS, type ClientSubTabKey } from "@/shared/routing/admin-nav";
 
@@ -63,6 +64,7 @@ export function ClientCadastro({
     subTab,
     onSubTabChange,
     onSaved,
+    onPurged,
     onCancel,
 }: {
     client: Client | null;
@@ -70,6 +72,8 @@ export function ClientCadastro({
     subTab: ClientSubTabKey;
     onSubTabChange: (subTab: ClientSubTabKey) => void;
     onSaved: (client: Client) => void | Promise<void>;
+    /** Chamado depois da exclusao fisica do cliente. */
+    onPurged?: () => void | Promise<void>;
     onCancel: () => void;
 }) {
     const [form, setForm] = useState<ClientFormDto>(emptyClientForm());
@@ -79,6 +83,7 @@ export function ClientCadastro({
     const [lookingUpCnpj, setLookingUpCnpj] = useState(false);
     const [lookingUpCep, setLookingUpCep] = useState(false);
     const [cnpjNotFoundOpen, setCnpjNotFoundOpen] = useState(false);
+    const [purgeOpen, setPurgeOpen] = useState(false);
     const lastLookupRef = useRef("");
     const lastCepLookupRef = useRef("");
     const phonesFieldRef = useRef<AdminMultiValueHandle>(null);
@@ -446,10 +451,10 @@ export function ClientCadastro({
                 <div style={{ fontWeight: 600, fontSize: 14, color: "var(--ga-text)" }}>
                     {isNew ? "Novo cliente" : (client?.name ?? "Cliente")}
                 </div>
-                {!isNew && client ? <AdminBadge status={statusLabel(client.status)} /> : null}
-                {!isNew && client?.mobileLoginCode ? (
+                {!isNew && client ? <AdminBadge status={clientAccessLabel(client)} /> : null}
+                {!isNew && client?.companyCode ? (
                     <span style={{ fontSize: 11, color: "var(--ga-text-muted)" }}>
-                        Código do empregador: {client.mobileLoginCode}
+                        Código da empresa: {client.companyCode}
                     </span>
                 ) : null}
             </div>
@@ -585,6 +590,36 @@ export function ClientCadastro({
                             {saving ? "Salvando..." : "Salvar Alterações"}
                         </AdminBtn>
                     </div>
+
+                    {!isNew && client && onPurged ? (
+                        <div style={{ marginTop: 28 }}>
+                            <AdminSection title="Zona de perigo">
+                                <div
+                                    style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "space-between",
+                                        gap: 16,
+                                        flexWrap: "wrap",
+                                        padding: "12px 14px",
+                                        border: "1px solid color-mix(in srgb, var(--ga-alert-error-icon) 40%, transparent)",
+                                        borderRadius: "var(--ga-radius-sm)",
+                                    }}
+                                >
+                                    <div style={{ fontSize: 12, color: "var(--ga-text-muted)", lineHeight: 1.5, maxWidth: 560 }}>
+                                        <div style={{ fontSize: 13, fontWeight: 600, color: "var(--ga-text)", marginBottom: 2 }}>
+                                            Excluir cliente
+                                        </div>
+                                        Apaga o cliente e todos os dados vinculados a ele, de forma definitiva.
+                                        Pede confirmação do slug e da sua senha.
+                                    </div>
+                                    <AdminBtn variant="danger" onClick={() => setPurgeOpen(true)} disabled={saving}>
+                                        Excluir cliente
+                                    </AdminBtn>
+                                </div>
+                            </AdminSection>
+                        </div>
+                    ) : null}
                 </div>
             ) : null}
 
@@ -768,6 +803,19 @@ export function ClientCadastro({
                         Salve os dados básicos para gerenciar usuários.
                     </div>
                 )
+            ) : null}
+
+            {client && onPurged ? (
+                <ClientPurgeModal
+                    client={client}
+                    databaseSchema={envConfigReady ? envForm.databaseSchema : undefined}
+                    open={purgeOpen}
+                    onClose={() => setPurgeOpen(false)}
+                    onPurged={async () => {
+                        setPurgeOpen(false);
+                        await onPurged();
+                    }}
+                />
             ) : null}
 
             <AdminModal

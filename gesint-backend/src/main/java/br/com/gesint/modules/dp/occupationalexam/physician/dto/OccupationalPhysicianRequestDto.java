@@ -2,6 +2,7 @@ package br.com.gesint.modules.dp.occupationalexam.physician.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -24,7 +25,10 @@ public class OccupationalPhysicianRequestDto {
 
     @NotBlank @Size(max = 180) private String fullName;
 
-    @NotBlank @Size(max = 20) private String crm;
+    /** So digitos, ate 8 (nrCRM do eSocial S-2220). */
+    @NotBlank
+    @Pattern(regexp = "\\d{1,8}", message = "CRM deve ter de 1 a 8 digitos.")
+    private String crm;
 
     @NotBlank @Size(min = 2, max = 2) private String crmState;
 

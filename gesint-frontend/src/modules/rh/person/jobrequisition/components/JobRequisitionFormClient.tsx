@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { type SubmitEvent, useEffect, useId, useMemo, useState } from "react";
+import { type SubmitEvent, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { DISMISSAL_TYPE_LABELS } from "@/modules/dp/offboarding/config/offboarding.table-columns";
@@ -54,7 +54,7 @@ import {
     InputSelect,
     InputSelectAutocomplete,
 } from "@/shared/components/ui/input/index";
-import { fieldClass, InputFieldChrome } from "@/shared/components/ui/input/InputFieldChrome";
+import { InputTextArea } from "@/shared/components/ui/input/InputTextArea";
 import type { SelectItem } from "@/shared/components/ui/input/select-item.types";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { useActiveBranch } from "@/shared/context/ActiveBranchContext";
@@ -63,34 +63,6 @@ import { useBranchScopedDetailQuery } from "@/shared/hooks/useBranchScopedDetail
 import { useBranchScopedQueryKey } from "@/shared/hooks/useBranchScopedQueryKey";
 import { isoToDateBr } from "@/shared/lib/input/date";
 import { SystemAlert } from "@/shared/system-alert";
-
-type TextAreaProps = {
-    label: string;
-    value?: string;
-    onValueChange: (value: string) => void;
-    wrapperClassName?: string;
-    required?: boolean;
-    disabled?: boolean;
-    rows?: number;
-};
-
-function TextAreaField({ label, value, onValueChange, wrapperClassName, required, disabled, rows = 3 }: TextAreaProps) {
-    const autoId = useId();
-    const id = `job-requisition-${label.toLowerCase().replace(/\s+/g, "-")}-${autoId}`;
-
-    return (
-        <InputFieldChrome label={label} id={id} wrapperClassName={wrapperClassName} required={required} disabled={disabled}>
-            <textarea
-                id={id}
-                rows={rows}
-                value={value ?? ""}
-                disabled={disabled}
-                onChange={(event) => onValueChange(event.target.value)}
-                className={clsx("gesint-control w-full resize-y px-3 py-2 text-sm", fieldClass(disabled))}
-            />
-        </InputFieldChrome>
-    );
-}
 
 function offboardingLabel(name?: string | null, dismissalDate?: string | null, dismissalType?: string | null): string {
     const date = dismissalDate ? isoToDateBr(dismissalDate.slice(0, 10)).slice(0, 5) : "";
@@ -552,7 +524,7 @@ export function JobRequisitionFormClient() {
                     max={bandMax}
                 />
                 {outOfBand || form.justification ? (
-                    <TextAreaField
+                    <InputTextArea
                         label="Justificativa"
                         value={form.justification}
                         onValueChange={(v) => update("justification", v)}

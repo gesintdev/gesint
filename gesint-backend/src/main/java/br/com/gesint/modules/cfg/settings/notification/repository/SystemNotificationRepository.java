@@ -1,6 +1,7 @@
 package br.com.gesint.modules.cfg.settings.notification.repository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,9 +23,16 @@ public interface SystemNotificationRepository extends IBaseRepository<SystemNoti
             SELECT n FROM SystemNotification n
             WHERE n.status <> :deletedStatus
               AND n.recipientUserId IS NULL
+              AND (n.notificationType IN :readableTypes
+                   OR (:includeUnowned = true AND n.notificationType NOT IN :ownedTypes))
             ORDER BY n.createdAt DESC
             """)
-    List<SystemNotification> findHrInbox(@Param("deletedStatus") StatusEnum deletedStatus, Pageable pageable);
+    List<SystemNotification> findHrInbox(
+            @Param("deletedStatus") StatusEnum deletedStatus,
+            @Param("readableTypes") Collection<String> readableTypes,
+            @Param("includeUnowned") boolean includeUnowned,
+            @Param("ownedTypes") Collection<String> ownedTypes,
+            Pageable pageable);
 
     @Query(
             """
@@ -32,8 +40,14 @@ public interface SystemNotificationRepository extends IBaseRepository<SystemNoti
             WHERE n.status <> :deletedStatus
               AND n.recipientUserId IS NULL
               AND n.readAt IS NULL
+              AND (n.notificationType IN :readableTypes
+                   OR (:includeUnowned = true AND n.notificationType NOT IN :ownedTypes))
             """)
-    long countHrUnread(@Param("deletedStatus") StatusEnum deletedStatus);
+    long countHrUnread(
+            @Param("deletedStatus") StatusEnum deletedStatus,
+            @Param("readableTypes") Collection<String> readableTypes,
+            @Param("includeUnowned") boolean includeUnowned,
+            @Param("ownedTypes") Collection<String> ownedTypes);
 
     @Query(
             """

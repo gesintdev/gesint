@@ -39,5 +39,7 @@ public class AdmissionProcessKanbanColumnRequestDto {
 
     private Boolean interviewColumn;
 
+    private Boolean notifyCandidate;
+
     private KanbanColumnActionEnum columnAction;
 }

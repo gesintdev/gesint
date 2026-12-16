@@ -5,8 +5,8 @@ import java.security.SecureRandom;
 import org.springframework.stereotype.Component;
 
 /**
- * Gera codigo numerico de 9 digitos (8 + Luhn) para o colaborador — mesmo padrao do
- * {@code mobile_login_code} do empregador. Usado no app mobile e no registro de ponto web.
+ * Gera codigo numerico de 9 digitos (8 + Luhn) para o colaborador, no mesmo padrao do
+ * codigo da empresa ({@code admin.client.company_code}). Usado no primeiro acesso ao Gesint Ponto.
  */
 @Component
 public class CollaboratorAccessCodeGenerator {

@@ -2,11 +2,13 @@ package br.com.gesint.core.base.controller;
 
 import jakarta.validation.Valid;
 
+import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.aop.support.AopUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.MultiValueMap;
@@ -22,9 +24,11 @@ import br.com.gesint.core.entity.StatusEnum;
 public abstract class BaseController<RequestDto, ResponseDto> {
 
     private final IBaseService<RequestDto, ResponseDto> service;
+    private final boolean serviceFiltersPage;
 
     protected BaseController(IBaseService<RequestDto, ResponseDto> service) {
         this.service = service;
+        this.serviceFiltersPage = overridesFilteredFindPage(service);
     }
 
     @GetMapping
@@ -38,7 +42,21 @@ public abstract class BaseController<RequestDto, ResponseDto> {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam MultiValueMap<String, String> params) {
+        // Sem override dos filtros, o default chamaria findPage(page, size) fora do proxy:
+        // sem @Transactional (lazy load quebra) e sem @PreAuthorize do modulo.
+        if (!serviceFiltersPage) {
+            return ResponseEntity.ok(service.findPage(page, size));
+        }
         return ResponseEntity.ok(service.findPage(page, size, extractFilters(params)));
+    }
+
+    private static boolean overridesFilteredFindPage(IBaseService<?, ?> service) {
+        try {
+            Method method = AopUtils.getTargetClass(service).getMethod("findPage", int.class, int.class, Map.class);
+            return !method.getDeclaringClass().equals(IBaseService.class);
+        } catch (NoSuchMethodException ex) {
+            return false;
+        }
     }
 
     private static Map<String, List<String>> extractFilters(MultiValueMap<String, String> params) {

@@ -5,16 +5,16 @@ import {useRouter} from "next/navigation";
 import {useEffect, useState, type FormEvent} from "react";
 
 import {Checkbox, FormNotice, TextField} from "@/components/forms";
-import {CompanyChip, CompanyCodeStep, type FoundCompany} from "@/components/collaborator-portal/entry/CompanyCodeStep";
+import {CompanyChip, CompanyCodeStep, findCompany, type FoundCompany} from "@/components/collaborator-portal/entry/CompanyCodeStep";
 import {readRememberedCompanyCode, rememberCompanyCode} from "@/components/collaborator-portal/entry/entry-storage";
 import {Button} from "@/components/ui";
-import {portalData} from "@/collaborator-portal/data";
+import {portalAction} from "@/collaborator-portal/api";
 import {maskCpf, onlyDigits} from "@/lib/digits";
 import {links} from "@/lib/links";
 
 /**
  * Entrada do colaborador: código da empresa (lembrado no aparelho), depois CPF e PIN de 6 números.
- * Demonstração: qualquer CPF completo e PIN de 6 números entram. Na integração, chama o login do portal no backend.
+ * O login acontece no backend; a sessão fica em cookies httpOnly do site, separados da Área do cliente.
  */
 export function CollaboratorLoginForm() {
     const router = useRouter();
@@ -25,16 +25,23 @@ export function CollaboratorLoginForm() {
     const [remember, setRemember] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [forgotPin, setForgotPin] = useState(false);
+    const [sending, setSending] = useState(false);
 
     useEffect(() => {
         const code = readRememberedCompanyCode();
-        const name = code ? portalData.companyByCode(code) : null;
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- o aparelho só é lido depois de montar
-        if (name) setCompany({code, name});
-        else setSavedCode(code);
+        if (!code) return;
+        let active = true;
+        findCompany(code).then(({company: found}) => {
+            if (!active) return;
+            if (found) setCompany(found);
+            else setSavedCode(code);
+        });
+        return () => {
+            active = false;
+        };
     }, []);
 
-    function onSubmit(event: FormEvent<HTMLFormElement>) {
+    async function onSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (onlyDigits(cpf, 11).length !== 11) {
             setError("Informe o CPF completo.");
@@ -44,9 +51,19 @@ export function CollaboratorLoginForm() {
             setError("O PIN tem 6 números.");
             return;
         }
+        if (!company) return;
         setError(null);
-        rememberCompanyCode(remember && company ? company.code : null);
-        router.push(links.collaboratorPortal);
+        setSending(true);
+        const result = await portalAction("/entrar", {body: {companyCode: company.code, cpf: onlyDigits(cpf, 11), pin}}, false);
+        setSending(false);
+        if (!result.ok) {
+            setError(result.message);
+            setPin("");
+            return;
+        }
+        rememberCompanyCode(remember ? company.code : null);
+        router.replace(links.collaboratorPortal);
+        router.refresh();
     }
 
     if (!company) return <CompanyCodeStep key={savedCode} initialCode={savedCode} onFound={setCompany}/>;
@@ -85,10 +102,10 @@ export function CollaboratorLoginForm() {
                 {error}
             </FormNotice>
             <FormNotice show={forgotPin && !error} tone="success">
-                Peça ao RH da sua empresa um novo PIN. Ele chega na hora e você troca no primeiro acesso.
+                Peça ao RH da sua empresa para redefinir o seu acesso. Depois, faça o primeiro acesso de novo e crie outro PIN.
             </FormNotice>
-            <Button type="submit" className="w-full">
-                Entrar
+            <Button type="submit" className="w-full" disabled={sending}>
+                {sending ? "Entrando…" : "Entrar"}
             </Button>
             <p className="text-ui text-muted">
                 É a sua primeira vez?{" "}

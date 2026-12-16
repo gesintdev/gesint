@@ -16,11 +16,15 @@ public class ClientPublicUrl {
 
     /** Origem do ERP desta licença, sem barra no final. */
     public String appBase() {
+        return appBase(currentSlug());
+    }
+
+    /** Slug da licenca atual (no localhost sem subdominio, o tenant de desenvolvimento). */
+    public String currentSlug() {
         TenantContext tenant = TenantContextHolder.getOptional().orElse(null);
-        String slug = tenant == null || tenant.slug() == null || tenant.slug().isBlank()
+        return tenant == null || tenant.slug() == null || tenant.slug().isBlank()
                 ? properties.getDevTenantSlug()
                 : tenant.slug();
-        return appBase(slug);
     }
 
     public String appBase(String slug) {
@@ -30,6 +34,13 @@ public class ClientPublicUrl {
             return local ? "http://localhost:3000" : "https://app." + domain;
         }
         return local ? "http://" + slug + ".localhost:3000" : "https://" + slug + "." + domain;
+    }
+
+    /** Site da Gesint (Portal de Vagas e login único do candidato), sem barra no final. */
+    public String siteBase() {
+        String domain = properties.getBaseDomain();
+        boolean local = domain == null || domain.isBlank() || "localhost".equalsIgnoreCase(domain);
+        return local ? "http://localhost:3002" : "https://www." + domain;
     }
 
     /**

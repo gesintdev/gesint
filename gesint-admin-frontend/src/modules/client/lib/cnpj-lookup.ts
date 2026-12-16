@@ -1,3 +1,5 @@
+import { addressService } from "@/modules/client/services/address.service";
+import { AppException } from "@/shared/exceptions";
 import { digitsOnly } from "@/shared/lib/input/digits";
 import { maskSinglePhone } from "@/shared/lib/input/phone";
 
@@ -16,61 +18,39 @@ export type CnpjLookupResult = {
     phones: string[];
 };
 
-type BrasilApiCnpjResponse = {
-    cnpj?: string;
-    razao_social?: string;
-    nome_fantasia?: string;
-    email?: string;
-    ddd_telefone_1?: string;
-    ddd_telefone_2?: string;
-    descricao_tipo_de_logradouro?: string;
-    logradouro?: string;
-    numero?: string;
-    complemento?: string;
-    bairro?: string;
-    municipio?: string;
-    uf?: string;
-    cep?: string;
-};
+const CNPJ_NOT_FOUND_CODE = "ADDRESS_CNPJ_NOT_FOUND";
 
-function formatPhone(raw?: string): string {
-    return maskSinglePhone(raw ?? "");
+function isCnpjNotFound(error: unknown): boolean {
+    return error instanceof AppException && (error.code === CNPJ_NOT_FOUND_CODE || error.status === 404);
 }
 
+/**
+ * Consulta o CNPJ pelo admin-backend (`/api/v1/addresses/cnpj`), que chama a BrasilAPI pelo
+ * servidor: direto do navegador o endpoint de CNPJ falha por CORS de forma intermitente.
+ * Devolve null quando o CNPJ não existe na base pública.
+ */
 export async function lookupCnpj(cnpj: string): Promise<CnpjLookupResult | null> {
     const digits = digitsOnly(cnpj);
     if (digits.length !== 14) return null;
 
-    const response = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${digits}`, {
-        method: "GET",
-        cache: "no-store",
-    });
-
-    if (response.status === 404) return null;
-    if (!response.ok) {
-        throw new Error("Não foi possível consultar o CNPJ no momento.");
+    try {
+        const data = await addressService.findByCnpj(digits);
+        return {
+            document: data.document,
+            name: data.name,
+            legalName: data.legalName,
+            street: data.street,
+            number: data.number,
+            complement: data.complement,
+            district: data.district,
+            city: data.city,
+            stateCode: data.stateCode,
+            zipCode: data.zipCode,
+            contactEmail: data.contactEmail,
+            phones: data.phones.map((phone) => maskSinglePhone(phone)).filter(Boolean),
+        };
+    } catch (err) {
+        if (isCnpjNotFound(err)) return null;
+        throw err;
     }
-
-    const data = (await response.json()) as BrasilApiCnpjResponse;
-    const phones = [formatPhone(data.ddd_telefone_1), formatPhone(data.ddd_telefone_2 ?? undefined)].filter(
-        Boolean,
-    );
-    const streetType = data.descricao_tipo_de_logradouro?.trim() ?? "";
-    const streetName = data.logradouro?.trim() ?? "";
-    const street = [streetType, streetName].filter(Boolean).join(" ").trim();
-
-    return {
-        document: digits,
-        name: (data.nome_fantasia || data.razao_social || "").trim(),
-        legalName: (data.razao_social || "").trim(),
-        street,
-        number: (data.numero || "").trim(),
-        complement: (data.complemento || "").trim(),
-        district: (data.bairro || "").trim(),
-        city: (data.municipio || "").trim(),
-        stateCode: (data.uf || "").trim().toUpperCase(),
-        zipCode: digitsOnly(data.cep ?? ""),
-        contactEmail: (data.email || "").trim(),
-        phones,
-    };
 }

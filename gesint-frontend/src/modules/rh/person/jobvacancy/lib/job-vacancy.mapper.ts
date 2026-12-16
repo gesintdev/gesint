@@ -38,6 +38,10 @@ export function jobVacancyToFormDto(entity: JobVacancy): JobVacancyCreateDto {
         candidateReturnSlaBusinessDays: entity.candidateReturnSlaBusinessDays ?? 5,
         affirmativePcd: Boolean(entity.affirmativePcd),
         publishGoogleJobs: entity.publishGoogleJobs !== false,
+        jobBoard: entity.jobBoard !== false,
+        confidential: Boolean(entity.confidential),
+        stateId: entity.stateId ?? "",
+        cityId: entity.cityId ?? "",
     };
 }
 
@@ -65,6 +69,10 @@ export const emptyJobVacancyForm = (): JobVacancyCreateDto => ({
     candidateReturnSlaBusinessDays: 5,
     affirmativePcd: false,
     publishGoogleJobs: true,
+    jobBoard: true,
+    confidential: false,
+    stateId: "",
+    cityId: "",
 });
 
 export function jobVacancyFormToPayload(form: JobVacancyCreateDto): JobVacancyCreateDto {
@@ -97,5 +105,9 @@ export function jobVacancyFormToPayload(form: JobVacancyCreateDto): JobVacancyCr
         candidateReturnSlaBusinessDays: form.candidateReturnSlaBusinessDays ?? 5,
         affirmativePcd: Boolean(form.affirmativePcd),
         publishGoogleJobs: form.publishGoogleJobs !== false,
+        jobBoard: form.jobBoard !== false,
+        confidential: Boolean(form.confidential),
+        stateId: form.stateId?.trim() || undefined,
+        cityId: form.cityId?.trim() || undefined,
     };
 }

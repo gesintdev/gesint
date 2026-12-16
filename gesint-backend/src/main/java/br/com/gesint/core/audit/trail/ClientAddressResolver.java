@@ -11,14 +11,14 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import jakarta.servlet.http.HttpServletRequest;
 
 /** IP de origem da requisicao corrente (primeiro valor de {@code X-Forwarded-For} atras de proxy). */
-final class ClientAddressResolver {
+public final class ClientAddressResolver {
 
     /** So literais IPv4/IPv6: evita resolucao DNS de um cabecalho forjado. */
     private static final Pattern IP_LITERAL = Pattern.compile("^[0-9A-Fa-f:.]{2,45}$");
 
     private ClientAddressResolver() {}
 
-    static InetAddress current() {
+    public static InetAddress current() {
         RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
         if (!(attributes instanceof ServletRequestAttributes servletAttributes)) {
             return null;

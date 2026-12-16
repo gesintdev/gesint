@@ -110,6 +110,15 @@
     --gesint-surface: #ffffff;
     --gesint-surface-muted: var(--gesint-gray-50);
     --gesint-surface-sunken: var(--gesint-gray-100); /* trilhos de segmented, bandejas, campos lidos */
+    /*
+     * Campo editável: branco com contorno mais firme que o do card (é ele que separa o campo do formulário).
+     * Fundo cinza fica reservado ao campo inerte (desabilitado / somente leitura).
+     */
+    --gesint-field-bg: var(--gesint-surface);
+    --gesint-field-bg-focus: var(--gesint-surface);
+    --gesint-field-border: var(--gesint-border-strong);
+    --gesint-field-border-hover: var(--gesint-gray-400);
+    --gesint-field-bg-inert: var(--gesint-surface-sunken);
     --gesint-surface-accent: var(--gesint-primary-50);
     --gesint-content: var(--gesint-gray-900);
     --gesint-content-muted: var(--gesint-gray-500);
@@ -168,6 +177,12 @@
     --gesint-surface: oklch(20.5% 0.005 260);
     --gesint-surface-muted: oklch(18.5% 0.004 260);
     --gesint-surface-sunken: oklch(15.5% 0.004 260);
+    /* Campo editável rebaixado em relação ao card (20.5%); inerte fica no tom do card, achatado. */
+    --gesint-field-bg: oklch(17.5% 0.004 260);
+    --gesint-field-bg-focus: oklch(17.5% 0.004 260);
+    --gesint-field-border: var(--gesint-border);
+    --gesint-field-border-hover: var(--gesint-border-strong);
+    --gesint-field-bg-inert: var(--gesint-surface);
     --gesint-content: oklch(95% 0.003 260);
     --gesint-content-muted: oklch(70% 0.006 260);
     --gesint-content-subtle: oklch(55% 0.006 260);
@@ -832,6 +847,28 @@ body {
     --gesint-tooltip-pad-y: 0.4375rem;
 }
 
+/*
+ * Alinhado ao início do gatilho (ex.: tooltip de campo): balão e seta encostam na borda esquerda,
+ * no lugar do centro do DaisyUI. Só `top`/`bottom`; nos laterais o centro vertical continua.
+ */
+.gesint-tooltip--start.tooltip-top > .tooltip-content,
+.gesint-tooltip--start.tooltip-bottom > .tooltip-content {
+    left: 0;
+}
+
+.gesint-tooltip--start.tooltip-top > .tooltip-content {
+    transform: translateY(var(--tt-pos, 0.25rem));
+}
+
+.gesint-tooltip--start.tooltip-bottom > .tooltip-content {
+    transform: translateY(var(--tt-pos, -0.25rem));
+}
+
+.gesint-tooltip--start.tooltip-top::after,
+.gesint-tooltip--start.tooltip-bottom::after {
+    left: 1.25rem;
+}
+
 .gesint-tooltip--rich {
     --gesint-tooltip-pad-x: 0.875rem;
     --gesint-tooltip-pad-y: 0.625rem;
@@ -928,6 +965,8 @@ body {
 /* Texto dentro dos campos (inputs/selects): menor que o dos botões */
 .gesint-field {
     font-size: var(--gesint-field-font-size);
+    background: var(--gesint-field-bg);
+    border-color: var(--gesint-field-border);
 }
 
 /*
@@ -947,11 +986,11 @@ body {
     line-height: var(--gesint-control-h);
 }
 
-/* Texto multilinha: 5 linhas (a trava de 30px do controle não se aplica). */
+/* Texto multilinha: 5 linhas por padrão, ou --gesint-textarea-rows (a trava de 30px do controle não se aplica). */
 textarea.gesint-field.gesint-textarea {
     display: block;
-    height: calc(1.5em * 5 + 14px);
-    min-height: calc(1.5em * 5 + 14px);
+    height: calc(1.5em * var(--gesint-textarea-rows, 5) + 14px);
+    min-height: calc(1.5em * var(--gesint-textarea-rows, 5) + 14px);
     line-height: 1.5;
     padding-block: 6px;
     overflow: auto;
@@ -964,11 +1003,37 @@ textarea.gesint-field.gesint-textarea {
     border-color: var(--gesint-border-strong);
 }
 
+.gesint-field:hover {
+    border-color: var(--gesint-field-border-hover);
+}
+
 .gesint-field:focus-within,
 .gesint-control:focus-visible {
     outline: none;
     border-color: var(--gesint-border-focus);
     box-shadow: var(--gesint-shadow-xs);
+}
+
+.gesint-field:focus-within {
+    background: var(--gesint-field-bg-focus);
+}
+
+/*
+ * Campo inerte: sem relevo, contorno suave e fundo próprio (cinza no claro, tom do card no escuro).
+ * Somente leitura mantém o texto em cor cheia (lê e copia); desabilitado apaga o texto.
+ * Sem opacidade no bloco: ela apagava também ícones e valores, com cara de erro de carregamento.
+ */
+.gesint-field.gesint-field--readonly,
+.gesint-field.gesint-field--readonly:hover,
+.gesint-field.gesint-field--readonly:focus-within,
+.gesint-field.gesint-field--disabled,
+.gesint-field.gesint-field--disabled:hover,
+.gesint-field[data-disabled],
+.gesint-control.gesint-field--disabled,
+.gesint-control.gesint-field--readonly {
+    background: var(--gesint-field-bg-inert);
+    border-color: var(--gesint-border-subtle);
+    box-shadow: none;
 }
 
 /* Error state */
@@ -1013,7 +1078,7 @@ textarea.gesint-field.gesint-textarea {
 /* Disabled / readonly */
 .gesint-field--disabled,
 .gesint-field[data-disabled] {
-    opacity: 0.55;
+    color: var(--gesint-content-subtle);
     cursor: not-allowed;
     pointer-events: none;
 }
@@ -1223,7 +1288,8 @@ textarea.gesint-control::placeholder {
     line-height: 1.35;
     font-weight: var(--gesint-font-weight-medium);
     letter-spacing: 0;
-    color: color-mix(in srgb, var(--color-base-content) 82%, transparent);
+    /* Rótulo secundário: o valor digitado (cor cheia) é o que se destaca. */
+    color: var(--gesint-content-muted);
 }
 
 .gesint-label--required::after {
@@ -6185,7 +6251,8 @@ html:has(.login-page) body {
     background: color-mix(in srgb, white 4%, transparent);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
-    animation: login-module-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    /* Entra como o G: só desfoque e opacidade (atraso escalonado no LoginShell). */
+    animation: login-module-in 1.6s cubic-bezier(0.33, 0, 0.3, 1) both;
     transition:
         border-color 0.2s ease,
         background 0.2s ease;
@@ -6199,13 +6266,35 @@ html:has(.login-page) body {
 @keyframes login-module-in {
     from {
         opacity: 0;
-        transform: translateY(8px);
+        filter: blur(10px);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        filter: blur(0);
     }
 }
+
+/*
+ * O resto do texto da tela entra como os cards (desfoque e opacidade), na ordem de leitura: no painel da
+ * marca, logo → selo → título → frase, os cards (0.6s em diante, no LoginShell) e o rodapé; na coluna do
+ * formulário, o logo (só abaixo de 1024px) e o rodapé, depois da cascata do formulário.
+ */
+.login-brand__lockup,
+.login-brand__eyebrow,
+.login-brand__headline,
+.login-brand__lead,
+.login-brand__legal,
+.login-main__logo,
+.login-main__legal {
+    animation: login-module-in 1.6s cubic-bezier(0.33, 0, 0.3, 1) both;
+}
+
+.login-brand__lockup { animation-delay: 0.1s; }
+.login-brand__eyebrow { animation-delay: 0.25s; }
+.login-brand__headline { animation-delay: 0.4s; }
+.login-brand__lead { animation-delay: 0.5s; }
+.login-brand__legal { animation-delay: 1.25s; }
+.login-main__legal { animation-delay: 0.45s; }
 
 .login-brand__module-icon {
     display: inline-flex;
@@ -6247,6 +6336,32 @@ html:has(.login-page) body {
     pointer-events: none;
 }
 
+/*
+ * Gradiente animado (LoginGradient): nasce em opacidade 0 e entra quando o primeiro quadro está pronto.
+ * Os brilhos em CSS são só o substituto sem WebGL: também nascem em 0 e só acendem com `data-failed`.
+ * Antes eles apareciam acesos na primeira pintura e sumiam quando o gradiente ficava pronto (pisca).
+ */
+.login-stage__gradient {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+
+.login-stage__gradient[data-ready] {
+    opacity: 1;
+}
+
+.login-stage:has(.login-stage__gradient[data-failed]) .login-stage__glow {
+    opacity: var(--login-glow-opacity);
+}
+
+.login-stage:has(.login-stage__gradient[data-ready]) .login-stage__glow {
+    display: none;
+}
+
 .login-stage__grid {
     position: absolute;
     inset: 0;
@@ -6260,6 +6375,8 @@ html:has(.login-page) body {
     position: absolute;
     border-radius: 9999px;
     filter: blur(80px);
+    opacity: 0;
+    transition: opacity 1.2s ease;
     will-change: transform;
 }
 
@@ -6269,7 +6386,7 @@ html:has(.login-page) body {
     width: 60%;
     aspect-ratio: 1;
     background: color-mix(in srgb, var(--gesint-primary) 55%, transparent);
-    opacity: 0.55;
+    --login-glow-opacity: 0.55;
     animation: login-glow-a 18s ease-in-out infinite alternate;
 }
 
@@ -6279,7 +6396,7 @@ html:has(.login-page) body {
     width: 55%;
     aspect-ratio: 1;
     background: color-mix(in srgb, var(--gesint-primary-light) 40%, transparent);
-    opacity: 0.35;
+    --login-glow-opacity: 0.35;
     animation: login-glow-b 23s ease-in-out infinite alternate;
 }
 
@@ -6309,8 +6426,62 @@ html:has(.login-page) body {
     opacity: 0.22;
     filter: saturate(1.1) drop-shadow(0 30px 60px rgb(0 0 0 / 0.45));
     transform: translateY(-50%) rotate(-8deg);
-    animation: login-mark-float 14s ease-in-out infinite alternate;
-    will-change: transform;
+    /* Entrada suave e depois a flutuação; o cursor mexe em `translate` (LoginMark). */
+    animation:
+        login-mark-in 2.8s cubic-bezier(0.33, 0, 0.3, 1) 0.05s backwards,
+        login-mark-float 14s ease-in-out infinite alternate;
+    will-change: transform, translate;
+}
+
+@keyframes login-mark-in {
+    from {
+        opacity: 0;
+    }
+}
+
+/*
+ * Até o LoginMark montar, a entrada fica parada no início (opacidade 0 pelo `backwards`): o relógio da
+ * fumaça SVG só zera na montagem, e o G não pode aparecer nítido antes dela.
+ */
+.login-stage__mark:not([data-started]) {
+    animation-play-state: paused;
+}
+
+/* Entrada em fumaça (LoginMark): o filtro SVG só vale até a entrada terminar. */
+.login-stage__mark:not([data-settled]) {
+    filter: url("#login-mark-smoke") saturate(1.1) drop-shadow(0 30px 60px rgb(0 0 0 / 0.45));
+}
+
+.login-stage__smoke {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+/*
+ * Firefox (e o Zen, que roda nele): o WebRender não acelera filtro SVG com turbulência e deformação; ele
+ * recalcula a fumaça na CPU, no tamanho do G, a cada quadro, e a entrada engasga. Ali o G entra só com
+ * desfoque CSS (acelerado na GPU) e opacidade, sem o filtro SVG. `-moz-appearance` só o Firefox reconhece.
+ */
+@supports (-moz-appearance: none) {
+    .login-stage__mark:not([data-settled]) {
+        filter: saturate(1.1) drop-shadow(0 30px 60px rgb(0 0 0 / 0.45));
+    }
+
+    .login-stage__mark {
+        animation-name: login-mark-in-blur, login-mark-float;
+    }
+}
+
+@keyframes login-mark-in-blur {
+    from {
+        opacity: 0;
+        filter: blur(24px) saturate(1.1) drop-shadow(0 30px 60px rgb(0 0 0 / 0.45));
+    }
+    to {
+        filter: blur(0) saturate(1.1) drop-shadow(0 30px 60px rgb(0 0 0 / 0.45));
+    }
 }
 
 @keyframes login-mark-float {
@@ -6407,6 +6578,37 @@ html:has(.login-page) body {
     flex-direction: column;
     gap: 0.75rem;
     text-align: left;
+}
+
+/*
+ * Entrada em cascata do conteúdo de `(auth)` (template.tsx): título e cada linha do formulário sobem um
+ * após o outro. Só opacidade e transform, para rodar no compositor (blur trava no Firefox). `backwards`
+ * em vez de `both`: terminada a entrada o transform sai e não vira bloco de contenção de `fixed`.
+ */
+.login-main__content > .login-main__header,
+.login-main__content > .login-form > * {
+    animation: login-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.login-main__content > .login-form > :nth-child(1) { animation-delay: 0.08s; }
+.login-main__content > .login-form > :nth-child(2) { animation-delay: 0.14s; }
+.login-main__content > .login-form > :nth-child(3) { animation-delay: 0.2s; }
+.login-main__content > .login-form > :nth-child(4) { animation-delay: 0.26s; }
+.login-main__content > .login-form > :nth-child(5) { animation-delay: 0.32s; }
+.login-main__content > .login-form > :nth-child(n + 6) { animation-delay: 0.38s; }
+
+@keyframes login-rise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-main__content > .login-main__header,
+    .login-main__content > .login-form > * {
+        animation: none;
+    }
 }
 
 /* Escala compacta do app: rótulo 12px, campo e botão 36px, texto 14px. */
@@ -6536,8 +6738,19 @@ html:has(.login-page) body {
 @media (prefers-reduced-motion: reduce) {
     .login-stage__glow,
     .login-stage__mark,
-    .login-brand__module {
+    .login-brand__module,
+    .login-brand__lockup,
+    .login-brand__eyebrow,
+    .login-brand__headline,
+    .login-brand__lead,
+    .login-brand__legal,
+    .login-main__logo,
+    .login-main__legal {
         animation: none;
+    }
+
+    .login-stage__mark:not([data-settled]) {
+        filter: saturate(1.1) drop-shadow(0 30px 60px rgb(0 0 0 / 0.45));
     }
 }
 
@@ -7371,7 +7584,6 @@ html:has(.login-page) body {
     height: 4rem;
     align-items: center;
     justify-content: center;
-    animation: app-loading-breathe 2.4s ease-in-out infinite;
 }
 
 .app-loading__ring {
@@ -7381,22 +7593,14 @@ html:has(.login-page) body {
     border: 2px solid color-mix(in srgb, var(--color-base-content) 6%, transparent);
     border-top-color: var(--gesint-primary);
     border-right-color: color-mix(in srgb, var(--gesint-primary) 35%, transparent);
-    animation: app-loading-spin 1.1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+    /* Giro em velocidade constante: só o anel se move, o monograma fica parado. */
+    animation: app-loading-spin 0.9s linear infinite;
+    will-change: transform;
 }
 
 @keyframes app-loading-spin {
     to {
         transform: rotate(360deg);
-    }
-}
-
-@keyframes app-loading-breathe {
-    0%,
-    100% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.04);
     }
 }
 
@@ -7433,8 +7637,7 @@ html:has(.login-page) body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .app-loading,
-    .app-loading__mark {
+    .app-loading {
         animation: none;
     }
 

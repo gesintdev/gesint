@@ -23,6 +23,7 @@ public class AdmissionProcessKanbanColumnResponseDto {
     private final boolean slaEnabled;
     private final Integer slaBusinessDays;
     private final boolean interviewColumn;
+    private final boolean notifyCandidate;
     private final KanbanColumnActionEnum columnAction;
     private final OffsetDateTime createdAt;
     private final OffsetDateTime updatedAt;

@@ -13,6 +13,6 @@ public class TenantInfoResponseDto {
     private final String name;
     /** Keys do catalogo Admin (DP, RH, CTB) com contrato ACTIVE. */
     private final List<String> contractedSystemKeys;
-    /** Código numérico usado no login do app mobile (Gesint Tick). */
-    private final String mobileLoginCode;
+    /** Código da empresa (9 dígitos), usado no acesso do colaborador ao Gesint Ponto. */
+    private final String companyCode;
 }

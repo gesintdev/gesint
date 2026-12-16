@@ -57,7 +57,7 @@ public class ClientMapper {
                 .name(entity.getName())
                 .legalName(entity.getLegalName())
                 .slug(entity.getSlug())
-                .mobileLoginCode(entity.getMobileLoginCode())
+                .companyCode(entity.getCompanyCode())
                 .document(entity.getDocument())
                 .street(entity.getStreet())
                 .number(entity.getNumber())

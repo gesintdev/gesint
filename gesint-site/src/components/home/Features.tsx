@@ -73,13 +73,7 @@ export function Features() {
                     <Reveal>
                         <SectionHeader
                             eyebrow="TUDO O QUE SUA ROTINA PEDE"
-                            title={
-                                <>
-                                    Cada módulo no seu lugar.
-                                    <br/>
-                                    Todos falando a mesma língua.
-                                </>
-                            }
+                            title={["Cada módulo no seu lugar.", "Todos falando a mesma língua."]}
                             aside={
                                 <>
                                     Um mesmo cadastro de pessoas

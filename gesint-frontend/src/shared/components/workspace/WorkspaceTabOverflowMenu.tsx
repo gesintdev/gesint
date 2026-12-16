@@ -9,7 +9,6 @@ import { useWorkspaceNavigation } from "@/shared/workspace/useWorkspaceNavigatio
 import { useWorkspaceStore } from "@/shared/workspace/workspace.store";
 import type { WorkspaceTab } from "@/shared/workspace/workspace.types";
 import { formatWorkspaceTabTitle } from "@/shared/workspace/workspace.types";
-import { findRouteGroupShortLabel } from "@/shared/workspace/workspace-routes";
 import {
     computeWorkspaceTabGroups,
     WORKSPACE_TAB_GROUP_TONE,
@@ -42,7 +41,7 @@ export function WorkspaceTabOverflowMenu({
     // Mesmos grupos da trilha: por sistema, com cabeçalho e marcador no tom do grupo.
     const tabGroups = useMemo(() => computeWorkspaceTabGroups(moduleTabs), [moduleTabs]);
     const activeTitle = activeDisplayTab
-        ? formatWorkspaceTabTitle(activeDisplayTab, findRouteGroupShortLabel(activeDisplayTab.routeId))
+        ? formatWorkspaceTabTitle(activeDisplayTab)
         : "Abas abertas";
 
     useEffect(() => {
@@ -108,9 +107,7 @@ export function WorkspaceTabOverflowMenu({
                                 />
                                 <span className="truncate">
                                     {formatWorkspaceTabTitle(
-                                        dashboardTab,
-                                        findRouteGroupShortLabel(dashboardTab.routeId),
-                                    )}
+                                        dashboardTab)}
                                 </span>
                             </button>
                         </li>
@@ -118,7 +115,7 @@ export function WorkspaceTabOverflowMenu({
                             <li className="px-3 py-2 text-[13px] text-base-content/50">Nenhum módulo aberto</li>
                         ) : null}
                         {moduleTabs.map((tab) => {
-                            const title = formatWorkspaceTabTitle(tab, findRouteGroupShortLabel(tab.routeId));
+                            const title = formatWorkspaceTabTitle(tab);
                             const active = tab.id === activeTabId;
                             const group = tabGroups.info.get(tab.id);
                             const system = group?.system ?? null;

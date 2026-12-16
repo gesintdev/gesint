@@ -19,6 +19,7 @@ public class AdmissionProcessKanbanColumnMapper {
                 .slaEnabled(resolveSlaEnabled(dto.getSlaEnabled(), true))
                 .slaBusinessDays(resolveSlaBusinessDays(dto.getSlaBusinessDays(), 5))
                 .interviewColumn(resolveFlag(dto.getInterviewColumn(), false))
+                .notifyCandidate(resolveFlag(dto.getNotifyCandidate(), false))
                 .columnAction(resolveAction(dto.getColumnAction(), KanbanColumnActionEnum.NONE))
                 .build();
     }
@@ -33,9 +34,12 @@ public class AdmissionProcessKanbanColumnMapper {
             entity.setSlaBusinessDays(
                     resolveSlaBusinessDays(dto.getSlaBusinessDays(), entity.getSlaBusinessDays()));
             entity.setInterviewColumn(resolveFlag(dto.getInterviewColumn(), entity.isInterviewColumn()));
+            entity.setNotifyCandidate(resolveFlag(dto.getNotifyCandidate(), entity.isNotifyCandidate()));
             entity.setColumnAction(resolveAction(dto.getColumnAction(), entity.getColumnAction()));
         } else {
             entity.setColumnAction(KanbanColumnActionEnum.NONE);
+            // Coluna de reprovados tem o proprio retorno (RN-05); nao dispara o aviso de etapa.
+            entity.setNotifyCandidate(false);
         }
     }
 
@@ -52,6 +56,7 @@ public class AdmissionProcessKanbanColumnMapper {
                 .slaEnabled(entity.isSlaEnabled())
                 .slaBusinessDays(entity.getSlaBusinessDays())
                 .interviewColumn(entity.isInterviewColumn())
+                .notifyCandidate(entity.isNotifyCandidate())
                 .columnAction(
                         entity.getColumnAction() != null
                                 ? entity.getColumnAction()

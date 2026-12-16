@@ -20,6 +20,18 @@ export type InputFieldChromeProps = {
     sensitive?: boolean;
     /** Authority exigida quando sensitive=true (ex.: leave:sensitive). Sem ela, fail-closed. */
     sensitivePermission?: string;
+    /**
+     * Explicação sobre o campo (ex.: por que está desabilitado), em tooltip ancorado no campo, abaixo do rótulo.
+     * Use no lugar de uma linha de descrição fixa quando o texto só importa em alguns casos.
+     */
+    fieldTooltip?: InputFieldTooltip;
+};
+
+export type InputFieldTooltip = {
+    label: string;
+    description?: string;
+    /** Atraso em ms antes de abrir. */
+    delay?: number;
 };
 
 export type InputBaseProps = InputFieldChromeProps & {

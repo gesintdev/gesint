@@ -31,6 +31,14 @@ public class GoogleIdTokenVerifier {
     }
 
     public GoogleIdentity verify(String idToken) {
+        return verify(idToken, null);
+    }
+
+    /**
+     * Com {@code expectedNonce}: o token tem que trazer o mesmo nonce que o site gerou ao abrir o login
+     * (fluxo por codigo do Portal de Vagas), o que impede reaproveitar um ID token de outro login.
+     */
+    public GoogleIdentity verify(String idToken, String expectedNonce) {
         if (!properties.isGoogleConfigured()) {
             throw CandidatePortalException.googleNotConfigured();
         }
@@ -50,6 +58,10 @@ public class GoogleIdTokenVerifier {
             String audience = stringValue(payload.get("aud"));
             if (!properties.getGoogleClientId().equals(audience)) {
                 log.warn("Google ID token audience mismatch");
+                throw CandidatePortalException.googleTokenInvalid();
+            }
+            if (expectedNonce != null && !expectedNonce.equals(stringValue(payload.get("nonce")))) {
+                log.warn("Google ID token nonce mismatch");
                 throw CandidatePortalException.googleTokenInvalid();
             }
             String emailVerified = stringValue(payload.get("email_verified"));

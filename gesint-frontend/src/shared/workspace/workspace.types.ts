@@ -39,9 +39,24 @@ export type OpenWorkspaceRecordInput = OpenWorkspaceTabInput & {
     entityKey: WorkspaceEntityKey;
 };
 
-function tabBaseLabel(tab: WorkspaceTab, groupShortLabel?: string): string {
-    const label = (tab.shortLabel || tab.routeLabel).trim();
-    return groupShortLabel ? `${groupShortLabel} › ${label}` : label;
+/** Mesma regra de `defaultShortLabel` (primeira palavra): rótulo curto que ninguém configurou. */
+function isDerivedShortLabel(shortLabel: string, routeLabel: string): boolean {
+    const first = routeLabel.trim().split(/\s+/)[0] ?? routeLabel;
+    const derived = first.length > 12 ? `${first.slice(0, 10)}…` : first;
+    return shortLabel.trim() === derived;
+}
+
+/**
+ * Nome da aba sem o grupo do menu: a listagem mostra o nome completo da tela; o registro usa o rótulo
+ * curto configurado na rota (ex.: "Vaga - Analista"), ou o nome completo quando não há um.
+ */
+function tabBaseLabel(tab: WorkspaceTab): string {
+    const routeLabel = tab.routeLabel.trim();
+    const shortLabel = tab.shortLabel?.trim();
+    if (tab.entityKey === "list" || !shortLabel || isDerivedShortLabel(shortLabel, routeLabel)) {
+        return routeLabel || shortLabel || "";
+    }
+    return shortLabel;
 }
 
 function appendTabTitleSuffix(base: string, suffix?: string): string {
@@ -52,9 +67,8 @@ function appendTabTitleSuffix(base: string, suffix?: string): string {
     return `${normalizedBase} - ${normalizedSuffix}`;
 }
 
-/** `groupShortLabel`: abreviação do grupo de menu da rota, exibida como breadcrumb. */
-export function formatWorkspaceTabTitle(tab: WorkspaceTab, groupShortLabel?: string): string {
-    const base = tabBaseLabel(tab, groupShortLabel);
+export function formatWorkspaceTabTitle(tab: WorkspaceTab): string {
+    const base = tabBaseLabel(tab);
     if (tab.entityKey === "list") {
         return appendTabTitleSuffix(base, tab.titleSuffix);
     }

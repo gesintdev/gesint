@@ -30,9 +30,13 @@ import br.com.gesint.core.tenant.TenantContext;
 import br.com.gesint.core.tenant.TenantContextHolder;
 import br.com.gesint.core.tenant.TenantHttpResponses;
 import br.com.gesint.core.tenant.TenantSchemaNames;
+import br.com.gesint.modules.cfg.settings.notification.service.NotificationInboxAccess;
 import br.com.gesint.modules.careers.candidateportal.auth.CandidatePortalSecurity;
 import br.com.gesint.modules.cfg.access.catalog.PermissionModuleCatalog;
 import br.com.gesint.modules.cfg.access.entity.SystemScopeEnum;
+import br.com.gesint.modules.collaboratorportal.auth.CollaboratorPortalPrincipal;
+import br.com.gesint.modules.collaboratorportal.auth.CollaboratorPortalSecurity;
+import br.com.gesint.modules.collaboratorportal.exception.CollaboratorPortalException;
 import br.com.gesint.modules.root.exception.AuthException;
 
 @Component
@@ -70,6 +74,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     return;
                 }
                 UUID userId = UUID.fromString(claims.getSubject());
+                if (jwtService.isCollaboratorAccessToken(claims)) {
+                    authenticateCollaborator(request, token, claims, userId);
+                    filterChain.doFilter(request, response);
+                    return;
+                }
                 if (jwtService.isCandidateAccessToken(claims)) {
                     authenticateCandidate(request, response, token, userId);
                     filterChain.doFilter(request, response);
@@ -117,6 +126,55 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                 accountId, null, List.of(new SimpleGrantedAuthority(CandidatePortalSecurity.AUTHORITY)));
         SecurityContextHolder.getContext().setAuthentication(authentication);
+    }
+
+    /**
+     * Token do Portal do Colaborador so autentica em {@code /api/v1/collaborator-portal/**} e nas rotas
+     * {@link CollaboratorPortalSecurity#SHARED_PATHS}, nunca com
+     * authorities do ERP. Alem da empresa do token, confere a sessao do aparelho: logout, troca de
+     * PIN e "Redefinir acesso" do RH valem na hora, sem esperar o access token expirar.
+     */
+    private void authenticateCollaborator(HttpServletRequest request, String token, Claims claims, UUID accountId) {
+        if (!CollaboratorPortalSecurity.acceptsCollaboratorToken(request.getRequestURI())) {
+            SecurityContextHolder.clearContext();
+            return;
+        }
+        if (multiTenantProperties.isEnabled()) {
+            UUID tokenTenantId = jwtService.extractTenantId(token).orElse(null);
+            tenantAuthValidator.assertTokenMatchesCurrentTenant(tokenTenantId, null);
+        }
+        UUID collaboratorId = UUID.fromString(claims.get(JwtService.CLAIM_COLLABORATOR_ID, String.class));
+        UUID sessionId = UUID.fromString(claims.get(JwtService.CLAIM_SESSION_ID, String.class));
+        if (!isCollaboratorSessionActive(sessionId, accountId)) {
+            throw CollaboratorPortalException.unauthorized();
+        }
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                new CollaboratorPortalPrincipal(accountId, collaboratorId, sessionId),
+                null,
+                List.of(new SimpleGrantedAuthority(CollaboratorPortalSecurity.AUTHORITY)));
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+    }
+
+    private boolean isCollaboratorSessionActive(UUID sessionId, UUID accountId) {
+        String table = TenantContextHolder.getOptional()
+                .filter(tenant -> !tenant.isPlatformAccess())
+                .map(tenant -> "\"" + TenantSchemaNames.requireSafe(tenant.schema()) + "\".collaborator_portal_session")
+                .orElse("collaborator_portal_session");
+        Integer active = jdbcTemplate.queryForObject(
+                """
+                SELECT COUNT(*)
+                FROM %s
+                WHERE id = ?
+                  AND account_id = ?
+                  AND revoked_at IS NULL
+                  AND expires_at > ?
+                """
+                        .formatted(table),
+                Integer.class,
+                sessionId,
+                accountId,
+                OffsetDateTime.now());
+        return active != null && active > 0;
     }
 
     /**
@@ -191,6 +249,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         } else if (!adminModules.isEmpty()) {
             expanded.addAll(authoritiesForModules(adminModules));
         }
+        // Quem decide pedidos (ponto, ferias...) recebe o sino mesmo sem "Notificacoes" no perfil.
+        NotificationInboxAccess.grantBell(expanded);
         return expanded.stream().sorted().map(SimpleGrantedAuthority::new).toList();
     }
 

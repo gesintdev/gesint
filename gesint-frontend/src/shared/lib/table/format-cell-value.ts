@@ -182,6 +182,9 @@ export function formatBadgeCellValue(value: unknown, labels?: Record<string, str
 export function badgeClassForStatus(value: unknown, labels?: Record<string, string>): string {
     const normalized = String(value).toUpperCase();
     if (labels && labels !== BADGE_LABELS) {
+        // Rotulos proprios do status do registro (ex.: Aberta/Encerrada) mantem as cores padrao.
+        if (normalized === "ACTIVE") return "gesint-badge--success";
+        if (normalized === "INACTIVE") return "gesint-badge--warning";
         if (normalized === "IN_VACATION") return "gesint-badge--success";
         if (normalized === "COMPLETED" || normalized === "VALIDATED" || normalized === "FINALIZED")
             return "gesint-badge--success";

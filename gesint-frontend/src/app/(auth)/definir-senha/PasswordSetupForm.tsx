@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, Suspense, useEffect, useState } from "react";
@@ -23,6 +22,12 @@ function tokenValidationErrorMessage(error: unknown): string {
         }
         if (error.code === "TENANT_SUSPENDED") {
             return "Licença suspensa ou cancelada.";
+        }
+        if (error.code === "TENANT_BLOCKED") {
+            return "Acesso bloqueado. Fale com o administrador da sua empresa ou com a Gesint.";
+        }
+        if (error.code === "TENANT_INACTIVE") {
+            return "Cliente inativo. Fale com o administrador da sua empresa ou com a Gesint.";
         }
         return error.displayMessage || "Token inválido.";
     }
@@ -115,10 +120,7 @@ function PasswordSetupForm() {
     const welcome = tokenValid === true && !firstAccessCompleted;
 
     return (
-        <motion.form
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+        <form
             onSubmit={handleSubmit}
             className="login-form"
             noValidate
@@ -176,7 +178,7 @@ function PasswordSetupForm() {
                     Voltar ao login
                 </Link>
             </p>
-        </motion.form>
+        </form>
     );
 }
 

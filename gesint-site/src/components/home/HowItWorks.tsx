@@ -27,11 +27,7 @@ export function HowItWorks() {
                     <Reveal className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
                         <div>
                             <Eyebrow>COMEÇAR PODE SER SIMPLES</Eyebrow>
-                            <SectionTitle className="mt-4 md:mt-[19px]">
-                                Um novo jeito de gerir.
-                                <br/>
-                                Um passo de cada vez.
-                            </SectionTitle>
+                            <SectionTitle className="mt-4 md:mt-[19px]" lines={["Um novo jeito de gerir.", "Um passo de cada vez."]}/>
                         </div>
                         <p className="text-body text-muted lg:mb-[22px] lg:w-[342px]">Da primeira conversa à sua rotina.</p>
                     </Reveal>

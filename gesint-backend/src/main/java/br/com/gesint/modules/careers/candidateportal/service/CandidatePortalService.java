@@ -272,10 +272,7 @@ public class CandidatePortalService {
     }
 
     private boolean isOfferPending(JobVacancyApplication application) {
-        return application.getApplicationStatus() == JobVacancyApplicationStatusEnum.OFFER
-                && application.getCandidateAcceptance() == CandidateAcceptanceEnum.PENDING
-                && application.getOfferSentAt() != null
-                && application.getAdmissionProcessId() == null;
+        return CandidatePortalTimeline.offerPending(application);
     }
 
     private CandidateAccount requireAccount() {

@@ -14,11 +14,13 @@ import { jobVacancyService } from "@/modules/rh/person/jobvacancy/services/jobva
 import { jobVacancyApplicationKeys } from "@/modules/rh/person/jobvacancyapplication/job-vacancy-application.query";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { CrudTableActions } from "@/shared/components/crud/CrudTableActions";
+import { useCrudStatusActions } from "@/shared/components/crud/useCrudStatusActions";
 import { QueryPanel } from "@/shared/components/data/DataPanel";
 import { Copy, ExternalLink } from "@/shared/components/icons";
 import { ExceptionCapture } from "@/shared/exceptions";
 import { preventMultiClickSelection } from "@/shared/lib/dom/prevent-multi-click-selection";
 import { badgeClassForStatus, formatBadgeCellValue, formatCellValue } from "@/shared/lib/table/format-cell-value";
+import { loadActiveAndInactiveRows } from "@/shared/lib/table/paginate-catalog-rows";
 import { sortRowsByCreatedAtDesc } from "@/shared/lib/table/sort-rows-by-created-at";
 import { SystemAlert } from "@/shared/system-alert";
 import { TableDataType } from "@/shared/types/table.types";
@@ -86,6 +88,25 @@ export function JobVacancyListClient() {
             ExceptionCapture.handle(err, { fallbackMessage: JOB_VACANCY_CLIENT_MESSAGES.JOB_VACANCY_LOAD_FAILED }),
     });
 
+    const { activateMutation, deactivateMutation, handleActivate, handleDeactivate } = useCrudStatusActions({
+        service: jobVacancyService,
+        queryKey: jobVacancyKeys.all,
+        entityLabel: "Vaga",
+        messages: {
+            activated: "Vaga reaberta",
+            deactivated: "Vaga encerrada. Os candidatos em andamento serão avisados por e-mail.",
+            confirmDeactivate: () =>
+                SystemAlert.confirm({
+                    variant: "warning",
+                    title: "Encerrar vaga",
+                    message:
+                        "A vaga sai do ar e os candidatos em andamento recebem um e-mail de encerramento. Quem autorizou continua no banco de talentos. Deseja encerrar?",
+                    confirmLabel: "Encerrar vaga",
+                    cancelLabel: "Cancelar",
+                }),
+        },
+    });
+
     const handleDelete = async (row: JobVacancy) => {
         if ((row.candidateCount ?? 0) > 0) {
             toast.message("Não é possível excluir uma vaga que já possui candidatos.");
@@ -96,7 +117,7 @@ export function JobVacancyListClient() {
     };
 
     return (
-        <QueryPanel<JobVacancy> queryKey={jobVacancyKeys.all} request={() => jobVacancyService.getAll()}>
+        <QueryPanel<JobVacancy> queryKey={jobVacancyKeys.all} request={() => loadActiveAndInactiveRows((options) => jobVacancyService.getAll(options))}>
             {({ data }) => {
                 const rows = sortRowsByCreatedAtDesc(data);
                 return (
@@ -222,6 +243,18 @@ export function JobVacancyListClient() {
                                                             row={row}
                                                             onEdit={() => openEdit(row)}
                                                             onDelete={() => void handleDelete(row)}
+                                                            onActivate={() => handleActivate(row.id)}
+                                                            onDeactivate={() => void handleDeactivate(row.id)}
+                                                            activateLabel="Reabrir vaga"
+                                                            deactivateLabel="Encerrar vaga"
+                                                            activateLoading={
+                                                                activateMutation.isPending &&
+                                                                activateMutation.variables === row.id
+                                                            }
+                                                            deactivateLoading={
+                                                                deactivateMutation.isPending &&
+                                                                deactivateMutation.variables === row.id
+                                                            }
                                                             deleteLoading={
                                                                 deleteMutation.isPending &&
                                                                 deleteMutation.variables === row.id

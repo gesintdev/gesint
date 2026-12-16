@@ -24,4 +24,7 @@ public interface CandidateRepository extends IBaseRepository<Candidate> {
     Optional<Candidate> findByCpfAndStatusNot(String cpf, StatusEnum status);
 
     Optional<Candidate> findFirstByEmailIgnoreCaseAndStatusNotOrderByCreatedAtAsc(String email, StatusEnum status);
+
+    /** Todos os cadastros com o e-mail (conta unica do Portal de Vagas vincula pelo e-mail verificado). */
+    List<Candidate> findByEmailIgnoreCaseAndStatusNot(String email, StatusEnum status);
 }

@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +28,7 @@ public class ClientResponseDto {
     private String name;
     private String legalName;
     private String slug;
-    private String mobileLoginCode;
+    private String companyCode;
     private String document;
     private String street;
     private String number;
@@ -38,6 +39,14 @@ public class ClientResponseDto {
     private String zipCode;
     @Builder.Default private List<ClientContactDto> contacts = new ArrayList<>();
     private String notes;
+    /** Bloqueio vigente hoje (admin.client_access_state). */
+    private boolean blocked;
+    private String blockReason;
+    private LocalDate blockEndDate;
+    /** Inativacao vigente hoje (admin.client_access_state). */
+    private boolean inactive;
+    private String inactiveReason;
+    private LocalDate inactiveEndDate;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
 }

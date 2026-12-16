@@ -1,9 +1,3 @@
-export type CandidatePortalProviders = {
-    password: boolean;
-    google: boolean;
-    googleClientId: string;
-};
-
 export type CandidatePortalTokenResponse = {
     accessToken: string;
     refreshToken: string;
@@ -107,16 +101,4 @@ export type CandidatePortalPreAdmission = {
     linkSentAt?: string | null;
     pendingItems?: CandidatePortalPreAdmissionItem[];
     documents?: CandidatePortalPreAdmissionDocument[];
-};
-
-export type CandidatePortalRegisterPayload = {
-    fullName: string;
-    email: string;
-    password: string;
-    phone?: string;
-};
-
-export type CandidatePortalLoginPayload = {
-    email: string;
-    password: string;
 };

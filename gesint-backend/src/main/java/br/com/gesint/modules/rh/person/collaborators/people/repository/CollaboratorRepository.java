@@ -2,6 +2,7 @@ package br.com.gesint.modules.rh.person.collaborators.people.repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -21,6 +22,22 @@ public interface CollaboratorRepository extends IBaseRepository<Collaborator> {
 
     boolean existsByAccessCodeAndStatusNot(String accessCode, StatusEnum status);
 
+    /**
+     * Colaborador ativo pelo CPF so com digitos (login do Gesint Ponto). O CPF pode estar gravado
+     * com mascara; a expressao bate com o indice {@code idx_collaborator_cpf_digits}.
+     */
+    @Query(
+            value =
+                    """
+                    SELECT * FROM collaborator
+                    WHERE regexp_replace(cpf, '\\D', '', 'g') = :cpfDigits
+                      AND status = 'ACTIVE'
+                    ORDER BY created_at
+                    LIMIT 1
+                    """,
+            nativeQuery = true)
+    Optional<Collaborator> findActiveByCpfDigits(@Param("cpfDigits") String cpfDigits);
+
     List<Collaborator> findByStatusNotOrderByFullNameAsc(StatusEnum status);
 
     List<Collaborator> findByStatusOrderByFullNameAsc(StatusEnum status);
@@ -38,4 +55,8 @@ public interface CollaboratorRepository extends IBaseRepository<Collaborator> {
             """)
     List<Collaborator> searchForGlobal(
             @Param("deleted") StatusEnum deleted, @Param("pattern") String pattern, Pageable pageable);
+
+    /** Qualquer registro, de qualquer filial e status, com esta foto (sem filtro de filial: consulta nativa). */
+    @Query(value = "SELECT EXISTS (SELECT 1 FROM collaborator WHERE photo_object_id = :objectId)", nativeQuery = true)
+    boolean existsAnyByPhotoObjectId(@Param("objectId") UUID objectId);
 }

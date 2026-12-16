@@ -4,6 +4,9 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,9 +25,12 @@ import java.util.UUID;
 import org.hibernate.annotations.Filter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 import org.hibernate.type.SqlTypes;
 
 import br.com.gesint.core.branch.BranchScopedEntity;
+import br.com.gesint.modules.rh.person.collaborators.address.entity.City;
+import br.com.gesint.modules.rh.person.collaborators.address.entity.State;
 
 @Entity
 @Audited
@@ -132,4 +138,24 @@ public class JobVacancy extends BranchScopedEntity {
     @Builder.Default
     @Column(name = "publish_google_jobs", nullable = false)
     private Boolean publishGoogleJobs = true;
+
+    /** Entra no Portal de Vagas do gesint-site (vitrine geral). Default true. */
+    @Builder.Default
+    @Column(name = "job_board", nullable = false)
+    private Boolean jobBoard = true;
+
+    /** Vaga confidencial: o Portal de Vagas nao mostra nome, logo nem link da empresa. */
+    @Builder.Default
+    @Column(nullable = false)
+    private Boolean confidential = false;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "state_id")
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    private State state;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "city_id")
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    private City city;
 }

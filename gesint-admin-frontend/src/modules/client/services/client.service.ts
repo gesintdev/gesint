@@ -1,4 +1,10 @@
-import type { Client, ClientCreateDto } from "@/modules/client/dto/client.dto";
+import type {
+    Client,
+    ClientCreateDto,
+    ClientPurgeDto,
+    ClientStatusChangeDto,
+    ClientStatusEvent,
+} from "@/modules/client/dto/client.dto";
 import type { TenantSchemaSyncResult } from "@/modules/client/dto/tenant-schema-sync.dto";
 import { BaseService } from "@/modules/root/services/base.service";
 import { apiFetch } from "@/shared/lib/api.client";
@@ -29,6 +35,23 @@ class ClientService extends BaseService<Client, ClientCreateDto, ClientCreateDto
     syncAllSchemas(): Promise<TenantSchemaSyncResult[]> {
         return apiFetch<TenantSchemaSyncResult[]>(`${this.basePath}/actions/sync-schemas`, {
             method: "POST",
+        });
+    }
+    /** Bloquear, desbloquear, inativar ou ativar com motivo. Devolve o cliente com o estado vigente. */
+    changeStatus(id: string, payload: ClientStatusChangeDto): Promise<Client> {
+        return apiFetch<Client>(`${this.basePath}/${id}/actions/status`, {
+            method: "POST",
+            body: payload,
+        });
+    }
+    getStatusEvents(id: string): Promise<ClientStatusEvent[]> {
+        return apiFetch<ClientStatusEvent[]>(`${this.basePath}/${id}/status-events`);
+    }
+    /** Exclusao fisica do cliente e de todos os dados dele. Nao tem volta. */
+    purge(id: string, payload: ClientPurgeDto): Promise<void> {
+        return apiFetch<void>(`${this.basePath}/${id}/actions/purge`, {
+            method: "POST",
+            body: payload,
         });
     }
 }

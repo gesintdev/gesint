@@ -4,23 +4,29 @@ import {useState, type FormEvent} from "react";
 
 import {FormNotice, TextField} from "@/components/forms";
 import {Button} from "@/components/ui";
+import {portalAction} from "@/collaborator-portal/api";
 import {onlyDigits} from "@/lib/digits";
 
-/** Troca do PIN. Demonstração: só confirma na tela. */
+/** Troca do PIN. O backend confere o PIN atual e desconecta os outros aparelhos. */
 export function ChangePinForm() {
     const [current, setCurrent] = useState("");
     const [next, setNext] = useState("");
     const [again, setAgain] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [done, setDone] = useState(false);
+    const [sending, setSending] = useState(false);
 
-    function onSubmit(event: FormEvent<HTMLFormElement>) {
+    async function onSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setDone(false);
         if (current.length !== 6 || next.length !== 6) return setError("O PIN tem 6 números.");
         if (next !== again) return setError("Os dois PINs novos não são iguais.");
         if (next === current) return setError("O PIN novo precisa ser diferente do atual.");
         setError(null);
+        setSending(true);
+        const result = await portalAction("/pin", {method: "PUT", body: {currentPin: current, newPin: next}});
+        setSending(false);
+        if (!result.ok) return setError(result.message);
         setDone(true);
         setCurrent("");
         setNext("");
@@ -52,10 +58,10 @@ export function ChangePinForm() {
                 {error}
             </FormNotice>
             <FormNotice show={done} tone="success">
-                PIN alterado. Use o novo PIN na próxima entrada.
+                PIN alterado. Use o novo PIN na próxima entrada. Os outros aparelhos foram desconectados.
             </FormNotice>
-            <Button type="submit" variant="outline" className="self-start">
-                Trocar PIN
+            <Button type="submit" variant="outline" className="self-start" disabled={sending}>
+                {sending ? "Trocando…" : "Trocar PIN"}
             </Button>
         </form>
     );

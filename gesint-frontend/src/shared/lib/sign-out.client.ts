@@ -28,24 +28,30 @@ function delay(ms: number): Promise<void> {
  * Apagar o cookie não basta: o refresh token continuaria renovando no servidor até vencer,
  * e com "Lembrar de mim" isso são dias. Melhor esforço; falha não impede sair.
  */
+async function revokeServerSessionNow(): Promise<void> {
+    const session = await getSession({ broadcast: false });
+    const refreshToken = session?.refreshToken;
+    if (!refreshToken) {
+        return;
+    }
+    const { doRequest } = await import("@/shared/lib/api.client");
+    await doRequest("/api/v1/auth/logout", {
+        method: "POST",
+        body: { refreshToken },
+        skipAuth: true,
+        skipAuthRetry: true,
+        responseType: "void",
+    });
+}
+
+/**
+ * O limite vale para tudo, inclusive a leitura da sessão: depois de muito tempo parado o access token
+ * venceu, e ler a sessão renova o token no backend antes de revogar — sem limite, a tela
+ * "Encerrando sessão" ficava presa esperando essa renovação.
+ */
 async function revokeServerSession(): Promise<void> {
     try {
-        const session = await getSession({ broadcast: false });
-        const refreshToken = session?.refreshToken;
-        if (!refreshToken) {
-            return;
-        }
-        const { doRequest } = await import("@/shared/lib/api.client");
-        await Promise.race([
-            doRequest("/api/v1/auth/logout", {
-                method: "POST",
-                body: { refreshToken },
-                skipAuth: true,
-                skipAuthRetry: true,
-                responseType: "void",
-            }),
-            delay(REVOKE_TIMEOUT_MS),
-        ]);
+        await Promise.race([revokeServerSessionNow(), delay(REVOKE_TIMEOUT_MS)]);
     } catch {
         // sessão já morta ou API fora: o cookie sai do mesmo jeito
     }

@@ -198,7 +198,7 @@ não são falta.
 | Ponto de ontem precisa de atenção | todo dia às 07:30 | colaborador com usuário vinculado (sino; e-mail se ligado) |
 | Saúde do ponto | todo dia às 07:30 | RH, por filial (sino; e-mail para os destinatários do resumo) |
 | Perto de 10 horas / hora de fazer o intervalo | a cada 15 min, das 05h às 23h | colaborador (sino) |
-| Ajuste de ponto pendente | de hora em hora e ao abrir o sino | RH (sino) |
+| Ajuste de ponto pendente | assim que o colaborador envia o pedido (ERP, Tick ou Portal do Colaborador) | só quem tem acesso a Solicitações de ajuste (sino) |
 | Ajuste aprovado / recusado | na decisão | colaborador (sino) |
 
 Cada aviso é atualizado em vez de duplicado. O RH pode enviar o resumo de ontem na hora em Preferências de ponto.

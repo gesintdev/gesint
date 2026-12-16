@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
     type CandidateSession,
@@ -11,11 +12,20 @@ import {
 export function useCandidateSession() {
     const [session, setSession] = useState<CandidateSession | null>(null);
     const [ready, setReady] = useState(false);
+    const queryClient = useQueryClient();
+    const accountRef = useRef<string | null | undefined>(undefined);
 
     const refresh = useCallback(() => {
-        setSession(readCandidateSession());
+        const next = readCandidateSession();
+        // Outra conta (ou nenhuma): nada do candidato anterior pode continuar em cache na tela.
+        const account = next?.email ?? null;
+        if (accountRef.current !== undefined && accountRef.current !== account) {
+            void queryClient.resetQueries({ queryKey: ["candidate-portal"] });
+        }
+        accountRef.current = account;
+        setSession(next);
         setReady(true);
-    }, []);
+    }, [queryClient]);
 
     useEffect(() => {
         refresh();
@@ -30,7 +40,6 @@ export function useCandidateSession() {
 
     const logout = useCallback(() => {
         clearCandidateSession();
-        setSession(null);
     }, []);
 
     return { session, ready, isAuthenticated: Boolean(session), refresh, logout };

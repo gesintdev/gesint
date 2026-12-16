@@ -1,8 +1,7 @@
 "use client";
 
 import {useMutation, useQueryClient} from "@tanstack/react-query";
-import clsx from "clsx";
-import {type SubmitEvent, useCallback, useEffect, useId, useState} from "react";
+import {type SubmitEvent, useCallback, useEffect, useState} from "react";
 import {toast} from "sonner";
 
 import {DepartmentPickerField} from "@/modules/dp/organization/department/components/DepartmentPickerField";
@@ -40,36 +39,12 @@ import {CrudFormShell} from "@/shared/components/crud/CrudFormShell";
 import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
 import {FormSection} from "@/shared/components/ui/FormSection";
-import {InputSelect, InputSelectAutocomplete, InputString} from "@/shared/components/ui/input/index";
-import {fieldClass, InputFieldChrome} from "@/shared/components/ui/input/InputFieldChrome";
+import {InputSelectAutocomplete, InputString} from "@/shared/components/ui/input/index";
+import { InputTextArea } from "@/shared/components/ui/input/InputTextArea";
 import {SkeletonStack} from "@/shared/components/ui/SkeletonStack";
 import {useActiveBranch} from "@/shared/context/ActiveBranchContext";
 import {ExceptionCapture} from "@/shared/exceptions";
 import {useBranchScopedDetailQuery} from "@/shared/hooks/useBranchScopedDetailQuery";
-
-type JobPositionTextareaProps = {
-    label: string;
-    value: string;
-    onValueChange: (value: string) => void;
-    wrapperClassName?: string;
-};
-
-function JobPositionTextarea({label, value, onValueChange, wrapperClassName}: JobPositionTextareaProps) {
-    const autoId = useId();
-    const id = `job-position-text-${autoId}`;
-
-    return (
-        <InputFieldChrome label={label} id={id} wrapperClassName={wrapperClassName}>
-            <textarea
-                id={id}
-                rows={5}
-                value={value}
-                onChange={(event) => onValueChange(event.target.value)}
-                className={clsx("gesint-field gesint-textarea w-full", fieldClass())}
-            />
-        </InputFieldChrome>
-    );
-}
 
 export function JobPositionFormClient() {
     const {editingId, isEditing, goToList, showSavedRecord} = useCrudScreen();
@@ -188,16 +163,15 @@ export function JobPositionFormClient() {
             submitting={saveMutation.isPending}
         >
             <FormSection id="cadastro" title="Cargo">
+                <BranchRecordScopeField
+                    companyId={form.companyId}
+                    onChange={(companyId) => update("companyId", companyId)}
+                />
                 <InputString
                     label="Título do cargo"
                     value={form.title ?? ""}
                     onValueChange={(v) => update("title", v)}
                     required
-                    wrapperClassName="sm:col-span-12"
-                />
-                <BranchRecordScopeField
-                    companyId={form.companyId}
-                    onChange={(companyId) => update("companyId", companyId)}
                     wrapperClassName="sm:col-span-6"
                 />
                 <DepartmentPickerField
@@ -205,11 +179,12 @@ export function JobPositionFormClient() {
                     onValueChange={(v) => update("departmentId", v || undefined)}
                     wrapperClassName="sm:col-span-6"
                 />
-                <InputSelect
+                <InputSelectAutocomplete
                     label="Natureza do cargo"
                     items={JOB_POSITION_NATURE_ITEMS}
                     value={form.nature ?? ""}
                     onValueChange={(v) => update("nature", (v || undefined) as JobPositionNature | undefined)}
+                    placeholder="Busque a natureza do cargo..."
                     wrapperClassName="sm:col-span-6"
                 />
                 <InputSelectAutocomplete
@@ -225,13 +200,13 @@ export function JobPositionFormClient() {
                     placeholder="Busque por código ou ocupação..."
                     wrapperClassName="sm:col-span-6"
                 />
-                <JobPositionTextarea
+                <InputTextArea
                     label="Responsabilidades e atribuições"
                     value={form.responsibilities ?? ""}
                     onValueChange={(v) => update("responsibilities", v)}
                     wrapperClassName="sm:col-span-6"
                 />
-                <JobPositionTextarea
+                <InputTextArea
                     label="Requisitos do cargo"
                     value={form.requirements ?? ""}
                     onValueChange={(v) => update("requirements", v)}

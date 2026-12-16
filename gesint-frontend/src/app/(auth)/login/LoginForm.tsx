@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn, signOut, useSession } from "next-auth/react";
@@ -152,10 +151,7 @@ export function LoginForm({ initialUsername = "" }: { initialUsername?: string }
     }
 
     return (
-        <motion.form
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+        <form
             onSubmit={handleSubmit}
             className="login-form"
             noValidate
@@ -212,6 +208,6 @@ export function LoginForm({ initialUsername = "" }: { initialUsername?: string }
                         : "Platform: use as credenciais do .env (admin)"}
                 </p>
             )}
-        </motion.form>
+        </form>
     );
 }

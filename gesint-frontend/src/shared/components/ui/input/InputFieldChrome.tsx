@@ -8,6 +8,7 @@ import {
     RestrictedFieldSurface,
     useIsSensitiveFieldRestricted,
 } from "@/shared/components/ui/input/RestrictedFieldSurface";
+import { Tooltip } from "@/shared/components/ui/Tooltip";
 
 export function InputFieldChrome({
     label,
@@ -19,6 +20,7 @@ export function InputFieldChrome({
     wrapperClassName,
     sensitive,
     sensitivePermission,
+    fieldTooltip,
     children,
 }: InputFieldChromeProps & { children: ReactNode }) {
     const labelId = id ? `${id}-label` : undefined;
@@ -45,7 +47,22 @@ export function InputFieldChrome({
                     {required && <span className="ms-0.5 text-error">*</span>}
                 </span>
             )}
-            {restricted ? <RestrictedFieldSurface id={id} /> : children}
+            {restricted ? (
+                <RestrictedFieldSurface id={id} />
+            ) : fieldTooltip ? (
+                <Tooltip
+                    label={fieldTooltip.label}
+                    description={fieldTooltip.description}
+                    delay={fieldTooltip.delay}
+                    align="start"
+                    block
+                    className="w-full flex-col"
+                >
+                    {children}
+                </Tooltip>
+            ) : (
+                children
+            )}
             {!restricted && error ? (
                 <p className="gesint-error-text">{error}</p>
             ) : !restricted && hint ? (
@@ -57,8 +74,8 @@ export function InputFieldChrome({
 
 export function fieldClass(disabled?: boolean, readOnly?: boolean, hasError?: boolean) {
     return clsx(
-        disabled && "pointer-events-none opacity-60",
-        readOnly && "bg-base-200/50",
+        disabled && "gesint-field--disabled",
+        readOnly && "gesint-field--readonly",
         hasError && "border-error/60 focus-within:ring-error/25",
     );
 }

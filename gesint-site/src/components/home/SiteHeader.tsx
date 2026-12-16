@@ -1,23 +1,26 @@
 import {Suspense} from "react";
 
-import {SmartLink} from "@/components/SmartLink";
-
 import {AccessLinks, collaboratorAccessItems} from "@/components/AccessLinks";
-import {AccountCard} from "@/components/AccountCard";
-import {MobileNav} from "@/components/home/MobileNav";
-import {StickyHeader} from "@/components/motion";
-import {ButtonLink, Container, Divider, Logo} from "@/components/ui";
+import {AccountCard, AccountMark, AccountMenuItems} from "@/components/AccountCard";
+import {AccessMenu} from "@/components/shell/AccessMenu";
+import {SiteHeaderShell} from "@/components/shell/SiteHeaderShell";
+import {ButtonLink} from "@/components/ui";
+import type {HeaderAccount} from "@/lib/header-account";
 import {links, navItems} from "@/lib/links";
 import {loadHeaderAccount} from "@/server/account";
 
-function ContactButton() {
-    return <ButtonLink href={links.contact}>Fale com a Gesint</ButtonLink>;
+function ContactButton({className = ""}: {className?: string}) {
+    return (
+        <ButtonLink href={links.contact} className={className}>
+            Fale com a Gesint
+        </ButtonLink>
+    );
 }
 
 function GuestActions() {
     return (
         <>
-            <AccessLinks/>
+            <AccessMenu/>
             <ContactButton/>
         </>
     );
@@ -28,7 +31,7 @@ async function DesktopAccount() {
     if (!account) return <GuestActions/>;
     return (
         <>
-            <AccessLinks items={collaboratorAccessItems}/>
+            <AccessMenu items={collaboratorAccessItems}/>
             <ContactButton/>
             <span aria-hidden className="h-6 w-px bg-line"/>
             <AccountCard account={account}/>
@@ -36,42 +39,51 @@ async function DesktopAccount() {
     );
 }
 
-async function MobileAccount() {
-    const account = await loadHeaderAccount();
-    return <MobileNav account={account}/>;
+/** Fim do menu do celular: conta (ou os portais) e "Fale com a Gesint". */
+function MobileFooter({account}: {account: HeaderAccount | null}) {
+    return (
+        <>
+            {account ? (
+                <div className="mt-1 border-t border-line pt-3">
+                    <div className="flex items-center gap-2.5 px-2.5 pb-2">
+                        <AccountMark name={account.name}/>
+                        <span className="min-w-0">
+                            <span className="block truncate text-ui font-medium leading-tight text-ink">{account.name}</span>
+                            <span className="mt-0.5 block truncate text-label leading-snug text-muted">{account.email}</span>
+                        </span>
+                    </div>
+                    <AccountMenuItems account={account}/>
+                    <AccessLinks items={collaboratorAccessItems}/>
+                </div>
+            ) : (
+                <div className="mt-1 border-t border-line pt-2">
+                    <AccessLinks/>
+                </div>
+            )}
+            <ContactButton className="mt-1 justify-center"/>
+        </>
+    );
 }
 
+async function MobileAccount() {
+    return <MobileFooter account={await loadHeaderAccount()}/>;
+}
+
+/** Cabeçalho do site institucional: menu das seções da home, "Acessar" e "Fale com a Gesint". */
 export function SiteHeader() {
     return (
-        <StickyHeader>
-            <Container>
-                <div className="flex h-header items-center justify-between whitespace-nowrap lg:h-header-lg xl:grid xl:grid-cols-[300fr_612fr_352fr]">
-                    <SmartLink href={links.home} aria-label="Gesint — início">
-                        <Logo className="h-7 lg:h-[34px]"/>
-                    </SmartLink>
-
-                    <nav aria-label="Principal" className="hidden items-center gap-8 lg:flex xl:justify-center xl:gap-11">
-                        {navItems.map((item) => (
-                            <SmartLink key={item.href} href={item.href} className="site-nav-link group">
-                                {item.label}
-                                {/* Filete que cresce da esquerda no hover. */}
-                                <span aria-hidden className="site-nav-link__line"/>
-                            </SmartLink>
-                        ))}
-                    </nav>
-
-                    <div className="hidden items-center justify-end gap-4 lg:flex">
-                        <Suspense fallback={<GuestActions/>}>
-                            <DesktopAccount/>
-                        </Suspense>
-                    </div>
-
-                    <Suspense fallback={<MobileNav account={null}/>}>
-                        <MobileAccount/>
-                    </Suspense>
-                </div>
-                <Divider/>
-            </Container>
-        </StickyHeader>
+        <SiteHeaderShell
+            nav={navItems}
+            actions={
+                <Suspense fallback={<GuestActions/>}>
+                    <DesktopAccount/>
+                </Suspense>
+            }
+            mobile={
+                <Suspense fallback={<MobileFooter account={null}/>}>
+                    <MobileAccount/>
+                </Suspense>
+            }
+        />
     );
 }

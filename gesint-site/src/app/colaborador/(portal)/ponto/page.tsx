@@ -1,7 +1,9 @@
 import type {Metadata} from "next";
+import {Suspense} from "react";
 
 import {ClockCard} from "@/components/collaborator-portal/ClockCard";
 import {PortalPageHead} from "@/components/collaborator-portal/PortalCard";
+import {PortalLoading} from "@/components/collaborator-portal/PortalLoading";
 import {Timesheet} from "@/components/collaborator-portal/Timesheet";
 import {ButtonLink} from "@/components/ui";
 import {portalData} from "@/collaborator-portal/data";
@@ -23,12 +25,23 @@ export default function CollaboratorPointPage() {
                     </ButtonLink>
                 }
             />
+            <Suspense fallback={<PortalLoading/>}>
+                <PointContent/>
+            </Suspense>
+        </>
+    );
+}
+
+async function PointContent() {
+    const [clock, timesheet] = await Promise.all([portalData.clock(), portalData.timesheet()]);
+    return (
+        <>
             <div className="mt-7 md:mt-9">
-                <ClockCard schedule={portalData.todaySchedule()} initialPunches={portalData.todayPunches()}/>
+                <ClockCard context={clock}/>
             </div>
-            <h2 className="cp-section-title mt-10">Dezembro de 2026</h2>
+            <h2 className="cp-section-title mt-10">{portalData.currentMonthLabel()}</h2>
             <div className="mt-4">
-                <Timesheet days={portalData.timesheet()}/>
+                <Timesheet days={timesheet}/>
             </div>
         </>
     );

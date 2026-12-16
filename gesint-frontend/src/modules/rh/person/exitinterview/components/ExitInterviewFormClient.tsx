@@ -55,7 +55,8 @@ import {
 import { Button } from "@/shared/components/ui/Button";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import { InputAutocomplete, InputCheckbox, InputDate, InputNumber, InputSelect, InputString } from "@/shared/components/ui/input/index";
-import { fieldClass, InputFieldChrome } from "@/shared/components/ui/input/InputFieldChrome";
+import { fieldClass } from "@/shared/components/ui/input/InputFieldChrome";
+import { InputTextArea } from "@/shared/components/ui/input/InputTextArea";
 import type { SelectItem, SelectSearchResult } from "@/shared/components/ui/input/select-item.types";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { ExceptionCapture } from "@/shared/exceptions";
@@ -65,32 +66,6 @@ const EXIT_INTERVIEW_ENTITY_TYPE = "exit_interview";
 const USER_AUTOCOMPLETE_PAGE_SIZE = 8;
 
 type ExitInterviewFormField = keyof ExitInterviewCreateDto;
-
-type TextAreaProps = {
-    label: string;
-    value?: string;
-    onValueChange: (_value: string) => void;
-    wrapperClassName?: string;
-    placeholder?: string;
-    disabled?: boolean;
-};
-
-function TextAreaField({ label, value, onValueChange, wrapperClassName, placeholder, disabled }: TextAreaProps) {
-    const id = label.toLowerCase().replace(/\s+/g, "-");
-
-    return (
-        <InputFieldChrome label={label} id={id} wrapperClassName={wrapperClassName} disabled={disabled}>
-            <textarea
-                id={id}
-                value={value ?? ""}
-                disabled={disabled}
-                placeholder={placeholder}
-                className={clsx("gesint-field min-h-24 w-full resize-y py-2", fieldClass(disabled))}
-                onChange={(event) => onValueChange(event.target.value)}
-            />
-        </InputFieldChrome>
-    );
-}
 
 type RatingFieldProps = {
     label: string;
@@ -748,7 +723,7 @@ export function ExitInterviewFormClient() {
                         ))}
                     </div>
                 </section>
-                <TextAreaField
+                <InputTextArea rows={4}
                     label="Descricao detalhada"
                     value={form.detailedReason ?? ""}
                     onValueChange={(v) => update("detailedReason", v)}
@@ -771,7 +746,7 @@ export function ExitInterviewFormClient() {
             </FormSection>
             <FormSection id="perguntas" title="Perguntas abertas">
                 {form.openAnswers.map((item) => (
-                    <TextAreaField
+                    <InputTextArea rows={4}
                         key={item.key}
                         label={item.question}
                         value={item.answer ?? ""}
@@ -808,7 +783,7 @@ export function ExitInterviewFormClient() {
                     clearable
                     disabled={isFinal}
                 />
-                <TextAreaField
+                <InputTextArea rows={4}
                     label="Observações sobre recontratação"
                     value={form.rehireNotes ?? ""}
                     onValueChange={(v) => update("rehireNotes", v)}

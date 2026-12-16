@@ -38,6 +38,14 @@ export class JobVacancy {
     candidateReturnSlaBusinessDays?: number;
     affirmativePcd?: boolean;
     publishGoogleJobs?: boolean;
+    /** Entra no Portal de Vagas Gesint (vitrine geral do site). */
+    jobBoard?: boolean;
+    /** No Portal de Vagas a empresa não aparece. */
+    confidential?: boolean;
+    stateId?: string | null;
+    stateCode?: string | null;
+    cityId?: string | null;
+    cityName?: string | null;
     candidateCount?: number;
     createdAt?: string;
     updatedAt?: string;
@@ -71,4 +79,8 @@ export class JobVacancyCreateDto {
     candidateReturnSlaBusinessDays?: number;
     affirmativePcd?: boolean;
     publishGoogleJobs?: boolean;
+    jobBoard?: boolean;
+    confidential?: boolean;
+    stateId?: string;
+    cityId?: string;
 }

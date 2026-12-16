@@ -22,12 +22,15 @@ import {
     COMPETENCY_TYPE_LABELS,
     competencyTypeFromSubtitle,
     JOB_POSITION_COMPETENCY_USAGE_ITEMS,
+    JOB_POSITION_COMPETENCY_USAGE_LABELS,
 } from "@/modules/dp/organization/jobposition/competency/lib/job-position-competency.options";
 import { jobPositionCompetencyService } from "@/modules/dp/organization/jobposition/competency/services/job-position-competency.service";
 import { JOBPOSITION_CLIENT_MESSAGES } from "@/modules/dp/organization/jobposition/exceptions/jobposition.messages";
 import { developmentPlanDomainOptionsService } from "@/modules/rh/person/developmentplan/services/development-plan-domain-options.service";
 import { useFormDirtyByComparison } from "@/shared/components/crud/useFormDirtyByComparison";
+import { Plus, Trash2 } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
+import { DataTable } from "@/shared/components/ui/DataTable";
 import {
     InputAutocomplete,
     InputCheckbox,
@@ -38,6 +41,7 @@ import type { SelectItem } from "@/shared/components/ui/input/select-item.types"
 import { LineContainer } from "@/shared/components/ui/line-container/LineContainer";
 import { Modal } from "@/shared/components/ui/Modal";
 import { ExceptionCapture } from "@/shared/exceptions";
+import { type TableColumnConfig, TableDataType } from "@/shared/types/table.types";
 import {confirmDiscardChanges} from "@/shared/workspace/dirty-tab-guard";
 
 const COMPETENCY_OPTIONS = {
@@ -54,10 +58,10 @@ type JobPositionCompetencyFormModalProps = {
     jobPositionId?: string | null;
     requirementId?: string | null;
     onSaved?: () => void;
-    /** Cadastro novo: a competência fica no formulário do cargo e grava no Salvar. */
-    onLocalCommit?: (_dto: JobPositionCompetencyCreateDto) => void;
+    /** Cadastro novo: as competências ficam no formulário do cargo e gravam no Salvar. */
+    onLocalCommit?: (_items: JobPositionCompetencyCreateDto[]) => void;
     localDraft?: JobPositionCompetencyCreateDto | null;
-    /** Competências já incluídas no cadastro novo, para não repetir o catálogo. */
+    /** Competências já no cargo (ou no cadastro novo), para não repetir o catálogo. */
     takenCompetencyIds?: string[];
 };
 
@@ -76,12 +80,15 @@ export function JobPositionCompetencyFormModal({
     const isLocal = Boolean(onLocalCommit);
     const isEditing = !isLocal && Boolean(requirementId);
     const positionId = jobPositionId ?? "";
+    /** Adicionar (não editar): vai montando uma lista no modal e o Cadastrar leva todas de uma vez. */
+    const isBatch = !isEditing && !localDraft;
     const [form, setForm] = useState<JobPositionCompetencyCreateDto>(() =>
         emptyJobPositionCompetencyForm(positionId),
     );
     const [baseline, setBaseline] = useState<JobPositionCompetencyCreateDto | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [versionNumber, setVersionNumber] = useState<number | undefined>();
+    const [batch, setBatch] = useState<JobPositionCompetencyCreateDto[]>([]);
 
     const detailQuery = useQuery({
         queryKey: jobPositionCompetencyKeys.detail(requirementId ?? ""),
@@ -111,6 +118,7 @@ export function JobPositionCompetencyFormModal({
 
     useEffect(() => {
         if (!open) return;
+        setBatch([]);
         if (isLocal) {
             const next = localDraft
                 ? { ...localDraft, usedIn: [...(localDraft.usedIn ?? [])] }
@@ -139,28 +147,83 @@ export function JobPositionCompetencyFormModal({
         setError(null);
     }, [open, isLocal, isEditing, detailQuery.data, positionId, localDraft]);
 
-    const isDirty = useFormDirtyByComparison(form, baseline);
+    const isDirty = useFormDirtyByComparison(form, baseline) || batch.length > 0;
+
+    const expectedLevelLabels = useMemo(
+        () => Object.fromEntries(expectedLevelItems.map((item) => [item.value, item.label])),
+        [expectedLevelItems],
+    );
+
+    /** Campos obrigatórios e competência repetida (no cargo ou na lista do modal). */
+    const validateItem = (
+        item: JobPositionCompetencyCreateDto,
+        pending: JobPositionCompetencyCreateDto[],
+    ): string | null => {
+        if (!item.competencyId) return "Selecione a competência do catálogo.";
+        if (!item.expectedLevel) return "Selecione o nível esperado.";
+        if (!item.validFrom) return "Informe a data de início da vigência.";
+        const taken = new Set(takenCompetencyIds ?? []);
+        // Editando: a competência original da linha não conta como repetida.
+        if (!isBatch && baseline?.competencyId) taken.delete(baseline.competencyId);
+        if (taken.has(item.competencyId)) return "Esta competência já está no cargo.";
+        if (pending.some((other) => other.competencyId === item.competencyId)) {
+            return "Esta competência já está na lista.";
+        }
+        return null;
+    };
+
+    const addToBatch = () => {
+        setError(null);
+        const itemError = validateItem(form, batch);
+        if (itemError) {
+            setError(itemError);
+            return;
+        }
+        setBatch((prev) => [...prev, { ...form, usedIn: [...form.usedIn], clientId: crypto.randomUUID() }]);
+        // Nível, vigência e uso ficam: costumam se repetir entre as competências do mesmo cargo.
+        setForm((prev) => ({ ...prev, competencyId: "", competencyName: "", competencyType: undefined }));
+    };
+
+    const removeFromBatch = (clientId?: string) => {
+        setBatch((prev) => prev.filter((item) => item.clientId !== clientId));
+    };
 
     const saveMutation = useMutation({
-        mutationFn: async (dto: JobPositionCompetencyCreateDto) => {
-            const payload = jobPositionCompetencyToApiPayload({ ...dto, jobPositionId: positionId });
+        mutationFn: async (items: JobPositionCompetencyCreateDto[]) => {
             if (isEditing && requirementId) {
-                return jobPositionCompetencyService.update(requirementId, payload as never);
+                const payload = jobPositionCompetencyToApiPayload({ ...items[0], jobPositionId: positionId });
+                await jobPositionCompetencyService.update(requirementId, payload as never);
+                return 1;
             }
-            return jobPositionCompetencyService.create(payload as never);
+            // Uma por vez: a que gravou sai da lista, então um erro no meio deixa só as que faltam.
+            for (const item of items) {
+                const payload = jobPositionCompetencyToApiPayload({ ...item, jobPositionId: positionId });
+                await jobPositionCompetencyService.create(payload as never);
+                setBatch((prev) => prev.filter((other) => other.clientId !== item.clientId));
+            }
+            return items.length;
         },
-        onSuccess: async () => {
+        onSuccess: async (count) => {
             await queryClient.invalidateQueries({ queryKey: jobPositionCompetencyKeys.all });
             if (requirementId) {
                 await queryClient.invalidateQueries({
                     queryKey: jobPositionCompetencyKeys.detail(requirementId),
                 });
             }
-            toast.success(isEditing ? "Nova versão da competência criada" : "Competência vinculada");
+            toast.success(
+                isEditing
+                    ? "Nova versão da competência criada"
+                    : count > 1
+                      ? `${count} competências vinculadas`
+                      : "Competência vinculada",
+            );
             onSaved?.();
             onClose();
         },
-        onError: (err: unknown) => {
+        onError: async (err: unknown) => {
+            // Parte da lista pode ter gravado: a tabela do cargo precisa mostrar essas.
+            await queryClient.invalidateQueries({ queryKey: jobPositionCompetencyKeys.all });
+            onSaved?.();
             const ex = ExceptionCapture.handle(err, {
                 fallbackMessage: JOBPOSITION_CLIENT_MESSAGES.COMPETENCY_SAVE_FAILED,
             });
@@ -213,31 +276,91 @@ export function JobPositionCompetencyFormModal({
             setError("Salve o cargo antes de vincular competências.");
             return;
         }
-        if (!form.competencyId) {
-            setError("Selecione a competência do catálogo.");
-            return;
-        }
-        if (!form.expectedLevel) {
-            setError("Selecione o nível esperado.");
-            return;
-        }
-        if (!form.validFrom) {
-            setError("Informe a data de início da vigência.");
-            return;
-        }
-        if (isLocal) {
-            const taken = new Set(takenCompetencyIds ?? []);
-            if (localDraft?.competencyId) taken.delete(localDraft.competencyId);
-            if (taken.has(form.competencyId)) {
-                setError("Esta competência já está no cadastro.");
+        let items: JobPositionCompetencyCreateDto[];
+        if (isBatch) {
+            items = [...batch];
+            // Competência escolhida e ainda não incluída também vai: não se perde por esquecer o "Incluir".
+            if (form.competencyId) {
+                const itemError = validateItem(form, batch);
+                if (itemError) {
+                    setError(itemError);
+                    return;
+                }
+                items.push({ ...form, usedIn: [...form.usedIn], clientId: crypto.randomUUID() });
+            }
+            if (items.length === 0) {
+                setError("Inclua ao menos uma competência na lista.");
                 return;
             }
-            onLocalCommit?.(form);
+        } else {
+            const itemError = validateItem(form, []);
+            if (itemError) {
+                setError(itemError);
+                return;
+            }
+            items = [form];
+        }
+        if (isLocal) {
+            onLocalCommit?.(items);
             onClose();
             return;
         }
-        saveMutation.mutate(form);
+        if (isBatch) setBatch(items);
+        saveMutation.mutate(items);
     };
+
+    const batchColumns = useMemo<TableColumnConfig[]>(
+        () => [
+            {
+                id: "competencyName",
+                columnName: "Competência",
+                fieldValue: "competencyName",
+                dataType: TableDataType.TEXT,
+            },
+            {
+                id: "expectedLevel",
+                columnName: "Nível esperado",
+                fieldValue: "expectedLevel",
+                dataType: TableDataType.BADGE,
+                badgeLabels: expectedLevelLabels,
+            },
+            {
+                id: "usedInLabel",
+                columnName: "Usada em",
+                fieldValue: "usedInLabel",
+                dataType: TableDataType.TEXT,
+                className: "hidden md:table-cell",
+                headerClassName: "hidden md:table-cell",
+            },
+            {
+                id: "validFrom",
+                columnName: "Vigente de",
+                fieldValue: "validFrom",
+                dataType: TableDataType.DATE,
+            },
+        ],
+        [expectedLevelLabels],
+    );
+
+    const batchRows = useMemo(
+        () =>
+            batch.map((item) => ({
+                ...item,
+                id: item.clientId ?? item.competencyId,
+                usedInLabel: item.usedIn
+                    .map((usage) => JOB_POSITION_COMPETENCY_USAGE_LABELS[usage] ?? usage)
+                    .join(" · "),
+            })),
+        [batch],
+    );
+
+    const submitLabel = isEditing
+        ? "Criar nova versão"
+        : localDraft
+          ? "Atualizar"
+          : batch.length > 0
+            ? `Cadastrar (${batch.length + (validateItem(form, batch) === null ? 1 : 0)})`
+            : "Cadastrar";
 
     return (
         <Modal
@@ -256,7 +379,7 @@ export function JobPositionCompetencyFormModal({
                         Cancelar
                     </Button>
                     <Button type="submit" form={formId} loading={saveMutation.isPending}>
-                        {isEditing ? "Criar nova versão" : localDraft ? "Atualizar" : "Cadastrar"}
+                        {submitLabel}
                     </Button>
                 </LineContainer>
             }
@@ -276,6 +399,7 @@ export function JobPositionCompetencyFormModal({
                                         selectedLabel={form.competencyName ?? ""}
                                         onSearch={searchCompetencies}
                                         onValueChange={(v, selected?: SelectItem) => {
+                                            setError(null);
                                             update("competencyId", v);
                                             update("competencyName", selected?.label ?? "");
                                             update("competencyType", competencyTypeFromSubtitle(selected?.description));
@@ -340,6 +464,50 @@ export function JobPositionCompetencyFormModal({
                                             })}
                                         </div>
                                     </div>
+                                    {isBatch ? (
+                                        <div className="flex justify-end sm:col-span-12">
+                                            <Button
+                                                type="button"
+                                                variant="secondary"
+                                                size="sm"
+                                                leftIcon={<Plus className="size-4" strokeWidth={2} />}
+                                                onClick={addToBatch}
+                                            >
+                                                Incluir na lista
+                                            </Button>
+                                        </div>
+                                    ) : null}
+                                    {isBatch ? (
+                                        <div className="min-w-0 sm:col-span-12">
+                                            <div className="mb-3 flex items-center justify-between gap-3">
+                                                <h4 className="text-sm font-semibold text-base-content">
+                                                    Competências a cadastrar
+                                                </h4>
+                                                <span className="text-xs text-base-content/55">
+                                                    {batch.length} na lista
+                                                </span>
+                                            </div>
+                                            <DataTable
+                                                data={batchRows}
+                                                columns={batchColumns}
+                                                rowKey="id"
+                                                compact
+                                                emptyMessage="Escolha a competência e use Incluir na lista. Repita para incluir outras."
+                                                renderActions={(row) => (
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="xs"
+                                                        leftIcon={<Trash2 className="size-4" />}
+                                                        aria-label={`Tirar ${row.competencyName ?? "competência"} da lista`}
+                                                        title="Tirar da lista"
+                                                        onClick={() => removeFromBatch(row.clientId)}
+                                                        disabled={saveMutation.isPending}
+                                                    />
+                                                )}
+                                            />
+                                        </div>
+                                    ) : null}
                                     {error ? (
                                         <p className="text-sm font-medium text-error sm:col-span-12">{error}</p>
                                     ) : null}

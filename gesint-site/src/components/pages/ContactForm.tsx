@@ -54,8 +54,8 @@ export function ContactForm() {
                 <TextField label="Empresa" name="empresa" placeholder="Nome da empresa" autoComplete="organization" value={company} onChange={(event) => setCompany(event.target.value)}/>
                 <TextField label="E-mail corporativo" type="email" name="email" placeholder="voce@suaempresa.com.br" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required/>
                 <TextField label="Telefone" type="tel" name="telefone" placeholder="(00) 00000-0000" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)}/>
-                <SelectField label="Tamanho do time" name="tamanho" options={teamSizes} value={teamSize} onChange={(event) => setTeamSize(event.target.value)}/>
-                <SelectField label="Interesse" name="interesse" options={interests} value={interest} onChange={(event) => setInterest(event.target.value)}/>
+                <SelectField label="Tamanho do time" name="tamanho" options={teamSizes} value={teamSize} onValueChange={setTeamSize}/>
+                <SelectField label="Interesse" name="interesse" options={interests} value={interest} onValueChange={setInterest}/>
             </div>
             <TextAreaField label="Conte um pouco da sua rotina" name="mensagem" placeholder="Quais desafios de DP e RH vocês têm hoje?" value={message} onChange={(event) => setMessage(event.target.value)} required/>
             <label className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden>

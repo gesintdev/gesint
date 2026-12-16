@@ -23,6 +23,16 @@ public final class TenantException {
                 TenantExceptions.SUSPENDED_CODE, TenantExceptions.SUSPENDED_MSG, HttpStatus.FORBIDDEN);
     }
 
+    public static BusinessException blocked() {
+        return new BusinessException(
+                TenantExceptions.BLOCKED_CODE, TenantExceptions.BLOCKED_MSG, HttpStatus.FORBIDDEN);
+    }
+
+    public static BusinessException inactive() {
+        return new BusinessException(
+                TenantExceptions.INACTIVE_CODE, TenantExceptions.INACTIVE_MSG, HttpStatus.FORBIDDEN);
+    }
+
     public static BusinessException mismatch() {
         return new BusinessException(
                 TenantExceptions.MISMATCH_CODE, TenantExceptions.MISMATCH_MSG, HttpStatus.FORBIDDEN);

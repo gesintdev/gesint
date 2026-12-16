@@ -26,6 +26,7 @@ import br.com.gesint.modules.rh.person.collaborators.people.repository.Collabora
 import br.com.gesint.modules.root.search.document.SearchDocumentType;
 import br.com.gesint.modules.root.search.document.service.ISearchDocumentIndexer;
 import br.com.gesint.modules.root.search.service.provider.CollaboratorGlobalSearchProvider;
+import br.com.gesint.modules.storage.service.IStorageService;
 
 @Service
 public class CollaboratorProfileService {
@@ -37,6 +38,7 @@ public class CollaboratorProfileService {
     private final AddressReferenceResolver addressReferenceResolver;
     private final ISearchDocumentIndexer searchDocumentIndexer;
     private final CollaboratorAccessCodeGenerator accessCodeGenerator;
+    private final IStorageService storageService;
 
     public CollaboratorProfileService(
             CollaboratorRepository collaboratorRepository,
@@ -45,7 +47,8 @@ public class CollaboratorProfileService {
             CollaboratorContactRepository contactRepository,
             AddressReferenceResolver addressReferenceResolver,
             ISearchDocumentIndexer searchDocumentIndexer,
-            CollaboratorAccessCodeGenerator accessCodeGenerator) {
+            CollaboratorAccessCodeGenerator accessCodeGenerator,
+            IStorageService storageService) {
         this.collaboratorRepository = collaboratorRepository;
         this.collaboratorMapper = collaboratorMapper;
         this.addressRepository = addressRepository;
@@ -53,6 +56,7 @@ public class CollaboratorProfileService {
         this.addressReferenceResolver = addressReferenceResolver;
         this.searchDocumentIndexer = searchDocumentIndexer;
         this.accessCodeGenerator = accessCodeGenerator;
+        this.storageService = storageService;
     }
 
     /**
@@ -137,9 +141,11 @@ public class CollaboratorProfileService {
         collaborator.setFatherName(dto.getFatherName());
         collaborator.setNationality(dto.getNationality());
         collaborator.setPisPasep(dto.getPisPasep());
+        UUID previousPhotoObjectId = collaborator.getPhotoObjectId();
         collaborator.setPhotoObjectId(dto.getPhotoObjectId());
         applyBranchScope(collaborator, request.getCompanyId());
         collaboratorRepository.save(collaborator);
+        storageService.releaseReplacedObjectInternal(previousPhotoObjectId, collaborator.getPhotoObjectId());
         return collaboratorId;
     }
 

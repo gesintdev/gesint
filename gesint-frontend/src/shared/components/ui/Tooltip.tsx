@@ -19,6 +19,8 @@ import { POPOVER_EDGE } from "@/shared/components/ui/input/popover-placement";
 
 export type TooltipPlacement = "top" | "bottom" | "left" | "right";
 
+export type TooltipAlign = "center" | "start";
+
 export type TooltipColor = "neutral" | "primary" | "secondary" | "accent" | "info" | "success" | "warning" | "error";
 
 type TooltipProps = {
@@ -31,12 +33,16 @@ type TooltipProps = {
     descriptionDelay?: number;
     /** Lado preferido. Se não couber na tela, troca para o oposto e depois para os laterais. */
     placement?: TooltipPlacement;
+    /** Alinhamento no eixo do gatilho (só em `top`/`bottom`): `start` encosta o balão e a seta no início. */
+    align?: TooltipAlign;
     color?: TooltipColor;
     /** Atraso em ms antes de abrir no hover. */
     delay?: number;
     /** Força aberto (`true`) ou fechado (`false`). Sem valor, abre por hover/foco. */
     open?: boolean;
     disabled?: boolean;
+    /** Gatilho em bloco (`flex`), para envolver um campo de formulário sem herdar o recuo da linha. */
+    block?: boolean;
     /** Classes do wrapper do gatilho. */
     className?: string;
 };
@@ -84,19 +90,26 @@ const COLOR_CLASS: Record<TooltipColor, string> = {
     error: "tooltip-error",
 };
 
-function fitsInViewport(placement: TooltipPlacement, anchor: DOMRect, width: number, height: number) {
+function fitsInViewport(
+    placement: TooltipPlacement,
+    anchor: DOMRect,
+    width: number,
+    height: number,
+    _align: TooltipAlign,
+) {
     const maxX = window.innerWidth - POPOVER_EDGE;
     const maxY = window.innerHeight - POPOVER_EDGE;
-    const centerX = anchor.left + anchor.width / 2;
     const centerY = anchor.top + anchor.height / 2;
-    const fitsX = centerX - width / 2 >= POPOVER_EDGE && centerX + width / 2 <= maxX;
     const fitsY = centerY - height / 2 >= POPOVER_EDGE && centerY + height / 2 <= maxY;
+
+    // Em cima/embaixo o balão desliza na horizontal até caber (ver horizontalShift): basta caber na largura.
+    const fitsWidth = width <= window.innerWidth - POPOVER_EDGE * 2;
 
     switch (placement) {
         case "top":
-            return anchor.top - TOOLTIP_OFFSET - height >= POPOVER_EDGE && fitsX;
+            return anchor.top - TOOLTIP_OFFSET - height >= POPOVER_EDGE && fitsWidth;
         case "bottom":
-            return anchor.bottom + TOOLTIP_OFFSET + height <= maxY && fitsX;
+            return anchor.bottom + TOOLTIP_OFFSET + height <= maxY && fitsWidth;
         case "left":
             return anchor.left - TOOLTIP_OFFSET - width >= POPOVER_EDGE && fitsY;
         case "right":
@@ -105,9 +118,25 @@ function fitsInViewport(placement: TooltipPlacement, anchor: DOMRect, width: num
 }
 
 /** Primeiro lado que cabe inteiro: preferido, oposto, laterais. Nenhum cabe: fica no preferido. */
-function resolvePlacement(preferred: TooltipPlacement, anchor: DOMRect, width: number, height: number) {
+function resolvePlacement(
+    preferred: TooltipPlacement,
+    anchor: DOMRect,
+    width: number,
+    height: number,
+    align: TooltipAlign,
+) {
     const candidates = [preferred, OPPOSITE[preferred], ...PERPENDICULAR[preferred]];
-    return candidates.find((side) => fitsInViewport(side, anchor, width, height)) ?? preferred;
+    return candidates.find((side) => fitsInViewport(side, anchor, width, height, align)) ?? preferred;
+}
+
+/** Quanto o balão de cima/embaixo precisa andar na horizontal para não sair da tela (a seta fica no gatilho). */
+function horizontalShift(placement: TooltipPlacement, anchor: DOMRect, width: number, align: TooltipAlign) {
+    if (placement !== "top" && placement !== "bottom") return 0;
+    const left = align === "start" ? anchor.left : anchor.left + anchor.width / 2 - width / 2;
+    const maxRight = window.innerWidth - POPOVER_EDGE;
+    if (left < POPOVER_EDGE) return POPOVER_EDGE - left;
+    if (left + width > maxRight) return Math.max(POPOVER_EDGE - left, maxRight - (left + width));
+    return 0;
 }
 
 function hasContent(node: ReactNode) {
@@ -117,6 +146,8 @@ function hasContent(node: ReactNode) {
 type Layout = {
     rect: DOMRect;
     placement: TooltipPlacement;
+    /** Deslocamento horizontal do balão para caber na tela. */
+    shiftX: number;
     visible: boolean;
     /** `<dialog>` aberto do `Modal` (top layer) ou `body`. */
     container: HTMLElement;
@@ -140,10 +171,12 @@ export function Tooltip({
     description,
     descriptionDelay = 0,
     placement = "top",
+    align = "center",
     color = "neutral",
     delay = 0,
     open,
     disabled = false,
+    block = false,
     className,
 }: TooltipProps) {
     const tooltipId = useId();
@@ -208,9 +241,10 @@ export function Tooltip({
             width = chromeX + Math.max(textWidth(title), textWidth(descriptionBox));
             height = height - (revealRef.current?.offsetHeight ?? 0) + descriptionBox.offsetHeight;
         }
-        const side = resolvePlacement(placement, rect, width, height);
-        setLayout((current) => (current ? { ...current, rect, placement: side } : current));
-    }, [placement]);
+        const side = resolvePlacement(placement, rect, width, height, align);
+        const shiftX = horizontalShift(side, rect, width, align);
+        setLayout((current) => (current ? { ...current, rect, placement: side, shiftX } : current));
+    }, [placement, align]);
 
     // 1º render: balão invisível na posição do gatilho, só para medir.
     useLayoutEffect(() => {
@@ -224,6 +258,7 @@ export function Tooltip({
         setLayout({
             rect: trigger.getBoundingClientRect(),
             placement,
+            shiftX: 0,
             visible: false,
             container: trigger.closest<HTMLElement>("dialog[open]") ?? document.body,
         });
@@ -272,7 +307,7 @@ export function Tooltip({
         <>
             <span
                 ref={triggerRef}
-                className={clsx("inline-flex", className)}
+                className={clsx(block ? "flex" : "inline-flex", className)}
                 aria-describedby={layout ? tooltipId : undefined}
                 onPointerEnter={onPointerEnter}
                 onPointerLeave={hide}
@@ -295,6 +330,7 @@ export function Tooltip({
                                   PLACEMENT_CLASS[layout.placement],
                                   COLOR_CLASS[color],
                                   hasDescription && "gesint-tooltip--rich",
+                                  align === "start" && "gesint-tooltip--start",
                                   layout.visible && "tooltip-open",
                               )}
                               style={{
@@ -306,7 +342,13 @@ export function Tooltip({
                                   height: layout.rect.height,
                               }}
                           >
-                              <div ref={contentRef} id={tooltipId} role="tooltip" className="tooltip-content">
+                              <div
+                                  ref={contentRef}
+                                  id={tooltipId}
+                                  role="tooltip"
+                                  className="tooltip-content"
+                                  style={layout.shiftX ? { marginLeft: layout.shiftX } : undefined}
+                              >
                                   <motion.div
                                       ref={bodyRef}
                                       className="gesint-tooltip__body"

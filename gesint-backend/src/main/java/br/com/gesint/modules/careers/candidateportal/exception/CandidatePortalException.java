@@ -31,13 +31,6 @@ public final class CandidatePortalException extends BusinessException {
                 HttpStatus.BAD_REQUEST);
     }
 
-    public static CandidatePortalException emailInUse() {
-        return new CandidatePortalException(
-                CandidatePortalExceptions.EMAIL_IN_USE_CODE,
-                CandidatePortalExceptions.EMAIL_IN_USE_MSG,
-                HttpStatus.CONFLICT);
-    }
-
     public static CandidatePortalException invalidCredentials() {
         return new CandidatePortalException(
                 CandidatePortalExceptions.INVALID_CREDENTIALS_CODE,
@@ -127,5 +120,12 @@ public final class CandidatePortalException extends BusinessException {
                 CandidatePortalExceptions.PRE_ADMISSION_DOCUMENT_TYPE_CODE,
                 CandidatePortalExceptions.PRE_ADMISSION_DOCUMENT_TYPE_MSG,
                 HttpStatus.BAD_REQUEST);
+    }
+
+    public static CandidatePortalException emailNotVerified() {
+        return new CandidatePortalException(
+                CandidatePortalExceptions.EMAIL_NOT_VERIFIED_CODE,
+                CandidatePortalExceptions.EMAIL_NOT_VERIFIED_MSG,
+                HttpStatus.FORBIDDEN);
     }
 }

@@ -52,6 +52,13 @@ public class JobVacancyResponseDto {
     private final Boolean affirmativePcd;
     @JsonProperty("publishGoogleJobs")
     private final Boolean publishGoogleJobs;
+    @JsonProperty("jobBoard")
+    private final Boolean jobBoard;
+    private final Boolean confidential;
+    private final UUID stateId;
+    private final String stateCode;
+    private final UUID cityId;
+    private final String cityName;
     private final Integer candidateCount;
     private final OffsetDateTime createdAt;
     private final OffsetDateTime updatedAt;

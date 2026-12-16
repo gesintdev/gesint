@@ -2,15 +2,17 @@ package br.com.gesint.modules.storage.service;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.HexFormat;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -18,6 +20,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import br.com.gesint.core.branch.BranchContextHolder;
@@ -48,6 +52,8 @@ public class StorageService implements IStorageService {
     private final StorageProperties properties;
     private final StorageAttachmentAccessGuard attachmentAccessGuard;
     private final AuditTrailRecorder auditTrail;
+    private final StorageBlobStore blobStore;
+    private final List<StorageObjectReferences> objectReferences;
 
     public StorageService(
             StorageObjectRepository objectRepository,
@@ -55,13 +61,17 @@ public class StorageService implements IStorageService {
             StorageMapper mapper,
             StorageProperties properties,
             StorageAttachmentAccessGuard attachmentAccessGuard,
-            AuditTrailRecorder auditTrail) {
+            AuditTrailRecorder auditTrail,
+            StorageBlobStore blobStore,
+            List<StorageObjectReferences> objectReferences) {
         this.objectRepository = objectRepository;
         this.linkRepository = linkRepository;
         this.mapper = mapper;
         this.properties = properties;
         this.attachmentAccessGuard = attachmentAccessGuard;
         this.auditTrail = auditTrail;
+        this.blobStore = blobStore;
+        this.objectReferences = objectReferences;
     }
 
     @Override
@@ -92,40 +102,37 @@ public class StorageService implements IStorageService {
         try {
             UUID objectId = UUID.randomUUID();
             String safeName = sanitizeFilename(file.getOriginalFilename());
-            String objectKey = objectId + "/" + safeName;
-            Path basePath = Path.of(properties.localBasePath()).toAbsolutePath().normalize();
-            Path targetDir = basePath.resolve(objectId.toString());
-            Files.createDirectories(targetDir);
-            Path targetFile = targetDir.resolve(safeName);
+            String objectKey = blobStore.objectKey(objectId, safeName);
 
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            StorageBlobStore.StoredBlob stored;
             try (InputStream in = file.getInputStream();
                     DigestInputStream din = new DigestInputStream(in, digest)) {
-                Files.copy(din, targetFile, StandardCopyOption.REPLACE_EXISTING);
+                stored = blobStore.put(objectKey, din, file.getSize(), file.getContentType());
             }
             String sha256Hex = HexFormat.of().formatHex(digest.digest());
             String etag = sha256Hex;
 
             StorageObject entity = StorageObject.builder()
-                    .bucket(properties.bucket() != null ? properties.bucket() : "gesint-local")
-                    .objectKey(objectKey)
+                    .bucket(stored.bucket())
+                    .objectKey(stored.objectKey())
                     .versionId("null")
                     .isLatest(true)
                     .contentType(file.getContentType())
                     .contentLength(file.getSize())
                     .etag(etag)
                     .storageClass("STANDARD")
-                    .localFilePath(targetFile.toString())
+                    .localFilePath(stored.localFilePath())
                     .sha256Hex(sha256Hex)
-                    .metadata(new HashMap<>())
+                    .metadata(new HashMap<>(Map.of("environment", blobStore.environment())))
                     .companyId(resolveCompanyId(companyId))
                     .build();
             entity.setStatus(StatusEnum.ACTIVE);
             return mapper.toObjectResponse(objectRepository.save(entity));
         } catch (IOException | NoSuchAlgorithmException e) {
             log.error(
-                    "Falha ao gravar arquivo em {} (name={}, size={}, contentType={}): {}",
-                    properties.localBasePath(),
+                    "Falha ao gravar arquivo ({}) (name={}, size={}, contentType={}): {}",
+                    properties.usesR2() ? "R2 " + properties.bucket() : properties.localBasePath(),
                     file.getOriginalFilename(),
                     file.getSize(),
                     file.getContentType(),
@@ -205,6 +212,7 @@ public class StorageService implements IStorageService {
         if (entityType == null || entityId == null || linkRole == null || linkRole.isBlank()) {
             return;
         }
+        Set<UUID> unlinkedObjectIds = new LinkedHashSet<>();
         linkRepository
                 .findAllByEntityTypeAndEntityIdAndStatusNot(entityType, entityId, StatusEnum.DELETED)
                 .stream()
@@ -212,7 +220,47 @@ public class StorageService implements IStorageService {
                 .forEach(link -> {
                     link.setStatus(StatusEnum.DELETED);
                     linkRepository.save(link);
+                    unlinkedObjectIds.add(link.getStorageObjectId());
                 });
+        // Arquivo substituido que nada mais usa vai para a lixeira.
+        unlinkedObjectIds.forEach(this::trashIfUnused);
+    }
+
+    @Override
+    @Transactional
+    public void releaseReplacedObjectInternal(UUID previousObjectId, UUID currentObjectId) {
+        if (previousObjectId != null && !previousObjectId.equals(currentObjectId)) {
+            trashIfUnused(previousObjectId);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void releaseObjectInternal(String entityType, UUID entityId, UUID objectId) {
+        if (objectId == null) {
+            return;
+        }
+        if (entityType != null && entityId != null) {
+            linkRepository.findAllByStorageObjectIdAndStatusNot(objectId, StatusEnum.DELETED).stream()
+                    .filter(link -> entityType.equals(link.getEntityType()) && entityId.equals(link.getEntityId()))
+                    .forEach(link -> {
+                        link.setStatus(StatusEnum.DELETED);
+                        linkRepository.save(link);
+                    });
+        }
+        trashIfUnused(objectId);
+    }
+
+    /** Lixeira so quando nenhum vinculo ativo e nenhum campo de outro modulo aponta para o objeto. */
+    private void trashIfUnused(UUID objectId) {
+        if (objectId == null
+                || !linkRepository
+                        .findAllByStorageObjectIdAndStatusNot(objectId, StatusEnum.DELETED)
+                        .isEmpty()
+                || objectReferences.stream().anyMatch(references -> references.isReferenced(objectId))) {
+            return;
+        }
+        objectRepository.findByIdAndStatusNot(objectId, StatusEnum.DELETED).ifPresent(this::deleteAndTrash);
     }
 
     @Override
@@ -230,12 +278,11 @@ public class StorageService implements IStorageService {
         return linkRepository
                 .findAllByEntityTypeAndEntityIdAndStatusNot(entityType, entityId, StatusEnum.DELETED)
                 .stream()
-                .map(link -> {
-                    StorageObject object = objectRepository
-                            .findByIdAndStatusNot(link.getStorageObjectId(), StatusEnum.DELETED)
-                            .orElse(null);
-                    return mapper.toLinkResponse(link, object);
-                })
+                // Vinculo cujo arquivo foi excluido nao aparece (dados de antes de a exclusao desativar o vinculo).
+                .flatMap(link -> objectRepository
+                        .findByIdAndStatusNot(link.getStorageObjectId(), StatusEnum.DELETED)
+                        .map(object -> mapper.toLinkResponse(link, object))
+                        .stream())
                 .toList();
     }
 
@@ -269,13 +316,10 @@ public class StorageService implements IStorageService {
     @Transactional(readOnly = true)
     public InputStream downloadInternal(UUID objectId) {
         StorageObject object = findActiveObject(objectId);
-        Path path = Path.of(object.getLocalFilePath());
-        if (!Files.isRegularFile(path)) {
-            throw StorageException.fileMissing();
-        }
         try {
-            return Files.newInputStream(path);
+            return blobStore.open(object);
         } catch (IOException e) {
+            log.warn("Arquivo do objeto {} indisponivel: {}", objectId, e.getMessage());
             throw StorageException.fileMissing();
         }
     }
@@ -293,8 +337,51 @@ public class StorageService implements IStorageService {
     @PreAuthorize("hasAuthority('storage:delete')")
     public void delete(UUID objectId) {
         StorageObject object = findActiveObject(objectId);
+        linkRepository.findAllByStorageObjectIdAndStatusNot(objectId, StatusEnum.DELETED).forEach(link -> {
+            link.setStatus(StatusEnum.DELETED);
+            linkRepository.save(link);
+        });
+        deleteAndTrash(object);
+    }
+
+    /**
+     * Exclusao logica do registro e arquivo movido para a lixeira ({@code trash/<chave>}). A copia para a lixeira
+     * acontece agora; o original so e apagado depois do commit, entao um rollback nao perde o arquivo.
+     */
+    private void deleteAndTrash(StorageObject object) {
         object.setStatus(StatusEnum.DELETED);
+        String originalBucket = object.getBucket();
+        String originalKey = object.getObjectKey();
+        String originalLocalPath = object.getLocalFilePath();
+        try {
+            blobStore.copyToTrash(object).ifPresent(trashed -> {
+                object.setObjectKey(trashed.objectKey());
+                object.setLocalFilePath(trashed.localFilePath());
+                Map<String, Object> metadata =
+                        new HashMap<>(object.getMetadata() != null ? object.getMetadata() : Map.of());
+                metadata.put("trashedFrom", originalKey);
+                metadata.put("trashedAt", Instant.now().toString());
+                object.setMetadata(metadata);
+                runAfterCommit(() -> blobStore.deleteQuietly(originalBucket, originalKey, originalLocalPath));
+            });
+        } catch (IOException e) {
+            // Arquivo ausente ou bucket fora do ar nao impede a exclusao do registro.
+            log.warn("Arquivo do objeto {} nao foi para a lixeira: {}", object.getId(), e.getMessage());
+        }
         objectRepository.save(object);
+    }
+
+    private static void runAfterCommit(Runnable action) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            action.run();
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                action.run();
+            }
+        });
     }
 
     private StorageObject findActiveObject(UUID objectId) {

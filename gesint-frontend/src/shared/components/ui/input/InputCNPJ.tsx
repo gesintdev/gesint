@@ -11,6 +11,8 @@ export type InputCNPJProps = InputFieldChromeProps & {
     value: string;
     onValueChange: (cnpj: string) => void;
     validate?: boolean;
+    /** Exibe spinner enquanto uma busca assíncrona (ex.: dados do CNPJ) está em andamento. */
+    loading?: boolean;
 };
 
 export function InputCNPJ({ value, onValueChange, validate = true, ...chrome }: InputCNPJProps) {

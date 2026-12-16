@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.gesint.admin.core.base.dto.PageableResponseDto;
 import br.com.gesint.admin.core.base.service.BaseService;
 import br.com.gesint.admin.core.entity.StatusEnum;
+import br.com.gesint.admin.core.text.DigitValues;
 import br.com.gesint.admin.modules.client.dto.ClientRequestDto;
 import br.com.gesint.admin.modules.client.dto.ClientResponseDto;
 import br.com.gesint.admin.modules.client.dto.TenantDatabaseTestResultDto;
@@ -29,10 +30,13 @@ import br.com.gesint.admin.modules.client.entity.TenantProvisioningStatusEnum;
 import br.com.gesint.admin.modules.client.entity.TenantRoutingModeEnum;
 import br.com.gesint.admin.modules.client.exception.ClientException;
 import br.com.gesint.admin.modules.client.mapper.ClientMapper;
+import br.com.gesint.admin.modules.client.repository.ClientAccessStateRepository;
+import br.com.gesint.admin.modules.client.repository.ClientAccessStateRepository.AccessState;
 import br.com.gesint.admin.modules.client.repository.ClientRepository;
 import br.com.gesint.admin.modules.clientbranch.service.TenantBranchProvisioner;
 import br.com.gesint.admin.modules.clientcontact.dto.ClientContactDto;
 import br.com.gesint.admin.modules.clientcontact.entity.ClientContact;
+import br.com.gesint.admin.modules.clientcontact.entity.ClientContactType;
 import br.com.gesint.admin.modules.clientcontact.repository.ClientContactRepository;
 import br.com.gesint.admin.modules.clientenvironmentconfig.entity.ClientEnvironmentConfig;
 import br.com.gesint.admin.modules.clientenvironmentconfig.repository.ClientEnvironmentConfigRepository;
@@ -47,12 +51,13 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
     private final TenantSchemaProvisioner schemaProvisioner;
     private final TenantUserProvisioner tenantUserProvisioner;
     private final TenantDatabaseDefaultsApplier tenantDatabaseDefaultsApplier;
-    private final MobileLoginCodeGenerator mobileLoginCodeGenerator;
+    private final CompanyCodeGenerator companyCodeGenerator;
     private final ClientEnvironmentConfigRepository environmentConfigRepository;
     private final TenantSchemaStructureSynchronizer structureSynchronizer;
     private final TenantDefaultDataProvisioner defaultDataProvisioner;
     private final TenantBranchBackfiller branchBackfiller;
     private final TenantBranchProvisioner tenantBranchProvisioner;
+    private final ClientAccessStateRepository accessStateRepository;
 
     public ClientService(
             ClientRepository repository,
@@ -62,12 +67,13 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
             TenantSchemaProvisioner schemaProvisioner,
             TenantUserProvisioner tenantUserProvisioner,
             TenantDatabaseDefaultsApplier tenantDatabaseDefaultsApplier,
-            MobileLoginCodeGenerator mobileLoginCodeGenerator,
+            CompanyCodeGenerator companyCodeGenerator,
             ClientEnvironmentConfigRepository environmentConfigRepository,
             TenantSchemaStructureSynchronizer structureSynchronizer,
             TenantDefaultDataProvisioner defaultDataProvisioner,
             TenantBranchBackfiller branchBackfiller,
-            TenantBranchProvisioner tenantBranchProvisioner) {
+            TenantBranchProvisioner tenantBranchProvisioner,
+            ClientAccessStateRepository accessStateRepository) {
         super(repository, mapper::toResponse, mapper::toEntity);
         this.repository = repository;
         this.mapper = mapper;
@@ -76,12 +82,13 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
         this.schemaProvisioner = schemaProvisioner;
         this.tenantUserProvisioner = tenantUserProvisioner;
         this.tenantDatabaseDefaultsApplier = tenantDatabaseDefaultsApplier;
-        this.mobileLoginCodeGenerator = mobileLoginCodeGenerator;
+        this.companyCodeGenerator = companyCodeGenerator;
         this.environmentConfigRepository = environmentConfigRepository;
         this.structureSynchronizer = structureSynchronizer;
         this.defaultDataProvisioner = defaultDataProvisioner;
         this.branchBackfiller = branchBackfiller;
         this.tenantBranchProvisioner = tenantBranchProvisioner;
+        this.accessStateRepository = accessStateRepository;
     }
 
     @Override
@@ -95,8 +102,9 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
     @Transactional(readOnly = true)
     @PreAuthorize("hasAuthority('platform:admin')")
     public List<ClientResponseDto> findAll(StatusEnum status) {
-        StatusEnum resolved = status == StatusEnum.INACTIVE ? StatusEnum.INACTIVE : StatusEnum.ACTIVE;
-        List<Client> clients = repository.findAllByStatusOrderByCreatedAtDesc(resolved);
+        // Inativo e bloqueado vem de admin.client_access_state (com motivo e vigencia), nao do status.
+        // A listagem traz todo cliente nao excluido; o estado vigente segue em blocked/inactive.
+        List<Client> clients = repository.findAllByStatusNotOrderByCreatedAtDesc(StatusEnum.DELETED);
         return toResponses(clients);
     }
 
@@ -112,7 +120,7 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
     @PreAuthorize("hasAuthority('platform:admin')")
     public PageableResponseDto<ClientResponseDto> findPage(int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
-        Page<Client> result = repository.findAllByStatus(StatusEnum.ACTIVE, pageable);
+        Page<Client> result = repository.findAllByStatusNot(StatusEnum.DELETED, pageable);
         List<ClientResponseDto> content = toResponses(result.getContent());
         return PageableResponseDto.<ClientResponseDto>builder()
                 .content(content)
@@ -132,7 +140,7 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
             throw ClientException.slugAlreadyExists();
         });
         Client entity = mapper.toEntity(request);
-        entity.setMobileLoginCode(generateUniqueMobileLoginCode());
+        entity.setCompanyCode(generateUniqueCompanyCode());
         entity.setStatus(StatusEnum.ACTIVE);
         Client saved = repository.save(entity);
         replaceContacts(saved.getId(), request.getContacts());
@@ -174,6 +182,20 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
         super.delete(id);
     }
 
+    /** Ativar sem motivo nao existe para cliente: o caminho e {@code /actions/status}. */
+    @Override
+    @PreAuthorize("hasAuthority('platform:admin')")
+    public void activate(UUID id) {
+        throw ClientException.statusChangeRequiresReason();
+    }
+
+    /** Inativar sem motivo nao existe para cliente: o caminho e {@code /actions/status}. */
+    @Override
+    @PreAuthorize("hasAuthority('platform:admin')")
+    public void deactivate(UUID id) {
+        throw ClientException.statusChangeRequiresReason();
+    }
+
     @Override
     protected Client findEntity(UUID id) {
         return repository.findByIdAndStatusNot(id, StatusEnum.DELETED).orElseThrow(ClientException::notFound);
@@ -187,7 +209,7 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
     private ClientResponseDto toResponse(Client entity) {
         List<ClientContact> contacts = contactRepository.findAllByClientIdAndStatusNotOrderBySortOrderAscCreatedAtAsc(
                 entity.getId(), StatusEnum.DELETED);
-        return mapper.toResponse(entity, contacts);
+        return withAccessState(mapper.toResponse(entity, contacts), accessStateRepository.find(entity.getId()));
     }
 
     private List<ClientResponseDto> toResponses(List<Client> clients) {
@@ -199,9 +221,22 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
                 .findAllByClientIdInAndStatusNotOrderBySortOrderAscCreatedAtAsc(ids, StatusEnum.DELETED)
                 .stream()
                 .collect(Collectors.groupingBy(ClientContact::getClientId));
+        Map<UUID, AccessState> states = accessStateRepository.findAll(ids);
         return clients.stream()
-                .map(client -> mapper.toResponse(client, byClient.getOrDefault(client.getId(), List.of())))
+                .map(client -> withAccessState(
+                        mapper.toResponse(client, byClient.getOrDefault(client.getId(), List.of())),
+                        states.getOrDefault(client.getId(), AccessState.RELEASED)))
                 .toList();
+    }
+
+    private static ClientResponseDto withAccessState(ClientResponseDto response, AccessState state) {
+        response.setBlocked(state.blocked());
+        response.setBlockReason(state.blockReason());
+        response.setBlockEndDate(state.blockEndDate());
+        response.setInactive(state.inactive());
+        response.setInactiveReason(state.inactiveReason());
+        response.setInactiveEndDate(state.inactiveEndDate());
+        return response;
     }
 
     private void replaceContacts(UUID clientId, List<ClientContactDto> contacts) {
@@ -225,10 +260,17 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
             if (dto == null || dto.getType() == null || dto.getValue() == null || dto.getValue().isBlank()) {
                 continue;
             }
+            // Telefone so com digitos: nenhum dado mascarado no banco.
+            String value = dto.getType() == ClientContactType.PHONE
+                    ? DigitValues.digits(dto.getValue())
+                    : dto.getValue().trim();
+            if (value == null) {
+                continue;
+            }
             created.add(ClientContact.builder()
                     .clientId(clientId)
                     .type(dto.getType())
-                    .value(dto.getValue().trim())
+                    .value(value)
                     .sortOrder(sortOrder++)
                     .status(StatusEnum.ACTIVE)
                     .build());
@@ -250,12 +292,12 @@ public class ClientService extends BaseService<Client, ClientRequestDto, ClientR
         environmentConfigRepository.save(config);
     }
 
-    private String generateUniqueMobileLoginCode() {
-        String mobileLoginCode;
+    private String generateUniqueCompanyCode() {
+        String companyCode;
         do {
-            mobileLoginCode = mobileLoginCodeGenerator.generate();
-        } while (repository.existsByMobileLoginCodeAndStatusNot(mobileLoginCode, StatusEnum.DELETED));
-        return mobileLoginCode;
+            companyCode = companyCodeGenerator.generate();
+        } while (repository.existsByCompanyCodeAndStatusNot(companyCode, StatusEnum.DELETED));
+        return companyCode;
     }
 
     private ClientEnvironmentConfig findEnvironmentConfig(UUID clientId) {

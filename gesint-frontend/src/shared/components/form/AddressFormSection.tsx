@@ -3,8 +3,9 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
+import { StateCityFields } from "@/shared/components/form/StateCityFields";
 import { FormSection } from "@/shared/components/ui/FormSection";
-import { InputCEP, InputSelectAutocomplete, InputString } from "@/shared/components/ui/input/index";
+import { InputCEP, InputString } from "@/shared/components/ui/input/index";
 import { ExceptionCapture } from "@/shared/exceptions";
 import { AppException } from "@/shared/exceptions/app.exception";
 import { addressService } from "@/shared/services/address.service";
@@ -162,43 +163,14 @@ export function AddressFormSection({
                 }}
                 wrapperClassName="sm:col-span-3"
             />
-            <InputSelectAutocomplete
-                label="UF"
-                value={value.stateId ?? ""}
-                selectedLabel={stateLabel}
-                onSearch={(query, page) => addressService.searchStates(query, page)}
-                onValueChange={(next, item) => {
-                    const stateChanged = next !== (value.stateId ?? "");
-                    emit(
-                        {
-                            ...value,
-                            stateId: next,
-                            cityId: stateChanged ? "" : value.cityId,
-                        },
-                        {
-                            stateLabel: item?.label ?? "",
-                            cityLabel: stateChanged ? "" : cityLabel,
-                        },
-                    );
-                }}
-                remoteMinChars={0}
+            <StateCityFields
+                value={value}
+                stateLabel={stateLabel}
+                cityLabel={cityLabel}
                 disabled={pending}
-                wrapperClassName="sm:col-span-3"
-            />
-            <InputSelectAutocomplete
-                label="Cidade"
-                value={value.cityId ?? ""}
-                selectedLabel={cityLabel}
-                onSearch={(query, page) => addressService.searchCities(value.stateId ?? "", query, page)}
-                onValueChange={(next, item) => {
-                    emit(
-                        { ...value, cityId: next },
-                        { stateLabel, cityLabel: item?.label ?? "" },
-                    );
-                }}
-                remoteMinChars={0}
-                disabled={pending || !value.stateId}
-                wrapperClassName="sm:col-span-6"
+                stateWrapperClassName="sm:col-span-3"
+                cityWrapperClassName="sm:col-span-6"
+                onChange={(next, labels) => emit({ ...value, ...next }, labels)}
             />
             <InputString
                 label="Logradouro"

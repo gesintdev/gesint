@@ -22,7 +22,9 @@ import { FormSection } from "@/shared/components/ui/FormSection";
 import { InputCNPJ, InputDate, InputPhone, InputString } from "@/shared/components/ui/input/index";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { ExceptionCapture } from "@/shared/exceptions";
+import { useCnpjLookup } from "@/shared/hooks/useCnpjLookup";
 import { isValidCnpj } from "@/shared/lib/input/cnpj";
+import type { CnpjLookup } from "@/shared/services/address.service";
 
 export function MedicalClinicFormClient() {
     const { editingId, isEditing, goToList, showSavedRecord } = useCrudScreen();
@@ -32,15 +34,46 @@ export function MedicalClinicFormClient() {
     const [cityLabel, setCityLabel] = useState("");
     const [error, setError] = useState<string | null>(null);
 
+    // Cadastro novo: o CNPJ completo traz razão social, contato e endereço da base pública.
+    const cnpjLookup = useCnpjLookup({
+        onFound: (result: CnpjLookup) => {
+            setForm((prev) => ({
+                ...prev,
+                corporateName: result.legalName || prev.corporateName,
+                phone: result.phones[0] || prev.phone,
+                email: result.contactEmail || prev.email,
+                zipCode: result.zipCode || prev.zipCode,
+                street: result.street || prev.street,
+                number: result.number || prev.number,
+                complement: result.complement || prev.complement,
+                district: result.district || prev.district,
+                stateId: result.stateId || prev.stateId,
+                cityId: result.cityId || prev.cityId,
+            }));
+            if (result.stateId && result.cityId) {
+                setStateLabel(result.stateCode ?? "");
+                setCityLabel(result.cityName ?? "");
+            }
+        },
+        onNotFound: (cnpj) => {
+            setForm({ ...emptyMedicalClinicForm(), cnpj });
+            setStateLabel("");
+            setCityLabel("");
+        },
+    });
+
     const detailQuery = useQuery({
         queryKey: medicalClinicKeys.detail(editingId ?? ""),
         queryFn: () => medicalClinicService.getById(editingId!),
         enabled: isEditing && Boolean(editingId),
     });
 
+    const resetCnpjLookup = cnpjLookup.reset;
+
     useEffect(() => {
         if (!isEditing) {
             setForm(emptyMedicalClinicForm());
+            resetCnpjLookup();
             setStateLabel("");
             setCityLabel("");
             setError(null);
@@ -52,7 +85,7 @@ export function MedicalClinicFormClient() {
             setCityLabel(detailQuery.data.cityName ?? "");
             setError(null);
         }
-    }, [isEditing, detailQuery.data]);
+    }, [isEditing, detailQuery.data, resetCnpjLookup]);
     useTrackedCrudFormDirty({
         form,
         isEditing,
@@ -122,19 +155,24 @@ export function MedicalClinicFormClient() {
             submitting={saveMutation.isPending}
         >
             <FormSection id="dados" title="Dados da clínica" description="Cadastro da clínica credenciada para exames.">
+                <InputCNPJ
+                    label="CNPJ"
+                    value={form.cnpj}
+                    onValueChange={(v) => {
+                        update("cnpj", v);
+                        if (!isEditing) void cnpjLookup.lookup(v);
+                    }}
+                    loading={cnpjLookup.loading}
+                    hint={isEditing ? undefined : cnpjLookup.loading ? "Consultando CNPJ..." : "Busca os dados da clínica automaticamente."}
+                    required
+                    wrapperClassName="sm:col-span-4"
+                />
                 <InputString
                     label="Razao social"
                     value={form.corporateName}
                     onValueChange={(v) => update("corporateName", v)}
                     required
                     wrapperClassName="sm:col-span-8"
-                />
-                <InputCNPJ
-                    label="CNPJ"
-                    value={form.cnpj}
-                    onValueChange={(v) => update("cnpj", v)}
-                    required
-                    wrapperClassName="sm:col-span-4"
                 />
                 <InputPhone
                     label="Telefone"

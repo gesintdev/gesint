@@ -15,7 +15,7 @@ import { CRUD_TAB_FORM, CRUD_TAB_LIST, useCrudScreen } from "@/shared/components
  * O destroy da aba principal do workspace tambem limpa o estado.
  */
 export function JobVacancyOverviewTabController() {
-    const { activeTab, goToTab, isEditing, startEdit } = useCrudScreen();
+    const { activeTab, editingId, goToTab, isEditing, startEdit } = useCrudScreen();
     const jobVacancyId = useJobVacancyAdmissionProcessStore((state) => state.jobVacancyId);
     const jobVacancyTitle = useJobVacancyAdmissionProcessStore((state) => state.jobVacancyTitle);
     const pendingFocus = useJobVacancyAdmissionProcessStore((state) => state.pendingFocus);
@@ -39,16 +39,18 @@ export function JobVacancyOverviewTabController() {
         previousTabRef.current = activeTab;
 
         if (pendingFocus) return;
-        if (activeTab !== CRUD_TAB_FORM || isEditing || !jobVacancyId) return;
+        if (activeTab !== CRUD_TAB_FORM || !jobVacancyId) return;
 
-        // Veio da sub-aba da vaga → Cadastro deve carregar o registro selecionado.
-        if (previousTab === JOB_VACANCY_OVERVIEW_TAB_ID) {
+        // Veio da sub-aba da vaga → Cadastro carrega a vaga selecionada, mesmo com outra vaga em edicao.
+        if (previousTab === JOB_VACANCY_OVERVIEW_TAB_ID && (!isEditing || editingId !== jobVacancyId)) {
             void startEdit(
                 jobVacancyId,
                 jobVacancyTitle ? { jobTitle: jobVacancyTitle } : undefined,
             );
             return;
         }
+
+        if (isEditing) return;
 
         // Novo cadastro (listagem/formulario) sem edicao: remove a sub-aba intermediaria.
         if (previousTab === CRUD_TAB_LIST || previousTab === CRUD_TAB_FORM) {
@@ -57,6 +59,7 @@ export function JobVacancyOverviewTabController() {
     }, [
         activeTab,
         clear,
+        editingId,
         isEditing,
         jobVacancyId,
         jobVacancyTitle,

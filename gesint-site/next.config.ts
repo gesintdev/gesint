@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
     return [
       { source: "/entrar", destination: "/cliente", permanent: true },
       { source: "/entrar/:path*", destination: "/cliente/:path*", permanent: true },
+      // Entrar, criar conta e recuperar a conta do candidato viraram a conta Gesint (`/account/*`), que também
+      // atende as páginas de carreiras das empresas. A query (`voltar`) segue junto.
+      { source: "/vagas/entrar", destination: "/account/login", permanent: true },
+      { source: "/vagas/cadastrar", destination: "/account/signup", permanent: true },
+      { source: "/vagas/senha", destination: "/account/recovery", permanent: true },
     ];
   },
   turbopack: {

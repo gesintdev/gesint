@@ -1,5 +1,6 @@
 import {AppException} from "@/shared/exceptions/app.exception";
 import {apiFetch, apiFetchStream} from "@/shared/lib/api.client";
+import {readEventStream} from "@/shared/lib/event-stream";
 
 export type AssistantChatMessage = {
     role: "user" | "assistant";
@@ -74,46 +75,32 @@ class AssistantService {
     }
 }
 
-type StreamEvent = {name: string; data: string};
-
 async function readAssistantEvents(
     response: Response,
     onStatus: (_text: string) => void,
 ): Promise<AssistantChatResponse> {
-    const reader = response.body?.getReader();
-    if (!reader) {
+    if (!response.body) {
         throw AppException.client("ASSISTANT_STREAM", "Não consegui acompanhar a consulta.");
     }
-    const decoder = new TextDecoder();
-    let buffer = "";
     let reply: AssistantChatResponse | null = null;
     let errorMessage: string | null = null;
     let lastStatus = "";
     let lastStatusAt = 0;
-    while (true) {
-        const chunk = await reader.read();
-        if (chunk.done) break;
-        buffer += decoder.decode(chunk.value, {stream: true});
-        const parts = buffer.split(/\n\n/);
-        buffer = parts.pop() ?? "";
-        for (const part of parts) {
-            const event = parseStreamEvent(part);
-            if (!event.data) continue;
-            if (event.name === "status") {
-                const status = JSON.parse(event.data) as {text?: string};
-                const text = status.text?.trim() ?? "";
-                if (!text || text === lastStatus) continue;
-                await holdStatus(lastStatusAt);
-                lastStatus = text;
-                lastStatusAt = Date.now();
-                onStatus(text);
-                await delay(0);
-            } else if (event.name === "reply") {
-                reply = JSON.parse(event.data) as AssistantChatResponse;
-            } else if (event.name === "error") {
-                const failure = JSON.parse(event.data) as {message?: string};
-                errorMessage = failure.message?.trim() || "Não consegui concluir a consulta agora.";
-            }
+    for await (const event of readEventStream(response)) {
+        if (event.name === "status") {
+            const status = JSON.parse(event.data) as {text?: string};
+            const text = status.text?.trim() ?? "";
+            if (!text || text === lastStatus) continue;
+            await holdStatus(lastStatusAt);
+            lastStatus = text;
+            lastStatusAt = Date.now();
+            onStatus(text);
+            await delay(0);
+        } else if (event.name === "reply") {
+            reply = JSON.parse(event.data) as AssistantChatResponse;
+        } else if (event.name === "error") {
+            const failure = JSON.parse(event.data) as {message?: string};
+            errorMessage = failure.message?.trim() || "Não consegui concluir a consulta agora.";
         }
     }
     await holdStatus(lastStatusAt);
@@ -134,16 +121,6 @@ async function holdStatus(shownAt: number): Promise<void> {
     if (shownAt <= 0) return;
     const remaining = STATUS_HOLD_MS - (Date.now() - shownAt);
     if (remaining > 0) await delay(remaining);
-}
-
-function parseStreamEvent(block: string): StreamEvent {
-    let name = "message";
-    const data: string[] = [];
-    for (const line of block.split(/\n/)) {
-        if (line.startsWith("event:")) name = line.slice(6).trim();
-        else if (line.startsWith("data:")) data.push(line.slice(5).trim());
-    }
-    return {name, data: data.join("\n")};
 }
 
 export const assistantService = new AssistantService();

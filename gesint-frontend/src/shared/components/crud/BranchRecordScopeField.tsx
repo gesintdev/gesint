@@ -8,6 +8,13 @@ import {useActiveBranch} from "@/shared/context/ActiveBranchContext";
 /** Valor sentinela do select para cadastro disponível em todas as filiais ({@code company_id} nulo). */
 export const BRANCH_CATALOG_TOTAL_VALUE = "__TOTAL__";
 
+/** Sem filial o campo fica desativado; o motivo vem no tooltip do campo, com atraso curto. */
+const NO_BRANCH_TOOLTIP = {
+    label: "Nenhuma filial cadastrada",
+    description: "O cadastro vale para a empresa toda.",
+    delay: 400,
+};
+
 type BranchRecordScopeFieldProps = {
     companyId?: string | null;
     onChange: (companyId: string | null) => void;
@@ -18,8 +25,9 @@ type BranchRecordScopeFieldProps = {
  * Onde o cadastro vale: uma filial ou todas.
  *
  * Cliente sem filial fica só com a matriz (uma company). Nesse caso não há escolha, o campo
- * continua visível e desativado, e o cadastro vale para a empresa toda. O seletor do header
- * usa o mesmo critério: some quando há no máximo um estabelecimento.
+ * continua visível e desativado, e o motivo aparece em tooltip sobre o campo (não ocupa uma
+ * linha de descrição no formulário). O seletor do header usa o mesmo critério: some quando há
+ * no máximo um estabelecimento.
  */
 export function BranchRecordScopeField({
     companyId,
@@ -38,20 +46,17 @@ export function BranchRecordScopeField({
     );
 
     const value = companyId == null ? BRANCH_CATALOG_TOTAL_VALUE : companyId;
-    const hint = canChooseBranch
-        ? "Escolha uma filial ou deixe valendo em todas."
-        : "Nenhuma filial cadastrada. O cadastro vale para a empresa toda.";
 
     return (
-        <div className={wrapperClassName}>
-            <InputSelect
-                label="Válido para"
-                items={items}
-                value={value}
-                disabled={!canChooseBranch}
-                onValueChange={(next) => onChange(next === BRANCH_CATALOG_TOTAL_VALUE ? null : next)}
-            />
-            <p className="gesint-hint">{hint}</p>
-        </div>
+        <InputSelect
+            label="Válido para"
+            items={items}
+            value={value}
+            disabled={!canChooseBranch}
+            hint={canChooseBranch ? "Escolha uma filial ou deixe valendo em todas." : undefined}
+            fieldTooltip={canChooseBranch ? undefined : NO_BRANCH_TOOLTIP}
+            wrapperClassName={wrapperClassName}
+            onValueChange={(next) => onChange(next === BRANCH_CATALOG_TOTAL_VALUE ? null : next)}
+        />
     );
 }

@@ -1,58 +1,73 @@
 "use client";
 
-import {useSearchParams} from "next/navigation";
-import {useState, type ComponentType, type FormEvent} from "react";
+import {useRouter, useSearchParams} from "next/navigation";
+import {useRef, useState, type FormEvent} from "react";
 
-import {FormNotice, TextAreaField, TextField} from "@/components/forms";
-import {ClockIcon, FileIcon, MedicalIcon, SunIcon} from "@/components/collaborator-portal/icons";
-import {requestTypeLabel} from "@/components/collaborator-portal/statuses";
+import {FormNotice, SelectField, TextAreaField, TextField} from "@/components/forms";
 import {Button, ButtonLink} from "@/components/ui";
+import {newRequestId, portalAction} from "@/collaborator-portal/api";
 import {portalNav} from "@/collaborator-portal/routes";
-import type {RequestType} from "@/collaborator-portal/types";
 
 const requestsHref = portalNav[3].href;
 
-const types: {value: RequestType; param: string; hint: string; icon: ComponentType<{className?: string}>}[] = [
-    {value: "TIME_ADJUSTMENT", param: "ajuste", hint: "Esqueceu ou errou uma marcação", icon: ClockIcon},
-    {value: "VACATION", param: "ferias", hint: "Escolha o período de descanso", icon: SunIcon},
-    {value: "LEAVE", param: "afastamento", hint: "Atestado médico ou licença", icon: MedicalIcon},
-    {value: "DECLARATION", param: "declaracao", hint: "Vínculo, salário ou outra", icon: FileIcon},
+/** Qual marcação corrigir. "Não sei" deixa o RH ver o horário e o sistema encaixar pela ordem do dia. */
+const slots: {label: string; value: string}[] = [
+    {label: "Entrada", value: "IN"},
+    {label: "Início do intervalo", value: "BREAK_START"},
+    {label: "Fim do intervalo", value: "BREAK_END"},
+    {label: "Saída", value: "OUT"},
+    {label: "Não sei qual", value: "AUTO"},
 ];
 
 /**
- * Nova solicitação: escolhe o tipo e preenche só o que ele precisa.
- * Demonstração: enviar só mostra a confirmação. Na integração, cada tipo chama a rota do módulo dono do assunto.
+ * Pedido de ajuste de ponto: o dia vem preenchido quando o pedido parte do espelho (`?dia=aaaa-mm-dd`).
+ * Vai para Gestão de Ponto › Solicitações de ajuste, no ERP, e a resposta do RH aparece em Solicitações.
  */
 export function NewRequestForm() {
+    const router = useRouter();
     const params = useSearchParams();
-    const initialType = types.find((type) => type.param === params.get("tipo"))?.value ?? null;
-    const [type, setType] = useState<RequestType | null>(initialType);
+    const [day, setDay] = useState(params.get("dia") ?? "");
     const [sent, setSent] = useState(false);
+    const [sending, setSending] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const requestId = useRef(newRequestId());
 
-    function onSubmit(event: FormEvent<HTMLFormElement>) {
+    async function onSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!event.currentTarget.checkValidity()) {
-            setError("Preencha os campos obrigatórios.");
+        const form = new FormData(event.currentTarget);
+        const slotLabel = String(form.get("marcacao") ?? "");
+        const time = String(form.get("horario") ?? "");
+        const reason = String(form.get("motivo") ?? "").trim();
+        if (!day || !slotLabel || !time || !reason) {
+            setError("Preencha o dia, a marcação, o horário correto e o motivo.");
             return;
         }
+        setSending(true);
         setError(null);
+        const result = await portalAction("/solicitacoes", {
+            body: {date: day, time, slot: slots.find((slot) => slot.label === slotLabel)?.value ?? "AUTO", reason, requestId: requestId.current},
+        });
+        setSending(false);
+        if (!result.ok) {
+            setError(result.message);
+            return;
+        }
         setSent(true);
+        router.refresh();
     }
 
-    if (sent && type) {
+    if (sent) {
         return (
             <div className="cp-card px-5 py-6 md:px-8 md:py-8">
-                <p className="cp-callout cp-callout--success">
-                    Pedido de {requestTypeLabel[type].toLowerCase()} enviado. O RH responde por aqui e você acompanha em Solicitações.
-                </p>
+                <p className="cp-callout cp-callout--success">Pedido de ajuste de ponto enviado. O RH responde por aqui e você acompanha em Solicitações.</p>
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                     <ButtonLink href={requestsHref}>Ver minhas solicitações</ButtonLink>
                     <Button
                         variant="outline"
                         onClick={() => {
+                            requestId.current = newRequestId();
+                            setDay("");
                             setSent(false);
-                            setType(null);
                         }}
                     >
                         Fazer outro pedido
@@ -63,93 +78,30 @@ export function NewRequestForm() {
     }
 
     return (
-        <div>
-            <h2 className="cp-section-title">O que você precisa?</h2>
-            <div role="group" aria-label="Tipo de solicitação" className="mt-4 grid gap-3 sm:grid-cols-2">
-                {types.map((option) => (
-                    <button
-                        key={option.value}
-                        type="button"
-                        aria-pressed={type === option.value}
-                        onClick={() => {
-                            setType(option.value);
-                            setError(null);
-                        }}
-                        className="cp-shortcut cursor-pointer text-left aria-pressed:border-brand aria-pressed:shadow-focus"
-                    >
-                        <span className="cp-icon-chip">
-                            <option.icon/>
-                        </span>
-                        <span className="flex-1">
-                            <span className="block font-medium">{requestTypeLabel[option.value]}</span>
-                            <span className="block text-small text-muted">{option.hint}</span>
-                        </span>
-                    </button>
-                ))}
-            </div>
-
-            {type ? (
-                <form key={type} noValidate onSubmit={onSubmit} className="cp-card mt-6 flex flex-col gap-5 px-5 py-6 md:px-8 md:py-8">
-                    <RequestFields type={type} day={params.get("dia") ?? ""}/>
-                    <FormNotice show={Boolean(error)} role="alert">
-                        {error}
-                    </FormNotice>
-                    <div className="flex flex-col gap-3 sm:flex-row">
-                        <Button type="submit">Enviar ao RH</Button>
-                        <ButtonLink href={requestsHref} variant="outline" className="justify-center">
-                            Cancelar
-                        </ButtonLink>
-                    </div>
-                </form>
-            ) : null}
-        </div>
-    );
-}
-
-function RequestFields({type, day}: {type: RequestType; day: string}) {
-    if (type === "TIME_ADJUSTMENT") return <TimeAdjustmentFields initialDay={day}/>;
-    if (type === "VACATION") {
-        return (
-            <>
-                <div className="grid gap-5 sm:grid-cols-2">
-                    <TextField label="Primeiro dia" type="date" name="inicio" required/>
-                    <TextField label="Último dia" type="date" name="fim" required/>
-                </div>
-                <p className="-mt-2 text-small text-muted">Você tem 30 dias de férias para tirar. O RH confirma o período com seu gestor.</p>
-                <TextAreaField label="Observação (opcional)" name="observacao"/>
-            </>
-        );
-    }
-    if (type === "LEAVE") {
-        return (
-            <>
-                <div className="grid gap-5 sm:grid-cols-2">
-                    <TextField label="A partir de" type="date" name="inicio" required/>
-                    <TextField label="Quantos dias" type="number" name="dias" min={1} max={365} inputMode="numeric" required/>
-                </div>
-                <TextField label="Atestado (foto ou PDF)" type="file" name="atestado" accept="image/*,application/pdf" className="[&_input]:py-3 [&_input]:h-auto"/>
-                <TextAreaField label="Observação (opcional)" name="observacao"/>
-            </>
-        );
-    }
-    return (
-        <>
-            <TextField label="Qual declaração" name="declaracao" placeholder="Ex.: declaração de vínculo e salário" required/>
-            <TextAreaField label="Para que vai usar (opcional)" name="finalidade" placeholder="Ex.: financiamento imobiliário"/>
-        </>
-    );
-}
-
-/** O dia vem preenchido quando o pedido parte de um dia do espelho (`?dia=aaaa-mm-dd`). */
-function TimeAdjustmentFields({initialDay}: {initialDay: string}) {
-    const [day, setDay] = useState(initialDay);
-    return (
-        <>
+        <form noValidate onSubmit={onSubmit} className="cp-card flex flex-col gap-5 px-5 py-6 md:px-8 md:py-8">
+            <h2 className="cp-section-title">Ajuste de ponto</h2>
+            <p className="-mt-3 text-ui text-muted">Esqueceu ou errou uma marcação? Informe o horário certo e o motivo.</p>
             <div className="grid gap-5 sm:grid-cols-2">
-                <TextField label="Dia" type="date" name="dia" value={day} onChange={(event) => setDay(event.target.value)} required/>
+                <TextField label="Dia" type="date" name="dia" value={day} max={todayIso()} onChange={(event) => setDay(event.target.value)} required/>
                 <TextField label="Horário correto" type="time" name="horario" required/>
             </div>
-            <TextAreaField label="Motivo" name="motivo" placeholder="Ex.: esqueci de registrar a saída" required/>
-        </>
+            <SelectField label="Qual marcação" name="marcacao" options={slots.map((slot) => slot.label)} required defaultValue=""/>
+            <TextAreaField label="Motivo" name="motivo" placeholder="Ex.: esqueci de registrar a saída" maxLength={4000} required/>
+            <FormNotice show={Boolean(error)} role="alert">
+                {error}
+            </FormNotice>
+            <div className="flex flex-col gap-3 sm:flex-row">
+                <Button type="submit" disabled={sending}>
+                    {sending ? "Enviando…" : "Enviar ao RH"}
+                </Button>
+                <ButtonLink href={requestsHref} variant="outline" className="justify-center">
+                    Cancelar
+                </ButtonLink>
+            </div>
+        </form>
     );
+}
+
+function todayIso(): string {
+    return new Intl.DateTimeFormat("en-CA", {timeZone: "America/Sao_Paulo"}).format(new Date());
 }

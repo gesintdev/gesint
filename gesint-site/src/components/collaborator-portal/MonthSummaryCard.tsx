@@ -30,19 +30,25 @@ export function MonthSummaryCard({summary, journeyHref}: {summary: MonthSummary;
                     </span>
                     <span className="cp-value">{formatHours(summary.workedMinutes)}</span>
                 </li>
-                <li className="cp-row">
-                    <WalletIcon className="text-muted"/>
-                    <span className="min-w-0 flex-1 text-ui text-ink">Banco de horas</span>
-                    <Balance minutes={summary.hourBankMinutes} className="cp-value"/>
-                </li>
-                <li className="cp-row">
-                    <SunIcon className="text-muted"/>
-                    <span className="min-w-0 flex-1">
-                        <span className="block text-ui text-ink">Saldo de férias</span>
-                        <span className="block text-label text-muted">tirar até {formatDate(summary.vacationDeadline)}</span>
-                    </span>
-                    <span className="cp-value">{summary.vacationDays} dias</span>
-                </li>
+                {summary.hourBankEnabled ? (
+                    <li className="cp-row">
+                        <WalletIcon className="text-muted"/>
+                        <span className="min-w-0 flex-1 text-ui text-ink">Banco de horas</span>
+                        <Balance minutes={summary.hourBankMinutes} className="cp-value"/>
+                    </li>
+                ) : null}
+                {summary.vacation ? (
+                    <li className="cp-row">
+                        <SunIcon className="text-muted"/>
+                        <span className="min-w-0 flex-1">
+                            <span className="block text-ui text-ink">Saldo de férias</span>
+                            <span className="block text-label text-muted">
+                                {summary.vacation.expired ? "prazo vencido em" : "tirar até"} {formatDate(summary.vacation.deadline)}
+                            </span>
+                        </span>
+                        <span className="cp-value">{summary.vacation.days} dias</span>
+                    </li>
+                ) : null}
             </ul>
         </PortalCard>
     );

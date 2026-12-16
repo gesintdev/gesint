@@ -28,6 +28,10 @@ type CrudTableActionsProps<T extends { id: string; status?: CrudStatus }> = {
     deleteDisabledTitle?: string;
     activateLoading?: boolean;
     deactivateLoading?: boolean;
+    /** Rotulo do botao de reativar (ex.: "Reabrir vaga"). */
+    activateLabel?: string;
+    /** Rotulo do botao de inativar (ex.: "Encerrar vaga"). */
+    deactivateLabel?: string;
     editAriaLabel?: string;
     showOpenTab?: boolean;
     writePermission?: string;
@@ -45,6 +49,8 @@ export function CrudTableActions<T extends { id: string; status?: CrudStatus }>(
                                                                                     deleteDisabledTitle,
                                                                                     activateLoading,
                                                                                     deactivateLoading,
+                                                                                    activateLabel = "Reativar",
+                                                                                    deactivateLabel = "Inativar",
                                                                                     editAriaLabel = "Editar",
                                                                                     showOpenTab = true,
                                                                                     writePermission,
@@ -92,7 +98,8 @@ export function CrudTableActions<T extends { id: string; status?: CrudStatus }>(
             {canEdit && row.status === "INACTIVE" && onActivate ? (
                 <TableActionButton
                     actionVariant="open"
-                    aria-label="Reativar"
+                    aria-label={activateLabel}
+                    title={activateLabel}
                     leftIcon={<Check className="size-3.5"/>}
                     loading={activateLoading}
                     onClick={(e) => {
@@ -104,7 +111,8 @@ export function CrudTableActions<T extends { id: string; status?: CrudStatus }>(
             {canEdit && row.status === "ACTIVE" && onDeactivate ? (
                 <TableActionButton
                     actionVariant="open"
-                    aria-label="Inativar"
+                    aria-label={deactivateLabel}
+                    title={deactivateLabel}
                     leftIcon={<PauseCircle className="size-3.5"/>}
                     loading={deactivateLoading}
                     onClick={(e) => {

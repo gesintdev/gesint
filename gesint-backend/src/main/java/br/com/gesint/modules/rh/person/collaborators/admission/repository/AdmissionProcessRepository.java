@@ -83,4 +83,8 @@ public interface AdmissionProcessRepository extends IBaseRepository<AdmissionPro
             @Param("cancelled") AdmissionStatusEnum cancelled,
             @Param("pattern") String pattern,
             Pageable pageable);
+
+    /** Qualquer registro, de qualquer filial e status, com esta foto (sem filtro de filial: consulta nativa). */
+    @Query(value = "SELECT EXISTS (SELECT 1 FROM admission_process WHERE photo_object_id = :objectId)", nativeQuery = true)
+    boolean existsAnyByPhotoObjectId(@Param("objectId") UUID objectId);
 }

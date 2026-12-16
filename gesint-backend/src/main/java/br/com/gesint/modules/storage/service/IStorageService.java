@@ -49,6 +49,15 @@ public interface IStorageService {
 
     void softDeleteLinksByEntityAndRole(String entityType, UUID entityId, String linkRole);
 
+    /**
+     * Campo de arquivo trocado ou limpo (foto, logo): o arquivo anterior vai para a lixeira se nenhum vinculo ativo
+     * nem nenhum {@link StorageObjectReferences} ainda o usa. Chamar depois de gravar o novo valor. Sem troca, nada.
+     */
+    void releaseReplacedObjectInternal(UUID previousObjectId, UUID currentObjectId);
+
+    /** Tira o vinculo do objeto com aquela entidade e manda o arquivo para a lixeira se nada mais o usa. */
+    void releaseObjectInternal(String entityType, UUID entityId, UUID objectId);
+
     List<StorageObjectLinkResponseDto> listByEntity(String entityType, UUID entityId);
 
     /** Listagem sem checagem de authority — uso interno (ex.: análise async de currículo). */

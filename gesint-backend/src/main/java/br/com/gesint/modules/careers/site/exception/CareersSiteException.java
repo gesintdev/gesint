@@ -42,6 +42,12 @@ public final class CareersSiteException {
         return badRequest(CareersSiteExceptions.RESUME_INVALID_CODE, CareersSiteExceptions.RESUME_INVALID_MSG);
     }
 
+    /** Candidatura so com conta (e-mail confirmado): o formulario anonimo deixou de valer. */
+    public static BusinessException loginRequired() {
+        return new BusinessException(
+                CareersSiteExceptions.LOGIN_REQUIRED_CODE, CareersSiteExceptions.LOGIN_REQUIRED_MSG, HttpStatus.UNAUTHORIZED);
+    }
+
     private static BusinessException badRequest(String code, String message) {
         return new BusinessException(code, message, HttpStatus.BAD_REQUEST);
     }

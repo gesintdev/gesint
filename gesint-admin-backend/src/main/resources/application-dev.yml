@@ -9,9 +9,23 @@ spring:
     show-sql: false
 
 gesint-admin:
+  # Arquivos dos clientes (mesmas variaveis do gesint-backend). r2: exclusao fisica apaga os arquivos no bucket.
+  storage:
+    provider: ${STORAGE_PROVIDER:local}
+    bucket: ${STORAGE_BUCKET:gesint-local}
+    key-prefix: ${STORAGE_KEY_PREFIX:dev}
+    r2:
+      account-id: ${R2_ACCOUNT_ID:}
+      access-key-id: ${R2_ACCESS_KEY_ID:}
+      secret-access-key: ${R2_SECRET_ACCESS_KEY:}
+      endpoint: ${R2_ENDPOINT:}
   # UI + API de Ambiente de desenvolvimento (edicao do admGesint).
   dev-environment:
     enabled: ${GESINT_DEV_ENVIRONMENT_UI:true}
+  # Exclusao fisica de cliente no schema public (so existe em dev): esvazia o public, que volta
+  # populado pelas migrations na proxima subida do gesint-backend. Fora de dev fica false.
+  client-purge:
+    allow-public-reset: ${GESINT_CLIENT_PURGE_ALLOW_PUBLIC_RESET:true}
   tenant-db:
     fallback-password: ${TENANT_DB_FALLBACK_PASSWORD:${DB_PASSWORD:${POSTGRES_PASSWORD:}}}
   security:

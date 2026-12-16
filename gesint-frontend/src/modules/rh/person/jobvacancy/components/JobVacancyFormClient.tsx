@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { JobPositionPickerField } from "@/modules/dp/organization/jobposition/components/JobPositionPickerField";
 import { jobpositionService } from "@/modules/dp/organization/jobposition/services/jobposition.service";
 import { JobVacancyCompetencySection } from "@/modules/rh/person/jobvacancy/competency/components/JobVacancyCompetencySection";
+import { JobVacancyPublicationOption } from "@/modules/rh/person/jobvacancy/components/JobVacancyPublicationOption";
 import type {
     JobBoardKey,
     JobVacancyContractType,
@@ -37,6 +38,7 @@ import {CrudFormLoadError} from "@/shared/components/crud/CrudFormLoadError";
 import { CrudFormShell } from "@/shared/components/crud/CrudFormShell";
 import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
+import { StateCityFields } from "@/shared/components/form/StateCityFields";
 import { Copy, ExternalLink } from "@/shared/components/icons";
 import { Button } from "@/shared/components/ui/Button";
 import { FormSection } from "@/shared/components/ui/FormSection";
@@ -64,6 +66,8 @@ export function JobVacancyFormClient() {
     const queryClient = useQueryClient();
     const [form, setFormState] = useState<JobVacancyCreateDto>(emptyJobVacancyForm);
     const [error, setError] = useState<string | null>(null);
+    const [stateLabel, setStateLabel] = useState("");
+    const [cityLabel, setCityLabel] = useState("");
     /** Garante que o InputMarkdown só monte depois do form estar hidratado com o GET. */
     const [seededForId, setSeededForId] = useState<string | null>(null);
     const formRef = useRef(form);
@@ -88,6 +92,8 @@ export function JobVacancyFormClient() {
         // Só limpa ao sair da edição para um cadastro novo — não a cada mount.
         if (wasEditing && !isEditing) {
             setForm(emptyJobVacancyForm());
+            setStateLabel("");
+            setCityLabel("");
             setSeededForId(null);
             setError(null);
         }
@@ -96,6 +102,8 @@ export function JobVacancyFormClient() {
     useEffect(() => {
         if (!isEditing || !detailQuery.data) return;
         setForm(jobVacancyToFormDto(detailQuery.data));
+        setStateLabel(detailQuery.data.stateCode ?? "");
+        setCityLabel(detailQuery.data.cityName ?? "");
         setSeededForId(detailQuery.data.id);
         setError(null);
     }, [isEditing, detailQuery.data]);
@@ -333,11 +341,23 @@ export function JobVacancyFormClient() {
                     placeholder="Ex.: Engenharia de Produto"
                     wrapperClassName="sm:col-span-4"
                 />
+                <StateCityFields
+                    value={{ stateId: form.stateId, cityId: form.cityId }}
+                    stateLabel={stateLabel}
+                    cityLabel={cityLabel}
+                    stateWrapperClassName="sm:col-span-4"
+                    cityWrapperClassName="sm:col-span-4"
+                    onChange={(next, labels) => {
+                        setStateLabel(labels.stateLabel);
+                        setCityLabel(labels.cityLabel);
+                        setForm((prev) => ({ ...prev, ...next }));
+                    }}
+                />
                 <InputString
                     label="Local"
                     value={form.location ?? ""}
                     onValueChange={(v) => update("location", v)}
-                    placeholder="Ex.: São Paulo, SP"
+                    placeholder="Ex.: Unidade Centro, Bloco B"
                     wrapperClassName="sm:col-span-4"
                 />
                 <InputDate
@@ -479,67 +499,44 @@ export function JobVacancyFormClient() {
             <FormSection id="publicacao" title="Publicação" bodyClassName="!grid-cols-1">
                 <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
                     <div className="grid gap-4 content-start lg:col-span-5">
-                        <label
-                            className={clsx(
-                                "flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition-colors",
-                                form.isPublic
-                                    ? "border-primary/40 bg-primary/5"
-                                    : "border-base-300 bg-base-100 hover:border-base-content/20",
-                            )}
-                        >
-                            <InputCheckbox
-                                size="sm"
-                                checked={Boolean(form.isPublic)}
-                                onCheckedChange={(checked) => {
-                                    setForm((prev) => ({
-                                        ...prev,
-                                        isPublic: checked,
-                                        slug: prev.slug?.trim() || slugFromJobTitle(prev.jobTitle),
-                                        publishGoogleJobs:
-                                            checked && prev.publishGoogleJobs == null
-                                                ? true
-                                                : prev.publishGoogleJobs,
-                                    }));
-                                }}
-                                className="mt-0.5"
-                                aria-label="Publicar página de candidatura"
-                            />
-                            <span className="min-w-0">
-                                <span className="block text-sm font-semibold text-base-content">
-                                    Publicar página de candidatura
-                                </span>
-                                <span className="mt-0.5 block text-xs text-base-content/55">
-                                    Gera um link público para candidatos se inscreverem sem login.
-                                </span>
-                            </span>
-                        </label>
+                        <JobVacancyPublicationOption
+                            title="Publicar página de candidatura"
+                            description="Gera um link público para candidatos se inscreverem sem login."
+                            checked={Boolean(form.isPublic)}
+                            onCheckedChange={(checked) => {
+                                setForm((prev) => ({
+                                    ...prev,
+                                    isPublic: checked,
+                                    slug: prev.slug?.trim() || slugFromJobTitle(prev.jobTitle),
+                                    publishGoogleJobs:
+                                        checked && prev.publishGoogleJobs == null ? true : prev.publishGoogleJobs,
+                                }));
+                            }}
+                        />
 
-                        <label
-                            className={clsx(
-                                "flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition-colors",
-                                !form.isPublic && "opacity-60",
-                                form.isPublic && form.publishGoogleJobs !== false
-                                    ? "border-primary/40 bg-primary/5"
-                                    : "border-base-300 bg-base-100 hover:border-base-content/20",
-                            )}
-                        >
-                            <InputCheckbox
-                                size="sm"
-                                checked={form.publishGoogleJobs !== false}
-                                disabled={!form.isPublic}
-                                onCheckedChange={(checked) => update("publishGoogleJobs", checked)}
-                                className="mt-0.5"
-                                aria-label="Google for Jobs"
-                            />
-                            <span className="min-w-0">
-                                <span className="block text-sm font-semibold text-base-content">
-                                    Google for Jobs
-                                </span>
-                                <span className="mt-0.5 block text-xs text-base-content/55">
-                                    Publica dados estruturados (JSON-LD JobPosting) na página pública.
-                                </span>
-                            </span>
-                        </label>
+                        <JobVacancyPublicationOption
+                            title="Google for Jobs"
+                            description="Publica dados estruturados (JSON-LD JobPosting) na página pública."
+                            checked={form.publishGoogleJobs !== false}
+                            disabled={!form.isPublic}
+                            onCheckedChange={(checked) => update("publishGoogleJobs", checked)}
+                        />
+
+                        <JobVacancyPublicationOption
+                            title="Portal de Vagas Gesint"
+                            description="Mostra a vaga também em gesint.com.br/vagas, com as vagas de outras empresas."
+                            checked={form.jobBoard !== false}
+                            disabled={!form.isPublic}
+                            onCheckedChange={(checked) => update("jobBoard", checked)}
+                        />
+
+                        <JobVacancyPublicationOption
+                            title="Vaga confidencial"
+                            description="No Portal de Vagas a vaga aparece sem o nome, o logo e o link da empresa."
+                            checked={Boolean(form.confidential)}
+                            disabled={!form.isPublic || form.jobBoard === false}
+                            onCheckedChange={(checked) => update("confidential", checked)}
+                        />
 
                         <InputString
                             label="Slug do link"

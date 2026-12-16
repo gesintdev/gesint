@@ -87,11 +87,6 @@ function embeddedStyles(palette: Palette): string {
     height: 4rem;
     align-items: center;
     justify-content: center;
-    animation: logging-out-breathe 2.4s ease-in-out infinite;
-}
-@keyframes logging-out-breathe {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.04); }
 }
 .logging-out-screen__ring {
     position: absolute;
@@ -100,7 +95,8 @@ function embeddedStyles(palette: Palette): string {
     border: 2px solid ${palette.track};
     border-top-color: ${palette.primary};
     border-right-color: ${palette.primary}59;
-    animation: logging-out-spin 1.1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+    animation: logging-out-spin 0.9s linear infinite;
+    will-change: transform;
 }
 @keyframes logging-out-spin {
     to { transform: rotate(360deg); }
