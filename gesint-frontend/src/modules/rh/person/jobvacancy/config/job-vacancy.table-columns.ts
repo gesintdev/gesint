@@ -39,5 +39,11 @@ export const JOB_VACANCY_TABLE_COLUMNS: TableColumnConfig[] = [
         align: "center",
         notFilterable: true,
     },
-    { id: "status", columnName: "Status", fieldValue: "status", dataType: TableDataType.BADGE },
+    {
+        id: "status",
+        columnName: "Status",
+        fieldValue: "status",
+        dataType: TableDataType.BADGE,
+        badgeLabels: { ACTIVE: "Aberta", INACTIVE: "Encerrada" },
+    },
 ];

@@ -1,8 +1,7 @@
 "use client";
 
 import {useMutation, useQueryClient} from "@tanstack/react-query";
-import clsx from "clsx";
-import {type SubmitEvent, useCallback, useEffect, useId, useState} from "react";
+import {type SubmitEvent, useCallback, useEffect, useState} from "react";
 import {toast} from "sonner";
 
 import {departmentKeys} from "@/modules/dp/organization/department/department.query";
@@ -18,35 +17,11 @@ import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
 import {FormSection} from "@/shared/components/ui/FormSection";
 import {InputCurrency, InputPhone, InputString} from "@/shared/components/ui/input/index";
-import {fieldClass, InputFieldChrome} from "@/shared/components/ui/input/InputFieldChrome";
+import { InputTextArea } from "@/shared/components/ui/input/InputTextArea";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import {useActiveBranch} from "@/shared/context/ActiveBranchContext";
 import {ExceptionCapture} from "@/shared/exceptions";
 import {useBranchScopedDetailQuery} from "@/shared/hooks/useBranchScopedDetailQuery";
-
-type DescriptionTextareaProps = {
-    label: string;
-    value: string;
-    onValueChange: (value: string) => void;
-    wrapperClassName?: string;
-};
-
-function DescriptionTextarea({label, value, onValueChange, wrapperClassName}: DescriptionTextareaProps) {
-    const autoId = useId();
-    const id = `department-description-${autoId}`;
-
-    return (
-        <InputFieldChrome label={label} id={id} wrapperClassName={wrapperClassName}>
-            <textarea
-                id={id}
-                rows={4}
-                value={value}
-                onChange={(event) => onValueChange(event.target.value)}
-                className={clsx("gesint-control w-full resize-y px-3 py-2 text-sm", fieldClass())}
-            />
-        </InputFieldChrome>
-    );
-}
 
 export function DepartmentFormClient() {
     const {editingId, isEditing, goToList, showSavedRecord} = useCrudScreen();
@@ -159,7 +134,7 @@ export function DepartmentFormClient() {
                     onValueChange={(v) => update("costCenter", v)}
                     wrapperClassName="sm:col-span-6"
                 />
-                <DescriptionTextarea
+                <InputTextArea rows={4}
                     label="Descrição"
                     value={form.description ?? ""}
                     onValueChange={(v) => update("description", v)}

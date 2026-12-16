@@ -15,16 +15,22 @@ type UseCrudStatusActionsOptions = {
     service: StatusService;
     queryKey: QueryKey;
     entityLabel?: string;
+    /** Textos proprios da tela (ex.: vaga encerrada/reaberta); o padrao fala em inativar/reativar. */
+    messages?: {
+        activated?: string;
+        deactivated?: string;
+        confirmDeactivate?: () => Promise<boolean>;
+    };
 };
 
-export function useCrudStatusActions({service, queryKey, entityLabel = "Registro"}: UseCrudStatusActionsOptions) {
+export function useCrudStatusActions({service, queryKey, entityLabel = "Registro", messages}: UseCrudStatusActionsOptions) {
     const queryClient = useQueryClient();
 
     const activateMutation = useMutation({
         mutationFn: (id: string) => service.activate(id),
         onSuccess: async () => {
             await queryClient.invalidateQueries({queryKey});
-            toast.success(`${entityLabel} reativado(a)`);
+            toast.success(messages?.activated ?? `${entityLabel} reativado(a)`);
         },
         onError: (err: unknown) =>
             ExceptionCapture.handle(err, {fallbackMessage: `Não foi possível reativar o(a) ${entityLabel.toLowerCase()}.`}),
@@ -34,7 +40,7 @@ export function useCrudStatusActions({service, queryKey, entityLabel = "Registro
         mutationFn: (id: string) => service.deactivate(id),
         onSuccess: async () => {
             await queryClient.invalidateQueries({queryKey});
-            toast.success(`${entityLabel} inativado(a)`);
+            toast.success(messages?.deactivated ?? `${entityLabel} inativado(a)`);
         },
         onError: (err: unknown) =>
             ExceptionCapture.handle(err, {fallbackMessage: `Não foi possível inativar o(a) ${entityLabel.toLowerCase()}.`}),
@@ -45,7 +51,10 @@ export function useCrudStatusActions({service, queryKey, entityLabel = "Registro
     };
 
     const handleDeactivate = async (id: string) => {
-        if (!(await SystemAlert.confirmInactivate())) return;
+        const confirmed = messages?.confirmDeactivate
+            ? await messages.confirmDeactivate()
+            : await SystemAlert.confirmInactivate();
+        if (!confirmed) return;
         deactivateMutation.mutate(id);
     };
 

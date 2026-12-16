@@ -100,7 +100,9 @@ Regras da busca:
 - **Vaga encerrada**: desativar ou excluir a vaga avisa, uma vez só (`vacancy_closed_notified_at`), quem ainda
   estava em andamento (Recebida, Triagem, Entrevista). Quem autorizou o banco de talentos fica nele até a data da
   autorização; quem não autorizou recebe o convite para autorizar no portal. Ninguém entra no banco de talentos
-  sem autorização (LGPD).
+  sem autorização (LGPD). No ERP, a listagem de Vagas tem **Encerrar vaga** (desativa, status "Encerrada") e
+  **Reabrir vaga**; vaga com candidatos não pode ser excluída, então encerrar é o caminho normal. Reabrir não
+  reenvia o aviso a quem já foi avisado.
 - O e-mail nunca leva notas, comentários, nota da IA nem motivo interno. Vaga confidencial não leva o nome nem o
   endereço da empresa: o link vai para "Minhas candidaturas" do site.
 - Envio depois do commit, na fila de e-mail (`mailExecutor`); falha de envio fica no log e não trava o Kanban.

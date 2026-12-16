@@ -48,6 +48,8 @@ export type { InputSelectAutocompleteProps } from "./InputSelectAutocomplete";
 export { InputSelectAutocomplete } from "./InputSelectAutocomplete";
 export type { InputStringProps } from "./InputString";
 export { InputString } from "./InputString";
+export type { InputTextAreaProps } from "./InputTextArea";
+export { InputTextArea } from "./InputTextArea";
 export type { InputToggleProps } from "./InputToggle";
 export { InputToggle } from "./InputToggle";
 export {

@@ -33,6 +33,7 @@ import {
 } from "react";
 
 import { ChevronLeft, ChevronRight, Pin, X } from "@/shared/components/icons";
+import { Tooltip } from "@/shared/components/ui/Tooltip";
 import {
     WorkspaceTabContextMenu,
     type WorkspaceTabContextMenuState,
@@ -48,7 +49,6 @@ import { useWorkspaceStore } from "@/shared/workspace/workspace.store";
 import type { WorkspaceTab, WorkspaceTabGroupKey } from "@/shared/workspace/workspace.types";
 import { formatWorkspaceTabTitle } from "@/shared/workspace/workspace.types";
 import { isDashboardTabId } from "@/shared/workspace/workspace-dashboard";
-import { findRouteGroupShortLabel } from "@/shared/workspace/workspace-routes";
 import { findRouteById } from "@/shared/workspace/workspace-routes";
 import {
     CFG_TAB_GROUP,
@@ -107,6 +107,9 @@ type WorkspaceTabFaceProps = {
     buttonRef?: (node: HTMLButtonElement | null) => void;
 } & Record<string, unknown>;
 
+/** Nome inteiro da aba no balão, depois de um instante parado em cima (o rótulo pode estar cortado). */
+const TAB_TOOLTIP_DELAY_MS = 600;
+
 function WorkspaceTabFace({
     tab,
     active,
@@ -122,7 +125,7 @@ function WorkspaceTabFace({
     buttonRef,
     ...rest
 }: WorkspaceTabFaceProps) {
-    const title = formatWorkspaceTabTitle(tab, findRouteGroupShortLabel(tab.routeId));
+    const title = formatWorkspaceTabTitle(tab);
     const pinned = Boolean(tab.pinned);
 
     return (
@@ -131,7 +134,7 @@ function WorkspaceTabFace({
             type="button"
             role="tab"
             aria-selected={active}
-            title={title}
+            aria-label={title}
             style={style}
             onClick={onSelect}
             onContextMenu={onContextMenu}
@@ -161,9 +164,11 @@ function WorkspaceTabFace({
                     )}
                 />
             )}
-            <span className="workspace-tab-label min-w-0 text-left" data-title={title}>
-                <span>{title}</span>
-            </span>
+            <Tooltip label={title} placement="bottom" delay={TAB_TOOLTIP_DELAY_MS} block className="min-w-0">
+                <span className="workspace-tab-label min-w-0 text-left" data-title={title}>
+                    <span>{title}</span>
+                </span>
+            </Tooltip>
             {pinned && !home ? (
                 <Pin className="size-3 shrink-0 text-base-content/45" strokeWidth={1.5} aria-label="Aba fixada" />
             ) : null}

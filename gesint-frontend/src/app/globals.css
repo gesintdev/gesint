@@ -986,11 +986,11 @@ body {
     line-height: var(--gesint-control-h);
 }
 
-/* Texto multilinha: 5 linhas (a trava de 30px do controle não se aplica). */
+/* Texto multilinha: 5 linhas por padrão, ou --gesint-textarea-rows (a trava de 30px do controle não se aplica). */
 textarea.gesint-field.gesint-textarea {
     display: block;
-    height: calc(1.5em * 5 + 14px);
-    min-height: calc(1.5em * 5 + 14px);
+    height: calc(1.5em * var(--gesint-textarea-rows, 5) + 14px);
+    min-height: calc(1.5em * var(--gesint-textarea-rows, 5) + 14px);
     line-height: 1.5;
     padding-block: 6px;
     overflow: auto;
@@ -7437,7 +7437,6 @@ html:has(.login-page) body {
     height: 4rem;
     align-items: center;
     justify-content: center;
-    animation: app-loading-breathe 2.4s ease-in-out infinite;
 }
 
 .app-loading__ring {
@@ -7447,22 +7446,14 @@ html:has(.login-page) body {
     border: 2px solid color-mix(in srgb, var(--color-base-content) 6%, transparent);
     border-top-color: var(--gesint-primary);
     border-right-color: color-mix(in srgb, var(--gesint-primary) 35%, transparent);
-    animation: app-loading-spin 1.1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+    /* Giro em velocidade constante: só o anel se move, o monograma fica parado. */
+    animation: app-loading-spin 0.9s linear infinite;
+    will-change: transform;
 }
 
 @keyframes app-loading-spin {
     to {
         transform: rotate(360deg);
-    }
-}
-
-@keyframes app-loading-breathe {
-    0%,
-    100% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.04);
     }
 }
 
@@ -7499,8 +7490,7 @@ html:has(.login-page) body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .app-loading,
-    .app-loading__mark {
+    .app-loading {
         animation: none;
     }
 

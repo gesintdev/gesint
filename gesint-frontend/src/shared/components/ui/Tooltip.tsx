@@ -95,23 +95,21 @@ function fitsInViewport(
     anchor: DOMRect,
     width: number,
     height: number,
-    align: TooltipAlign,
+    _align: TooltipAlign,
 ) {
     const maxX = window.innerWidth - POPOVER_EDGE;
     const maxY = window.innerHeight - POPOVER_EDGE;
-    const centerX = anchor.left + anchor.width / 2;
     const centerY = anchor.top + anchor.height / 2;
-    const fitsX =
-        align === "start"
-            ? anchor.left >= POPOVER_EDGE && anchor.left + width <= maxX
-            : centerX - width / 2 >= POPOVER_EDGE && centerX + width / 2 <= maxX;
     const fitsY = centerY - height / 2 >= POPOVER_EDGE && centerY + height / 2 <= maxY;
+
+    // Em cima/embaixo o balão desliza na horizontal até caber (ver horizontalShift): basta caber na largura.
+    const fitsWidth = width <= window.innerWidth - POPOVER_EDGE * 2;
 
     switch (placement) {
         case "top":
-            return anchor.top - TOOLTIP_OFFSET - height >= POPOVER_EDGE && fitsX;
+            return anchor.top - TOOLTIP_OFFSET - height >= POPOVER_EDGE && fitsWidth;
         case "bottom":
-            return anchor.bottom + TOOLTIP_OFFSET + height <= maxY && fitsX;
+            return anchor.bottom + TOOLTIP_OFFSET + height <= maxY && fitsWidth;
         case "left":
             return anchor.left - TOOLTIP_OFFSET - width >= POPOVER_EDGE && fitsY;
         case "right":
@@ -131,6 +129,16 @@ function resolvePlacement(
     return candidates.find((side) => fitsInViewport(side, anchor, width, height, align)) ?? preferred;
 }
 
+/** Quanto o balão de cima/embaixo precisa andar na horizontal para não sair da tela (a seta fica no gatilho). */
+function horizontalShift(placement: TooltipPlacement, anchor: DOMRect, width: number, align: TooltipAlign) {
+    if (placement !== "top" && placement !== "bottom") return 0;
+    const left = align === "start" ? anchor.left : anchor.left + anchor.width / 2 - width / 2;
+    const maxRight = window.innerWidth - POPOVER_EDGE;
+    if (left < POPOVER_EDGE) return POPOVER_EDGE - left;
+    if (left + width > maxRight) return Math.max(POPOVER_EDGE - left, maxRight - (left + width));
+    return 0;
+}
+
 function hasContent(node: ReactNode) {
     return node !== null && node !== undefined && node !== false && node !== "";
 }
@@ -138,6 +146,8 @@ function hasContent(node: ReactNode) {
 type Layout = {
     rect: DOMRect;
     placement: TooltipPlacement;
+    /** Deslocamento horizontal do balão para caber na tela. */
+    shiftX: number;
     visible: boolean;
     /** `<dialog>` aberto do `Modal` (top layer) ou `body`. */
     container: HTMLElement;
@@ -232,7 +242,8 @@ export function Tooltip({
             height = height - (revealRef.current?.offsetHeight ?? 0) + descriptionBox.offsetHeight;
         }
         const side = resolvePlacement(placement, rect, width, height, align);
-        setLayout((current) => (current ? { ...current, rect, placement: side } : current));
+        const shiftX = horizontalShift(side, rect, width, align);
+        setLayout((current) => (current ? { ...current, rect, placement: side, shiftX } : current));
     }, [placement, align]);
 
     // 1º render: balão invisível na posição do gatilho, só para medir.
@@ -247,6 +258,7 @@ export function Tooltip({
         setLayout({
             rect: trigger.getBoundingClientRect(),
             placement,
+            shiftX: 0,
             visible: false,
             container: trigger.closest<HTMLElement>("dialog[open]") ?? document.body,
         });
@@ -330,7 +342,13 @@ export function Tooltip({
                                   height: layout.rect.height,
                               }}
                           >
-                              <div ref={contentRef} id={tooltipId} role="tooltip" className="tooltip-content">
+                              <div
+                                  ref={contentRef}
+                                  id={tooltipId}
+                                  role="tooltip"
+                                  className="tooltip-content"
+                                  style={layout.shiftX ? { marginLeft: layout.shiftX } : undefined}
+                              >
                                   <motion.div
                                       ref={bodyRef}
                                       className="gesint-tooltip__body"

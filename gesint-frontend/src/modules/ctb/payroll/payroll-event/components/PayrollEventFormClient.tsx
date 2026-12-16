@@ -1,8 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import clsx from "clsx";
-import { type SubmitEvent, useEffect, useId, useState } from "react";
+import { type SubmitEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { BOOL_SELECT_ITEMS, PAYROLL_EVENT_TYPE_ITEMS } from "@/modules/ctb/payroll/config/payroll.constants";
@@ -20,7 +19,7 @@ import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import { InputSelect, InputString } from "@/shared/components/ui/input/index";
-import { fieldClass, InputFieldChrome } from "@/shared/components/ui/input/InputFieldChrome";
+import { InputTextArea } from "@/shared/components/ui/input/InputTextArea";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { ExceptionCapture } from "@/shared/exceptions";
 
@@ -30,32 +29,6 @@ function boolToSelect(value?: boolean): string {
 
 function selectToBool(value: string): boolean {
     return value === "true";
-}
-
-type FormulaTextareaProps = {
-    label: string;
-    hint?: string;
-    value: string;
-    onValueChange: (value: string) => void;
-    wrapperClassName?: string;
-};
-
-function FormulaTextarea({ label, hint, value, onValueChange, wrapperClassName }: FormulaTextareaProps) {
-    const autoId = useId();
-    const id = `formula-${autoId}`;
-
-    return (
-        <InputFieldChrome label={label} hint={hint} id={id} wrapperClassName={wrapperClassName}>
-            <textarea
-                id={id}
-                rows={4}
-                value={value}
-                onChange={(event) => onValueChange(event.target.value)}
-                placeholder="Ex.: baseSalary * 0.1"
-                className={clsx("gesint-control w-full resize-y px-3 py-2 text-sm", fieldClass())}
-            />
-        </InputFieldChrome>
-    );
 }
 
 export function PayrollEventFormClient() {
@@ -181,7 +154,7 @@ export function PayrollEventFormClient() {
                     onValueChange={(v) => update("incidesIrrf", selectToBool(v))}
                     wrapperClassName="sm:col-span-6"
                 />
-                <FormulaTextarea
+                <InputTextArea rows={4} placeholder="Ex.: baseSalary * 0.1"
                     label="Fórmula"
                     hint="Expressão avaliada na etapa de processamento (Etapa 3)"
                     value={form.formula ?? ""}

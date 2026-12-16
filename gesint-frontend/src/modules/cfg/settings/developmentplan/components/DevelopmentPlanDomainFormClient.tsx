@@ -2,7 +2,7 @@
 
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import clsx from "clsx";
-import {type SubmitEvent, useEffect, useId, useMemo, useState} from "react";
+import {type SubmitEvent, useEffect, useMemo, useState} from "react";
 import {toast} from "sonner";
 
 import {
@@ -18,7 +18,7 @@ import {useCrudScreen} from "@/shared/components/crud/CrudScreen";
 import {useTrackedCrudFormDirty} from "@/shared/components/crud/useTrackedCrudFormDirty";
 import {FormSection} from "@/shared/components/ui/FormSection";
 import {InputCheckbox, InputNumber, InputSelect, InputString} from "@/shared/components/ui/input/index";
-import {fieldClass, InputFieldChrome} from "@/shared/components/ui/input/InputFieldChrome";
+import { InputTextArea } from "@/shared/components/ui/input/InputTextArea";
 import {ExceptionCapture} from "@/shared/exceptions";
 
 export function DevelopmentPlanDomainFormClient({config}: { config: DevelopmentPlanDomainConfig }) {
@@ -110,35 +110,6 @@ function resolveWrapperClassName(field: DomainFieldConfig): string {
     return "sm:col-span-6";
 }
 
-function DomainTextarea({
-    label,
-    value,
-    onValueChange,
-    required,
-    wrapperClassName,
-}: {
-    label: string;
-    value: string;
-    onValueChange: (value: string) => void;
-    required?: boolean;
-    wrapperClassName?: string;
-}) {
-    const autoId = useId();
-    const id = `domain-textarea-${autoId}`;
-
-    return (
-        <InputFieldChrome label={label} id={id} required={required} wrapperClassName={wrapperClassName}>
-            <textarea
-                id={id}
-                rows={4}
-                value={value}
-                onChange={(event) => onValueChange(event.target.value)}
-                className={clsx("gesint-control w-full resize-y px-3 py-2 text-sm", fieldClass())}
-            />
-        </InputFieldChrome>
-    );
-}
-
 function renderField(field: DomainFieldConfig, value: unknown, update: (_field: string, _value: unknown) => void) {
     const wrapperClassName = resolveWrapperClassName(field);
     if (field.type === "number") {
@@ -175,7 +146,7 @@ function renderField(field: DomainFieldConfig, value: unknown, update: (_field: 
     }
     if (field.type === "textarea") {
         return (
-            <DomainTextarea
+            <InputTextArea rows={4}
                 key={field.name}
                 label={field.label}
                 value={String(value ?? "")}
