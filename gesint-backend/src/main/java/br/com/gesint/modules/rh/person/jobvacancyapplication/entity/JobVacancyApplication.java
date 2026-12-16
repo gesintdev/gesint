@@ -66,6 +66,14 @@ public class JobVacancyApplication extends BranchScopedEntity {
     @Column(name = "kanban_sla_candidate_notified_at")
     private OffsetDateTime kanbanSlaCandidateNotifiedAt;
 
+    /** Ultima coluna do Kanban avisada ao candidato por e-mail (nao repete o mesmo aviso). */
+    @Column(name = "candidate_notified_column_key", length = 80)
+    private String candidateNotifiedColumnKey;
+
+    /** Quando o candidato recebeu o aviso de vaga encerrada (vai uma vez so). */
+    @Column(name = "vacancy_closed_notified_at")
+    private OffsetDateTime vacancyClosedNotifiedAt;
+
     /** Comentarios por etapa do kanban, chave = column_key. */
     @Builder.Default
     @JdbcTypeCode(SqlTypes.JSON)

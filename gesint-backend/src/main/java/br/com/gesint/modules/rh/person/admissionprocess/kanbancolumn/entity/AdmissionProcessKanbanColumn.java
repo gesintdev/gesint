@@ -62,6 +62,11 @@ public class AdmissionProcessKanbanColumn extends AuditEntity {
     @Column(name = "interview_column", nullable = false)
     private boolean interviewColumn = false;
 
+    /** Quando true, o candidato recebe e-mail ao entrar nesta coluna (nome da coluna e link do portal). */
+    @Builder.Default
+    @Column(name = "notify_candidate", nullable = false)
+    private boolean notifyCandidate = false;
+
     /** Acao disparada ao entrar na coluna (ex.: abrir proposta de contratacao). */
     @Builder.Default
     @Enumerated(EnumType.STRING)

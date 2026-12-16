@@ -3,8 +3,8 @@ import {cache, Suspense} from "react";
 import {connection} from "next/server";
 
 import {CompanyLogo} from "@/components/job-board/CompanyLogo";
-import {GoogleSignInButton} from "@/components/job-board/GoogleSignInButton";
 import {JobApplyForm} from "@/components/job-board/JobApplyForm";
+import {accountHref} from "@/components/job-board/account-actions";
 import {TalentApplicationCard} from "@/components/job-board/TalentApplicationCard";
 import {fetchMe, fetchMyApplications, readTalentSession} from "@/server/job-board/account";
 import {JobCard, JobTags} from "@/components/job-board/JobCard";
@@ -214,7 +214,8 @@ async function ApplyButtonLabel({slug}: {slug: string}) {
 
 /**
  * Candidatura. Com conta: se já se candidatou, mostra a etapa em vez do formulário; senão, o formulário vem
- * com nome e e-mail da conta (o e-mail é o da conta). Sem conta: formulário comum e convite para entrar.
+ * com nome e e-mail da conta (o e-mail é o da conta). Sem conta: convite para entrar ou criar a conta; a
+ * candidatura só vale com o e-mail confirmado.
  */
 async function ApplySection({job, companyName}: {job: JobDetail; companyName: string}) {
     const slug = job.summary.publicSlug;
@@ -231,6 +232,27 @@ async function ApplySection({job, companyName}: {job: JobDetail; companyName: st
             </div>
         );
     }
+    if (!me) {
+        const returnTo = `/vagas/${slug}#candidatar`;
+        return (
+            <div className="grid gap-4">
+                <div>
+                    <p className="text-title-sm font-light tracking-section text-ink">Candidatar-se</p>
+                    <p className="mt-1 text-ui text-muted">{job.summary.jobTitle}</p>
+                </div>
+                <p className="text-body text-muted">
+                    Para se candidatar, entre na sua conta Gesint. É grátis, vale para todas as empresas que usam o
+                    Gesint e você acompanha cada etapa do processo.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    <ButtonLink href={accountHref("/vagas/entrar", returnTo)}>Entrar para se candidatar</ButtonLink>
+                    <ButtonLink href={accountHref("/vagas/cadastrar", returnTo)} variant="outline">
+                        Criar conta
+                    </ButtonLink>
+                </div>
+            </div>
+        );
+    }
     return (
         <JobApplyForm
             publicSlug={slug}
@@ -239,7 +261,6 @@ async function ApplySection({job, companyName}: {job: JobDetail; companyName: st
             privacyNotice={<PlainMarkdown text={job.privacy.notice}/>}
             talentPoolMonths={job.privacy.talentPoolMonths}
             account={me}
-            signIn={me ? null : <GoogleSignInButton returnTo={`/vagas/${slug}#candidatar`} label="Entrar com Google"/>}
         />
     );
 }

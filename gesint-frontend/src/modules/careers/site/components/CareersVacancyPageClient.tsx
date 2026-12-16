@@ -8,6 +8,10 @@ import { type ChangeEvent, type DragEvent, type FormEvent, useEffect, useMemo, u
 import { CandidateVacancyStatusPanel } from "@/modules/careers/portal/components/CandidateVacancyStatusPanel";
 import { useCandidateSession } from "@/modules/careers/portal/hooks/useCandidateSession";
 import {
+    candidatePortalKeys,
+    candidatePortalService,
+} from "@/modules/careers/portal/services/candidate-portal.service";
+import {
     careersDisplayName,
     CareersSiteFooter,
     CareersSiteHeader,
@@ -26,6 +30,7 @@ import {
     CAREERS_WORK_MODALITY_LABELS,
 } from "@/modules/careers/shared/lib/careers-labels";
 import { CareersPrivacyNoticeModal } from "@/modules/careers/site/components/CareersPrivacyNoticeModal";
+import { CareersSignInToApply } from "@/modules/careers/site/components/CareersSignInToApply";
 import {
     CAREERS_MONTHS,
     CAREERS_REFERRAL_OPTIONS,
@@ -567,9 +572,7 @@ export function CareersVacancyPageClient({ slug, initialData }: { slug: string; 
         queryKey: ["candidate-portal", "applications", "vacancy", slug, "exists"],
         queryFn: async () => {
             try {
-                return await (
-                    await import("@/modules/careers/portal/services/candidate-portal.service")
-                ).candidatePortalService.getApplicationByVacancySlug(slug);
+                return await candidatePortalService.getApplicationByVacancySlug(slug);
             } catch {
                 return null;
             }
@@ -578,9 +581,31 @@ export function CareersVacancyPageClient({ slug, initialData }: { slug: string; 
         retry: false,
     });
 
+    // Candidatura so com conta: nome, e-mail e telefone vem da conta (o e-mail e sempre o da conta).
+    const meQuery = useQuery({
+        queryKey: candidatePortalKeys.me,
+        queryFn: () => candidatePortalService.me(),
+        enabled: candidateLoggedIn,
+        retry: false,
+    });
+    const account = meQuery.data;
+    useEffect(() => {
+        if (!account) {
+            return;
+        }
+        const [first = "", ...rest] = account.fullName.trim().split(/\s+/);
+        setForm((prev) => ({
+            ...prev,
+            firstName: prev.firstName || first,
+            lastName: prev.lastName || rest.join(" "),
+            email: account.email,
+            phone: prev.phone || account.phone || "",
+        }));
+    }, [account]);
+
     const applyMutation = useMutation({
         mutationFn: ({ payload, resume }: { payload: CareersApplicationPayload; resume: File | null }) =>
-            careersSiteService.apply(slug, payload, resume),
+            candidatePortalService.applyToVacancy(slug, payload, resume),
         onSuccess: () => {
             setSubmitted(true);
             setError(null);
@@ -771,7 +796,7 @@ export function CareersVacancyPageClient({ slug, initialData }: { slug: string; 
                         </div>
                     ) : null}
 
-                    {candidateLoggedIn && myApplicationQuery.data ? null : (
+                    {!candidateLoggedIn || myApplicationQuery.data ? null : (
                     <div className="mb-8">
                         <h2 className="mb-2 text-[22px] font-extrabold text-base-content">Sua candidatura</h2>
                         <p className="mb-5 text-sm leading-relaxed text-base-content/55">
@@ -782,28 +807,24 @@ export function CareersVacancyPageClient({ slug, initialData }: { slug: string; 
                     </div>
                     )}
 
-                    {candidateLoggedIn && myApplicationQuery.data ? null : submitted ? (
+                    {candidateLoggedIn && myApplicationQuery.data ? null : !candidateLoggedIn ? (
+                        <CareersSignInToApply organization={organization} next={portalNext} />
+                    ) : submitted ? (
                         <div className="rounded-[var(--careers-radius)] border border-base-content/10 bg-base-100 px-6 py-16 text-center shadow-sm sm:py-20">
                             <div className="mx-auto mb-6 flex size-18 items-center justify-center rounded-full bg-primary text-primary-content">
                                 <Check className="size-8" strokeWidth={2.5} />
                             </div>
                             <h3 className="mb-3 text-[26px] font-extrabold text-base-content">Candidatura recebida!</h3>
                             <p className="mx-auto mb-8 max-w-md text-[15px] leading-relaxed text-base-content/55">
-                                Obrigado pelo interesse na {organization}. Crie uma conta no portal do candidato para
-                                acompanhar a triagem desta vaga.
+                                Obrigado pelo interesse na {organization}. Entre com a sua conta Gesint para acompanhar a
+                                triagem desta vaga.
                             </p>
                             <div className="flex flex-wrap justify-center gap-2">
                                 <Link
-                                    href={`/careers/portal/register?next=${encodeURIComponent(portalNext)}`}
+                                    href={`/careers/portal/login?next=${encodeURIComponent(portalNext)}`}
                                     className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-content"
                                 >
-                                    Criar conta e acompanhar
-                                </Link>
-                                <Link
-                                    href={`/careers/portal/login?next=${encodeURIComponent(portalNext)}`}
-                                    className="inline-flex h-9 items-center rounded-lg border border-base-content/15 px-4 text-sm font-medium text-base-content hover:bg-base-200"
-                                >
-                                    Ja tenho conta
+                                    Entrar e acompanhar
                                 </Link>
                                 <Link
                                     href="/careers"
@@ -835,9 +856,9 @@ export function CareersVacancyPageClient({ slug, initialData }: { slug: string; 
                                     <InputString
                                         label="E-mail"
                                         required
+                                        readOnly
                                         value={form.email}
-                                        onValueChange={(value) => update("email", value)}
-                                        placeholder="seu@email.com"
+                                        hint="Da sua conta Gesint"
                                     />
                                     <InputPhone
                                         label="Telefone / WhatsApp"

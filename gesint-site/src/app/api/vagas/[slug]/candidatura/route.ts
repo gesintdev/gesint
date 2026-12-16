@@ -6,7 +6,7 @@ import {readTalentSession} from "@/server/job-board/account";
 import {isSameOrigin} from "@/server/request";
 
 /**
- * Candidatura pelo Portal de Vagas. O navegador envia `data` (JSON), `resume` (opcional) e o campo isca
+ * Candidatura pelo Portal de Vagas, só com a conta Gesint (e-mail confirmado). O navegador envia `data` (JSON), `resume` (opcional) e o campo isca
  * `website`, que pessoa não vê nem preenche: veio preenchido, é robô, e a resposta finge sucesso.
  */
 export async function POST(request: Request, context: RouteContext<"/api/vagas/[slug]/candidatura">) {
@@ -34,7 +34,9 @@ export async function POST(request: Request, context: RouteContext<"/api/vagas/[
         const body = new FormData();
         body.set("data", new Blob([JSON.stringify(data)], {type: "application/json"}));
         if (resume) body.set("resume", resume, resume.name);
-        const result = await submitApplication(slug, body, await readTalentSession());
+        const session = await readTalentSession();
+        if (!session) return NextResponse.json({message: "Para se candidatar, entre na sua conta Gesint."}, {status: 401});
+        const result = await submitApplication(slug, body, session);
         return NextResponse.json(result, {status: 201});
     } catch (error) {
         if (error instanceof ApplicationInputError) return NextResponse.json({message: error.message}, {status: 400});

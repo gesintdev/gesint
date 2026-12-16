@@ -31,7 +31,7 @@ export default function JobsPage({searchParams}: PageProps<"/vagas">) {
                             </Suspense>
                         </div>
                         <p className="jb-subtitle">
-                            Vagas abertas de empresas que fazem a gestão de pessoas com o Gesint. Candidate-se direto, com ou sem conta.
+                            Vagas abertas de empresas que fazem a gestão de pessoas com o Gesint. Crie sua conta grátis e candidate-se em poucos minutos.
                         </p>
                         <Suspense fallback={<div className="jb-search jb-skeleton h-[66px]"/>}>
                             <SearchBar searchParams={searchParams}/>

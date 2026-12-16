@@ -144,27 +144,23 @@ public class JobBoardService {
     }
 
     /**
-     * Candidatura pelo Portal de Vagas. Com sessao da conta do candidato, o e-mail da candidatura e sempre o
-     * da conta (verificado pelo Google) e a candidatura ja aparece em "Minhas candidaturas".
+     * Candidatura pelo Portal de Vagas, so com a conta Gesint: o e-mail da candidatura e sempre o da conta
+     * (verificado pelo Google ou pelo codigo enviado ao e-mail) e a candidatura ja aparece em "Minhas candidaturas".
      */
     public CareersApplicationResponseDto apply(
             String publicSlug, CareersApplicationRequestDto request, MultipartFile resume, String session) {
         applyRateLimiter.acquire();
-        TalentIdentity identity = session == null || session.isBlank() ? null : accountService.requireIdentity(session);
+        TalentIdentity identity = accountService.requireIdentity(session);
         JobBoardListing listing = requireListing(publicSlug);
         TenantContext tenant = requireTenant(listing);
-        if (identity != null) {
-            request.setEmail(identity.email());
-        }
+        request.setEmail(identity.email());
         CareersApplicationResponseDto response = TalentTenantScope.call(
                 tenant, () -> careersSiteService.apply(listing.vacancySlug(), request, resume, listing.confidential()));
-        if (identity != null) {
-            try {
-                accountService.linkCompany(identity, tenant);
-            } catch (RuntimeException ex) {
-                // A candidatura ja foi gravada; o vinculo se refaz no proximo login.
-                log.warn("Vinculo da conta apos candidatura falhou na empresa {}: {}", tenant.slug(), ex.getMessage());
-            }
+        try {
+            accountService.linkCompany(identity, tenant);
+        } catch (RuntimeException ex) {
+            // A candidatura ja foi gravada; o vinculo se refaz no proximo login.
+            log.warn("Vinculo da conta apos candidatura falhou na empresa {}: {}", tenant.slug(), ex.getMessage());
         }
         return response;
     }

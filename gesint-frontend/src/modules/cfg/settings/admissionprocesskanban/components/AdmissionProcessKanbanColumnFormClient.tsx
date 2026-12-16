@@ -1,11 +1,11 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import clsx from "clsx";
-import { type FormEvent, useEffect, useId, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { admissionProcessKanbanColumnKeys } from "@/modules/cfg/settings/admissionprocesskanban/admission-process-kanban-column.query";
+import { KanbanColumnFlagField } from "@/modules/cfg/settings/admissionprocesskanban/components/KanbanColumnFlagField";
 import type { AdmissionProcessKanbanColumnCreateDto } from "@/modules/cfg/settings/admissionprocesskanban/dto/admission-process-kanban-column.dto";
 import {
     admissionProcessKanbanColumnToFormDto,
@@ -19,13 +19,11 @@ import { useCrudScreen } from "@/shared/components/crud/CrudScreen";
 import { useTrackedCrudFormDirty } from "@/shared/components/crud/useTrackedCrudFormDirty";
 import { FormSection } from "@/shared/components/ui/FormSection";
 import {
-    InputCheckbox,
     InputColor,
     InputNumber,
     InputSelect,
     InputString,
 } from "@/shared/components/ui/input/index";
-import { InputFieldChrome } from "@/shared/components/ui/input/InputFieldChrome";
 import type { SelectItem } from "@/shared/components/ui/input/select-item.types";
 import { SkeletonStack } from "@/shared/components/ui/SkeletonStack";
 import { ExceptionCapture } from "@/shared/exceptions";
@@ -59,8 +57,6 @@ export function AdmissionProcessKanbanColumnFormClient() {
     const isSystemColumn = isEditing && Boolean(detailQuery.data?.systemColumn);
     const slaEnabled = form.slaEnabled ?? true;
     const interviewColumn = form.interviewColumn ?? false;
-    const slaEnabledFieldId = useId();
-    const interviewColumnFieldId = useId();
 
     useEffect(() => {
         if (!isEditing) {
@@ -189,28 +185,12 @@ export function AdmissionProcessKanbanColumnFormClient() {
                     </p>
                 ) : (
                     <>
-                        <InputFieldChrome
+                        <KanbanColumnFlagField
                             label="Monitorar prazo"
-                            id={slaEnabledFieldId}
-                            labelFor={false}
-                            wrapperClassName="min-w-0 sm:col-span-6 lg:col-span-4"
-                        >
-                            <InputCheckbox
-                                size="xs"
-                                checked={slaEnabled}
-                                onCheckedChange={(checked) => update("slaEnabled", checked)}
-                                label="Ativo na etapa"
-                                className={clsx(
-                                    "gesint-choice-option gesint-choice-option--outlined w-full",
-                                    slaEnabled && "gesint-choice-option--active text-primary",
-                                    !slaEnabled && "text-base-content/85",
-                                )}
-                                labelClassName={clsx(
-                                    "gesint-choice-option__label whitespace-nowrap",
-                                    slaEnabled ? "text-primary" : "text-base-content/75",
-                                )}
-                            />
-                        </InputFieldChrome>
+                            optionLabel="Ativo na etapa"
+                            checked={slaEnabled}
+                            onCheckedChange={(checked) => update("slaEnabled", checked)}
+                        />
                         <InputNumber
                             label="Prazo máximo parado"
                             value={form.slaBusinessDays ?? null}
@@ -223,29 +203,20 @@ export function AdmissionProcessKanbanColumnFormClient() {
                             suffix="dias úteis"
                             disabled={!slaEnabled}
                         />
-                        <InputFieldChrome
+                        <KanbanColumnFlagField
                             label="Coluna de entrevista"
-                            id={interviewColumnFieldId}
-                            labelFor={false}
-                            wrapperClassName="min-w-0 sm:col-span-6 lg:col-span-4"
+                            optionLabel="Usar scorecard"
                             hint="Exibe a aba Avaliação no card desta etapa."
-                        >
-                            <InputCheckbox
-                                size="xs"
-                                checked={interviewColumn}
-                                onCheckedChange={(checked) => update("interviewColumn", checked)}
-                                label="Usar scorecard"
-                                className={clsx(
-                                    "gesint-choice-option gesint-choice-option--outlined w-full",
-                                    interviewColumn && "gesint-choice-option--active text-primary",
-                                    !interviewColumn && "text-base-content/85",
-                                )}
-                                labelClassName={clsx(
-                                    "gesint-choice-option__label whitespace-nowrap",
-                                    interviewColumn ? "text-primary" : "text-base-content/75",
-                                )}
-                            />
-                        </InputFieldChrome>
+                            checked={interviewColumn}
+                            onCheckedChange={(checked) => update("interviewColumn", checked)}
+                        />
+                        <KanbanColumnFlagField
+                            label="Avisar o candidato"
+                            optionLabel="Enviar e-mail"
+                            hint="O candidato recebe um e-mail com o nome desta etapa quando o card entra nela."
+                            checked={form.notifyCandidate ?? false}
+                            onCheckedChange={(checked) => update("notifyCandidate", checked)}
+                        />
                         <InputSelect
                             label="Ação ao entrar na coluna"
                             items={COLUMN_ACTION_ITEMS}

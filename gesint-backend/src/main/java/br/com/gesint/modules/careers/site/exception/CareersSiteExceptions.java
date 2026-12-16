@@ -25,4 +25,6 @@ public final class CareersSiteExceptions {
 
     public static final String RESUME_INVALID_CODE = "PUBLIC_CAREERS_RESUME_INVALID";
     public static final String RESUME_INVALID_MSG = "Envie o curr\u00edculo em PDF, DOC ou DOCX com at\u00e9 10 MB";
+    public static final String LOGIN_REQUIRED_CODE = "PUBLIC_CAREERS_LOGIN_REQUIRED";
+    public static final String LOGIN_REQUIRED_MSG = "Para se candidatar, entre na sua conta Gesint.";
 }

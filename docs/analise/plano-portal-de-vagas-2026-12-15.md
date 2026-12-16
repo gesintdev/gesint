@@ -1,6 +1,6 @@
 # Plano — Portal de Vagas e conta única do candidato
 
-Data: 2026-12-15 · Status: **aprovado** · Fases 1 e 2 implementadas e validadas no localhost (regras em `docs/modulos/portal-de-vagas.md`) · Fase 3 não iniciada
+Data: 2026-12-15 · Status: **aprovado** · Fases 1, 2 e 3 implementadas e validadas no localhost (regras em `docs/modulos/portal-de-vagas.md`)
 
 Este documento é a fonte de verdade do Portal de Vagas do `gesint-site` e da conta única do candidato.
 Quem for implementar uma fase lê o documento inteiro antes, segue as decisões fechadas sem reabri-las

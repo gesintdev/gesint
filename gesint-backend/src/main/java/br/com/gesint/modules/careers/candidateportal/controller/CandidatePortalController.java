@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import jakarta.validation.Valid;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,7 +27,10 @@ import br.com.gesint.modules.careers.candidateportal.dto.CandidatePortalOfferDto
 import br.com.gesint.modules.careers.candidateportal.dto.CandidatePortalPreAdmissionUpdateRequestDto;
 import br.com.gesint.modules.careers.candidateportal.dto.CandidatePortalPreAdmissionViewDto;
 import br.com.gesint.modules.careers.candidateportal.dto.CandidatePortalProfileUpdateRequestDto;
+import br.com.gesint.modules.careers.candidateportal.service.CandidatePortalApplyService;
 import br.com.gesint.modules.careers.candidateportal.service.CandidatePortalPreAdmissionService;
+import br.com.gesint.modules.careers.site.dto.CareersApplicationRequestDto;
+import br.com.gesint.modules.careers.site.dto.CareersApplicationResponseDto;
 import br.com.gesint.modules.careers.candidateportal.service.CandidatePortalService;
 
 @RestController
@@ -35,11 +39,24 @@ public class CandidatePortalController {
 
     private final CandidatePortalService portalService;
     private final CandidatePortalPreAdmissionService preAdmissionService;
+    private final CandidatePortalApplyService applyService;
 
     public CandidatePortalController(
-            CandidatePortalService portalService, CandidatePortalPreAdmissionService preAdmissionService) {
+            CandidatePortalService portalService,
+            CandidatePortalPreAdmissionService preAdmissionService,
+            CandidatePortalApplyService applyService) {
         this.portalService = portalService;
         this.preAdmissionService = preAdmissionService;
+        this.applyService = applyService;
+    }
+
+    /** Candidatura na vaga da empresa, com a conta logada (e-mail confirmado). */
+    @PostMapping(value = "/applications/vacancy/{slug}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<CareersApplicationResponseDto> apply(
+            @PathVariable String slug,
+            @Valid @RequestPart("data") CareersApplicationRequestDto request,
+            @RequestPart(value = "resume", required = false) MultipartFile resume) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(applyService.apply(slug, request, resume));
     }
 
     @GetMapping("/me")

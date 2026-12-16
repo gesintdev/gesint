@@ -78,8 +78,32 @@ Regras da busca:
 - Origem gravada na candidatura: `referral_source = portal-de-vagas-gesint`.
 - Limite de 10 candidaturas por IP por hora (`JobBoardApplyRateLimiter`).
 - No site: campo isca contra robôs (preenchido, finge sucesso e não grava) e recusa de POST de outra origem.
-- **Com conta**: o e-mail da candidatura é sempre o da conta (o backend sobrescreve o que vier no formulário) e o
-  vínculo com a empresa é criado logo depois.
+- **Só com conta** (site e página de carreiras da empresa): sem login, a vaga mostra "Entrar para se candidatar".
+  O e-mail da candidatura é sempre o da conta, que é sempre verificado (Google ou código no e-mail); o backend
+  sobrescreve o que vier no formulário. Assim ninguém se candidata com o e-mail de outra pessoa nem cai no cadastro
+  de candidato de outra pessoa.
+- Site: `POST /api/v1/public/talent/jobs/{slug}/applications` exige `X-Talent-Session`; o vínculo com a empresa
+  é criado logo depois.
+- Página de carreiras da empresa: `POST /api/v1/candidate-portal/applications/vacancy/{slug}` com o token do
+  portal do candidato daquela empresa, que precisa ter o e-mail confirmado (conta antiga só com senha e sem e-mail
+  confirmado recebe 403 e entra pela conta Gesint). O antigo `POST /api/v1/public/careers/{slug}/applications`
+  responde 401.
+
+## Avisos ao candidato por e-mail
+
+- **Etapa**: cada coluna do Kanban (Configurações › Kanban do processo admissional) tem "Avisar o candidato".
+  Quando o card entra numa coluna marcada, o candidato recebe um e-mail com o nome da etapa e o link do portal.
+  Não repete o aviso da mesma coluna (`candidate_notified_column_key`). Coluna do sistema (Encerrados) não avisa:
+  a reprovação tem o retorno próprio (RN-05).
+- Mover o card também atualiza a etapa que o candidato vê: coluna de entrevista vira Entrevista; outra coluna vira
+  Triagem. Proposta, contratação, reprovação e desistência seguem os fluxos próprios.
+- **Vaga encerrada**: desativar ou excluir a vaga avisa, uma vez só (`vacancy_closed_notified_at`), quem ainda
+  estava em andamento (Recebida, Triagem, Entrevista). Quem autorizou o banco de talentos fica nele até a data da
+  autorização; quem não autorizou recebe o convite para autorizar no portal. Ninguém entra no banco de talentos
+  sem autorização (LGPD).
+- O e-mail nunca leva notas, comentários, nota da IA nem motivo interno. Vaga confidencial não leva o nome nem o
+  endereço da empresa: o link vai para "Minhas candidaturas" do site.
+- Envio depois do commit, na fila de e-mail (`mailExecutor`); falha de envio fica no log e não trava o Kanban.
 
 ## Aviso de nova candidatura no ERP
 
@@ -87,22 +111,37 @@ Regras da busca:
   `JOB_APPLICATION_RECEIVED` na caixa do RH, na filial da vaga, visível só para quem tem
   `jobvacancyapplication:read`. O clique abre Vagas (o Kanban de cada vaga).
 - Tempo real por SSE em `GET /api/v1/notifications/stream` (`NotificationStreamHub`): depois do commit, quem
-  pode ver a notificação recebe só o tipo dela; o sino busca o conteúdo pela API de sempre e mostra um aviso na
-  tela. Pulsação a cada 25 s, conexão renovada a cada 10 min (permissões conferidas de novo), até 5 abas por
-  usuário. O polling de 60 s do sino continua como garantia.
+  pode ver a notificação recebe só o tipo dela; o sino busca o conteúdo pela API de sempre e mostra um balão
+  pequeno logo abaixo do header (vale para toda notificação nova): a mais nova por cima, as anteriores empilhadas
+  atrás com contador, fecha sozinho em 10 s (espera com o mouse em cima); o clique abre a tela do aviso.
+  Pulsação a cada 25 s, conexão renovada a cada 10 min (permissões conferidas de novo), até 5 abas por usuário.
+  O polling de 60 s do sino continua como garantia.
 - SSE e não WebSocket: usa o mesmo caminho do assistente (sem configuração de servidor) e o token vai em
   `Authorization`, nunca na URL. As conexões ficam na memória da instância: com mais de uma instância do
   backend, o aviso precisa de um canal compartilhado (ex.: LISTEN/NOTIFY do Postgres).
 
 ## Conta do candidato
 
-Tabelas em `talent`: `candidate_identity` (id do Google, e-mail, nome, situação), `candidate_session` e
-`candidate_identity_link` (conta ↔ candidato de cada empresa).
+Tabelas em `talent`: `candidate_identity` (e-mail único, nome, id do Google e/ou hash da senha, situação),
+`candidate_session`, `candidate_identity_link` (conta ↔ candidato de cada empresa) e `candidate_email_code`
+(códigos de confirmação pendentes).
 
-- **Login só com Google**, sempre em `www.gesint.com.br/vagas/entrar`. O site faz o fluxo de código com PKCE
+- **Entrar com Google ou com e-mail e senha**, sempre em `www.gesint.com.br/vagas/entrar`. Google e senha com o
+  mesmo e-mail são a mesma conta.
+- **Criar conta por e-mail** (`/vagas/cadastrar`): nome, e-mail e senha (8 a 72 caracteres, letras e números).
+  O backend manda um código de 6 números ao e-mail; a conta só nasce quando o código é confirmado, e já entra.
+  Código guardado só com hash (BCrypt), vale 10 minutos e 5 tentativas; reenvio depois de 1 minuto, até 5 códigos
+  por hora para o mesmo e-mail. Se o e-mail já tem conta, a resposta é a mesma e o e-mail recebido diz para entrar
+  (a tela não revela quais e-mails têm conta).
+- **Esqueci minha senha** (`/vagas/senha`): código no e-mail e nova senha; encerra todas as outras sessões.
+  Responde igual exista ou não a conta. Conta criada pelo Google também pode ganhar senha por aqui.
+- Login por senha com resposta única ("E-mail ou senha incorretos") e o mesmo tempo para e-mail inexistente.
+  Limites por IP: 10 envios de código e 30 conferências (login e código) a cada 10 minutos.
+- Ações da conta só por `fetch` do próprio site (`/api/vagas/conta/**`, `Origin` obrigatório).
+- No Google, o site faz o fluxo de código com PKCE
   (S256), `state` conferido em tempo constante e `nonce`; o secret do OAuth fica só no servidor do site. O backend
   confere o ID token no Google, exige e-mail verificado, a audiência do nosso Client ID e o mesmo `nonce`.
-- Limite de 20 logins por IP a cada 10 minutos.
+- Limite de 20 logins pelo Google por IP a cada 10 minutos.
 - **Sessão**: 30 dias, revogável no servidor (`Sair` revoga). Token próprio (`type = talent_session`, principal
   `talent`). Vai do site ao backend no cabeçalho `X-Talent-Session`, **nunca** em `Authorization`: o filtro de JWT
   do ERP só aceita `type = access`, então a sessão do candidato nunca vira acesso de empresa.
@@ -110,10 +149,10 @@ Tabelas em `talent`: `candidate_identity` (id do Google, e-mail, nome, situaçã
   cookie temporário do login (`gesint_vagas_oauth`, 10 min) fica restrito a `/api/vagas/google`.
 - O retorno depois do login só aceita caminhos do próprio portal (`/vagas...`); qualquer outro vira
   `/vagas/minhas-candidaturas`.
-- **Vínculo com as empresas só pelo e-mail verificado pelo Google**: no login, em todas as empresas prontas; e
+- **Vínculo com as empresas só pelo e-mail verificado** (Google ou código): no login, em todas as empresas prontas; e
   depois de cada candidatura feita com a conta. Candidatura feita antes com o mesmo e-mail aparece; com outro
   e-mail, não.
-- A conta guarda só nome, e-mail e o id da conta Google. Excluir a empresa apaga os vínculos com ela; a conta fica,
+- A conta guarda só nome, e-mail, o id da conta Google e/ou o hash da senha. Excluir a empresa apaga os vínculos com ela; a conta fica,
   porque é do candidato.
 
 ### Minhas candidaturas
@@ -153,7 +192,30 @@ Cliente OAuth "Aplicativo da Web" no Google Cloud, com redirecionamento para
 `{SITE_URL}/api/vagas/google/callback` (localhost:3002 e www.gesint.com.br). Enquanto o app do Google estiver em
 teste, só os usuários de teste cadastrados conseguem entrar.
 
+## Login único no portal de cada empresa (fase 3)
+
+- O "Entrar" do portal do candidato da empresa (`/careers/portal/login`, no ERP) leva para
+  `www.gesint.com.br/vagas/entrar?empresa={slug}&destino=...`. O endereço vem do backend
+  (`GET /api/v1/public/candidate/auth/providers` → `siteLoginUrl`).
+- No site, a pessoa entra com Google (se ainda não estiver conectada) e **confirma** a empresa: só no clique em
+  "Continuar" o nome e o e-mail vão para ela. `POST /api/vagas/empresa` (mesma origem, `Origin` obrigatório) pede
+  ao backend um código de uso único (`POST /api/v1/public/talent/account/handoff`).
+- Código: 256 bits aleatórios, vale 60 s, uma vez, só na empresa emitida (cliente + schema). Só o hash SHA-256
+  fica em `talent.candidate_login_handoff`. A empresa é resolvida pelo mesmo `TenantResolver` das requisições
+  (bloqueada, inativa ou não pronta é recusada) e o endereço de volta é o conhecido dela, nunca um vindo do pedido.
+- O ERP recebe em `/careers/portal/retorno?code=...&next=...` (sem `Referer`, fora de buscadores), tira o código
+  da barra de endereços e troca em `POST /api/v1/public/candidate/auth/handoff` pelo token de candidato daquela
+  empresa. A conta da empresa é reaproveitada pela conta Google ou pelo e-mail verificado, ou criada; o vínculo
+  com a conta Gesint é gravado. Limite de 30 trocas por IP a cada 10 minutos.
+- `destino` e `next` só aceitam páginas de carreiras da empresa (`/careers/...`, com `?token=` da pré-admissão).
+- Conta nova por senha no portal de cada empresa não é mais criada (`register` responde 410): a conta nova é a
+  conta Gesint, criada no site. Quem já tem senha continua entrando por
+  "Já tenho senha neste portal". O botão Google próprio de cada empresa saiu: os subdomínios nunca precisam ser
+  cadastrados no Google.
+- Quem entra por senha ou cria a conta a partir do portal de uma empresa volta direto para ela, já conectado (a
+  pessoa digitou a senha ou o código numa tela com o nome da empresa). Pelo Google, a tela de confirmação continua:
+  o login no Google pode acontecer sem nenhum clique.
+
 ## Ainda não
 
-- Fase 3: o portal de carreiras de cada empresa passar a usar a conta única.
 - Fase 4: vagas salvas, alertas, baixar meus dados e excluir a conta.

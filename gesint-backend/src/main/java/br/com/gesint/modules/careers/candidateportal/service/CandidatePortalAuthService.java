@@ -2,6 +2,7 @@ package br.com.gesint.modules.careers.candidateportal.service;
 
 import java.time.OffsetDateTime;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,6 +25,8 @@ import br.com.gesint.modules.careers.candidateportal.exception.CandidatePortalEx
 import br.com.gesint.modules.careers.candidateportal.repository.CandidateAccountRepository;
 import br.com.gesint.modules.rh.person.candidate.entity.Candidate;
 import br.com.gesint.modules.rh.person.candidate.repository.CandidateRepository;
+import br.com.gesint.modules.talent.account.dto.TalentHandoffIdentity;
+import br.com.gesint.modules.talent.account.service.TalentHandoffService;
 import io.jsonwebtoken.Claims;
 
 @Service
@@ -35,6 +38,7 @@ public class CandidatePortalAuthService {
     private final JwtService jwtService;
     private final GoogleIdTokenVerifier googleIdTokenVerifier;
     private final JwtProperties jwtProperties;
+    private final TalentHandoffService handoffService;
 
     public CandidatePortalAuthService(
             CandidateAccountRepository accountRepository,
@@ -42,45 +46,23 @@ public class CandidatePortalAuthService {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             GoogleIdTokenVerifier googleIdTokenVerifier,
-            JwtProperties jwtProperties) {
+            JwtProperties jwtProperties,
+            TalentHandoffService handoffService) {
         this.accountRepository = accountRepository;
         this.candidateRepository = candidateRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.googleIdTokenVerifier = googleIdTokenVerifier;
         this.jwtProperties = jwtProperties;
+        this.handoffService = handoffService;
     }
 
-    @Transactional
+    /**
+     * Conta nova por senha nao e mais criada: novas contas entram pela conta Gesint (login unico no site). O login
+     * por senha continua so para quem ja tem conta.
+     */
     public CandidatePortalTokenResponseDto register(CandidatePortalRegisterRequestDto request) {
-        String email = normalizeEmail(request.getEmail());
-        String fullName = trimRequired(request.getFullName());
-        if (fullName.isBlank()) {
-            throw CandidatePortalException.nameRequired();
-        }
-        if (email.isBlank()) {
-            throw CandidatePortalException.emailRequired();
-        }
-        if (request.getPassword() == null || request.getPassword().length() < 8) {
-            throw CandidatePortalException.passwordRequired();
-        }
-        if (accountRepository.findByEmailIgnoreCaseAndStatusNot(email, StatusEnum.DELETED).isPresent()) {
-            throw CandidatePortalException.emailInUse();
-        }
-
-        Candidate candidate = resolveOrCreateCandidate(email, fullName, blankToNull(request.getPhone()));
-        CandidateAccount account = CandidateAccount.builder()
-                .status(StatusEnum.ACTIVE)
-                .candidateId(candidate.getId())
-                .email(email)
-                .passwordHash(passwordEncoder.encode(request.getPassword()))
-                .fullName(fullName)
-                .phone(blankToNull(request.getPhone()))
-                .emailVerified(false)
-                .lastLoginAt(OffsetDateTime.now())
-                .build();
-        account = accountRepository.save(account);
-        return issueTokens(account);
+        throw CandidatePortalException.registerClosed();
     }
 
     @Transactional
@@ -101,13 +83,36 @@ public class CandidatePortalAuthService {
 
     @Transactional
     public CandidatePortalTokenResponseDto loginWithGoogle(CandidatePortalGoogleLoginRequestDto request) {
-        GoogleIdTokenVerifier.GoogleIdentity identity = googleIdTokenVerifier.verify(request.getIdToken());
-        CandidateAccount account = accountRepository
-                .findByGoogleSubAndStatusNot(identity.subject(), StatusEnum.DELETED)
+        return signInVerified(googleIdTokenVerifier.verify(request.getIdToken()));
+    }
+
+    /**
+     * Login unico: o candidato entrou no site com a conta Gesint e voltou com um codigo de uso unico emitido para
+     * esta empresa. Cria ou reaproveita a conta da empresa pela conta Google (ou pelo e-mail verificado).
+     */
+    @Transactional
+    public CandidatePortalTokenResponseDto loginWithHandoff(String code) {
+        TenantContext tenant = TenantContextHolder.getOptional().orElseThrow(CandidatePortalException::unauthorized);
+        TalentHandoffIdentity identity = handoffService.consume(code, tenant);
+        CandidatePortalTokenResponseDto tokens = signInVerified(new GoogleIdTokenVerifier.GoogleIdentity(
+                identity.googleSub(), identity.email(), identity.fullName()));
+        handoffService.link(identity, tenant);
+        return tokens;
+    }
+
+    /**
+     * Conta da empresa para uma identidade com e-mail ja verificado (Google ou conta Gesint por e-mail). Conta
+     * Gesint criada por senha nao tem conta Google: a busca pelo Google so acontece com o id presente (consulta com
+     * id nulo viraria "IS NULL" e pegaria a conta de outra pessoa).
+     */
+    private CandidatePortalTokenResponseDto signInVerified(GoogleIdTokenVerifier.GoogleIdentity identity) {
+        String googleSub = identity.subject() == null || identity.subject().isBlank() ? null : identity.subject();
+        CandidateAccount account = Optional.ofNullable(googleSub)
+                .flatMap(sub -> accountRepository.findByGoogleSubAndStatusNot(sub, StatusEnum.DELETED))
                 .or(() -> accountRepository.findByEmailIgnoreCaseAndStatusNot(identity.email(), StatusEnum.DELETED))
                 .orElseGet(() -> createGoogleAccount(identity));
 
-        if (account.getGoogleSub() == null) {
+        if (account.getGoogleSub() == null && googleSub != null) {
             account.setGoogleSub(identity.subject());
         }
         if (!account.isEmailVerified()) {
@@ -178,17 +183,5 @@ public class CandidatePortalAuthService {
 
     private static String normalizeEmail(String email) {
         return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
-    }
-
-    private static String trimRequired(String value) {
-        return value == null ? "" : value.trim();
-    }
-
-    private static String blankToNull(String value) {
-        if (value == null) {
-            return null;
-        }
-        String trimmed = value.trim();
-        return trimmed.isEmpty() ? null : trimmed;
     }
 }

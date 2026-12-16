@@ -18,7 +18,7 @@ type Experience = {companyName: string; jobTitle: string; startDate: string; end
 const emptyExperience = (): Experience => ({companyName: "", jobTitle: "", startDate: "", endDate: "", currentJob: false});
 
 /**
- * Candidatura pelo Portal de Vagas. Vai para o Route Handler do site (que valida e repassa ao backend da
+ * Candidatura pelo Portal de Vagas, com a conta Gesint logada. Vai para o Route Handler do site (que valida e repassa ao backend da
  * empresa). Pede só o mínimo do processo seletivo: sem CPF e sem data de nascimento.
  */
 export function JobApplyForm({
@@ -27,8 +27,7 @@ export function JobApplyForm({
     companyName,
     privacyNotice,
     talentPoolMonths,
-    account = null,
-    signIn = null,
+    account,
 }: {
     publicSlug: string;
     jobTitle: string;
@@ -36,9 +35,7 @@ export function JobApplyForm({
     privacyNotice: ReactNode;
     talentPoolMonths: number;
     /** Candidato logado: nome sugerido e e-mail fixo (o backend usa sempre o e-mail da conta). */
-    account?: TalentMe | null;
-    /** Sem login: botão para entrar com Google antes de se candidatar. */
-    signIn?: ReactNode;
+    account: TalentMe;
 }) {
     const fileId = useId();
     const [resume, setResume] = useState<File | null>(null);
@@ -125,12 +122,6 @@ export function JobApplyForm({
                 <p className="text-title-sm font-light tracking-section text-ink">Candidatar-se</p>
                 <p className="mt-1 text-ui text-muted">{jobTitle}</p>
             </div>
-            {signIn ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-surface px-4 py-3">
-                    <p className="text-small text-muted">Entre com Google para acompanhar esta candidatura depois.</p>
-                    {signIn}
-                </div>
-            ) : null}
             {/* Isca para robôs: invisível para pessoas e leitores de tela. */}
             <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">
                 <label>
@@ -144,14 +135,10 @@ export function JobApplyForm({
                 required
                 maxLength={200}
                 autoComplete="name"
-                defaultValue={account?.fullName}
+                defaultValue={account.fullName}
             />
             <div className="grid gap-5 md:grid-cols-2">
-                {account ? (
-                    <TextField label="E-mail" name="email" type="email" required value={account.email} readOnly hint={<span className="text-label text-muted">Da sua conta Google</span>}/>
-                ) : (
-                    <TextField label="E-mail" name="email" type="email" required maxLength={200} autoComplete="email"/>
-                )}
+                <TextField label="E-mail" name="email" type="email" required value={account.email} readOnly hint={<span className="text-label text-muted">Da sua conta Gesint</span>}/>
                 <TextField label="Celular com DDD" name="phone" type="tel" required autoComplete="tel"/>
             </div>
             <div className="grid gap-5 md:grid-cols-[1fr_160px]">

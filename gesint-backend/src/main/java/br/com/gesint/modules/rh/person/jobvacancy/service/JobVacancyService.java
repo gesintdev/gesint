@@ -8,6 +8,8 @@ import java.util.UUID;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,10 +26,12 @@ import br.com.gesint.modules.rh.person.jobvacancy.lib.JobVacancySlug;
 import br.com.gesint.modules.rh.person.jobvacancy.mapper.JobVacancyMapper;
 import br.com.gesint.modules.rh.person.jobvacancy.repository.JobVacancyRepository;
 import br.com.gesint.modules.rh.person.jobvacancyapplication.repository.JobVacancyApplicationRepository;
+import br.com.gesint.modules.rh.person.jobvacancyapplication.service.JobVacancyApplicationCandidateNoticeService;
 
 @Service
 public class JobVacancyService extends BaseService<JobVacancy, JobVacancyRequestDto, JobVacancyResponseDto>
         implements IJobVacancyService {
+    private final JobVacancyApplicationCandidateNoticeService candidateNoticeService;
     private final JobVacancyRepository repository;
     private final JobVacancyMapper mapper;
     private final JobPositionRepository jobPositionRepository;
@@ -41,9 +45,11 @@ public class JobVacancyService extends BaseService<JobVacancy, JobVacancyRequest
             JobPositionRepository jobPositionRepository,
             JobVacancyApplicationRepository applicationRepository,
             DataScopeResolver dataScopeResolver,
-            ApplicationEventPublisher eventPublisher) {
+            ApplicationEventPublisher eventPublisher,
+            JobVacancyApplicationCandidateNoticeService candidateNoticeService) {
         super(repository, mapper::toResponse, mapper::toEntity);
         this.eventPublisher = eventPublisher;
+        this.candidateNoticeService = candidateNoticeService;
         this.repository = repository;
         this.mapper = mapper;
         this.jobPositionRepository = jobPositionRepository;
@@ -159,6 +165,7 @@ public class JobVacancyService extends BaseService<JobVacancy, JobVacancyRequest
     public void deactivate(UUID id) {
         super.deactivate(id);
         eventPublisher.publishEvent(new JobVacancyChangedEvent());
+        noticeVacancyClosedAfterCommit(id);
     }
 
     @Override
@@ -167,6 +174,21 @@ public class JobVacancyService extends BaseService<JobVacancy, JobVacancyRequest
     public void delete(UUID id) {
         super.delete(id);
         eventPublisher.publishEvent(new JobVacancyChangedEvent());
+        noticeVacancyClosedAfterCommit(id);
+    }
+
+    /** Vaga encerrada: depois do commit, avisa por e-mail quem ainda estava em andamento (uma vez so). */
+    private void noticeVacancyClosedAfterCommit(UUID vacancyId) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    candidateNoticeService.sendVacancyClosedAsync(vacancyId);
+                }
+            });
+        } else {
+            candidateNoticeService.sendVacancyClosedAsync(vacancyId);
+        }
     }
 
     @Override

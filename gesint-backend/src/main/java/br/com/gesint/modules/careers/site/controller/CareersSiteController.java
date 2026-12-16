@@ -7,7 +7,6 @@ import jakarta.validation.Valid;
 
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.CacheControl;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +22,7 @@ import br.com.gesint.modules.careers.site.dto.CareersApplicationRequestDto;
 import br.com.gesint.modules.careers.site.dto.CareersApplicationResponseDto;
 import br.com.gesint.modules.careers.site.dto.CareersSiteResponseDto;
 import br.com.gesint.modules.careers.site.dto.CareersVacancyResponseDto;
+import br.com.gesint.modules.careers.site.exception.CareersSiteException;
 import br.com.gesint.modules.careers.site.service.CareersSiteService;
 
 @RestController
@@ -50,7 +50,8 @@ public class CareersSiteController {
             @PathVariable String slug,
             @Valid @RequestPart("data") CareersApplicationRequestDto request,
             @RequestPart(value = "resume", required = false) MultipartFile resume) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(siteService.apply(slug, request, resume));
+        // Candidatura so com conta e e-mail confirmado: POST /api/v1/candidate-portal/applications/{slug}.
+        throw CareersSiteException.loginRequired();
     }
 
     @GetMapping("/assets/{objectId}")

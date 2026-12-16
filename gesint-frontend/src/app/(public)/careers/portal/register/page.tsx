@@ -1,20 +1,10 @@
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-import { CandidateAuthForm } from "@/modules/careers/portal/components/CandidateAuthForm";
-import { CandidatePortalShell } from "@/modules/careers/portal/components/CandidatePortalShell";
+import { safeCandidateNext } from "@/modules/careers/portal/lib/candidate-next";
 
-export default function CandidatePortalRegisterPage() {
-    return (
-        <CandidatePortalShell title="Criar conta de candidato">
-            <div className="rounded-xl border border-base-content/10 bg-base-100 p-5 sm:p-6">
-                <p className="mb-5 text-sm text-base-content/60">
-                    Crie sua conta para acompanhar a triagem das vagas desta empresa. Voce tambem pode entrar
-                    com Google quando estiver configurado.
-                </p>
-                <Suspense fallback={<p className="text-sm text-base-content/50">Carregando…</p>}>
-                    <CandidateAuthForm mode="register" />
-                </Suspense>
-            </div>
-        </CandidatePortalShell>
-    );
+/** Conta nova e pela conta Gesint (login unico): o cadastro antigo leva a tela de entrada. */
+export default async function CandidatePortalRegisterPage({ searchParams }: PageProps<"/careers/portal/register">) {
+    const params = await searchParams;
+    const next = safeCandidateNext(typeof params.next === "string" ? params.next : null);
+    redirect(`/careers/portal/login?next=${encodeURIComponent(next)}`);
 }

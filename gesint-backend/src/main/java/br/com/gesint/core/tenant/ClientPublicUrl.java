@@ -32,6 +32,13 @@ public class ClientPublicUrl {
         return local ? "http://" + slug + ".localhost:3000" : "https://" + slug + "." + domain;
     }
 
+    /** Site da Gesint (Portal de Vagas e login único do candidato), sem barra no final. */
+    public String siteBase() {
+        String domain = properties.getBaseDomain();
+        boolean local = domain == null || domain.isBlank() || "localhost".equalsIgnoreCase(domain);
+        return local ? "http://localhost:3002" : "https://www." + domain;
+    }
+
     /**
      * Página pública de registro de ponto, sem login. O host precisa do slug da empresa:
      * {@code localhost/ponto} sem subdomínio é recusado pela própria página.

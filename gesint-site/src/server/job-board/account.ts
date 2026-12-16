@@ -80,10 +80,68 @@ export async function fetchMe(session: string): Promise<TalentMe | null> {
     return (await response.json()) as TalentMe;
 }
 
+/** Nome da empresa para a confirmação do login no portal dela; `null` quando o portal não existe ou está fechado. */
+export async function fetchHandoffTarget(company: string): Promise<{companyName: string} | null> {
+    const response = await call(`/handoff/target?${new URLSearchParams({empresa: company}).toString()}`);
+    if (response.status === 404) return null;
+    if (!response.ok) throw new JobBoardApiError(response.status, await readError(response));
+    return (await response.json()) as {companyName: string};
+}
+
+/**
+ * Código de uso único (60 s) para levar o login ao portal da empresa. Devolve o endereço de volta ao portal,
+ * montado pelo backend com o endereço conhecido da empresa; `null` quando a sessão terminou.
+ */
+export async function createHandoff(session: string, company: string, destination: string): Promise<string | null> {
+    const response = await call("/handoff", {
+        method: "POST",
+        session,
+        body: JSON.stringify({empresa: company, destino: destination}),
+    });
+    if (response.status === 401) return null;
+    if (!response.ok) throw new JobBoardApiError(response.status, await readError(response));
+    return ((await response.json()) as {redirectUrl: string}).redirectUrl;
+}
+
 /** Candidaturas em todas as empresas; `null` quando a sessão terminou. */
 export async function fetchMyApplications(session: string): Promise<TalentApplication[] | null> {
     const response = await call("/applications", {session});
     if (response.status === 401) return null;
     if (!response.ok) throw new JobBoardApiError(response.status, await readError(response));
     return (await response.json()) as TalentApplication[];
+}
+
+async function postAccount(path: string, body: unknown): Promise<Response> {
+    const response = await call(path, {method: "POST", body: JSON.stringify(body)});
+    if (!response.ok) throw new JobBoardApiError(response.status, await readError(response));
+    return response;
+}
+
+/** Login por e-mail e senha (conta criada com o código enviado ao e-mail). */
+export async function loginWithPassword(email: string, password: string): Promise<TalentSession> {
+    return (await (await postAccount("/login", {email, password})).json()) as TalentSession;
+}
+
+/** Pede a conta: o backend manda o código ao e-mail. A conta só nasce na confirmação. */
+export async function startSignup(fullName: string, email: string, password: string): Promise<void> {
+    await postAccount("/signup", {fullName, email, password});
+}
+
+export async function resendSignupCode(email: string): Promise<void> {
+    await postAccount("/signup/resend", {email});
+}
+
+/** Confirma o código, cria a conta e devolve a sessão. */
+export async function confirmSignup(email: string, code: string): Promise<TalentSession> {
+    return (await (await postAccount("/signup/confirm", {email, code})).json()) as TalentSession;
+}
+
+/** Manda o código para nova senha (mesma resposta exista ou não a conta). */
+export async function forgotPassword(email: string): Promise<void> {
+    await postAccount("/password/forgot", {email});
+}
+
+/** Nova senha com o código; encerra as outras sessões e devolve uma nova. */
+export async function resetPassword(email: string, code: string, password: string): Promise<TalentSession> {
+    return (await (await postAccount("/password/reset", {email, code, password})).json()) as TalentSession;
 }

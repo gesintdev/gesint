@@ -5,7 +5,6 @@ import type {
     CandidatePortalOffer,
     CandidatePortalPreAdmission,
     CandidatePortalProviders,
-    CandidatePortalRegisterPayload,
     CandidatePortalTokenResponse,
 } from "@/modules/careers/portal/dto/candidate-portal.dto";
 import {
@@ -14,6 +13,7 @@ import {
     readCandidateSession,
     writeCandidateSession,
 } from "@/modules/careers/portal/lib/candidate-session";
+import type { CareersApplicationPayload, CareersApplicationResult } from "@/modules/careers/shared/dto/careers.dto";
 import { apiFetch } from "@/shared/lib/api.client";
 
 const AUTH_BASE = "/api/v1/public/candidate/auth";
@@ -78,16 +78,6 @@ class CandidatePortalService {
         return apiFetch<CandidatePortalProviders>(`${AUTH_BASE}/providers`, { skipAuth: true });
     }
 
-    async register(payload: CandidatePortalRegisterPayload): Promise<CandidatePortalTokenResponse> {
-        const response = await apiFetch<CandidatePortalTokenResponse>(`${AUTH_BASE}/register`, {
-            method: "POST",
-            body: payload,
-            skipAuth: true,
-            skipAuthRetry: true,
-        });
-        return persistTokens(response);
-    }
-
     async login(payload: CandidatePortalLoginPayload): Promise<CandidatePortalTokenResponse> {
         const response = await apiFetch<CandidatePortalTokenResponse>(`${AUTH_BASE}/login`, {
             method: "POST",
@@ -98,10 +88,11 @@ class CandidatePortalService {
         return persistTokens(response);
     }
 
-    async loginWithGoogle(idToken: string): Promise<CandidatePortalTokenResponse> {
-        const response = await apiFetch<CandidatePortalTokenResponse>(`${AUTH_BASE}/google`, {
+    /** Login unico: troca o codigo de uso unico trazido do site pelo acesso a este portal. */
+    async loginWithHandoff(code: string): Promise<CandidatePortalTokenResponse> {
+        const response = await apiFetch<CandidatePortalTokenResponse>(`${AUTH_BASE}/handoff`, {
             method: "POST",
-            body: { idToken },
+            body: { code },
             skipAuth: true,
             skipAuthRetry: true,
         });
@@ -110,6 +101,23 @@ class CandidatePortalService {
 
     logout(): void {
         clearCandidateSession();
+    }
+
+    /** Candidatura na vaga desta empresa com a conta logada (o e-mail e sempre o da conta). */
+    applyToVacancy(
+        slug: string,
+        payload: CareersApplicationPayload,
+        resume?: File | null,
+    ): Promise<CareersApplicationResult> {
+        const formData = new FormData();
+        formData.append("data", new Blob([JSON.stringify(payload)], { type: "application/json" }));
+        if (resume) {
+            formData.append("resume", resume);
+        }
+        return withCandidateToken<CareersApplicationResult>(
+            `${PORTAL_BASE}/applications/vacancy/${encodeURIComponent(slug)}`,
+            { method: "POST", body: formData },
+        );
     }
 
     me(): Promise<CandidatePortalMe> {

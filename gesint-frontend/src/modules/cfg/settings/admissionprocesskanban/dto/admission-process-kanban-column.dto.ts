@@ -12,6 +12,7 @@ export class AdmissionProcessKanbanColumn {
     slaEnabled?: boolean;
     slaBusinessDays?: number;
     interviewColumn?: boolean;
+    notifyCandidate?: boolean;
     columnAction?: KanbanColumnAction;
     createdAt?: string;
     updatedAt?: string;
@@ -25,5 +26,6 @@ export class AdmissionProcessKanbanColumnCreateDto {
     slaEnabled?: boolean;
     slaBusinessDays?: number;
     interviewColumn?: boolean;
+    notifyCandidate?: boolean;
     columnAction?: KanbanColumnAction;
 }

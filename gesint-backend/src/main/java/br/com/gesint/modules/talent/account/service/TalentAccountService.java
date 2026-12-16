@@ -52,7 +52,8 @@ import io.jsonwebtoken.Claims;
  * Conta unica do candidato no Portal de Vagas (ver docs/analise/plano-portal-de-vagas-2026-12-15.md).
  *
  * <ul>
- *   <li>Entra so pelo Google: o site troca o codigo pelo ID token e o backend confere assinatura, audiencia,
+ *   <li>Entra pelo Google ou por e-mail e senha (conta criada so depois de confirmar o codigo enviado ao e-mail).
+ *       No Google, o site troca o codigo pelo ID token e o backend confere assinatura, audiencia,
  *       e-mail verificado e o nonce no proprio Google.</li>
  *   <li>A conta guarda so identidade e vinculos. Cada vinculo aponta para o candidato de uma empresa com o
  *       mesmo e-mail verificado: ninguem enxerga candidatura feita com outro e-mail.</li>
@@ -115,6 +116,14 @@ public class TalentAccountService {
         if (!identity.active()) {
             throw TalentAccountException.loginInvalid();
         }
+        return openSession(identity);
+    }
+
+    /**
+     * Abre a sessao de uma conta ja conferida (Google, senha ou codigo do e-mail) e traz as candidaturas feitas
+     * antes com o mesmo e-mail, que e sempre verificado.
+     */
+    public TalentSessionDto openSession(TalentIdentity identity) {
         Instant expiresAt = Instant.now().plus(SESSION_TTL);
         UUID sessionId = repository.createSession(identity.id(), expiresAt);
         linkAllCompanies(identity);

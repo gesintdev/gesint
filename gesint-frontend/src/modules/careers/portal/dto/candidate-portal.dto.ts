@@ -2,6 +2,8 @@ export type CandidatePortalProviders = {
     password: boolean;
     google: boolean;
     googleClientId: string;
+    /** Login unico: tela do site que devolve o candidato a este portal ja conectado. */
+    siteLoginUrl?: string;
 };
 
 export type CandidatePortalTokenResponse = {
@@ -107,13 +109,6 @@ export type CandidatePortalPreAdmission = {
     linkSentAt?: string | null;
     pendingItems?: CandidatePortalPreAdmissionItem[];
     documents?: CandidatePortalPreAdmissionDocument[];
-};
-
-export type CandidatePortalRegisterPayload = {
-    fullName: string;
-    email: string;
-    password: string;
-    phone?: string;
 };
 
 export type CandidatePortalLoginPayload = {

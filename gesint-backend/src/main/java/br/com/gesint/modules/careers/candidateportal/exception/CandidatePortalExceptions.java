@@ -15,6 +15,9 @@ public final class CandidatePortalExceptions {
 
     public static final String EMAIL_IN_USE_CODE = "CANDIDATE_PORTAL_EMAIL_IN_USE";
     public static final String EMAIL_IN_USE_MSG = "J\u00e1 existe uma conta com este e-mail";
+    public static final String REGISTER_CLOSED_CODE = "CANDIDATE_PORTAL_REGISTER_CLOSED";
+    public static final String REGISTER_CLOSED_MSG =
+            "Novas contas s\u00e3o criadas com a conta Gesint. Use \"Entrar com a conta Gesint\".";
 
     public static final String INVALID_CREDENTIALS_CODE = "CANDIDATE_PORTAL_INVALID_CREDENTIALS";
     public static final String INVALID_CREDENTIALS_MSG = "E-mail ou senha inv\u00e1lidos";
@@ -63,4 +66,7 @@ public final class CandidatePortalExceptions {
             "CANDIDATE_PORTAL_PRE_ADMISSION_DOCUMENT_TYPE";
     public static final String PRE_ADMISSION_DOCUMENT_TYPE_MSG =
             "Informe o tipo do documento (ex.: RG, CPF, COMPROVANTE_ENDERECO)";
+    public static final String EMAIL_NOT_VERIFIED_CODE = "CANDIDATE_PORTAL_EMAIL_NOT_VERIFIED";
+    public static final String EMAIL_NOT_VERIFIED_MSG =
+            "Para se candidatar, confirme seu e-mail: saia e entre com a conta Gesint.";
 }

@@ -113,7 +113,7 @@ public class ClientPurgeService implements IClientPurgeService {
      * vinculos das contas de candidato. A identidade do candidato fica: ela e do candidato, nao da empresa.
      */
     private void deleteTalentRows(UUID clientId) {
-        for (String table : List.of("job_board_listing", "candidate_identity_link")) {
+        for (String table : List.of("job_board_listing", "candidate_identity_link", "candidate_login_handoff")) {
             Boolean exists = jdbcTemplate.queryForObject(
                     "SELECT to_regclass('talent." + table + "') IS NOT NULL", Boolean.class);
             if (Boolean.TRUE.equals(exists)) {

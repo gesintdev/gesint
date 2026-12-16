@@ -98,7 +98,34 @@ export async function exchangeCode(code: string, verifier: string): Promise<stri
  * domínio, `//`, `\`, protocolo) cai na lista de candidaturas — evita redirecionamento aberto.
  */
 export function safeReturnPath(raw: string | null | undefined): string {
-    if (!raw || raw.length > 300) return DEFAULT_RETURN;
-    if (!/^\/vagas(\/[a-z0-9-]+)*(#candidatar)?$/.test(raw)) return DEFAULT_RETURN;
-    return raw;
+    if (!raw || raw.length > 900) return DEFAULT_RETURN;
+    if (/^\/vagas(\/[a-z0-9-]+)*(#candidatar)?$/.test(raw)) return raw;
+    // Login para o portal de uma empresa: volta para a confirmação, com a empresa e o destino conferidos de novo.
+    if (raw.startsWith(`${COMPANY_SIGN_IN}?`)) {
+        const params = new URLSearchParams(raw.slice(COMPANY_SIGN_IN.length + 1));
+        const company = safeCompany(params.get("empresa"));
+        if (company) return companySignInPath(company, params.get("destino"));
+    }
+    return DEFAULT_RETURN;
+}
+
+const COMPANY_SIGN_IN = "/vagas/entrar";
+const COMPANY = /^[a-z0-9][a-z0-9_-]{0,62}$/;
+/** Páginas do portal da empresa (no ERP) para onde o login pode voltar. Mesma regra do backend. */
+const COMPANY_DESTINATION = /^\/careers(\/[a-z0-9-]{1,160}){0,2}(\?token=[A-Za-z0-9._~-]{1,512})?$/;
+
+export function safeCompany(raw: string | null | undefined): string | null {
+    const value = raw?.trim().toLowerCase() ?? "";
+    return COMPANY.test(value) ? value : null;
+}
+
+export function safeCompanyDestination(raw: string | null | undefined): string {
+    const value = raw?.trim() ?? "";
+    return COMPANY_DESTINATION.test(value) ? value : "/careers/portal";
+}
+
+/** Tela de confirmação do login para o portal de uma empresa. */
+export function companySignInPath(company: string, destination: string | null | undefined): string {
+    const params = new URLSearchParams({empresa: company, destino: safeCompanyDestination(destination)});
+    return `${COMPANY_SIGN_IN}?${params.toString()}`;
 }
