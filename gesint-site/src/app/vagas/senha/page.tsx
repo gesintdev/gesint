@@ -2,6 +2,7 @@ import type {Metadata} from "next";
 import {Suspense} from "react";
 
 import {PasswordResetForm} from "@/components/job-board/PasswordResetForm";
+import {PageHeading} from "@/components/pages/PageHeading";
 import {Container} from "@/components/ui";
 import {safeReturnPath} from "@/server/job-board/google";
 
@@ -27,11 +28,11 @@ async function Password({searchParams}: {searchParams: PageProps<"/vagas/senha">
     return (
         <div className="jb-auth">
             <div>
-                <h1 className="text-title font-light tracking-section text-ink">Esqueci minha senha</h1>
-                <p className="mt-2 text-body text-muted">
-                    Enviamos um código para o e-mail da conta. Com ele você cria uma nova senha. Conta criada pelo Google
-                    também pode ganhar uma senha por aqui.
-                </p>
+                <PageHeading
+                    eyebrow="PORTAL DE VAGAS"
+                    lines={["Esqueci minha", "senha."]}
+                    description="Enviamos um código para o e-mail da conta. Com ele você cria uma nova senha. Conta criada pelo Google também pode ganhar uma senha por aqui."
+                />
             </div>
             <PasswordResetForm returnTo={returnTo}/>
         </div>

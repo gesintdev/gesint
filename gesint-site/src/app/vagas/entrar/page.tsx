@@ -3,6 +3,7 @@ import {redirect} from "next/navigation";
 import {Suspense} from "react";
 
 import {SignInChoices} from "@/components/job-board/SignInChoices";
+import {PageHeading} from "@/components/pages/PageHeading";
 import {SmartLink} from "@/components/SmartLink";
 import {FormNotice} from "@/components/forms";
 import {Container} from "@/components/ui";
@@ -45,11 +46,11 @@ async function SignIn({searchParams}: {searchParams: PageProps<"/vagas/entrar">[
     return (
         <div className="jb-auth">
             <div>
-                <h1 className="text-title font-light tracking-section text-ink">Entre na sua conta Gesint</h1>
-                <p className="mt-2 text-body text-muted">
-                    Com a conta você se candidata e vê, em um só lugar, as vagas em que se candidatou e em que etapa cada
-                    processo está — em todas as empresas que usam o Gesint.
-                </p>
+                <PageHeading
+                    eyebrow="PORTAL DE VAGAS"
+                    lines={["Entre na sua", "conta Gesint."]}
+                    description="Com a conta você se candidata e vê, em um só lugar, as vagas em que se candidatou e em que etapa cada processo está — em todas as empresas que usam o Gesint."
+                />
             </div>
             <FormNotice show={Boolean(error)} role="alert">
                 {error}

@@ -38,6 +38,9 @@ export const AlertIcon = ({className}: P) => <Icon className={className}><path d
 export const PlusIcon = ({className}: P) => <Icon className={className}><path d="M12 5v14M5 12h14"/></Icon>;
 export const ShieldIcon = ({className}: P) => <Icon className={className}><path d="M12 3.5 5 6v5.5c0 4.25 3 7.75 7 9 4-1.25 7-4.75 7-9V6z"/><path d="m9 12 2 2 4-4"/></Icon>;
 export const BriefcaseIcon = ({className}: P) => <Icon className={className}><rect x="3.75" y="7.5" width="16.5" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.75 12.5h16.5"/></Icon>;
+export const PinIcon = ({className}: P) => <Icon className={className}><path d="M12 20.5s6-5.5 6-10.25a6 6 0 0 0-12 0C6 15 12 20.5 12 20.5z"/><circle cx="12" cy="10.25" r="2.25"/></Icon>;
+export const SearchIcon = ({className}: P) => <Icon className={className}><circle cx="11" cy="11" r="6.25"/><path d="m15.75 15.75 4 4"/></Icon>;
+export const ArrowUpRightIcon = ({className}: P) => <Icon className={className}><path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15"/></Icon>;
 export const MedicalIcon = ({className}: P) => <Icon className={className}><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></Icon>;
 
 export const navIcons = {home: HomeIcon, clock: ClockIcon, calendar: CalendarIcon, inbox: InboxIcon, file: FileIcon} as const;

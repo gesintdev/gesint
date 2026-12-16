@@ -1,3 +1,4 @@
+import {ArrowUpRightIcon, ClockIcon, PinIcon, WalletIcon} from "@/components/collaborator-portal/icons";
 import {SmartLink} from "@/components/SmartLink";
 import {CompanyLogo} from "@/components/job-board/CompanyLogo";
 import {
@@ -11,25 +12,44 @@ import {
 } from "@/job-board/format";
 import type {JobSummary} from "@/job-board/types";
 
-/** Vaga na lista: o cartão inteiro é o link (o título estica a área clicável). */
+/**
+ * Vaga na lista, em grade: empresa no topo, título em destaque, local e salário com ícones e as etiquetas no pé.
+ * O cartão inteiro é o link (o título estica a área clicável); ao passar o mouse, sobe e mostra a seta.
+ */
 export function JobCard({job}: {job: JobSummary}) {
     const salary = salaryLabel(job);
     const posted = postedLabel(job.publishedAt);
     const company = companyLabel(job);
     return (
-        <article className="jb-card">
-            <CompanyLogo companySlug={job.companySlug} companyName={company} hasLogo={job.companyHasLogo}/>
-            <div className="min-w-0 flex-1">
-                <h3 className="jb-card__title">
-                    <SmartLink href={`/vagas/${job.publicSlug}`}>{job.jobTitle}</SmartLink>
-                </h3>
+        <article className="jb-card group">
+            <div className="flex items-center gap-3">
+                <CompanyLogo companySlug={job.companySlug} companyName={company} hasLogo={job.companyHasLogo}/>
                 <p className="jb-card__company">{company}</p>
-                <p className="jb-card__meta">
-                    <span>{locationLabel(job)}</span>
-                    {salary ? <span className="jb-card__salary">{salary}</span> : null}
-                    {posted ? <span>{posted}</span> : null}
-                </p>
+                <ArrowUpRightIcon className="jb-card__arrow"/>
+            </div>
+            <h3 className="jb-card__title">
+                <SmartLink href={`/vagas/${job.publicSlug}`}>{job.jobTitle}</SmartLink>
+            </h3>
+            <ul className="jb-card__meta">
+                <li>
+                    <PinIcon className="size-4"/>
+                    {locationLabel(job)}
+                </li>
+                {salary ? (
+                    <li className="jb-card__salary">
+                        <WalletIcon className="size-4"/>
+                        {salary}
+                    </li>
+                ) : null}
+            </ul>
+            <div className="jb-card__foot">
                 <JobTags job={job}/>
+                {posted ? (
+                    <span className="jb-card__posted">
+                        <ClockIcon className="size-3.5"/>
+                        {posted}
+                    </span>
+                ) : null}
             </div>
         </article>
     );

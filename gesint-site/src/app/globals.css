@@ -6,6 +6,9 @@
  * shadow-popover, ease-gesint, h-control, max-w-page...). Valor solto em componente só para composição
  * de uma seção específica (espaçamentos do Figma), nunca para cor, fonte, raio, sombra ou movimento.
  */
+/* Telas baixas (notebook com escala de 125–150%): menos respiro vertical nas páginas de entrada e de vagas. */
+@custom-variant short (@media (min-width: 1024px) and (max-height: 820px));
+
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-logo: var(--font-outfit), var(--font-inter), sans-serif;
@@ -18,6 +21,10 @@
   --color-brand: #007bff;
   --color-brand-hover: #006ae0;
   --color-brand-soft: #e7f0fb;
+  /* Palco do topo da home: o navy do painel de login do sistema (--gesint-primary-950 / 900 / 500). */
+  --color-stage: #0a1b2e;
+  --color-stage-deep: #0a3a6b;
+  --color-brand-light: #2da8f7;
 
   --color-success-bg: #eaf4ee;
   --color-success-fg: #28734a;
@@ -56,6 +63,14 @@
   --text-hero: 40px;
   --text-hero-md: 54px;
   --text-hero-lg: 64px;
+  /* Título do palco (topo da home) e do manifesto: grandes e leves; a escala faz a hierarquia. */
+  --text-giant-sm: 52px;
+  --text-giant-md: 84px;
+  --text-giant: 112px;
+  --text-manifesto-sm: 30px;
+  --text-manifesto: 52px;
+  --leading-stage: 0.94;
+  --tracking-stage: -0.055em;
 
   --leading-section: 1.15;
   --tracking-section: -0.031em;
@@ -79,6 +94,8 @@
 
   /* Medidas de layout */
   --container-page: 1264px;
+  /* Telas largas (≥1536px: monitor de 1920px em 100% ou 125%) usam mais da largura. */
+  --container-page-wide: 1440px;
   --spacing-page-x: 88px;
   --spacing-header: 64px;
   --spacing-header-lg: 72px;
@@ -91,6 +108,14 @@
  * Componentes do site. Os componentes React (components/ui.tsx e afins) só aplicam estas classes;
  * a aparência mora aqui. Utilitários passados em className continuam vencendo (camada utilities).
  */
+/* Largura útil da página (Container, cabeçalhos dos portais): a do Figma e, em telas largas, um pouco mais. */
+@utility site-page-width {
+  max-width: var(--container-page);
+  @media (width >= 96rem) {
+    max-width: var(--container-page-wide);
+  }
+}
+
 @layer components {
   .site-btn {
     @apply inline-flex h-control items-center whitespace-pre rounded-control px-4 text-ui font-medium transition-colors duration-500 ease-gesint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
@@ -99,10 +124,6 @@
     @apply bg-brand text-white hover:bg-brand-hover;
   }
   /* Contorno fino, para a ação secundária ao lado da principal. */
-  /* Botão compacto (topo dos portais). */
-  .site-btn--sm {
-    @apply h-10 px-4 text-ui;
-  }
   .site-btn--outline {
     @apply border border-line bg-white text-ink hover:border-ink/30;
   }
@@ -116,6 +137,130 @@
   .site-panel {
     @apply rounded-md bg-white;
   }
+  .site-divider {
+    @apply h-px bg-line;
+  }
+  /* Apoio ao lado do título (SectionHeader) e o parágrafo logo abaixo dele. */
+  .site-section-aside {
+    @apply text-lead text-muted;
+  }
+  .site-section-lead {
+    @apply text-lead-lg text-muted;
+  }
+  /* Lista numerada (NumberedList). */
+  .site-list__number {
+    @apply w-[45px] shrink-0 text-label text-muted;
+  }
+  .site-list__title {
+    @apply text-body text-ink;
+  }
+  .site-list__text {
+    @apply mt-1 text-small text-muted;
+  }
+
+  /*
+   * Capítulo escuro da home (Admissão, Assistente): um cartão navy de cantos largos, como o palco depois de
+   * encolher, com duas manchas de luz paradas (sem WebGL, para não ter três canvas na página).
+   * `.site-dark` inverte as cores dos componentes de texto do site.
+   */
+  .site-chapter {
+    /* Sem overflow-hidden: listas suspensas (como o UF da busca de vagas) podem passar da borda. */
+    @apply relative rounded-[36px] bg-stage text-white;
+    background-image:
+      radial-gradient(60% 55% at 85% 10%, rgb(0 123 255 / 0.28), transparent 70%),
+      radial-gradient(50% 60% at 5% 100%, rgb(45 168 247 / 0.14), transparent 70%);
+  }
+  .site-page-title {
+    @apply mt-4 leading-[1.08] font-light tracking-[-0.04em] text-ink md:mt-5;
+  }
+  .site-page-lead {
+    @apply mt-5 max-w-[720px] text-lead text-muted md:text-lead-lg;
+  }
+  .site-dark .site-page-title {
+    @apply text-white;
+  }
+  .site-dark .site-page-lead {
+    @apply text-white/65;
+  }
+  .site-dark .site-eyebrow {
+    @apply text-brand-light;
+  }
+  .site-dark .site-section-title {
+    @apply text-white;
+  }
+  .site-dark .site-section-aside,
+  .site-dark .site-section-lead {
+    @apply text-white/60;
+  }
+  .site-dark .site-divider {
+    @apply bg-white/12;
+  }
+  .site-dark .site-list__number {
+    @apply text-brand-light/70;
+  }
+  .site-dark .site-list__title {
+    @apply text-white;
+  }
+  .site-dark .site-list__text {
+    @apply text-white/55;
+  }
+
+  /* Etapas da admissão: apagadas até o pulso de luz passar por elas. */
+  .admission-step__dot {
+    @apply relative z-10 flex size-10 items-center justify-center rounded-full border border-white/15 bg-stage text-label text-white/45 transition-[background-color,border-color,color,box-shadow] duration-700 ease-gesint;
+  }
+  .admission-step__dot[data-lit] {
+    @apply border-brand-light bg-brand text-white;
+    box-shadow:
+      0 0 0 6px rgb(0 123 255 / 0.14),
+      0 0 28px rgb(45 168 247 / 0.55);
+  }
+  .admission-step__title {
+    @apply text-lead font-medium text-white/45 transition-colors duration-700 ease-gesint;
+  }
+  .admission-step__title[data-lit] {
+    @apply text-white;
+  }
+  /* Cabeça do trilho de luz. */
+  .admission-pulse {
+    @apply absolute size-2.5 -translate-x-1/2 rounded-full bg-white;
+    box-shadow:
+      0 0 10px 2px rgb(255 255 255 / 0.8),
+      0 0 32px 10px rgb(45 168 247 / 0.6);
+  }
+
+  /* Painel navy das páginas de entrada (AccessStage), à esquerda no desktop. */
+  .access-stage {
+    @apply relative size-full overflow-hidden rounded-[28px] bg-stage text-white;
+  }
+  .access-stage__title {
+    @apply mt-6 text-[44px] leading-[1.02] font-light tracking-stage text-white xl:text-[60px] short:text-[40px];
+  }
+
+  /* Painel de vidro da conversa do assistente (AssistantChat). */
+  .assistant-glass {
+    @apply rounded-[20px] border border-white/12 bg-white/6;
+    box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.6);
+  }
+  /* Vidro de verdade só onde o desfoque é barato (fora do Firefox, que o faz na CPU). */
+  @supports (backdrop-filter: blur(1px)) and (not (-moz-appearance: none)) {
+    .assistant-glass {
+      backdrop-filter: blur(18px) saturate(140%);
+    }
+  }
+
+  /* Foco de luz que segue o cursor (Spotlight em motion.tsx). */
+  .site-spotlight {
+    @apply isolate;
+  }
+  .site-spotlight::before {
+    content: "";
+    @apply pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-500;
+    background: radial-gradient(340px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(0 123 255 / 0.16), transparent 70%);
+  }
+  .site-spotlight:hover::before {
+    @apply opacity-100;
+  }
 
   /* Link do menu principal; o filete cresce da esquerda no hover (pai com a classe group). */
   .site-nav-link {
@@ -123,6 +268,95 @@
   }
   .site-nav-link__line {
     @apply absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-brand transition-transform duration-500 ease-gesint group-hover:scale-x-100;
+  }
+  /* Página atual (menus das áreas, como o Portal de Vagas): texto cheio e filete fixo. */
+  .site-nav-link[aria-current="page"] {
+    @apply font-medium text-ink;
+  }
+  .site-nav-link[aria-current="page"] .site-nav-link__line {
+    @apply scale-x-100;
+  }
+
+  /* Logo do cabeçalho; nas áreas (ex.: Portal de Vagas) com o nome da área ao lado. */
+  .site-header-brand {
+    @apply flex shrink-0 items-center gap-3;
+  }
+  .site-header-brand__tag {
+    @apply border-l border-line pl-3 text-small text-muted transition-colors hover:text-ink;
+  }
+
+  /*
+   * Seletor do site (Listbox.tsx), no lugar do <select> nativo. Três tamanhos: campo de formulário,
+   * sem borda dentro de outra caixa (busca de vagas) e compacto (ordenação). A lista segue os menus do site.
+   */
+  .site-listbox {
+    @apply relative;
+  }
+  .site-listbox__trigger {
+    @apply flex w-full cursor-pointer items-center justify-between gap-2 text-left text-ink outline-none transition-[border-color,box-shadow,background-color] duration-300;
+  }
+  .site-listbox__trigger[data-empty] {
+    @apply text-muted/70;
+  }
+  .site-listbox--field .site-listbox__trigger {
+    @apply h-control rounded-control border border-line bg-white px-4 text-lead md:text-body;
+  }
+  .site-listbox--field .site-listbox__trigger:focus-visible,
+  .site-listbox--field .site-listbox__trigger[data-open] {
+    @apply border-brand ring-4 ring-brand/10;
+  }
+  .site-listbox--bare .site-listbox__trigger {
+    @apply h-full rounded-control px-1 text-lead md:text-body;
+  }
+  .site-listbox--compact .site-listbox__trigger {
+    @apply h-9 rounded-full border border-line bg-white pr-3 pl-3.5 text-small text-ink hover:border-ink/30;
+  }
+  .site-listbox--compact .site-listbox__trigger:focus-visible,
+  .site-listbox--compact .site-listbox__trigger[data-open] {
+    @apply border-ink/30 ring-4 ring-brand/10;
+  }
+  .site-listbox__chevron {
+    @apply size-4 shrink-0 text-muted transition-transform duration-300;
+  }
+  .site-listbox__trigger[data-open] .site-listbox__chevron {
+    @apply rotate-180;
+  }
+  .site-listbox__panel {
+    @apply absolute top-full z-30 mt-2 grid max-h-72 min-w-full origin-top gap-0.5 overflow-y-auto overscroll-contain rounded-2xl border border-line bg-white p-1.5 shadow-menu outline-none;
+  }
+  .site-listbox__panel[data-align="start"] {
+    @apply left-0;
+  }
+  .site-listbox__panel[data-align="end"] {
+    @apply right-0;
+  }
+  .site-listbox__option {
+    @apply flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-lg px-3 text-ui whitespace-nowrap text-ink select-none;
+  }
+  .site-listbox__option[data-active] {
+    @apply bg-surface;
+  }
+  .site-listbox__option[aria-selected="true"] {
+    @apply font-medium text-brand;
+  }
+  .site-listbox__check {
+    @apply size-4 shrink-0;
+  }
+  /* Em grade (as UFs): lista do tamanho do conteúdo, opções centradas, sem o ícone; a opção vazia ("Todas as UFs") ocupa a linha inteira. */
+  .site-listbox__panel[data-grid] {
+    @apply max-h-none w-max overflow-visible;
+  }
+  .site-listbox__panel[data-grid] .site-listbox__option {
+    @apply justify-center;
+  }
+  .site-listbox__panel[data-grid] .site-listbox__check {
+    @apply hidden;
+  }
+  .site-listbox__panel[data-grid] .site-listbox__option[aria-selected="true"] {
+    @apply bg-brand-soft;
+  }
+  .site-listbox__option[data-wide] {
+    @apply col-span-full;
   }
 
   /* Menus suspensos (conta no cabeçalho e menu do celular). */
@@ -135,6 +369,9 @@
   .site-menu-link {
     @apply rounded px-3 py-2.5 text-body text-ink hover:bg-surface;
   }
+  .site-menu-link[aria-current="page"] {
+    @apply bg-surface font-medium;
+  }
   .site-menu-row {
     @apply flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-ui text-ink transition-colors hover:bg-surface;
   }
@@ -142,12 +379,27 @@
     @apply text-danger hover:bg-danger-soft;
   }
 
-  /* Entradas do site: Área do cliente e Portal do Colaborador. */
-  .site-access-links {
-    @apply flex items-center gap-5;
+  /*
+   * Entradas do site (Área do cliente, Portal do Colaborador e Portal de Vagas). No desktop, o "Acessar"
+   * do cabeçalho (AccessMenu) abre um painel com as três; no celular, linhas com descrição no menu.
+   */
+  .site-access-trigger {
+    @apply inline-flex h-control cursor-pointer items-center gap-1.5 rounded-control border border-line px-3.5 text-ui font-medium text-ink transition-colors duration-300 hover:border-ink/30 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
-  .site-access-link {
-    @apply text-ui text-muted transition-colors hover:text-ink;
+  .site-access-trigger--open {
+    @apply border-ink/30 bg-white;
+  }
+  .site-access-item {
+    @apply flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface;
+  }
+  .site-access-item__icon {
+    @apply flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand;
+  }
+  .site-access-item__label {
+    @apply block text-ui font-medium text-ink;
+  }
+  .site-access-item__description {
+    @apply mt-0.5 block text-label text-muted;
   }
   .site-access-row {
     @apply flex flex-col rounded px-3 py-2.5 hover:bg-surface;
@@ -167,13 +419,13 @@
     @apply sticky top-0 z-30 border-b border-line bg-white;
   }
   .cp-header__inner {
-    @apply mx-auto flex h-portal-header w-full max-w-page items-center gap-6 px-5 md:px-10;
+    @apply site-page-width mx-auto flex h-portal-header w-full items-center gap-6 px-5 md:px-10;
   }
   .cp-brand {
     @apply flex shrink-0 items-center gap-3;
   }
   .cp-brand__label {
-    @apply border-l border-line pl-3 text-small text-muted;
+    @apply border-l border-line pl-3 text-small text-muted transition-colors hover:text-ink;
   }
   .cp-nav {
     @apply hidden h-full flex-1 items-stretch justify-center gap-8 lg:flex;
@@ -209,7 +461,7 @@
   }
 
   .cp-main {
-    @apply mx-auto w-full max-w-page flex-1 px-5 pt-7 pb-28 md:px-10 md:pt-10 lg:pb-16;
+    @apply site-page-width mx-auto w-full flex-1 px-5 pt-7 pb-28 md:px-10 md:pt-10 lg:pb-16;
   }
   .cp-kicker {
     @apply text-label font-medium tracking-wide text-muted uppercase;
@@ -432,39 +684,40 @@ summary::-webkit-details-marker {
 
 /* ---------------------------------------------------------------------------------------------
  * Portal de Vagas (/vagas). Mesmos tokens do site; prefixo jb- (job board).
- * Área própria (topo do portal, sem o fundo do site). Busca no topo, filtros numa linha de botões que abrem
+ * Área própria com a carcaça do site (SiteHeaderShell, fundo e rodapé). Busca no topo, filtros numa linha de botões que abrem
  * listas pequenas, vagas em duas colunas: o máximo de vagas na tela com pouca rolagem.
  * --------------------------------------------------------------------------------------------- */
 @layer components {
+  /*
+   * Topo do portal: um capítulo navy de cantos largos (o mesmo da home) com o título e a busca. O cabeçalho
+   * fica claro quando passa sobre ele (data-header-tone="dark").
+   */
   .jb-hero {
-    @apply border-b border-line bg-surface;
+    @apply px-3 pt-3 md:px-5;
   }
   .jb-hero__inner {
-    @apply pt-7 pb-6 md:pt-9 md:pb-7;
-  }
-  .jb-title {
-    @apply text-title font-light tracking-section text-ink md:text-section-sm;
-  }
-  .jb-subtitle {
-    @apply mt-1.5 max-w-[640px] text-body text-muted;
+    @apply pt-12 pb-10 md:pt-16 md:pb-14 short:pt-10 short:pb-9;
   }
   .jb-search {
-    @apply mt-5 grid gap-2 rounded-lg border border-line bg-white p-1.5 shadow-hairline md:grid-cols-[1fr_1fr_96px_auto];
+    @apply mt-8 grid gap-1.5 rounded-2xl bg-white p-2 shadow-deep md:mt-10 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_112px_auto] md:gap-0;
   }
   .jb-search__field {
-    @apply flex h-11 items-center gap-2.5 rounded-control px-3.5 text-ink focus-within:ring-4 focus-within:ring-brand/10;
+    @apply flex h-13 items-center gap-2.5 rounded-xl px-4 text-ink transition-colors focus-within:bg-surface md:h-14;
   }
   .jb-search__field + .jb-search__field {
-    @apply md:border-l md:border-line;
+    @apply rounded-none border-t border-line md:relative md:rounded-xl md:border-0 md:before:absolute md:before:inset-y-3 md:before:left-0 md:before:w-px md:before:bg-line;
+  }
+  .jb-search__field--uf {
+    @apply px-3;
   }
   .jb-search__input {
     @apply h-full w-full min-w-0 bg-transparent text-lead text-ink outline-none placeholder:text-muted/70 md:text-body;
   }
-  .jb-search__select {
-    @apply h-full w-full cursor-pointer appearance-none bg-transparent text-lead text-ink outline-none md:text-body;
+  .jb-search .site-btn {
+    @apply h-13 rounded-xl px-6 md:ml-1.5 md:h-14;
   }
   .jb-layout {
-    @apply grid gap-4 py-6 md:py-7;
+    @apply grid gap-5 pt-8 pb-16 md:pt-10 md:pb-[90px];
   }
   .jb-filterbar {
     @apply flex flex-wrap items-center justify-between gap-3;
@@ -497,10 +750,10 @@ summary::-webkit-details-marker {
     @apply rotate-180;
   }
   .jb-pill-menu__panel {
-    @apply absolute left-0 z-20 mt-2 grid w-64 gap-2.5 rounded-lg border border-line bg-white p-4 shadow-card-hover;
+    @apply absolute left-0 z-20 mt-2 grid w-64 gap-2.5 rounded-2xl border border-line bg-white p-4 shadow-menu;
   }
   .jb-filters {
-    @apply self-start rounded-lg border border-line bg-white lg:sticky lg:top-[calc(var(--spacing-portal-header)+16px)] lg:border-0 lg:bg-transparent;
+    @apply self-start rounded-md bg-white lg:sticky lg:top-[calc(var(--spacing-header-lg)+16px)] lg:border-0 lg:bg-transparent;
   }
   .jb-filters__summary {
     @apply flex h-control cursor-pointer list-none items-center justify-between px-4 text-ui font-medium text-ink lg:hidden;
@@ -554,33 +807,52 @@ summary::-webkit-details-marker {
   .jb-chip__x {
     @apply text-muted;
   }
+  /* Vagas em grade: 1 coluna no celular, 2 no tablet e notebook, 3 nas telas largas. */
   .jb-list {
-    @apply grid gap-3 md:grid-cols-2;
+    @apply grid gap-4 sm:grid-cols-2 xl:grid-cols-3;
   }
   .jb-card {
-    @apply relative flex gap-3.5 rounded-lg border border-line bg-white p-4 shadow-hairline transition-[border-color,box-shadow] duration-300 hover:border-brand/40 hover:shadow-card-hover;
+    @apply relative flex flex-col gap-4 rounded-[20px] border border-transparent bg-white p-5 transition-[translate,box-shadow,border-color] duration-500 ease-gesint hover:-translate-y-0.5 hover:border-brand/15 hover:shadow-card-hover md:p-6;
   }
   .jb-card__title {
-    @apply text-body font-medium text-ink md:text-lead;
+    @apply text-lead leading-snug font-medium text-ink md:text-card;
   }
   .jb-card__title a::after {
     content: "";
-    @apply absolute inset-0 rounded-lg;
+    @apply absolute inset-0 rounded-[20px];
   }
   .jb-card__title a:focus-visible {
     @apply outline-none;
   }
   .jb-card:has(.jb-card__title a:focus-visible) {
-    @apply border-brand shadow-focus;
+    @apply shadow-focus;
   }
   .jb-card__company {
-    @apply mt-0.5 text-ui text-muted;
+    @apply min-w-0 flex-1 truncate text-ui text-muted;
+  }
+  .jb-card__arrow {
+    @apply size-5 shrink-0 -translate-x-1 translate-y-1 text-brand opacity-0 transition-[opacity,translate] duration-500 ease-gesint group-hover:translate-0 group-hover:opacity-100;
   }
   .jb-card__meta {
-    @apply mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-small text-muted;
+    @apply flex flex-wrap items-center gap-x-5 gap-y-2 text-small text-muted;
+  }
+  .jb-card__meta li {
+    @apply inline-flex items-center gap-1.5;
   }
   .jb-card__salary {
     @apply font-medium text-ink;
+  }
+  .jb-card__salary svg {
+    @apply text-brand;
+  }
+  .jb-card__foot {
+    @apply mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-line pt-4;
+  }
+  .jb-card__foot .jb-tags {
+    @apply mt-0;
+  }
+  .jb-card__posted {
+    @apply inline-flex items-center gap-1.5 text-label text-muted;
   }
   .jb-tags {
     @apply mt-2.5 flex flex-wrap gap-1.5;
@@ -595,7 +867,7 @@ summary::-webkit-details-marker {
     @apply bg-success-bg text-success-fg;
   }
   .jb-logo {
-    @apply flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-white text-ui font-medium text-muted;
+    @apply flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-white text-ui font-medium text-muted;
   }
   .jb-logo--lg {
     @apply size-16 text-lead;
@@ -616,21 +888,27 @@ summary::-webkit-details-marker {
     @apply pointer-events-none opacity-40;
   }
   .jb-empty {
-    @apply rounded-lg border border-dashed border-line bg-white px-6 py-12 text-center;
+    @apply rounded-[20px] bg-white px-6 py-14 text-center;
   }
   .jb-empty__title {
-    @apply text-lead font-medium text-ink;
+    @apply text-title-sm font-light text-ink;
   }
   .jb-empty__text {
     @apply mx-auto mt-2 max-w-[460px] text-ui text-muted;
   }
   .jb-skeleton {
-    @apply animate-pulse rounded-lg bg-surface;
+    @apply animate-pulse rounded-[20px] bg-white;
   }
 
-  /* Página da vaga */
+  /* Página da vaga: um topo com a vaga e o botão, e abaixo o conteúdo num painel ao lado do resumo fixo. */
   .jb-job {
-    @apply grid gap-8 py-8 md:py-12 lg:grid-cols-[1fr_340px] lg:gap-12;
+    @apply grid gap-6 pt-8 pb-16 md:pt-10 md:pb-[90px] lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 xl:gap-10;
+  }
+  .jb-job__top {
+    @apply rounded-[24px] bg-white p-6 md:p-8 lg:col-span-2 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:p-10;
+  }
+  .jb-job__body {
+    @apply min-w-0 rounded-[24px] bg-white p-6 md:p-8 lg:p-10;
   }
   .jb-breadcrumb {
     @apply flex flex-wrap items-center gap-1.5 text-small text-muted;
@@ -639,13 +917,13 @@ summary::-webkit-details-marker {
     @apply transition-colors hover:text-ink;
   }
   .jb-job__head {
-    @apply mt-5 flex gap-4;
+    @apply mt-5 flex gap-4 md:gap-5;
   }
   .jb-job__title {
-    @apply text-title leading-section font-light tracking-section text-ink md:text-section-sm;
+    @apply text-section-sm leading-section font-light tracking-section text-ink md:text-section;
   }
   .jb-section {
-    @apply mt-9 border-t border-line pt-7;
+    @apply mt-8 border-t border-line pt-7 first:mt-0 first:border-0 first:pt-0;
   }
   .jb-section__title {
     @apply text-title-sm font-light tracking-section text-ink;
@@ -654,10 +932,10 @@ summary::-webkit-details-marker {
     @apply mt-3 text-body leading-relaxed text-ink/90;
   }
   .jb-aside {
-    @apply grid gap-4 self-start lg:sticky lg:top-[calc(var(--spacing-portal-header)+16px)];
+    @apply grid gap-4 self-start lg:sticky lg:top-[calc(var(--spacing-header-lg)+16px)];
   }
   .jb-facts {
-    @apply grid gap-3.5 rounded-lg border border-line bg-white p-5 shadow-hairline;
+    @apply grid gap-3.5 rounded-[20px] bg-white p-6;
   }
   .jb-fact {
     @apply flex items-start justify-between gap-4 text-ui;
@@ -672,7 +950,7 @@ summary::-webkit-details-marker {
     @apply rounded-lg bg-info-bg px-4 py-3.5 text-small text-info-fg;
   }
   .jb-apply {
-    @apply mt-10 rounded-lg border border-line bg-white p-5 shadow-hairline md:p-7;
+    @apply mt-10 rounded-[20px] bg-surface px-5 pt-6 pb-8 md:px-8 md:pt-7 md:pb-10;
   }
   .jb-privacy {
     @apply max-h-72 overflow-auto rounded-control border border-line bg-surface px-4 py-3 text-small leading-relaxed text-ink/85;
@@ -681,7 +959,7 @@ summary::-webkit-details-marker {
     @apply flex cursor-pointer flex-col items-center justify-center gap-1 rounded-control border border-dashed border-line bg-surface px-4 py-6 text-center text-ui text-muted transition-colors hover:border-brand/50 hover:text-ink;
   }
   .jb-file:has(input:focus-visible) {
-    @apply border-brand shadow-focus;
+    @apply shadow-focus;
   }
 }
 
@@ -712,6 +990,134 @@ summary::-webkit-details-marker {
     @apply bg-muted/50;
   }
   .jb-auth {
-    @apply mx-auto my-12 grid max-w-[480px] gap-5 rounded-lg border border-line bg-white p-7 shadow-hairline md:my-16 md:p-9;
+    @apply mx-auto grid w-full max-w-[28.75rem] gap-6 py-10 sm:py-14 lg:py-16;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Palco do topo da home (Hero + StageCanvas): navy da marca, título enorme e leve, texto claro.
+ * O cabeçalho, quando passa sobre ele (data-tone="dark"), fica transparente com texto e logo claros.
+ * --------------------------------------------------------------------------------------------- */
+@layer components {
+  .stage-eyebrow {
+    @apply flex items-center gap-3 text-label font-medium tracking-[0.16em] text-brand-light uppercase;
+  }
+  .stage-eyebrow::before {
+    content: "";
+    @apply h-px w-10 bg-brand-light/60;
+  }
+  /* Manifesto (Manifesto.tsx): parágrafo grande e leve, as palavras acendem com a rolagem. */
+  .manifesto {
+    @apply max-w-[1100px] text-manifesto-sm leading-[1.14] font-light tracking-section text-ink md:text-manifesto;
+  }
+  /*
+   * Painéis do trilho de soluções (SolutionStory): grandes, raio generoso, número gigante e o ícone que se
+   * desenha. O do meio é escuro (navy do palco) para o trilho ter ritmo.
+   */
+  .solution-panel {
+    @apply rounded-[28px] bg-white p-7 text-ink md:p-10 lg:p-12;
+  }
+  .solution-panel--dark {
+    @apply bg-stage text-white;
+  }
+  .solution-panel__number {
+    @apply text-[96px] leading-[0.8] font-extralight tracking-[-0.06em] text-brand/25 tabular-nums lg:text-[180px];
+  }
+  .solution-panel--dark .solution-panel__number {
+    @apply text-brand-light/35;
+  }
+  .solution-panel__icon {
+    @apply size-20 shrink-0 text-brand lg:size-36;
+  }
+  .solution-panel--dark .solution-panel__icon {
+    @apply text-brand-light;
+  }
+  .solution-panel__eyebrow {
+    @apply text-label font-medium tracking-[0.14em] text-brand uppercase;
+  }
+  .solution-panel--dark .solution-panel__eyebrow {
+    @apply text-brand-light;
+  }
+  .solution-panel__title {
+    @apply mt-5 max-w-[16ch] text-section-sm leading-[1.08] font-light tracking-section text-balance lg:text-section;
+  }
+  .solution-panel__text {
+    @apply text-body text-muted md:text-lead;
+  }
+  .solution-panel--dark .solution-panel__text {
+    @apply text-white/65;
+  }
+  .solution-panel__divider {
+    @apply h-px bg-line;
+  }
+  .solution-panel--dark .solution-panel__divider {
+    @apply bg-white/15;
+  }
+  .solution-panel__item {
+    @apply flex text-ui;
+  }
+  .solution-panel__link {
+    @apply mt-7 inline-flex text-small font-medium transition-colors hover:text-brand;
+  }
+  .solution-panel--dark .solution-panel__link {
+    @apply hover:text-brand-light;
+  }
+  .stage-title {
+    @apply text-giant-sm leading-stage font-light tracking-stage text-white md:text-giant-md xl:text-giant;
+  }
+  /* Botão principal sobre o palco: o azul da marca, um pouco mais alto. */
+  .site-btn--stage {
+    @apply h-12 px-6;
+  }
+  /* Fio que desce no pé do palco, pedindo a rolagem. */
+  .stage-cue {
+    @apply relative block h-12 w-px overflow-hidden bg-white/15;
+  }
+  .stage-cue::after {
+    content: "";
+    @apply absolute inset-x-0 top-0 h-1/2 bg-white/70;
+    animation: stage-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+}
+
+/* Fora das camadas: vence os utilitários das classes do cabeçalho (bg-line, text-ink). */
+.site-header[data-tone="dark"] .site-header-brand img {
+  filter: brightness(0) invert(1);
+}
+
+.site-header[data-tone="dark"] .site-header-brand__tag {
+  @apply border-white/20 text-white/70;
+}
+
+.site-header[data-tone="dark"] .site-nav-link {
+  @apply text-white/75 hover:text-white;
+}
+
+.site-header[data-tone="dark"] .site-nav-link__line {
+  @apply bg-white;
+}
+
+.site-header[data-tone="dark"] .site-access-trigger {
+  @apply border-white/20 text-white hover:border-white/40 hover:bg-white/10;
+}
+
+.site-header[data-tone="dark"] .site-access-trigger--open {
+  @apply border-white/40 bg-white/10;
+}
+
+.site-header[data-tone="dark"] [aria-controls="menu-celular"] {
+  @apply text-white;
+}
+
+.site-header[data-tone="dark"] .site-header-divider {
+  @apply bg-white/12;
+}
+
+@keyframes stage-cue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(200%);
   }
 }

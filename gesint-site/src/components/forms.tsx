@@ -3,6 +3,7 @@
 import {AnimatePresence, motion} from "framer-motion";
 import {useId, useLayoutEffect, useRef, useState, type ComponentProps, type FormEvent, type ReactNode} from "react";
 
+import {Listbox} from "@/components/Listbox";
 import {EASE} from "@/components/motion";
 import {emailError, maskPhone, phoneError} from "@/lib/fields";
 
@@ -121,19 +122,44 @@ export function rejectInvalidForm(event: FormEvent<HTMLFormElement>): boolean {
     return Array.from(fields).some((field) => !field.checkValidity());
 }
 
-export function SelectField({label, options, className, ...props}: Omit<ComponentProps<"select">, "id"> & {label: string; options: string[]}) {
+/** Campo de escolha do site (`Listbox`, no lugar do `<select>` nativo), com o rótulo dos outros campos. */
+export function SelectField({
+    label,
+    options,
+    className,
+    name,
+    value,
+    defaultValue,
+    onValueChange,
+    required,
+    placeholder = "Selecione",
+    columns,
+}: {
+    label: string;
+    options: string[];
+    className?: string;
+    name?: string;
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    required?: boolean;
+    placeholder?: string;
+    columns?: number;
+}) {
     const id = useId();
     return (
         <FieldShell id={id} label={label} className={className}>
-            <select id={id} className={`${fieldBox} ${fieldOk} h-control appearance-none pr-10`} {...props}>
-                <option value="">Selecione</option>
-                {options.map((option) => (
-                    <option key={option}>{option}</option>
-                ))}
-            </select>
-            <span aria-hidden className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-label text-muted">
-                ▾
-            </span>
+            <Listbox
+                id={id}
+                name={name}
+                options={options.map((option) => ({value: option, label: option}))}
+                value={value}
+                defaultValue={defaultValue}
+                onValueChange={onValueChange}
+                required={required}
+                placeholder={placeholder}
+                columns={columns}
+            />
         </FieldShell>
     );
 }

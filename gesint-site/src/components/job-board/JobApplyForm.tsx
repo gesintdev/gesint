@@ -6,12 +6,9 @@ import {Button} from "@/components/ui";
 import {Checkbox, FormNotice, rejectInvalidForm, SelectField, TextAreaField, TextField} from "@/components/forms";
 import {SmartLink} from "@/components/SmartLink";
 import {digitsOnly} from "@/lib/fields";
+import {UFS} from "@/job-board/format";
 import type {TalentMe} from "@/job-board/types";
 
-const UFS = [
-    "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ",
-    "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO",
-];
 const MAX_RESUME_BYTES = 10 * 1024 * 1024;
 
 type Experience = {companyName: string; jobTitle: string; startDate: string; endDate: string; currentJob: boolean};
@@ -143,7 +140,7 @@ export function JobApplyForm({
             </div>
             <div className="grid gap-5 md:grid-cols-[1fr_160px]">
                 <TextField label="Cidade onde mora" name="city" maxLength={120} autoComplete="address-level2"/>
-                <SelectField label="UF" name="stateCode" options={UFS}/>
+                <SelectField label="UF" name="stateCode" options={UFS} placeholder="UF" columns={4}/>
             </div>
             <div className="grid gap-5 md:grid-cols-2">
                 <TextField label="LinkedIn (opcional)" name="linkedinUrl" maxLength={300} inputMode="url"/>

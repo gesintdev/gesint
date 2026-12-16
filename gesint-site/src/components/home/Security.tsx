@@ -58,12 +58,8 @@ export function Security() {
 
                     <Reveal delay={0.1} className="order-1 xl:order-2 xl:pt-[9px]">
                         <Eyebrow>SEGURANÇA E PRIVACIDADE</Eyebrow>
-                        <SectionTitle className="mt-4 md:mt-[23px]">
-                            Dados de pessoas.
-                            <br/>
-                            Cuidado de verdade.
-                        </SectionTitle>
-                        <p className="mt-6 text-lead-lg text-muted md:mt-[30px]">
+                        <SectionTitle className="mt-4 md:mt-[23px]" lines={["Dados de pessoas.", "Cuidado de verdade."]}/>
+                        <p className="site-section-lead mt-6 md:mt-[30px]">
                             Informação de colaborador é sensível. Por isso o Gesint
                             <Br/> separa, protege e registra, por padrão.
                         </p>

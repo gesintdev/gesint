@@ -4,6 +4,7 @@ import {connection} from "next/server";
 
 import {JobResults, JobResultsSkeleton} from "@/components/job-board/JobResults";
 import {JobSearchForm} from "@/components/job-board/JobSearchForm";
+import {PageHeading} from "@/components/pages/PageHeading";
 import {Container} from "@/components/ui";
 import {parseFilters} from "@/job-board/filters";
 import {listLocations, searchJobs} from "@/server/job-board/backend";
@@ -20,19 +21,21 @@ export const metadata: Metadata = {
 export default function JobsPage({searchParams}: PageProps<"/vagas">) {
     return (
         <>
-            <section className="jb-hero">
-                <Container>
-                    <div className="jb-hero__inner">
-                        <h1 className="jb-title">Encontre sua próxima vaga</h1>
-                        <p className="jb-subtitle">
-                            Vagas abertas de empresas que fazem a gestão de pessoas com o Gesint. Uma conta só para se
-                            candidatar e acompanhar cada etapa.
-                        </p>
-                        <Suspense fallback={<div className="jb-search jb-skeleton h-[58px]"/>}>
-                            <SearchBar searchParams={searchParams}/>
-                        </Suspense>
-                    </div>
-                </Container>
+            <section className="jb-hero" data-header-tone="dark">
+                <div className="site-dark site-chapter">
+                    <Container>
+                        <div className="jb-hero__inner">
+                            <PageHeading
+                                eyebrow="PORTAL DE VAGAS"
+                                lines={["Encontre sua próxima vaga."]}
+                                description="Vagas abertas de empresas que fazem a gestão de pessoas com o Gesint. Uma conta só para se candidatar e acompanhar cada etapa."
+                            />
+                            <Suspense fallback={<div className="jb-search jb-skeleton h-[72px]"/>}>
+                                <SearchBar searchParams={searchParams}/>
+                            </Suspense>
+                        </div>
+                    </Container>
+                </div>
             </section>
             <Container>
                 <Suspense fallback={<JobResultsSkeleton/>}>

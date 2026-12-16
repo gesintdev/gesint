@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import type {ReactNode} from "react";
 
-import {BriefcaseIcon} from "@/components/collaborator-portal/icons";
+import {BriefcaseIcon, LogoutIcon} from "@/components/collaborator-portal/icons";
+import {LogoutButton} from "@/components/LogoutButton";
 import {PortalAccountMenu} from "@/components/PortalAccountMenu";
-import {Logo} from "@/components/ui";
+import {SiteHeaderShell, type HeaderNavItem} from "@/components/shell/SiteHeaderShell";
+import {initials} from "@/collaborator-portal/format";
 import {links} from "@/lib/links";
 
-const NAV = [
-    {label: "Vagas", href: links.jobs},
-    {label: "Minhas candidaturas", href: links.myApplications},
-] as const;
+type Person = {name: string; email: string};
+
+const AREA = {label: "Vagas", href: links.jobs, ariaLabel: "Portal de Vagas — início"};
+const LOGOUT = {endpoint: "/api/vagas/sair", redirectTo: links.jobs};
 
 /** "Vagas" fica ativo na busca, na vaga e na página da empresa; o resto pelo próprio endereço. */
 function isActive(pathname: string, href: string): boolean {
@@ -27,68 +28,94 @@ function isActive(pathname: string, href: string): boolean {
     return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** Topo enquanto a conta carrega: sem item ativo e sem o lado direito (nada de piscar o "Entrar"). Não lê a URL. */
-export function JobBoardHeaderFallback() {
-    return <HeaderFrame pathname=""/>;
+function navFor(pathname: string): HeaderNavItem[] {
+    return [
+        {label: "Vagas", href: links.jobs},
+        {label: "Minhas candidaturas", href: links.myApplications},
+    ].map((item) => ({...item, current: isActive(pathname, item.href)}));
 }
 
-/** Topo do Portal de Vagas: marca, menu e conta do candidato (ou Entrar / Criar conta). */
-export function JobBoardHeader({person}: {person?: {name: string; email: string}}) {
+/** Topo enquanto a conta carrega: sem item ativo e sem a conta (nada de piscar o "Entrar"). Não lê a URL. */
+export function JobBoardHeaderFallback() {
+    return (
+        <SiteHeaderShell
+            area={AREA}
+            nav={navFor("")}
+            navLabel="Portal de Vagas"
+            actions={null}
+            mobile={null}
+        />
+    );
+}
+
+/**
+ * Topo do Portal de Vagas: o mesmo cabeçalho do site, com o menu do portal e, à direita, só a conta do
+ * candidato (ou Entrar / Criar conta). Sem atalho para a Área do cliente e o Portal do Colaborador.
+ */
+export function JobBoardHeader({person}: {person?: Person}) {
     const pathname = usePathname();
     const returnTo = pathname.startsWith(links.jobsSignIn) || pathname.startsWith(links.jobsSignUp) ? null : pathname;
     const withReturn = (href: string) => (returnTo ? `${href}?voltar=${encodeURIComponent(returnTo)}` : href);
+    const signIn = withReturn(links.jobsSignIn);
+    const signUp = withReturn(links.jobsSignUp);
 
     return (
-        <HeaderFrame pathname={pathname}>
-            {person ? (
-                <PortalAccountMenu
-                    person={{name: person.name, subtitle: person.email}}
-                    items={[{href: links.myApplications, label: "Minhas candidaturas", icon: BriefcaseIcon}]}
-                    logout={{endpoint: "/api/vagas/sair", redirectTo: links.jobs}}
-                />
-            ) : (
+        <SiteHeaderShell
+            area={AREA}
+            nav={navFor(pathname)}
+            navLabel="Portal de Vagas"
+            actions={
                 <>
-                    <Link href={withReturn(links.jobsSignIn)} className="text-ui font-medium text-ink hover:text-brand">
-                        Entrar
-                    </Link>
-                    <Link href={withReturn(links.jobsSignUp)} className="site-btn site-btn--primary site-btn--sm">
-                        Criar conta
-                    </Link>
+                    {person ? (
+                        <>
+                            <PortalAccountMenu
+                                person={{name: person.name, subtitle: person.email}}
+                                items={[{href: links.myApplications, label: "Minhas candidaturas", icon: BriefcaseIcon}]}
+                                logout={LOGOUT}
+                            />
+                        </>
+                    ) : (
+                        <>
+                            <Link href={signIn} className="site-nav-link">
+                                Entrar
+                            </Link>
+                            <Link href={signUp} className="site-btn site-btn--primary">
+                                Criar conta
+                            </Link>
+                        </>
+                    )}
                 </>
-            )}
-        </HeaderFrame>
+            }
+            mobile={
+                <>
+                    {person ? (
+                        <div className="mt-1 border-t border-line pt-3">
+                            <div className="flex items-center gap-2.5 px-2.5 pb-2">
+                                <span aria-hidden className="cp-avatar">{initials(person.name)}</span>
+                                <span className="min-w-0">
+                                    <span className="block truncate text-ui font-medium leading-tight text-ink">{person.name}</span>
+                                    <span className="mt-0.5 block truncate text-label leading-snug text-muted">{person.email}</span>
+                                </span>
+                            </div>
+                            <LogoutButton endpoint={LOGOUT.endpoint} redirectTo={LOGOUT.redirectTo} className="site-menu-row site-menu-row--danger w-full">
+                                <LogoutIcon className="size-[18px]"/>
+                                Sair
+                            </LogoutButton>
+                        </div>
+                    ) : null}
+                    {person ? null : (
+                        <div className="mt-1 grid grid-cols-2 gap-2 border-t border-line pt-3">
+                            <Link href={signIn} className="site-btn site-btn--outline justify-center">
+                                Entrar
+                            </Link>
+                            <Link href={signUp} className="site-btn site-btn--primary justify-center">
+                                Criar conta
+                            </Link>
+                        </div>
+                    )}
+                </>
+            }
+        />
     );
 }
 
-function HeaderFrame({pathname, children}: {pathname: string; children?: ReactNode}) {
-    return (
-        <header className="cp-header">
-            <div className="cp-header__inner">
-                <Link href={links.jobs} className="cp-brand" aria-label="Portal de Vagas — início">
-                    <Logo className="h-6 md:h-7"/>
-                    <span className="cp-brand__label">Vagas</span>
-                </Link>
-
-                <nav aria-label="Portal de Vagas" className="cp-nav">
-                    {NAV.map((item) => (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            aria-current={isActive(pathname, item.href) ? "page" : undefined}
-                            className="cp-nav-link"
-                        >
-                            {item.label}
-                        </Link>
-                    ))}
-                </nav>
-
-                <div className="ml-auto flex min-h-11 items-center gap-4 lg:ml-0">
-                    <Link href={links.home} className="hidden text-ui text-muted transition-colors hover:text-ink xl:inline">
-                        Para empresas
-                    </Link>
-                    {children}
-                </div>
-            </div>
-        </header>
-    );
-}

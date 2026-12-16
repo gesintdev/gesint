@@ -80,38 +80,43 @@ async function JobContent({params}: {params: PageProps<"/vagas/[slug]">["params"
     return (
         <div className="jb-job">
             <JobPostingJsonLd job={job} url={siteUrl(`/vagas/${summary.publicSlug}`)}/>
-            <article className="min-w-0">
-                <nav aria-label="Caminho" className="jb-breadcrumb">
-                    <SmartLink href="/vagas">Vagas</SmartLink>
-                    <span aria-hidden>/</span>
-                    <span className="truncate text-ink">{summary.jobTitle}</span>
-                </nav>
-                <header className="jb-job__head">
-                    <CompanyLogo companySlug={summary.companySlug} companyName={company} hasLogo={summary.companyHasLogo} size="lg"/>
-                    <div className="min-w-0">
-                        <h1 className="jb-job__title">{summary.jobTitle}</h1>
-                        <p className="mt-1.5 text-body text-muted">
-                            {summary.companySlug ? (
-                                <SmartLink href={`/vagas/empresa/${summary.companySlug}`} className="hover:text-ink">
-                                    {company}
-                                </SmartLink>
-                            ) : (
-                                company
-                            )}
-                            {" · "}
-                            {locationLabel(summary)}
-                        </p>
-                        <JobTags job={summary}/>
+            <header className="jb-job__top">
+                <div className="min-w-0">
+                    <nav aria-label="Caminho" className="jb-breadcrumb">
+                        <SmartLink href="/vagas">Vagas</SmartLink>
+                        <span aria-hidden>/</span>
+                        <span className="truncate text-ink">{summary.jobTitle}</span>
+                    </nav>
+                    <div className="jb-job__head">
+                        <CompanyLogo companySlug={summary.companySlug} companyName={company} hasLogo={summary.companyHasLogo} size="lg"/>
+                        <div className="min-w-0">
+                            <h1 className="jb-job__title">{summary.jobTitle}</h1>
+                            <p className="mt-1.5 text-body text-muted">
+                                {summary.companySlug ? (
+                                    <SmartLink href={`/vagas/empresa/${summary.companySlug}`} className="hover:text-ink">
+                                        {company}
+                                    </SmartLink>
+                                ) : (
+                                    company
+                                )}
+                                {" · "}
+                                {locationLabel(summary)}
+                            </p>
+                            <JobTags job={summary}/>
+                        </div>
                     </div>
-                </header>
-                <div className="mt-6 flex flex-wrap items-center gap-3 lg:hidden">
-                    <ButtonLink href="#candidatar">
+                </div>
+                <div className="mt-6 flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 lg:mt-0 lg:flex-col lg:items-end">
+                    {salary ? <p className="text-title-sm font-light text-ink">{salary}</p> : null}
+                    <ButtonLink href="#candidatar" className="site-btn--stage">
                         <Suspense fallback="Candidatar-se">
                             <ApplyButtonLabel slug={summary.publicSlug}/>
                         </Suspense>
                     </ButtonLink>
                 </div>
+            </header>
 
+            <article className="jb-job__body">
                 {job.description ? (
                     <section className="jb-section">
                         <h2 className="jb-section__title">Sobre a vaga</h2>
@@ -143,7 +148,7 @@ async function JobContent({params}: {params: PageProps<"/vagas/[slug]">["params"
                 {job.similar.length ? (
                     <section className="jb-section">
                         <h2 className="jb-section__title">Vagas parecidas</h2>
-                        <div className="jb-list">
+                        <div className="jb-list xl:grid-cols-2">
                             {job.similar.map((item) => (
                                 <JobCard key={item.publicSlug} job={item}/>
                             ))}
@@ -153,11 +158,6 @@ async function JobContent({params}: {params: PageProps<"/vagas/[slug]">["params"
             </article>
 
             <aside className="jb-aside">
-                <ButtonLink href="#candidatar" className="hidden w-full justify-center lg:inline-flex">
-                    <Suspense fallback="Candidatar-se">
-                        <ApplyButtonLabel slug={summary.publicSlug}/>
-                    </Suspense>
-                </ButtonLink>
                 <dl className="jb-facts">
                     <Fact label="Salário" value={salary ?? "A combinar"}/>
                     <Fact label="Modelo" value={summary.workModality ? MODALITY_LABELS[summary.workModality] : null}/>

@@ -35,6 +35,12 @@ export const SORT_LABELS: Record<string, string> = {
     salario: "Maior salário",
 };
 
+/** As 27 UFs, na ordem alfabética das siglas. */
+export const UFS = [
+    "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ",
+    "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO",
+];
+
 export const CONFIDENTIAL_COMPANY = "Empresa confidencial";
 
 const money = new Intl.NumberFormat("pt-BR", {style: "currency", currency: "BRL", maximumFractionDigits: 0});

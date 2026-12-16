@@ -1,10 +1,8 @@
+import {PinIcon, SearchIcon} from "@/components/collaborator-portal/icons";
+import {Listbox} from "@/components/Listbox";
 import {type JobFilters, JOBS_PATH} from "@/job-board/filters";
+import {UFS} from "@/job-board/format";
 import type {JobLocation} from "@/job-board/types";
-
-const UFS = [
-    "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ",
-    "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO",
-];
 
 /**
  * Busca principal: cargo ou palavra-chave, cidade (com sugestões das cidades que têm vaga) e UF. Formulário
@@ -23,7 +21,7 @@ export function JobSearchForm({
         <form action={action} method="get" role="search" className="jb-search">
             <label className="jb-search__field">
                 <span className="sr-only">Cargo, área ou palavra-chave</span>
-                <SearchIcon/>
+                <SearchIcon className="size-[18px] text-muted"/>
                 <input
                     name="q"
                     defaultValue={filters.q}
@@ -35,7 +33,7 @@ export function JobSearchForm({
             </label>
             <label className="jb-search__field">
                 <span className="sr-only">Cidade</span>
-                <PinIcon/>
+                <PinIcon className="size-[18px] text-muted"/>
                 <input
                     name="cidade"
                     defaultValue={filters.city}
@@ -53,17 +51,18 @@ export function JobSearchForm({
                     ))}
                 </datalist>
             </label>
-            <label className="jb-search__field">
-                <span className="sr-only">UF</span>
-                <select name="uf" defaultValue={filters.uf} className="jb-search__select">
-                    <option value="">UF</option>
-                    {UFS.map((uf) => (
-                        <option key={uf} value={uf}>
-                            {uf}
-                        </option>
-                    ))}
-                </select>
-            </label>
+            <div className="jb-search__field jb-search__field--uf">
+                <Listbox
+                    name="uf"
+                    aria-label="Estado (UF)"
+                    variant="bare"
+                    defaultValue={filters.uf}
+                    placeholder="UF"
+                    columns={4}
+                    align="end"
+                    options={[{value: "", label: "Todas as UFs"}, ...UFS.map((uf) => ({value: uf, label: uf}))]}
+                />
+            </div>
             <HiddenFilters filters={filters} skip={["q", "cidade", "uf"]}/>
             <button type="submit" className="site-btn site-btn--primary justify-center">
                 Buscar vagas
@@ -96,23 +95,5 @@ export function HiddenFilters({filters, skip}: {filters: JobFilters; skip: strin
                 <input key={name} type="hidden" name={name} value={value}/>
             ))}
         </>
-    );
-}
-
-function SearchIcon() {
-    return (
-        <svg aria-hidden viewBox="0 0 20 20" className="size-[18px] shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="1.6">
-            <circle cx="9" cy="9" r="5.5"/>
-            <path d="m13.2 13.2 3.3 3.3" strokeLinecap="round"/>
-        </svg>
-    );
-}
-
-function PinIcon() {
-    return (
-        <svg aria-hidden viewBox="0 0 20 20" className="size-[18px] shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="1.6">
-            <path d="M10 17s5-4.6 5-8.5A5 5 0 0 0 5 8.5C5 12.4 10 17 10 17Z" strokeLinejoin="round"/>
-            <circle cx="10" cy="8.5" r="1.8"/>
-        </svg>
     );
 }

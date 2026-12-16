@@ -5,6 +5,7 @@ import {Suspense} from "react";
 import {GoogleSignInButton} from "@/components/job-board/GoogleSignInButton";
 import {OrDivider} from "@/components/job-board/SignInChoices";
 import {SignUpForm} from "@/components/job-board/SignUpForm";
+import {PageHeading} from "@/components/pages/PageHeading";
 import {SmartLink} from "@/components/SmartLink";
 import {Container} from "@/components/ui";
 import {fetchMe, readTalentSession} from "@/server/job-board/account";
@@ -34,11 +35,11 @@ async function SignUp({searchParams}: {searchParams: PageProps<"/vagas/cadastrar
     return (
         <div className="jb-auth">
             <div>
-                <h1 className="text-title font-light tracking-section text-ink">Criar conta Gesint</h1>
-                <p className="mt-2 text-body text-muted">
-                    Uma conta só para se candidatar e acompanhar suas candidaturas em todas as empresas que usam o Gesint.
-                    Vamos confirmar seu e-mail com um código.
-                </p>
+                <PageHeading
+                    eyebrow="PORTAL DE VAGAS"
+                    lines={["Criar conta", "Gesint."]}
+                    description="Uma conta só para se candidatar e acompanhar suas candidaturas em todas as empresas que usam o Gesint. Vamos confirmar seu e-mail com um código."
+                />
             </div>
             <GoogleSignInButton returnTo={returnTo} label="Criar conta com Google" className="w-full"/>
             <OrDivider/>

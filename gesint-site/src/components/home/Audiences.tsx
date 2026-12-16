@@ -1,4 +1,4 @@
-import {Reveal, RevealGroup, RevealItem} from "@/components/motion";
+import {Reveal, RevealGroup, RevealItem, Spotlight} from "@/components/motion";
 import {Br, Container, SectionHeader} from "@/components/ui";
 
 const audiences = [
@@ -24,7 +24,7 @@ const audiences = [
     },
 ];
 
-/** Para quem é: cada pessoa da empresa ganha algo diferente. */
+/** Para quem é: cada pessoa da empresa ganha algo diferente. Um foco de luz acompanha o cursor em cada card. */
 export function Audiences() {
     return (
         <section className="scroll-mt-24">
@@ -33,13 +33,7 @@ export function Audiences() {
                     <Reveal>
                         <SectionHeader
                             eyebrow="PARA CADA PESSOA DA EMPRESA"
-                            title={
-                                <>
-                                    Feito para quem gere.
-                                    <br/>
-                                    Pensado para quem faz parte.
-                                </>
-                            }
+                            title={["Feito para quem gere.", "Pensado para quem faz parte."]}
                             aside={
                                 <>
                                     Cada perfil enxerga o que precisa,
@@ -51,11 +45,8 @@ export function Audiences() {
 
                     <RevealGroup as="ul" className="mt-10 grid gap-4 sm:grid-cols-2 lg:mt-[60px] lg:grid-cols-4 lg:gap-5">
                         {audiences.map((audience, index) => (
-                            <RevealItem
-                                as="li"
-                                key={audience.title}
-                                className="group relative overflow-hidden rounded-md bg-white px-6 pt-[21px] pb-7 transition-[translate,box-shadow] duration-700 ease-gesint hover:-translate-y-1 hover:shadow-card-hover"
-                            >
+                            <RevealItem as="li" key={audience.title} className="flex">
+                                <Spotlight className="group relative w-full overflow-hidden rounded-md bg-white px-6 pt-[21px] pb-7 transition-[translate,box-shadow] duration-700 ease-gesint hover:-translate-y-1 hover:shadow-card-hover">
                                 <span
                                     aria-hidden
                                     className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-brand transition-transform duration-700 ease-gesint group-hover:scale-x-100"
@@ -71,6 +62,7 @@ export function Audiences() {
                                         </li>
                                     ))}
                                 </ul>
+                                </Spotlight>
                             </RevealItem>
                         ))}
                     </RevealGroup>

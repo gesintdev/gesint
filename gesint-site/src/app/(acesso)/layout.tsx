@@ -11,10 +11,17 @@ async function AccessAccount() {
     return <AccountCard account={account} redirectTo={links.login}/>;
 }
 
-/** Páginas de acesso: uma coluna só, no centro, sem a vitrine do sistema. */
+const STAGE = {
+    eyebrow: "Área do cliente",
+    lines: ["Sua gestão de pessoas,", "num lugar só."],
+    points: ["DP, RH e ponto no mesmo cadastro", "Todas as empresas da sua conta", "Assistente de I.A. em cada tela"],
+};
+
+/** Páginas de acesso da Área do cliente: o painel da área à esquerda (desktop) e o formulário. */
 export default function AccessLayout({children}: LayoutProps<"/">) {
     return (
         <AccessShell
+            stage={STAGE}
             aside={
                 <Suspense fallback={null}>
                     <AccessAccount/>

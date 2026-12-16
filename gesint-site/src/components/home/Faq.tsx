@@ -62,11 +62,7 @@ export function Faq() {
                 <div className="grid gap-10 pt-16 pb-16 md:pt-[77px] md:pb-[90px] lg:grid-cols-[minmax(0,516fr)_minmax(0,748fr)] lg:gap-0">
                     <Reveal>
                         <Eyebrow>VAMOS ESCLARECER</Eyebrow>
-                        <SectionTitle className="mt-4 md:mt-[19px]">
-                            Antes da
-                            <br/>
-                            próxima etapa.
-                        </SectionTitle>
+                        <SectionTitle className="mt-4 md:mt-[19px]" lines={["Antes da", "próxima etapa."]}/>
                         <p className="mt-6 text-lead text-muted md:mt-[37px]">
                             Ainda tem alguma dúvida?
                             <Br/> A gente conversa sobre ela.

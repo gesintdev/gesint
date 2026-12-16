@@ -3,6 +3,7 @@ import {redirect} from "next/navigation";
 import {Suspense} from "react";
 
 import {TalentApplicationCard} from "@/components/job-board/TalentApplicationCard";
+import {PageHeading} from "@/components/pages/PageHeading";
 import {SmartLink} from "@/components/SmartLink";
 import {ButtonLink, Container} from "@/components/ui";
 import {fetchMe, fetchMyApplications, readTalentSession} from "@/server/job-board/account";
@@ -42,19 +43,18 @@ async function MyApplications() {
         );
     }
     return (
-        <div className="py-8 md:py-12">
+        <div className="pt-10 pb-16 md:pt-[50px] md:pb-[90px]">
             <nav aria-label="Caminho" className="jb-breadcrumb">
                 <SmartLink href="/vagas">Vagas</SmartLink>
                 <span aria-hidden>/</span>
                 <span className="text-ink">Minhas candidaturas</span>
             </nav>
-            <header className="mt-5">
-                <h1 className="jb-job__title">Minhas candidaturas</h1>
-                <p className="mt-1.5 text-body text-muted">{`${me.fullName} · ${me.email}`}</p>
+            <header className="mt-6">
+                <PageHeading eyebrow="PORTAL DE VAGAS" lines={["Minhas candidaturas."]} description={`${me.fullName} · ${me.email}`}/>
             </header>
 
             {applications.length ? (
-                <div className="jb-list mt-6 md:grid-cols-1">
+                <div className="jb-list mt-10 md:grid-cols-1">
                     {applications.map((application, index) => (
                         <TalentApplicationCard key={`${application.publicSlug ?? application.jobTitle}-${index}`} application={application}/>
                     ))}

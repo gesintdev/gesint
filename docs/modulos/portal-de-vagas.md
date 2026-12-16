@@ -169,8 +169,8 @@ Tabelas em `talent`: `candidate_identity` (e-mail único, nome, id do Google e/o
 
 | Caminho | O que é |
 |---|---|
-| `/vagas` | busca, filtros numa linha de botões e vagas em duas colunas |
-| `/vagas/[slug]` | vaga, JSON-LD `JobPosting`, candidatura. Com conta: formulário com nome e e-mail da conta; já candidatado, a etapa no lugar do formulário e o botão "Ver minha candidatura" |
+| `/vagas` | topo escuro com título e busca (cargo, cidade e UF), filtros numa linha de botões e vagas em grade (1 a 3 colunas, pela largura da tela) |
+| `/vagas/[slug]` | topo com a vaga, salário e o botão de candidatura; abaixo, o conteúdo ao lado do resumo fixo. JSON-LD `JobPosting`, candidatura. Com conta: formulário com nome e e-mail da conta; já candidatado, a etapa no lugar do formulário e o botão "Ver minha candidatura" |
 | `/vagas/empresa/[slug]` | vagas de uma empresa |
 | `/vagas/entrar`, `/vagas/cadastrar`, `/vagas/senha` | entrar (Google ou e-mail), criar conta e nova senha (`noindex`) |
 | `/vagas/minhas-candidaturas` | candidaturas da conta (`noindex`) |
@@ -178,10 +178,12 @@ Tabelas em `talent`: `candidate_identity` (e-mail único, nome, id do Google e/o
 | `/api/vagas/google` e `/google/callback` | início e retorno do OAuth |
 | `/api/vagas/sair` | encerra a sessão (POST, mesma origem) |
 
-- Área própria, como o Portal do Colaborador: `src/app/vagas/layout.tsx` com o topo do portal
-  (`JobBoardHeader`: Vagas, Minhas candidaturas, Entrar / Criar conta ou o menu da conta) e rodapé curto, sem o
-  cabeçalho, o rodapé e o fundo animado do site. No site, "Portal de Vagas" fica ao lado de Área do cliente e Portal
-  do Colaborador. O menu da conta é o mesmo dos dois portais (`PortalAccountMenu`).
+- Área própria com a carcaça do site: `src/app/vagas/layout.tsx` usa o cabeçalho do site (`SiteHeaderShell`, via
+  `JobBoardHeader`) com o menu do portal (Vagas, Minhas candidaturas) e, à direita, Entrar / Criar conta ou o menu
+  da conta (`PortalAccountMenu`, o mesmo do Portal do Colaborador). Sem atalho para a Área do cliente e o Portal do
+  Colaborador. O logo volta para a página inicial do site; "Vagas" ao lado dele, para `/vagas`. Fundo e rodapé
+  são os do site, títulos pelo `PageHeading`, cards brancos de cantos largos e seletores pelo `Listbox` do site. No site, o Portal de Vagas fica no
+  "Acessar" do cabeçalho, junto da Área do cliente e do Portal do Colaborador.
 - Código: telas em `src/app/vagas/**`, componentes em `src/components/job-board/`, visual em classes
   `.jb-*` do `globals.css`, chamadas ao backend em `src/server/job-board/` (só servidor).
 - Leituras públicas ficam em cache por 30 s (`JOBS_CACHE`): vaga que vira confidencial ou empresa bloqueada some

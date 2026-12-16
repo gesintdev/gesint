@@ -13,7 +13,7 @@ import {
     type Variants,
 } from "framer-motion";
 import Lenis from "lenis";
-import {useEffect, useRef, useState, type ReactNode} from "react";
+import {useEffect, useRef, useState, type PointerEvent, type ReactNode} from "react";
 
 import {bindPageScroll} from "@/lib/page-scroll";
 
@@ -52,17 +52,19 @@ type RevealProps = {
     children: ReactNode;
     className?: string;
     delay?: number;
-    /** Deslocamento vertical inicial em px. */
+    /** Deslocamento vertical inicial em px (positivo: vem de baixo). */
     y?: number;
+    /** Deslocamento horizontal inicial em px (negativo: vem da esquerda). Só o `Reveal` usa. */
+    x?: number;
 };
 
-/** Aparece ao entrar na tela: sobe e ganha opacidade, uma vez só. */
-export function Reveal({children, className, delay = 0, y = 24}: RevealProps) {
+/** Aparece ao entrar na tela: desliza (de baixo, por padrão, ou do lado de `x`) e ganha opacidade, uma vez só. */
+export function Reveal({children, className, delay = 0, y = 24, x = 0}: RevealProps) {
     return (
         <motion.div
             className={className}
-            initial={{opacity: 0, y}}
-            whileInView={{opacity: 1, y: 0}}
+            initial={{opacity: 0, x, y: x ? 0 : y}}
+            whileInView={{opacity: 1, x: 0, y: 0}}
             viewport={{once: true, amount: 0.2}}
             transition={{duration: 0.7, ease: EASE, delay}}
         >
@@ -100,11 +102,27 @@ export function RevealItem({children, className, as = "div"}: {children: ReactNo
     );
 }
 
-/** Título que entra linha a linha, cada uma subindo de dentro de uma máscara. */
-export function LineReveal({lines, className, delay = 0, as = "h1"}: {lines: string[]; className?: string; delay?: number; as?: "h1" | "h2" | "p"}) {
+/**
+ * Título que entra linha a linha, cada uma subindo de dentro de uma máscara. Por padrão no carregamento;
+ * com `inView`, quando o título entra na tela (títulos de seção).
+ */
+export function LineReveal({
+    lines,
+    className,
+    delay = 0,
+    as = "h1",
+    inView = false,
+}: {
+    lines: string[];
+    className?: string;
+    delay?: number;
+    as?: "h1" | "h2" | "p";
+    inView?: boolean;
+}) {
     const Component = motion[as];
+    const trigger = inView ? {whileInView: "show", viewport: {once: true, amount: 0.6}} : {animate: "show"};
     return (
-        <Component className={className} initial="hidden" animate="show" variants={{show: {transition: {staggerChildren: 0.09, delayChildren: delay}}}}>
+        <Component className={className} initial="hidden" {...trigger} variants={{show: {transition: {staggerChildren: 0.09, delayChildren: delay}}}}>
             {lines.map((line) => (
                 <span key={line} className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
                     <motion.span
@@ -145,19 +163,52 @@ export function Parallax({children, className, distance = 40}: {children: ReactN
     );
 }
 
+/** Há um trecho escuro (`data-header-tone="dark"`, ex.: o palco da home) passando atrás do cabeçalho? */
+function overDarkStage(): boolean {
+    const line = 36;
+    for (const element of document.querySelectorAll<HTMLElement>('[data-header-tone="dark"]')) {
+        const box = element.getBoundingClientRect();
+        if (box.top <= line && box.bottom > line) return true;
+    }
+    return false;
+}
+
 /**
  * Cabeçalho fixo: ganha fundo ao rolar, esconde ao descer e volta ao subir.
+ * Sobre um trecho escuro, fica transparente com texto claro (`data-tone="dark"`).
  * Inclui uma barra fina de progresso de leitura.
  */
 export function StickyHeader({children}: {children: ReactNode}) {
     const {scrollY, scrollYProgress} = useScroll();
     const [scrolled, setScrolled] = useState(false);
     const [hidden, setHidden] = useState(false);
+    const [dark, setDark] = useState(false);
     const anchor = useRef(0);
+
+    // O cabeçalho continua montado entre as páginas: além de rolagem e tamanho da tela, a troca de conteúdo
+    // (navegar para outra página, ou voltar para a inicial) também refaz o tom. Uma conta por quadro, no máximo.
+    useEffect(() => {
+        let frame = 0;
+        const update = () => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => setDark(overDarkStage()));
+        };
+        update();
+        const observer = new MutationObserver(update);
+        observer.observe(document.body, {childList: true, subtree: true});
+        window.addEventListener("resize", update);
+        return () => {
+            cancelAnimationFrame(frame);
+            observer.disconnect();
+            window.removeEventListener("resize", update);
+        };
+    }, []);
     const progress = useSpring(scrollYProgress, {stiffness: 200, damping: 30, restDelta: 0.001});
 
     useMotionValueEvent(scrollY, "change", (current) => {
         setScrolled((value) => (value === current > 8 ? value : current > 8));
+        const nextDark = overDarkStage();
+        setDark((value) => (value === nextDark ? value : nextDark));
         // Pequenos recuos da inércia não escondem e mostram o cabeçalho a cada quadro.
         const delta = current - anchor.current;
         if (Math.abs(delta) < 12) return;
@@ -168,13 +219,32 @@ export function StickyHeader({children}: {children: ReactNode}) {
 
     return (
         <motion.header
-            className={`sticky top-0 z-40 transition-colors duration-300 ${scrolled ? "bg-surface" : "bg-transparent"}`}
+            data-tone={dark ? "dark" : undefined}
+            className={`site-header sticky top-0 z-40 transition-colors duration-300 ${scrolled && !dark ? "bg-surface" : "bg-transparent"}`}
             animate={{y: hidden ? "-100%" : "0%"}}
             transition={{duration: 0.45, ease: EASE}}
         >
             {children}
             <motion.div aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-brand" style={{scaleX: progress}}/>
         </motion.header>
+    );
+}
+
+/**
+ * Foco de luz que segue o cursor dentro do elemento: grava a posição em `--spot-x`/`--spot-y` e a classe
+ * `.site-spotlight` (globals.css) desenha o brilho. Sem estado React: nada re-renderiza ao mover o mouse.
+ */
+export function Spotlight({children, className = "", as = "div"}: {children: ReactNode; className?: string; as?: "div" | "li"}) {
+    const Component = as;
+    const onPointerMove = (event: PointerEvent<HTMLElement>) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        event.currentTarget.style.setProperty("--spot-x", `${event.clientX - box.left}px`);
+        event.currentTarget.style.setProperty("--spot-y", `${event.clientY - box.top}px`);
+    };
+    return (
+        <Component className={`site-spotlight ${className}`} onPointerMove={onPointerMove}>
+            {children}
+        </Component>
     );
 }
 
