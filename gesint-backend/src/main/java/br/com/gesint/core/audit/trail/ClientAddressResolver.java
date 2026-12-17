@@ -62,6 +62,12 @@ public final class ClientAddressResolver {
         return remote;
     }
 
+    /** Endereço da conexão é da rede interna (Docker, LAN, loopback). Endereço inválido não conta. */
+    public static boolean isInternalAddress(String remoteAddr) {
+        InetAddress address = parse(remoteAddr);
+        return address != null && isInternal(address);
+    }
+
     static InetAddress parse(String value) {
         if (value == null || !IP_LITERAL.matcher(value).matches()) {
             return null;

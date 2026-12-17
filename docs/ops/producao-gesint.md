@@ -32,6 +32,16 @@ Traefik do Coolify. Os limites de tentativa (login, Portal do Colaborador, Conta
 - Um app Next novo atrás da Cloudflare já funciona. Pôr `api` ou `admin-api` atrás dela exige a mesma checagem
   da Cloudflare nos backends (hoje eles só olham o Traefik). Ao trocar de proxy, revisar esta regra.
 
+### Rotas internas (Admin → Client)
+
+`/api/v1/internal/**` no gesint-backend recebe os eventos do Admin (sistemas contratados mudaram). Só atende quem chega
+**direto pela rede interna**: endereço interno e sem cabeçalho de proxy (`X-Forwarded-For`, `X-Real-IP`, `Forwarded`,
+`CF-Connecting-IP`). Pelo domínio público o Traefik sempre põe `X-Forwarded-For`, então a resposta é 404.
+
+- `GESINT_HR_BASE_URL` do gesint-admin-backend precisa ser a URL interna (`http://<uuid-do-gesint-backend>:8081`).
+  Com `https://api...` o Admin avisa no log ao subir e os eventos ficam parados no outbox.
+- O segredo `GESINT_INTERNAL_EVENT_SECRET` continua exigido e é comparado em tempo constante.
+
 ## Ordem de boot
 
 1. Postgres vazio (volume novo).

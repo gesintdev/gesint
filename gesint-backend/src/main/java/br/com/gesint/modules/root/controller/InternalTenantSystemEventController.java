@@ -1,5 +1,8 @@
 package br.com.gesint.modules.root.controller;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,7 +34,7 @@ public class InternalTenantSystemEventController {
     public ResponseEntity<Void> handleEvent(
             @RequestHeader(value = "X-Internal-Event-Secret", required = false) String secret,
             @RequestBody TenantSystemEventRequestDto body) {
-        if (!StringUtils.hasText(internalSecret) || !internalSecret.equals(secret)) {
+        if (!secretMatches(secret)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         boolean applied = tenantSystemEventService.handleContractedSystemChanged(body);
@@ -40,5 +43,14 @@ public class InternalTenantSystemEventController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
         return ResponseEntity.accepted().build();
+    }
+
+    /** Comparação em tempo constante: o tempo da resposta não revela quanto do segredo bateu. */
+    private boolean secretMatches(String secret) {
+        if (!StringUtils.hasText(internalSecret) || secret == null) {
+            return false;
+        }
+        return MessageDigest.isEqual(
+                internalSecret.getBytes(StandardCharsets.UTF_8), secret.getBytes(StandardCharsets.UTF_8));
     }
 }

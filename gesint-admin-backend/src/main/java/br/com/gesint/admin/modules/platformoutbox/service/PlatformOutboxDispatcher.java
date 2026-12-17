@@ -39,6 +39,13 @@ public class PlatformOutboxDispatcher {
         this.repository = repository;
         this.internalSecret = internalSecret == null ? "" : internalSecret.trim();
         this.restClient = RestClient.builder().baseUrl(hrBaseUrl).build();
+        if (hrBaseUrl != null && hrBaseUrl.trim().toLowerCase().startsWith("https://")) {
+            // O Client só aceita /api/v1/internal/** pela rede interna (S12): pelo domínio público responde 404.
+            log.warn(
+                    "GESINT_HR_BASE_URL parece pública ({}). Use a URL interna do Coolify (http://<uuid>:8081),"
+                            + " senão os eventos de sistemas contratados não chegam ao Client.",
+                    hrBaseUrl);
+        }
     }
 
     @Scheduled(fixedDelayString = "${gesint-admin.outbox.poll-interval-ms:5000}")
