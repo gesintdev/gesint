@@ -9,15 +9,7 @@ import { AUTH_MESSAGES } from "@/modules/root/exceptions/auth.messages";
 import { AdminAuthLayout } from "@/shared/components/auth/AdminAuthLayout";
 import { AdminInput } from "@/shared/components/ui/admin/AdminField";
 import { InputPassword } from "@/shared/components/ui/input/index";
-import { ADMIN_API_UNAVAILABLE_MESSAGE, isAdminApiUnavailable } from "@/shared/lib/admin-api-unavailable";
-
-type AdminLoginTokenResponse = {
-    accessToken: string;
-    refreshToken: string;
-    expiresInSeconds: number;
-    username?: string;
-    email?: string;
-};
+import { ADMIN_API_UNAVAILABLE, ADMIN_API_UNAVAILABLE_MESSAGE } from "@/shared/lib/admin-api-unavailable";
 
 export function LoginPage() {
     const router = useRouter();
@@ -42,32 +34,20 @@ export function LoginPage() {
         setLoading(true);
         setError("");
         try {
-            const loginResponse = await fetch("/api/auth/admin-login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username: username.trim(), password }),
-            });
-            if (!loginResponse.ok) {
-                setError(
-                    isAdminApiUnavailable(loginResponse.status)
-                        ? ADMIN_API_UNAVAILABLE_MESSAGE
-                        : loginResponse.status === 429
-                          ? AUTH_MESSAGES.AUTH_TOO_MANY_REQUESTS
-                          : "Usuário ou senha inválidos.",
-                );
-                return;
-            }
-            const tokens = (await loginResponse.json()) as AdminLoginTokenResponse;
+            // Login no servidor (authorize do Auth.js): o navegador nunca recebe o refresh token (S11).
             const result = await signIn("credentials", {
-                username: tokens.username ?? username.trim(),
-                email: tokens.email ?? "",
-                accessToken: tokens.accessToken,
-                refreshToken: tokens.refreshToken,
-                expiresInSeconds: String(tokens.expiresInSeconds),
+                username: username.trim(),
+                password,
                 redirect: false,
             });
             if (result?.error) {
-                setError("Usuário ou senha inválidos.");
+                setError(
+                    result.code === ADMIN_API_UNAVAILABLE
+                        ? ADMIN_API_UNAVAILABLE_MESSAGE
+                        : result.code === "AUTH_TOO_MANY_REQUESTS"
+                          ? AUTH_MESSAGES.AUTH_TOO_MANY_REQUESTS
+                          : "Usuário ou senha inválidos.",
+                );
                 return;
             }
             router.replace("/clients/list");

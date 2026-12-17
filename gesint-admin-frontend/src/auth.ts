@@ -1,8 +1,10 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 
 import { isAccessTokenExpired, refreshAccessToken } from "@/auth/refresh-token";
+import { ADMIN_API_UNAVAILABLE } from "@/shared/lib/admin-api-unavailable";
 import { setAuthToken } from "@/shared/lib/api.client";
+import { clientIp } from "@/shared/lib/client-ip";
 
 class TokenResponse {
     accessToken!: string;
@@ -30,11 +32,24 @@ function resolveAdminApiBaseUrlCandidates(): string[] {
     return out;
 }
 
+/** Recusa de login com código para a tela (`result.code` do `signIn`). */
+class AdminLoginRejectedError extends CredentialsSignin {
+    constructor(code: string) {
+        super();
+        this.code = code;
+    }
+}
+
 /**
- * Login direto via fetch runtime. Tenta URL interna Docker e, se falhar,
- * a FQDN pública com TLS lab (NODE_TLS_REJECT_UNAUTHORIZED=0).
+ * Login na Admin API feito no servidor (S11): os tokens ficam só no cookie httpOnly da sessão.
+ * Tenta a URL interna Docker e, se não responder, a FQDN pública com TLS lab (NODE_TLS_REJECT_UNAUTHORIZED=0).
+ * Resposta 4xx da API decide na hora; só quando nenhuma base responde, ou todas dão 5xx, é "fora do ar".
  */
-async function loginAgainstAdminApi(username: string, password: string): Promise<TokenResponse> {
+async function loginAgainstAdminApi(
+    username: string,
+    password: string,
+    clientAddress: string | null,
+): Promise<TokenResponse> {
     process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
     const errors: string[] = [];
     for (const baseUrl of resolveAdminApiBaseUrlCandidates()) {
@@ -44,50 +59,31 @@ async function loginAgainstAdminApi(username: string, password: string): Promise
                 headers: {
                     "Content-Type": "application/json",
                     Accept: "application/json",
+                    // IP de quem tenta entrar: o limite de tentativas do backend conta por IP.
+                    ...(clientAddress ? { "X-Forwarded-For": clientAddress } : {}),
                 },
                 body: JSON.stringify({ username, password }),
                 cache: "no-store",
             });
-            if (!response.ok) {
-                const body = await response.text().catch(() => "");
-                errors.push(`${baseUrl} → HTTP ${response.status}: ${body.slice(0, 120)}`);
+            if (response.ok) {
+                return (await response.json()) as TokenResponse;
+            }
+            if (response.status >= 500) {
+                errors.push(`${baseUrl} → HTTP ${response.status}`);
                 continue;
             }
-            return (await response.json()) as TokenResponse;
+            throw new AdminLoginRejectedError(
+                response.status === 429 ? "AUTH_TOO_MANY_REQUESTS" : "AUTH_INVALID_CREDENTIALS",
+            );
         } catch (error) {
+            if (error instanceof AdminLoginRejectedError) {
+                throw error;
+            }
             errors.push(`${baseUrl} → ${error instanceof Error ? error.message : String(error)}`);
         }
     }
-    throw new Error(`Admin login failed on all bases: ${errors.join(" | ")}`);
-}
-
-function tokenResponseFromCredentials(credentials: Record<string, unknown>): TokenResponse | null {
-    const accessToken = credentials.accessToken;
-    const refreshToken = credentials.refreshToken;
-    const expiresInSeconds = credentials.expiresInSeconds;
-    if (
-        typeof accessToken !== "string" ||
-        !accessToken ||
-        typeof refreshToken !== "string" ||
-        !refreshToken
-    ) {
-        return null;
-    }
-    const expires =
-        typeof expiresInSeconds === "string" || typeof expiresInSeconds === "number"
-            ? Number(expiresInSeconds)
-            : NaN;
-    if (!Number.isFinite(expires) || expires <= 0) {
-        return null;
-    }
-    return {
-        accessToken,
-        refreshToken,
-        tokenType: "Bearer",
-        expiresInSeconds: expires,
-        username: typeof credentials.username === "string" ? credentials.username : undefined,
-        email: typeof credentials.email === "string" ? credentials.email : undefined,
-    };
+    console.error("[gesint-admin auth] Admin API indisponível:", errors.join(" | "));
+    throw new AdminLoginRejectedError(ADMIN_API_UNAVAILABLE);
 }
 
 const secureCookies = process.env.NODE_ENV === "production";
@@ -128,27 +124,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             credentials: {
                 username: { label: "Usuário", type: "text" },
                 password: { label: "Senha", type: "password" },
-                accessToken: { label: "Access token", type: "text" },
-                refreshToken: { label: "Refresh token", type: "text" },
-                expiresInSeconds: { label: "Expires", type: "text" },
-                email: { label: "Email", type: "text" },
             },
-            async authorize(credentials) {
+            async authorize(credentials, request) {
                 if (!credentials) {
                     return null;
                 }
                 const username = credentials.username ? String(credentials.username).trim() : "";
+                // Login sempre no servidor: tokens vindos do navegador não são aceitos (S11).
+                if (!username || !credentials.password) {
+                    return null;
+                }
                 try {
-                    // Preferência: tokens já obtidos no browser (evita fetch server→API no Coolify lab).
-                    const fromClient = tokenResponseFromCredentials(credentials as Record<string, unknown>);
-                    const data =
-                        fromClient ??
-                        (username && credentials.password
-                            ? await loginAgainstAdminApi(username, String(credentials.password))
-                            : null);
-                    if (!data) {
-                        return null;
-                    }
+                    const data = await loginAgainstAdminApi(
+                        username,
+                        String(credentials.password),
+                        clientIp(request.headers),
+                    );
                     const id = username || data.username || "admin";
                     setAuthToken(data.accessToken);
                     return {
@@ -160,8 +151,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                         accessTokenExpires: Date.now() + data.expiresInSeconds * 1000,
                     };
                 } catch (error) {
+                    if (error instanceof AdminLoginRejectedError) {
+                        throw error;
+                    }
                     console.error("[gesint-admin auth] login failed:", error);
-                    return null;
+                    throw new AdminLoginRejectedError(ADMIN_API_UNAVAILABLE);
                 }
             },
         }),
@@ -208,7 +202,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         },
         async session({ session, token }) {
             session.accessToken = token.accessToken as string | undefined;
-            session.refreshToken = token.refreshToken as string | undefined;
             session.accessTokenExpires = token.accessTokenExpires as number | undefined;
             session.error = token.error as typeof session.error;
             if (session.user) {

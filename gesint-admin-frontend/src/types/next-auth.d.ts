@@ -10,7 +10,7 @@ declare module "next-auth" {
     }
     interface Session {
         accessToken?: string;
-        refreshToken?: string;
+        /* Sem refreshToken: ele fica so no JWT do servidor (cookie httpOnly), fora do alcance do navegador (S11). */
         accessTokenExpires?: number;
         error?: AuthTokenError;
     }
