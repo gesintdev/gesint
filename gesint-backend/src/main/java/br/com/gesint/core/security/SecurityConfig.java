@@ -67,7 +67,7 @@ public class SecurityConfig {
                         .hasAuthority(CollaboratorPortalSecurity.AUTHORITY)
                         .requestMatchers("/api/v1/internal/**")
                         .permitAll()
-                        .requestMatchers("/actuator/health", "/actuator/prometheus")
+                        .requestMatchers("/actuator/health")
                         .permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**")
                         .permitAll()

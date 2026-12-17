@@ -34,7 +34,9 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,prometheus
+        # So o health (healthcheck do Docker/Coolify) e o info. metrics e prometheus ficavam abertos na internet sem
+        # ninguem coletar (S9). Ao montar Prometheus/Grafana, expor so pela rede interna ou com autenticacao.
+        include: health,info
   endpoint:
     health:
       show-details: when_authorized

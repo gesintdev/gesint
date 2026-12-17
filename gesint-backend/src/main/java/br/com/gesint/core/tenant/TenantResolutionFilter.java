@@ -40,7 +40,7 @@ public class TenantResolutionFilter extends OncePerRequestFilter {
             return true;
         }
         String path = request.getRequestURI();
-        if (path.startsWith("/actuator/health") || path.startsWith("/actuator/prometheus")) {
+        if (path.startsWith("/actuator/health")) {
             return true;
         }
         // Eventos internos Admin → Client resolvem o tenant pelo payload, não pelo Host/header.
