@@ -99,6 +99,7 @@ public class StorageService implements IStorageService {
         if (file.getSize() > properties.maxFileSizeBytes()) {
             throw StorageException.fileTooLarge(properties.maxFileSizeBytes());
         }
+        String contentType = detectAllowedContentType(file);
         try {
             UUID objectId = UUID.randomUUID();
             String safeName = sanitizeFilename(file.getOriginalFilename());
@@ -108,7 +109,7 @@ public class StorageService implements IStorageService {
             StorageBlobStore.StoredBlob stored;
             try (InputStream in = file.getInputStream();
                     DigestInputStream din = new DigestInputStream(in, digest)) {
-                stored = blobStore.put(objectKey, din, file.getSize(), file.getContentType());
+                stored = blobStore.put(objectKey, din, file.getSize(), contentType);
             }
             String sha256Hex = HexFormat.of().formatHex(digest.digest());
             String etag = sha256Hex;
@@ -118,7 +119,7 @@ public class StorageService implements IStorageService {
                     .objectKey(stored.objectKey())
                     .versionId("null")
                     .isLatest(true)
-                    .contentType(file.getContentType())
+                    .contentType(contentType)
                     .contentLength(file.getSize())
                     .etag(etag)
                     .storageClass("STANDARD")
@@ -417,6 +418,31 @@ public class StorageService implements IStorageService {
             return companyId;
         }
         return BranchContextHolder.getOptional().orElse(null);
+    }
+
+    /**
+     * Tipo real do arquivo pelos primeiros bytes (S13). O content-type informado pelo navegador é ignorado: quem
+     * renomeia um executável para .pdf não passa, e o tipo gravado é o detectado.
+     */
+    private static String detectAllowedContentType(MultipartFile file) {
+        byte[] sample = new byte[StorageFileTypes.SAMPLE_SIZE];
+        int read;
+        try (InputStream in = file.getInputStream()) {
+            read = in.readNBytes(sample, 0, sample.length);
+        } catch (IOException e) {
+            log.warn("Upload rejeitado: falha ao ler o início do arquivo (name={}): {}", file.getOriginalFilename(),
+                    e.toString());
+            throw StorageException.uploadFailed();
+        }
+        String detected = StorageFileTypes.detect(sample, read, file.getOriginalFilename());
+        if (detected == null) {
+            log.warn(
+                    "Upload rejeitado: tipo não permitido (name={}, contentType informado={})",
+                    file.getOriginalFilename(),
+                    file.getContentType());
+            throw StorageException.fileTypeNotAllowed();
+        }
+        return detected;
     }
 
     private static String sanitizeFilename(String original) {

@@ -8,7 +8,7 @@ import {
     type DocumentTypeSelectItem,
 } from "@/modules/cfg/settings/documenttype/hooks/useDocumentTypeItems";
 import type {StorageObjectLink} from "@/modules/storage/dto/storage.dto";
-import {invalidUploadFileMessage} from "@/modules/storage/lib/storage-limits";
+import {invalidUploadFileMessage, STORAGE_ACCEPTED_FILE_TYPES} from "@/modules/storage/lib/storage-limits";
 import {storageService} from "@/modules/storage/services/storage.service";
 import {hasPermission, useSessionPermissions} from "@/shared/auth/permissions";
 import {TableActionButton} from "@/shared/components/crud/TableActionButton";
@@ -414,6 +414,7 @@ export function EntityAttachments({
                 <input
                     ref={inputRef}
                     type="file"
+                    accept={STORAGE_ACCEPTED_FILE_TYPES}
                     className="hidden"
                     onChange={(e) => {
                         const file = e.target.files?.[0];

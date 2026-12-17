@@ -3,6 +3,7 @@ package br.com.gesint.modules.storage.exception;
 import org.springframework.http.HttpStatus;
 
 import br.com.gesint.core.exception.BusinessException;
+import br.com.gesint.modules.storage.service.StorageFileTypes;
 
 public final class StorageException {
 
@@ -26,6 +27,13 @@ public final class StorageException {
                 StorageExceptions.FILE_TOO_LARGE_CODE,
                 "Arquivo excede o tamanho máximo permitido (" + maxMb + " MB)",
                 HttpStatus.PAYLOAD_TOO_LARGE);
+    }
+
+    public static BusinessException fileTypeNotAllowed() {
+        return new BusinessException(
+                StorageExceptions.FILE_TYPE_NOT_ALLOWED_CODE,
+                "Tipo de arquivo não permitido. Envie " + StorageFileTypes.ACCEPTED_LABEL + ".",
+                HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
 
     public static BusinessException fileMissing() {

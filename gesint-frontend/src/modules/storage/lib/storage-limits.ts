@@ -18,3 +18,33 @@ export function invalidUploadFileMessage(file: File | null | undefined): string 
     }
     return null;
 }
+
+/**
+ * Tipos aceitos no storage, alinhados ao backend (`StorageFileTypes`, S13). Filtra o seletor de arquivo; quem decide
+ * é o backend, pelos primeiros bytes do arquivo.
+ */
+export const STORAGE_ACCEPTED_FILE_TYPES = [
+    ".pdf",
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".webp",
+    ".gif",
+    ".heic",
+    ".heif",
+    ".bmp",
+    ".tif",
+    ".tiff",
+    ".doc",
+    ".docx",
+    ".xls",
+    ".xlsx",
+    ".ppt",
+    ".pptx",
+    ".odt",
+    ".ods",
+    ".odp",
+    ".txt",
+    ".csv",
+    ".xml",
+].join(",");

@@ -11,6 +11,7 @@ import {
     candidatePortalKeys,
     candidatePortalService,
 } from "@/modules/careers/portal/services/candidate-portal.service";
+import { STORAGE_ACCEPTED_FILE_TYPES } from "@/modules/storage/lib/storage-limits";
 import { Button } from "@/shared/components/ui/Button";
 import {
     InputCheckbox,
@@ -264,6 +265,7 @@ export function CandidatePreAdmissionClient() {
                                     {uploadMutation.isPending ? "Enviando…" : "Enviar arquivo"}
                                     <input
                                         type="file"
+                                        accept={STORAGE_ACCEPTED_FILE_TYPES}
                                         className="hidden"
                                         disabled={uploadMutation.isPending}
                                         onChange={(event) => {
