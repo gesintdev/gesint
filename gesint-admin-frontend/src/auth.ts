@@ -43,7 +43,7 @@ class AdminLoginRejectedError extends CredentialsSignin {
 
 /**
  * Login na Admin API feito no servidor (S11): os tokens ficam só no cookie httpOnly da sessão.
- * Tenta a URL interna Docker e, se não responder, a FQDN pública com TLS lab (NODE_TLS_REJECT_UNAUTHORIZED=0).
+ * Tenta a URL interna Docker e, se não responder, a FQDN pública.
  * Resposta 4xx da API decide na hora; só quando nenhuma base responde, ou todas dão 5xx, é "fora do ar".
  */
 async function loginAgainstAdminApi(
@@ -51,7 +51,7 @@ async function loginAgainstAdminApi(
     password: string,
     clientAddress: string | null,
 ): Promise<TokenResponse> {
-    process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+    // TLS do lab (*.local, self-signed) é liberado só no boot, em instrumentation.ts.
     const errors: string[] = [];
     for (const baseUrl of resolveAdminApiBaseUrlCandidates()) {
         try {

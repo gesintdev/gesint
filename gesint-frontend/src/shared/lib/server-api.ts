@@ -107,9 +107,8 @@ export async function serverApiPost(
     body: unknown,
     headers: Record<string, string> = {},
 ): Promise<ServerApiResponse> {
-    // Lab Coolify usa certificado self-signed em *.local; sem isso o fetch do server quebra.
-    // TODO: remover quando o lab passar a usar certificado confiável.
-    process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+    // TLS do lab (*.local, self-signed) é liberado só no boot, em instrumentation.ts. Desligar aqui valia para o
+    // processo inteiro e tirava a conferência de certificado também em produção.
 
     const attempts: ServerApiAttempt[] = [];
     for (const baseUrl of resolveServerApiBaseUrls()) {
