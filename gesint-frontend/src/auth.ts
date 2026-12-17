@@ -7,6 +7,7 @@ import { isAccessTokenExpired, refreshAccessToken } from "@/auth/refresh-token";
 import { REMEMBER_ME_MAX_AGE_SECONDS } from "@/auth/session-persistence";
 import { isPathAccessible } from "@/shared/auth/route-permissions";
 import { AppException } from "@/shared/exceptions/app.exception";
+import { clientIp } from "@/shared/lib/client-ip";
 import { serverApiPost } from "@/shared/lib/server-api";
 import { buildTenantRequestHeaders } from "@/shared/lib/tenant";
 
@@ -136,7 +137,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                                   String(credentials.password),
                                   rememberMe,
                                   tenantSlug,
-                                  request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip"),
+                                  clientIp(request.headers),
                               )
                             : null);
                     if (!data) {

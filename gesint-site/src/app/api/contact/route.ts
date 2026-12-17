@@ -1,5 +1,6 @@
 import {NextResponse} from "next/server";
 
+import {clientIp as visitorIp} from "@/server/client-ip";
 import {ContactError, deliverContact, parseContactBody} from "@/server/contact";
 import {readJson} from "@/server/http";
 
@@ -22,7 +23,5 @@ export async function POST(request: Request) {
 }
 
 function clientIp(request: Request): string {
-    const forwarded = request.headers.get("x-forwarded-for");
-    if (forwarded) return forwarded.split(",")[0]?.trim().slice(0, 64) || "desconhecido";
-    return request.headers.get("x-real-ip")?.trim().slice(0, 64) || "local";
+    return visitorIp(request.headers) ?? "desconhecido";
 }

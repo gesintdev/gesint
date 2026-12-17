@@ -1,5 +1,6 @@
 package br.com.gesint.admin.core.security;
 
+import java.net.InetAddress;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -7,13 +8,6 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.regex.Pattern;
-
-import org.springframework.web.context.request.RequestAttributes;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * Limite de tentativas por chave (o IP) numa janela deslizante, em memoria: o admin-backend roda em uma
@@ -23,9 +17,6 @@ import jakarta.servlet.http.HttpServletRequest;
 public final class SlidingWindowLimiter {
 
     private static final int CLEANUP_THRESHOLD = 10_000;
-    /** So literais IPv4/IPv6 viram chave: um cabecalho forjado nao cria chaves arbitrarias. */
-    private static final Pattern IP_LITERAL = Pattern.compile("^[0-9A-Fa-f:.]{2,45}$");
-
     private final int max;
     private final Duration window;
     private final Clock clock;
@@ -37,18 +28,10 @@ public final class SlidingWindowLimiter {
         this.clock = clock;
     }
 
-    /** IP do pedido atual (primeiro valor de {@code X-Forwarded-For} atras do proxy), como no gesint-backend. */
+    /** IP do pedido atual (ver {@link ClientAddressResolver}). */
     public static String currentAddress() {
-        RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
-        if (!(attributes instanceof ServletRequestAttributes servletAttributes)) {
-            return "unknown";
-        }
-        HttpServletRequest request = servletAttributes.getRequest();
-        String forwarded = request.getHeader("X-Forwarded-For");
-        String candidate = forwarded != null && !forwarded.isBlank()
-                ? forwarded.split(",")[0].trim()
-                : request.getRemoteAddr();
-        return candidate != null && IP_LITERAL.matcher(candidate).matches() ? candidate : "unknown";
+        InetAddress address = ClientAddressResolver.current();
+        return address != null ? address.getHostAddress() : "unknown";
     }
 
     /** {@code true} quando a chave ja chegou ao limite na janela. So confere: nao conta tentativa. */

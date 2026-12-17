@@ -5,6 +5,7 @@ import {headers} from "next/headers";
 
 import {type JobFilters, toBackendQuery} from "@/job-board/filters";
 import type {JobCompany, JobDetail, JobLocation, JobSearchResult} from "@/job-board/types";
+import {clientIp} from "@/server/client-ip";
 import {portalApiBaseUrl} from "@/server/collaborator-portal/tokens";
 
 /**
@@ -104,7 +105,7 @@ export async function fetchCompanyLogo(companySlug: string): Promise<Response | 
  */
 export async function talentHeaders(session?: string | null): Promise<Headers> {
     const incoming = await headers();
-    const ip = incoming.get("x-forwarded-for")?.split(",")[0]?.trim() || incoming.get("x-real-ip");
+    const ip = clientIp(incoming);
     const requestHeaders = new Headers({Accept: "application/json"});
     if (ip) requestHeaders.set("X-Forwarded-For", ip);
     if (session) requestHeaders.set("X-Talent-Session", session);

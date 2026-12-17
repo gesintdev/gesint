@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { ADMIN_API_UNAVAILABLE } from "@/shared/lib/admin-api-unavailable";
+import { clientIp } from "@/shared/lib/client-ip";
 
 type LoginBody = {
     username?: string;
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
     }
 
     // IP de quem tenta entrar: o limite de tentativas do backend conta por IP, e sem isso veria so este servidor.
-    const clientAddress = request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip");
+    const clientAddress = clientIp(request.headers);
 
     const bases = [
         process.env.ADMIN_API_INTERNAL_URL?.trim(),

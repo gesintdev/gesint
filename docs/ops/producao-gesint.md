@@ -18,6 +18,20 @@ Regra de endereço:
 | `api.gesint.com.br` | Client backend |
 | `admin-api.gesint.com.br` | Admin backend |
 
+### IP do visitante (limites de tentativa)
+
+Só o site (`www` e o domínio cru) passa pelo proxy da Cloudflare (nuvem laranja). Os outros hosts vão direto ao
+Traefik do Coolify. Os limites de tentativa (login, Portal do Colaborador, Conta Gesint) contam por IP, e o IP sai assim:
+
+- Backends (`ClientAddressResolver`) e apps Next (`client-ip.ts`): vale o **último** endereço de `X-Forwarded-For`
+  que não é da rede interna. Os da esquerda vêm do próprio cliente e podem ser forjados; o último é posto pelo Traefik.
+- Atrás da Cloudflare, esse último endereço é um servidor dela: só então vale o `CF-Connecting-IP`. As faixas da
+  Cloudflare ficam em `client-ip.ts` (fonte: https://www.cloudflare.com/ips-v4 e /ips-v6).
+- Os apps Next chamam o backend pela rede interna (`API_INTERNAL_URL` no ERP e no site, `ADMIN_API_INTERNAL_URL` no
+  Admin). Pela URL pública o pedido volta pelo Traefik, e o backend pode ver o próprio servidor como visitante.
+- Um app Next novo atrás da Cloudflare já funciona. Pôr `api` ou `admin-api` atrás dela exige a mesma checagem
+  da Cloudflare nos backends (hoje eles só olham o Traefik). Ao trocar de proxy, revisar esta regra.
+
 ## Ordem de boot
 
 1. Postgres vazio (volume novo).

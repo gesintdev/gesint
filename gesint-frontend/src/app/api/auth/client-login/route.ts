@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { AUTH_CLIENT_MESSAGES } from "@/modules/root/exceptions/auth.messages";
+import { clientIp } from "@/shared/lib/client-ip";
 import { serverApiPost, ServerApiUnreachableError } from "@/shared/lib/server-api";
 import { buildTenantRequestHeaders } from "@/shared/lib/tenant";
 
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ message: "Usuário e senha obrigatórios" }, { status: 400 });
     }
 
-    const clientAddress = request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip");
+    const clientAddress = clientIp(request.headers);
 
     try {
         const result = await serverApiPost(

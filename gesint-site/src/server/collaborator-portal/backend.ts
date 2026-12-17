@@ -2,6 +2,7 @@ import "server-only";
 
 import {cookies, headers} from "next/headers";
 import {NextResponse} from "next/server";
+import {clientIp as visitorIp} from "@/server/client-ip";
 
 import {
     PORTAL_ACCESS_COOKIE,
@@ -37,8 +38,7 @@ type PortalRequest = {
 
 /** IP real do colaborador, repassado ao backend para o limite de tentativas por IP. */
 async function clientIp(): Promise<string | null> {
-    const incoming = await headers();
-    return incoming.get("x-forwarded-for")?.split(",")[0]?.trim() || incoming.get("x-real-ip");
+    return visitorIp(await headers());
 }
 
 async function requestHeaders(request: PortalRequest): Promise<Headers> {

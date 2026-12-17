@@ -1,4 +1,5 @@
 import {NextResponse, type NextRequest} from "next/server";
+import {clientIp} from "@/server/client-ip";
 
 import {
     PORTAL_ACCESS_COOKIE,
@@ -74,7 +75,7 @@ async function refresh(refreshToken: string, request: NextRequest): Promise<Refr
     const headers: Record<string, string> = {"Content-Type": "application/json"};
     const tenant = request.cookies.get(PORTAL_TENANT_COOKIE)?.value;
     if (tenant) headers["X-Tenant-Slug"] = tenant;
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip");
+    const ip = clientIp(request.headers);
     if (ip) headers["X-Forwarded-For"] = ip;
     try {
         const response = await fetch(`${portalApiBaseUrl()}/api/v1/public/collaborator-portal/auth/refresh`, {
