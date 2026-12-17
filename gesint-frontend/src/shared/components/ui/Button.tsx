@@ -15,6 +15,8 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
     loading?: boolean;
     leftIcon?: ReactNode;
     rightIcon?: ReactNode;
+    /** Acao de consulta (ver, baixar): continua ativa em formulario so de consulta (FormReadOnlyProvider). */
+    readOnlySafe?: boolean;
 };
 
 const variantClass: Record<ButtonVariant, string> = {
@@ -47,11 +49,13 @@ export function Button({
                            className,
                            children,
                            disabled,
+                           readOnlySafe = false,
                            type = "button",
                            ...props
                        }: ButtonProps) {
     const iconOnly = !children && (leftIcon || rightIcon);
-    // Botao de acao dentro de formulario so de consulta fica desativado (ver FormReadOnlyProvider).
+    // Botao de acao dentro de formulario so de consulta fica desativado (ver FormReadOnlyProvider), menos os de
+    // consulta (`readOnlySafe`).
     const formReadOnly = useFormReadOnly();
 
     return (
@@ -64,7 +68,7 @@ export function Button({
                 iconOnly && "gesint-btn--icon-only",
                 className,
             )}
-            disabled={disabled || loading || formReadOnly}
+            disabled={disabled || loading || (formReadOnly && !readOnlySafe)}
             {...props}
         >
             {loading && <span className="gesint-spinner" aria-hidden/>}

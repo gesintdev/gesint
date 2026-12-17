@@ -134,6 +134,8 @@ Confirmação de ação **crítica** (efeito amplo ou difícil de desfazer, ex.:
 
 Exclusão em cadastro: o botão **Excluir** fica na toolbar do formulário de edição (`CrudFormShell.otherActions`, `variant: "danger"`, só com a permissão de exclusão e fora da consulta). Em telas de painel (`PanelColumn` + `SelectableCard`), o duplo clique no cartão abre a edição; o painel não repete botões Editar/Excluir (modelo: Atuações).
 
+Cadastro em consulta (leitura sem escrita, aba **Visualizar**): `FormReadOnlyProvider` desativa todo campo e todo `Button` do formulário. Ação que só consulta continua ativa com `readOnlySafe`: ver e baixar anexo (`EntityAttachments`). Enviar, excluir e trocar o tipo do anexo seguem desativados.
+
 Toast (Sonner, `AppToaster`): cartão em `--gesint-surface-elevated` com degradê leve do tom do status (`--toast-tone`) no canto, ícone do sistema (`TOAST_ICONS`, Hugeicons) em medalhão redondo de 32px com sombra do tom, alinhado à 1ª linha do título; título 14px/600 e descrição opcional 13px `content-muted`, X discreto no canto superior direito. Sem `richColors`.
 
 Tailwind mapeado: `rounded-sm` = 7 · `rounded-md`/`rounded-lg` = 8 · `rounded-xl` = 12 · `rounded-2xl` = 16.

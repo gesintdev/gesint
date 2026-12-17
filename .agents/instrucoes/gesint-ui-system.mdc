@@ -166,6 +166,7 @@ Altura `--gesint-control-h` (**28px**, padding 0 7px). Vale para rodapé do form
 - Selects/autocomplete: só `InputSelect`, `InputSelectAutocomplete`, `InputAutocomplete`.
 - **Seções** `.gesint-form-section` (via `FormSection`): card `base-100` raio 6px (`--radius-gesint-card`), `shadow-sm`; cabeçalho neutro (`base-content 1.5%`) com **marcador primário de 3px à esquerda**; título `--gesint-font-section` / 550 em `base-content` (não azul); corpo com padding 16px. Espaço entre campos **só pelos tokens** `--gesint-field-gap-y` (6px) e `--gesint-field-gap-x` (10px): a regra `.gesint-form-section__body .grid` sobrepõe os `gap-*` do Tailwind. Seção com foco interno ganha borda primária suave + `shadow-md`.
 - Ações do cadastro ficam na faixa superior (`.crud-list-toolbar` dentro de `CrudFormShell`), igual à listagem. A paginação da listagem usa a altura `--gesint-shell-footer-h`.
+- Cadastro em consulta (leitura sem escrita, aba **Visualizar**): `FormReadOnlyProvider` desativa todo campo e todo `Button` do formulário. Ação que só consulta continua ativa com `readOnlySafe`: ver e baixar anexo (`EntityAttachments`). Enviar, excluir e trocar o tipo do anexo seguem desativados.
 
 ---
 

@@ -503,6 +503,7 @@ export function EntityAttachments({
                                                         actionVariant="open"
                                                         aria-label="Visualizar PDF"
                                                         title="Visualizar PDF"
+                                                        readOnlySafe
                                                         leftIcon={<Eye className="size-3.5"/>}
                                                         onClick={() => handlePreviewPdf(row)}
                                                     />
@@ -510,6 +511,7 @@ export function EntityAttachments({
                                                 <TableActionButton
                                                     actionVariant="download"
                                                     aria-label="Download"
+                                                    readOnlySafe
                                                     leftIcon={<Download className="size-3.5"/>}
                                                     loading={downloadingId === row.id}
                                                     onClick={() => void handleDownload(row)}
