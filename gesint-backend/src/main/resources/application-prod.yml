@@ -9,6 +9,8 @@ spring:
 
 gesint:
   security:
+    # HSTS em toda resposta (S14): atras do Traefik o Spring nao sabe que a conexao e HTTPS.
+    hsts-enabled: true
     jwt:
       secret: ${JWT_SECRET}
   cors:
