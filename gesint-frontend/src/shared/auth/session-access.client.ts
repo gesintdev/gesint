@@ -50,9 +50,12 @@ export function isSessionUsable(session: Session | null | undefined): boolean {
     return Boolean(session?.accessToken);
 }
 
-/** Sessão morta no client: token expirado e sem refresh para recuperar. */
+/**
+ * Sessão morta no client: token expirado e o servidor já avisou que não consegue renovar (`session.error`).
+ * O refresh token não vem para o navegador (S11); quem renova é o jwt callback no servidor.
+ */
 export function isSessionLocallyExpired(session: Session | null | undefined): boolean {
-    if (!session?.accessToken || session.refreshToken) {
+    if (!session?.accessToken || !session.error) {
         return false;
     }
     return isAccessTokenHardExpired(session);

@@ -11,12 +11,8 @@ import { markSessionActivity } from "@/shared/auth/session-activity";
 import { Button } from "@/shared/components/ui/Button";
 import { FormInput } from "@/shared/components/ui/FormInput";
 import { InputCheckbox, InputPassword } from "@/shared/components/ui/input/index";
-import { buildTenantRequestHeaders, resolveTenantSlugFromHostname } from "@/shared/lib/tenant";
+import { resolveTenantSlugFromHostname } from "@/shared/lib/tenant";
 import { applyDocumentTheme, resolveThemePreference } from "@/shared/lib/theme-preference";
-
-function isSystemUnavailable(status: number, code: string): boolean {
-    return code === "AUTH_API_UNAVAILABLE" || status === 502 || status === 503 || status === 504;
-}
 
 export function LoginForm({ initialUsername = "" }: { initialUsername?: string }) {
     const router = useRouter();
@@ -51,92 +47,28 @@ export function LoginForm({ initialUsername = "" }: { initialUsername?: string }
         const login = username.trim();
         const tenantSlug = resolveTenantSlugFromHostname();
         try {
-            // Browser → HR API (mesmo padrão do definir-senha). Evita fetch
-            // server→api.gesint.local que falha no Coolify lab (DNS/TLS).
-            // Fallback: proxy same-origin com API_INTERNAL_URL.
-            const apiBase = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
-            let loginResponse = apiBase
-                ? await fetch(`${apiBase}/api/v1/auth/login`, {
-                      method: "POST",
-                      headers: {
-                          "Content-Type": "application/json",
-                          Accept: "application/json",
-                          ...buildTenantRequestHeaders(tenantSlug),
-                      },
-                      body: JSON.stringify({ username: login, password, rememberMe: remember }),
-                  })
-                : null;
-            if (!loginResponse || loginResponse.status >= 500 || loginResponse.status === 0) {
-                loginResponse = await fetch("/api/auth/client-login", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        username: login,
-                        password,
-                        tenantSlug: tenantSlug ?? "",
-                        rememberMe: remember,
-                    }),
-                });
-            }
-            if (!loginResponse.ok) {
-                let code = "AUTH_INVALID_CREDENTIALS";
-                try {
-                    const payload = (await loginResponse.json()) as { code?: string };
-                    if (payload.code) {
-                        code = payload.code;
-                    }
-                } catch {
-                    // sem JSON
-                }
-                if (isSystemUnavailable(loginResponse.status, code)) {
+            // Login no servidor (authorize do Auth.js): os tokens ficam só no cookie httpOnly da sessão e o navegador
+            // nunca vê o refresh token (S11). O authorize devolve o código do backend em result.code.
+            const result = await signIn("credentials", {
+                username: login,
+                password,
+                tenantSlug: tenantSlug ?? "",
+                rememberMe: String(remember),
+                redirect: false,
+            });
+            if (result?.error) {
+                const code = result.code ?? "AUTH_INVALID_CREDENTIALS";
+                if (code === "AUTH_API_UNAVAILABLE") {
                     toast.error(AUTH_CLIENT_MESSAGES.AUTH_API_UNAVAILABLE);
-                } else if (loginResponse.status === 429) {
+                } else if (code === "AUTH_TOO_MANY_REQUESTS") {
                     toast.error(AUTH_MESSAGES.AUTH_TOO_MANY_REQUESTS);
-                } else if (code === "AUTH_NO_ACTIVE_SYSTEM" || (loginResponse.status >= 500 && tenantSlug)) {
-                    toast.error(
-                        "Não foi possível acessar o sistema. Entre em contato com seu departamento administrativo",
-                    );
-                } else if (tenantSlug && code !== "AUTH_INVALID_CREDENTIALS") {
+                } else if (code === "AUTH_NO_ACTIVE_SYSTEM" || (tenantSlug && code !== "AUTH_INVALID_CREDENTIALS")) {
                     toast.error(
                         "Não foi possível acessar o sistema. Entre em contato com seu departamento administrativo",
                     );
                 } else {
                     toast.error("Usuário ou senha inválidos");
                 }
-                setLoading(false);
-                return;
-            }
-            const tokens = (await loginResponse.json()) as {
-                accessToken: string;
-                refreshToken: string;
-                expiresInSeconds: number;
-                name?: string;
-                username?: string;
-                email?: string;
-                collaboratorId?: string;
-                photoObjectId?: string;
-                platformAdmin?: boolean;
-                tenantSlug?: string;
-                tenantName?: string;
-            };
-            const result = await signIn("credentials", {
-                username: tokens.username ?? login,
-                password: "",
-                tenantSlug: tokens.tenantSlug ?? tenantSlug ?? "",
-                accessToken: tokens.accessToken,
-                refreshToken: tokens.refreshToken,
-                expiresInSeconds: String(tokens.expiresInSeconds),
-                name: tokens.name ?? "",
-                email: tokens.email ?? "",
-                collaboratorId: tokens.collaboratorId ?? "",
-                photoObjectId: tokens.photoObjectId ?? "",
-                platformAdmin: String(tokens.platformAdmin ?? false),
-                tenantName: tokens.tenantName ?? "",
-                rememberMe: String(remember),
-                redirect: false,
-            });
-            if (result?.error) {
-                toast.error("Usuário ou senha inválidos");
                 setLoading(false);
                 return;
             }

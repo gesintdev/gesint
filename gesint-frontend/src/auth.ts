@@ -8,7 +8,7 @@ import { REMEMBER_ME_MAX_AGE_SECONDS } from "@/auth/session-persistence";
 import { isPathAccessible } from "@/shared/auth/route-permissions";
 import { AppException } from "@/shared/exceptions/app.exception";
 import { clientIp } from "@/shared/lib/client-ip";
-import { serverApiPost } from "@/shared/lib/server-api";
+import { serverApiPost, ServerApiUnreachableError } from "@/shared/lib/server-api";
 import { buildTenantRequestHeaders } from "@/shared/lib/tenant";
 
 class LoginRejectedError extends CredentialsSignin {
@@ -38,44 +38,6 @@ class TokenResponse {
     tenantName?: string;
 }
 
-function tokenResponseFromCredentials(credentials: Record<string, unknown>): TokenResponse | null {
-    const accessToken = credentials.accessToken;
-    const refreshToken = credentials.refreshToken;
-    const expiresInSeconds = credentials.expiresInSeconds;
-    if (
-        typeof accessToken !== "string" ||
-        !accessToken ||
-        typeof refreshToken !== "string" ||
-        !refreshToken
-    ) {
-        return null;
-    }
-    const expires =
-        typeof expiresInSeconds === "string" || typeof expiresInSeconds === "number"
-            ? Number(expiresInSeconds)
-            : NaN;
-    if (!Number.isFinite(expires) || expires <= 0) {
-        return null;
-    }
-
-    const asString = (value: unknown) => (typeof value === "string" ? value : undefined);
-
-    return {
-        accessToken,
-        refreshToken,
-        tokenType: "Bearer",
-        expiresInSeconds: expires,
-        name: asString(credentials.name),
-        username: asString(credentials.username),
-        email: asString(credentials.email),
-        collaboratorId: asString(credentials.collaboratorId),
-        photoObjectId: asString(credentials.photoObjectId),
-        platformAdmin: credentials.platformAdmin === true || credentials.platformAdmin === "true",
-        tenantSlug: asString(credentials.tenantSlug),
-        tenantName: asString(credentials.tenantName),
-    };
-}
-
 async function loginAgainstHrApi(
     username: string,
     password: string,
@@ -92,13 +54,21 @@ async function loginAgainstHrApi(
             ...(clientAddress ? { "X-Forwarded-For": clientAddress } : {}),
         },
     );
+    if (result.ok) {
+        return result.json as TokenResponse;
+    }
+    const backendCode = (result.json as { code?: unknown } | undefined)?.code;
+    if (result.status === 429) {
+        throw new LoginRejectedError("AUTH_TOO_MANY_REQUESTS");
+    }
     if (result.status === 401 || result.status === 403) {
-        throw new LoginRejectedError("AUTH_INVALID_CREDENTIALS");
+        throw new LoginRejectedError(typeof backendCode === "string" ? backendCode : "AUTH_INVALID_CREDENTIALS");
     }
-    if (!result.ok) {
-        throw new Error(`${result.baseUrl} → HTTP ${result.status}: ${result.text.slice(0, 200)}`);
+    if (result.status === 502 || result.status === 503 || result.status === 504) {
+        throw new LoginRejectedError("AUTH_API_UNAVAILABLE");
     }
-    return result.json as TokenResponse;
+    console.error("[auth] login HTTP", result.status, result.baseUrl, result.text.slice(0, 200));
+    throw new LoginRejectedError(typeof backendCode === "string" ? backendCode : "AUTH_ERROR");
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -109,15 +79,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 username: { label: "Usuário", type: "text" },
                 password: { label: "Senha", type: "password" },
                 tenantSlug: { label: "Tenant", type: "text" },
-                accessToken: { label: "Access token", type: "text" },
-                refreshToken: { label: "Refresh token", type: "text" },
-                expiresInSeconds: { label: "Expires", type: "text" },
-                name: { label: "Name", type: "text" },
-                email: { label: "Email", type: "text" },
-                collaboratorId: { label: "Collaborator", type: "text" },
-                photoObjectId: { label: "Photo", type: "text" },
-                platformAdmin: { label: "Platform admin", type: "text" },
-                tenantName: { label: "Tenant name", type: "text" },
                 rememberMe: { label: "Remember me", type: "text" },
             },
             async authorize(credentials, request) {
@@ -128,21 +89,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 const usernameHint = (credentials.username as string | undefined)?.trim() || "";
                 const rememberMe = credentials.rememberMe === "true";
                 try {
-                    const fromClient = tokenResponseFromCredentials(credentials as Record<string, unknown>);
-                    const data =
-                        fromClient ??
-                        (usernameHint && credentials.password
-                            ? await loginAgainstHrApi(
-                                  usernameHint,
-                                  String(credentials.password),
-                                  rememberMe,
-                                  tenantSlug,
-                                  clientIp(request.headers),
-                              )
-                            : null);
-                    if (!data) {
+                    // Login sempre no servidor: os tokens ficam so no cookie httpOnly da sessao (S11).
+                    if (!usernameHint || !credentials.password) {
                         return null;
                     }
+                    const data = await loginAgainstHrApi(
+                        usernameHint,
+                        String(credentials.password),
+                        rememberMe,
+                        tenantSlug,
+                        clientIp(request.headers),
+                    );
                     const username = data.username ?? usernameHint;
                     const displayName = data.name?.trim() || username;
                     return {
@@ -165,9 +122,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                     const code =
                         err instanceof LoginRejectedError
                             ? err.code
-                            : err instanceof AppException
-                              ? err.code
-                              : "AUTH_INVALID_CREDENTIALS";
+                            : err instanceof ServerApiUnreachableError
+                              ? "AUTH_API_UNAVAILABLE"
+                              : err instanceof AppException
+                                ? err.code
+                                : "AUTH_INVALID_CREDENTIALS";
                     console.error("[auth] login failed", {
                         tenantSlug,
                         username: usernameHint,
@@ -248,7 +207,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         },
         async session({ session, token }) {
             session.accessToken = token.accessToken as string | undefined;
-            session.refreshToken = token.refreshToken as string | undefined;
             session.accessTokenExpires = token.accessTokenExpires as number | undefined;
             session.tenantSlug = token.tenantSlug as string | undefined;
             session.tenantName = token.tenantName as string | undefined;

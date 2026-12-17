@@ -1,6 +1,6 @@
 "use client";
 
-import { getSession, signOut } from "next-auth/react";
+import { signOut } from "next-auth/react";
 
 import { isPublicAppPath } from "@/shared/auth/public-app-path";
 import { clearSessionActivity } from "@/shared/auth/session-activity";
@@ -29,19 +29,8 @@ function delay(ms: number): Promise<void> {
  * e com "Lembrar de mim" isso são dias. Melhor esforço; falha não impede sair.
  */
 async function revokeServerSessionNow(): Promise<void> {
-    const session = await getSession({ broadcast: false });
-    const refreshToken = session?.refreshToken;
-    if (!refreshToken) {
-        return;
-    }
-    const { doRequest } = await import("@/shared/lib/api.client");
-    await doRequest("/api/v1/auth/logout", {
-        method: "POST",
-        body: { refreshToken },
-        skipAuth: true,
-        skipAuthRetry: true,
-        responseType: "void",
-    });
+    // O servidor lê o refresh token do cookie httpOnly e revoga no backend: o navegador não o vê (S11).
+    await fetch("/api/auth/revoke", { method: "POST", credentials: "same-origin" });
 }
 
 /**

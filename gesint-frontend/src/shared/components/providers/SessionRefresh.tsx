@@ -10,9 +10,9 @@ import { SystemEnumHelper } from "@/modules/root/enum/SystemEnum";
 import { useSessionPermissions } from "@/shared/auth/permissions";
 import { isPublicAppPath } from "@/shared/auth/public-app-path";
 import { canAccessRoute } from "@/shared/auth/route-access";
-import { isSessionDeadError } from "@/shared/auth/session-dead-codes";
+import { isSessionDeadCode } from "@/shared/auth/session-dead-codes";
 import { useContractedSystemKeys } from "@/shared/hooks/useContractedSystemKeys";
-import { doRequest, setAuthToken } from "@/shared/lib/api.client";
+import { setAuthToken } from "@/shared/lib/api.client";
 import {
     isPlatformAdminWithoutTenant,
     isSystemContracted,
@@ -41,9 +41,8 @@ export function SessionRefresh() {
         [session?.user],
     );
     const contractedSystems = useMemo(() => resolveContractedSystems(contractedKeys), [contractedKeys]);
-    // Dep estável: NÃO usar session.refreshToken — cada rotação reiniciava o effect e
-    // getSession() (broadcast) cascateava /api/auth/session em loop.
-    const hasRefreshSession = !onPublicPath && status === "authenticated" && Boolean(session?.refreshToken);
+    // Dep estável (booleano): o refresh token fica só no servidor (S11) e a conferência roda em /api/auth/session-check.
+    const hasRefreshSession = !onPublicPath && status === "authenticated" && Boolean(session?.accessToken);
 
     useEffect(() => {
         if (onPublicPath) {
@@ -83,12 +82,10 @@ export function SessionRefresh() {
             }
             inFlight = true;
             try {
-                // Busca a sessão mais recente para não enviar refresh token já rotacionado
-                // pelo jwt callback do NextAuth (causa logout falso no session-check).
+                // Sessão mais recente (o jwt callback renova o access token se preciso).
                 // broadcast:false evita o SessionProvider re-buscar via BroadcastChannel.
                 const latest = await getSession({ broadcast: false });
-                const refreshToken = latest?.refreshToken;
-                if (!refreshToken || cancelled || signingOutRef.current) {
+                if (!latest || cancelled || signingOutRef.current) {
                     return;
                 }
                 if (latest.error === "RefreshAccessTokenError" || latest.error === "RefreshTokenMissing") {
@@ -97,22 +94,25 @@ export function SessionRefresh() {
                 if (latest.accessToken) {
                     setAuthToken(latest.accessToken);
                 }
-                // Tenant vem do Host (coca-cola.localhost) ou X-Tenant-Slug via api.client.
-                await doRequest("/api/v1/auth/session-check", {
+                // O servidor confere com o refresh token do cookie httpOnly (S11).
+                const response = await fetch("/api/auth/session-check", {
                     method: "POST",
-                    body: { refreshToken },
-                    skipAuth: true,
-                    skipAuthRetry: true,
-                    responseType: "void",
+                    credentials: "same-origin",
                 });
-            } catch (error) {
-                if (cancelled || signingOutRef.current || !isSessionDeadError(error)) {
+                if (response.ok) {
+                    return;
+                }
+                const payload = (await response.json().catch(() => null)) as { code?: string } | null;
+                // Só código de sessão encerrada derruba; 5xx, timeout e 401 genérico são transitórios.
+                if (cancelled || signingOutRef.current || !isSessionDeadCode(payload?.code)) {
                     return;
                 }
                 signingOutRef.current = true;
                 setAuthToken(null);
                 toast.error("Sessão encerrada. Faça login novamente.");
                 void signOutToTenantLogin();
+            } catch {
+                // Rede fora: transitório, tenta de novo no próximo ciclo.
             } finally {
                 inFlight = false;
             }
