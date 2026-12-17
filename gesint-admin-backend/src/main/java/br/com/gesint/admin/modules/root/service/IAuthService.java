@@ -14,6 +14,12 @@ public interface IAuthService {
 
     TokenResponseDto refresh(RefreshTokenRequestDto request);
 
+    /** Revoga o refresh token no logout. Token inválido ou já revogado é ignorado. */
+    void logout(RefreshTokenRequestDto request);
+
+    /** Falha com código de sessão encerrada se o refresh token não vale mais. Não renova nada. */
+    void assertRefreshSessionActive(RefreshTokenRequestDto request);
+
     PasswordSetupValidateResponseDto validatePasswordSetupToken(PasswordSetupValidateRequestDto request);
 
     void setupPassword(PasswordSetupRequestDto request);

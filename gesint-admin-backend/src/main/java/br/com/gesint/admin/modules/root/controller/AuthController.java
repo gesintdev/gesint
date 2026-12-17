@@ -37,6 +37,18 @@ public class AuthController {
         return ResponseEntity.ok(authService.refresh(request));
     }
 
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@Valid @RequestBody RefreshTokenRequestDto request) {
+        authService.logout(request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/session-check")
+    public ResponseEntity<Void> sessionCheck(@Valid @RequestBody RefreshTokenRequestDto request) {
+        authService.assertRefreshSessionActive(request);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/password-setup/validate")
     public ResponseEntity<PasswordSetupValidateResponseDto> validatePasswordSetup(
             @Valid @RequestBody PasswordSetupValidateRequestDto request) {

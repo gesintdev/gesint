@@ -37,6 +37,31 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void sessionCheck_shouldAcceptActiveSession() throws Exception {
+        var tokens = obtainTokens();
+
+        var response = postJson(
+                "/api/v1/auth/session-check", "{\"refreshToken\":\"%s\"}".formatted(tokens.refreshToken()), null);
+
+        assertThat(response.statusCode()).isEqualTo(204);
+    }
+
+    @Test
+    void logout_shouldEndSessionWithoutGraceWindow() throws Exception {
+        var tokens = obtainTokens();
+        String body = "{\"refreshToken\":\"%s\"}".formatted(tokens.refreshToken());
+
+        assertThat(postJson("/api/v1/auth/logout", body, null).statusCode()).isEqualTo(204);
+
+        var check = postJson("/api/v1/auth/session-check", body, null);
+        assertThat(check.statusCode()).isEqualTo(401);
+        assertThat(check.body()).contains("AUTH_REVOKED_REFRESH");
+        assertThat(postJson("/api/v1/auth/refresh", body, null).statusCode()).isEqualTo(401);
+        // Logout repetido é inofensivo.
+        assertThat(postJson("/api/v1/auth/logout", body, null).statusCode()).isEqualTo(204);
+    }
+
+    @Test
     void refresh_shouldRejectInvalidToken() throws Exception {
         var response = postJson("/api/v1/auth/refresh", "{\"refreshToken\":\"invalid\"}", null);
 

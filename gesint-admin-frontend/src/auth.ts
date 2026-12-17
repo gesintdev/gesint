@@ -1,6 +1,7 @@
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 
+import { ADMIN_COOKIE_PREFIX, ADMIN_SECURE_COOKIES, ADMIN_SESSION_COOKIE_NAME } from "@/auth/cookies";
 import { isAccessTokenExpired, refreshAccessToken } from "@/auth/refresh-token";
 import { ADMIN_API_UNAVAILABLE } from "@/shared/lib/admin-api-unavailable";
 import { setAuthToken } from "@/shared/lib/api.client";
@@ -86,11 +87,11 @@ async function loginAgainstAdminApi(
     throw new AdminLoginRejectedError(ADMIN_API_UNAVAILABLE);
 }
 
-const secureCookies = process.env.NODE_ENV === "production";
-const cookiePrefix = secureCookies ? "__Secure-gesint-admin" : "gesint-admin";
+const secureCookies = ADMIN_SECURE_COOKIES;
+const cookiePrefix = ADMIN_COOKIE_PREFIX;
 const adminAuthCookies = {
     sessionToken: {
-        name: `${cookiePrefix}.authjs.session-token`,
+        name: ADMIN_SESSION_COOKIE_NAME,
         options: {
             httpOnly: true,
             sameSite: "lax" as const,

@@ -147,6 +147,56 @@ public class AuthService implements IAuthService {
         return buildTokenResponse(user);
     }
 
+    /**
+     * Logout apaga o refresh token em vez de só marcar revogado: a janela de tolerância da rotação vale para o
+     * token que ficou revogado, e um token de logout não pode renovar a sessão nem por alguns segundos.
+     */
+    @Override
+    @Transactional
+    public void logout(RefreshTokenRequestDto request) {
+        String rawRefresh = request.getRefreshToken();
+        if (!jwtService.isRefreshToken(rawRefresh)) {
+            return;
+        }
+        String tokenHash = hashToken(rawRefresh);
+        refreshTokenRepository.findByTokenHash(tokenHash).ifPresent(refreshTokenRepository::delete);
+        if (blacklistRepository.findByTokenHash(tokenHash).isEmpty()) {
+            blacklistRepository.save(AdminRefreshTokenBlacklist.builder()
+                    .tokenHash(tokenHash)
+                    .revokedAt(OffsetDateTime.now())
+                    .build());
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void assertRefreshSessionActive(RefreshTokenRequestDto request) {
+        String rawRefresh = request.getRefreshToken();
+        if (!jwtService.isRefreshToken(rawRefresh)) {
+            throw AuthException.invalidRefresh();
+        }
+        OffsetDateTime now = OffsetDateTime.now();
+        String tokenHash = hashToken(rawRefresh);
+        AdminRefreshTokenBlacklist blacklisted = blacklistRepository.findByTokenHash(tokenHash).orElse(null);
+        boolean replayGrace = isWithinReplayGrace(blacklisted, now);
+        if (blacklisted != null && !replayGrace) {
+            throw AuthException.revokedRefresh();
+        }
+        // Mesma tolerância do /refresh: token recém-rotacionado ainda vale na janela. Sem a linha (logout), acabou.
+        AdminRefreshToken stored =
+                refreshTokenRepository.findByTokenHash(tokenHash).orElseThrow(AuthException::revokedRefresh);
+        if (stored.isRevoked() && !replayGrace) {
+            throw AuthException.revokedRefresh();
+        }
+        if (stored.getExpiresAt().isBefore(now)) {
+            throw AuthException.expiredRefresh();
+        }
+        UUID userId = jwtService.extractUserId(rawRefresh);
+        if (adminUserRepository.findActiveById(userId, StatusEnum.DELETED).isEmpty()) {
+            throw AuthException.revokedRefresh();
+        }
+    }
+
     @Override
     @Transactional
     public PasswordSetupValidateResponseDto validatePasswordSetupToken(PasswordSetupValidateRequestDto request) {

@@ -71,7 +71,12 @@ public class JwtService {
         return UUID.fromString(parseClaims(token).getSubject());
     }
 
+    /** Token malformado, com assinatura errada ou vencido não é refresh token: resposta 401, não 500. */
     public boolean isRefreshToken(String token) {
-        return "refresh".equals(parseClaims(token).get("type", String.class));
+        try {
+            return "refresh".equals(parseClaims(token).get("type", String.class));
+        } catch (io.jsonwebtoken.JwtException | IllegalArgumentException ex) {
+            return false;
+        }
     }
 }
