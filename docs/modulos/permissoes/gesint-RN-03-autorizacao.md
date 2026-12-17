@@ -72,6 +72,18 @@ A mitigação existente é parcial. `StorageObject` e `StorageObjectLink` são e
 2. **Sem filial selecionada, a consulta falha.** Em repositório de entidade escopada por filial, contexto sem filial é negado. Só `@BranchUnscoped` explícito atravessa filiais.
 3. **Teste de regressão:** usuário A tenta baixar o anexo de um afastamento sem ter `leave:read` e deve receber 403.
 
+**Escrita (2026-12-16, S7 do levantamento de segurança):** excluir, anexar e trocar o tipo do documento seguem a mesma
+regra, com a permissão de alteração do dono (`leave:write`, `candidate:write` etc.) no lugar da de leitura:
+
+- **Excluir:** exige `:write` de cada cadastro a que o arquivo está anexado e acesso à classe do documento
+  (sensível ou financeiro). Arquivo sem vínculo só pode ser excluído por quem o enviou.
+- **Anexar:** exige `:write` do cadastro e acesso à classe do tipo escolhido. O arquivo precisa ser um upload da
+  própria pessoa ainda sem vínculo, ou um que ela já pode baixar.
+- **Trocar o tipo:** exige `:write` e acesso às duas classes, a atual e a nova. Sem isso, daria para rebaixar um
+  atestado a documento comum e baixá-lo.
+- **Anexo do ajuste de ponto:** o módulo de ponto já autoriza o pedido; o storage só confere que o arquivo é um
+  upload da própria pessoa ainda sem vínculo (`linkOwnUpload`).
+
 ### SEG-02: CID exposto no afastamento (severidade alta, LGPD-01 do Raio-X)
 
 **Leitura do código:** `LeaveRequestResponseDto.cid` é montado incondicionalmente. Quem tem `leave:read` vê o diagnóstico.

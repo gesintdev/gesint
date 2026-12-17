@@ -8,6 +8,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+import br.com.gesint.core.audit.CurrentAuditor;
 import br.com.gesint.core.entity.StatusEnum;
 import br.com.gesint.core.security.AuthorityWildcards;
 import br.com.gesint.modules.cfg.settings.documenttype.entity.DocumentDataClassEnum;
@@ -67,30 +68,98 @@ public class StorageAttachmentAccessGuard {
         return Optional.ofNullable(restricted);
     }
 
+    /**
+     * Excluir um arquivo: quem exclui precisa poder alterar cada cadastro a que ele esta anexado e ver a classe do
+     * documento (nao se apaga o que nao se pode ver). Arquivo sem vinculo (upload solto, selfie de ponto): so quem
+     * enviou.
+     */
+    public void assertCanDelete(UUID storageObjectId, UUID uploadedBy) {
+        List<StorageObjectLink> links =
+                linkRepository.findAllByStorageObjectIdAndStatusNot(storageObjectId, StatusEnum.DELETED);
+        if (links.isEmpty()) {
+            requireUploader(uploadedBy);
+            return;
+        }
+        for (StorageObjectLink link : links) {
+            OwnerAuthorities owner = ownerOf(link.getEntityType());
+            requireAuthority(owner.write());
+            requireClassAccess(owner, resolveDataClass(link.getDocumentType()));
+        }
+    }
+
+    /**
+     * Anexar um arquivo a um cadastro: precisa poder alterar o cadastro e ver a classe do tipo escolhido. O arquivo
+     * precisa ser um upload da propria pessoa ainda sem vinculo, ou um que ela ja pode baixar.
+     */
+    public void assertCanLink(String entityType, String documentType, UUID storageObjectId, UUID uploadedBy) {
+        OwnerAuthorities owner = ownerOf(entityType);
+        requireAuthority(owner.write());
+        requireClassAccess(owner, resolveDataClass(documentType));
+        if (linkRepository.findAllByStorageObjectIdAndStatusNot(storageObjectId, StatusEnum.DELETED).isEmpty()) {
+            requireUploader(uploadedBy);
+        } else {
+            assertCanDownload(storageObjectId);
+        }
+    }
+
+    /**
+     * Anexar a um pedido proprio (ex.: ajuste de ponto) quem o modulo ja autorizou: o arquivo precisa ser um upload da
+     * propria pessoa ainda sem vinculo, para nao pendurar no pedido o anexo de outro cadastro.
+     */
+    public void assertOwnUnlinkedUpload(UUID storageObjectId, UUID uploadedBy) {
+        if (!linkRepository.findAllByStorageObjectIdAndStatusNot(storageObjectId, StatusEnum.DELETED).isEmpty()) {
+            throw StorageException.accessDenied();
+        }
+        requireUploader(uploadedBy);
+    }
+
+    /**
+     * Trocar o tipo do documento muda a classe (comum, sensivel, financeiro) que decide quem baixa. Precisa poder
+     * alterar o cadastro e ver as duas classes: sem isso, daria para rebaixar um atestado a comum e baixa-lo.
+     */
+    public void assertCanChangeDocumentType(StorageObjectLink link, String newDocumentType) {
+        OwnerAuthorities owner = ownerOf(link.getEntityType());
+        requireAuthority(owner.write());
+        requireClassAccess(owner, resolveDataClass(link.getDocumentType()));
+        requireClassAccess(owner, resolveDataClass(newDocumentType));
+    }
+
     private RestrictedAttachment assertCanDownloadLink(StorageObjectLink link) {
-        OwnerAuthorities owner = StorageOwnerAccess.resolve(link.getEntityType())
-                .orElseThrow(StorageException::accessDenied);
+        OwnerAuthorities owner = ownerOf(link.getEntityType());
         requireAuthority(owner.read());
 
         DocumentDataClassEnum dataClass = resolveDataClass(link.getDocumentType());
-        switch (dataClass) {
-            case SENSIVEL -> {
-                if (owner.sensitive() == null || owner.sensitive().isBlank()) {
-                    throw StorageException.accessDenied();
-                }
-                requireAuthority(owner.sensitive());
+        requireClassAccess(owner, dataClass);
+        return switch (dataClass) {
+            case SENSIVEL, FINANCEIRO -> new RestrictedAttachment(dataClass, owner.label());
+            case COMUM, PESSOAL -> null;
+        };
+    }
+
+    private static OwnerAuthorities ownerOf(String entityType) {
+        return StorageOwnerAccess.resolve(entityType).orElseThrow(StorageException::accessDenied);
+    }
+
+    /** Sensivel e financeiro exigem a permissao propria do dono; dono sem essa classe nao aceita o documento. */
+    private static void requireClassAccess(OwnerAuthorities owner, DocumentDataClassEnum dataClass) {
+        String authority = switch (dataClass) {
+            case SENSIVEL -> owner.sensitive();
+            case FINANCEIRO -> owner.financial();
+            case COMUM, PESSOAL -> null;
+        };
+        if (dataClass == DocumentDataClassEnum.SENSIVEL || dataClass == DocumentDataClassEnum.FINANCEIRO) {
+            if (authority == null || authority.isBlank()) {
+                throw StorageException.accessDenied();
             }
-            case FINANCEIRO -> {
-                if (owner.financial() == null || owner.financial().isBlank()) {
-                    throw StorageException.accessDenied();
-                }
-                requireAuthority(owner.financial());
-            }
-            case COMUM, PESSOAL -> {
-                return null;
-            }
+            requireAuthority(authority);
         }
-        return new RestrictedAttachment(dataClass, owner.label());
+    }
+
+    private static void requireUploader(UUID uploadedBy) {
+        UUID current = CurrentAuditor.userId().orElse(null);
+        if (uploadedBy == null || !uploadedBy.equals(current)) {
+            throw StorageException.accessDenied();
+        }
     }
 
     private DocumentDataClassEnum resolveDataClass(String documentTypeCode) {

@@ -155,6 +155,17 @@ public class StorageService implements IStorageService {
     @PreAuthorize("hasAuthority('storage:write')")
     public StorageObjectLinkResponseDto linkToEntity(
             String entityType, UUID entityId, UUID objectId, String linkRole, String displayName, String documentType) {
+        attachmentAccessGuard.assertCanLink(
+                entityType, documentType, objectId, findActiveObject(objectId).getCreatedBy());
+        return linkToEntityInternal(entityType, entityId, objectId, linkRole, displayName, documentType, null);
+    }
+
+    @Override
+    @Transactional
+    @PreAuthorize("hasAuthority('storage:write')")
+    public StorageObjectLinkResponseDto linkOwnUpload(
+            String entityType, UUID entityId, UUID objectId, String linkRole, String displayName, String documentType) {
+        attachmentAccessGuard.assertOwnUnlinkedUpload(objectId, findActiveObject(objectId).getCreatedBy());
         return linkToEntityInternal(entityType, entityId, objectId, linkRole, displayName, documentType, null);
     }
 
@@ -293,6 +304,7 @@ public class StorageService implements IStorageService {
         StorageObjectLink link = linkRepository
                 .findByIdAndStatusNot(linkId, StatusEnum.DELETED)
                 .orElseThrow(StorageException::linkNotFound);
+        attachmentAccessGuard.assertCanChangeDocumentType(link, documentType);
         link.setDocumentType(documentType);
         link = linkRepository.save(link);
         StorageObject object = objectRepository
@@ -337,6 +349,7 @@ public class StorageService implements IStorageService {
     @PreAuthorize("hasAuthority('storage:delete')")
     public void delete(UUID objectId) {
         StorageObject object = findActiveObject(objectId);
+        attachmentAccessGuard.assertCanDelete(objectId, object.getCreatedBy());
         linkRepository.findAllByStorageObjectIdAndStatusNot(objectId, StatusEnum.DELETED).forEach(link -> {
             link.setStatus(StatusEnum.DELETED);
             linkRepository.save(link);

@@ -21,6 +21,13 @@ public interface IStorageService {
     StorageObjectLinkResponseDto linkToEntity(
             String entityType, UUID entityId, UUID objectId, String linkRole, String displayName, String documentType);
 
+    /**
+     * Anexa a um pedido da propria pessoa um arquivo que ela mesma enviou e que ainda nao tem vinculo. Para modulos que
+     * ja autorizaram o pedido e nao estao no mapa de donos do storage (ex.: ajuste de ponto).
+     */
+    StorageObjectLinkResponseDto linkOwnUpload(
+            String entityType, UUID entityId, UUID objectId, String linkRole, String displayName, String documentType);
+
     /** Link sem checagem de authority — uso interno (ex.: candidatura pública). */
     StorageObjectLinkResponseDto linkToEntityInternal(
             String entityType, UUID entityId, UUID objectId, String linkRole, String displayName, String documentType);

@@ -1355,7 +1355,7 @@ public class AttendanceRecordService
         if (attachment == null || attachment.getObjectId() == null) {
             return;
         }
-        // Internal: autenticado (clock) e publico (landing /ponto) compartilham o mesmo vinculo CLOCK_PHOTO.
+        // Internal: o relogio do ERP e o Portal do Colaborador compartilham o mesmo vinculo CLOCK_PHOTO.
         storageService.linkToEntityInternal(
             STORAGE_ENTITY_TYPE,
             entity.getId(),
@@ -1369,7 +1369,7 @@ public class AttendanceRecordService
         if (attachment == null || attachment.getObjectId() == null) {
             return;
         }
-        storageService.linkToEntity(
+        storageService.linkOwnUpload(
             REQUEST_STORAGE_ENTITY_TYPE,
             entity.getId(),
             attachment.getObjectId(),

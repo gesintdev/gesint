@@ -42,6 +42,7 @@ class StorageAttachmentAccessGuardTest {
     private StorageAttachmentAccessGuard guard;
 
     private final UUID objectId = UUID.fromString("11111111-1111-4111-8111-111111111111");
+    private final UUID uploader = UUID.fromString("bbbbbbbb-0001-4000-8000-000000000001");
     private final UUID branchId = UUID.fromString("aaaaaaaa-0001-4000-8000-000000000001");
 
     @BeforeEach
@@ -123,6 +124,111 @@ class StorageAttachmentAccessGuardTest {
         assertThat(StorageOwnerAccess.resolve("LEAVE_REQUEST")).isPresent();
         assertThat(StorageOwnerAccess.resolve("OCCUPATIONAL_EXAM")).isPresent();
         assertThat(StorageOwnerAccess.resolve("unknown")).isEmpty();
+    }
+
+    @Test
+    void deleteLinkedAttachmentRequiresOwnerWrite() {
+        authenticate("storage:delete", "leave:read");
+        when(linkRepository.findAllByStorageObjectIdAndStatusNot(objectId, StatusEnum.DELETED))
+                .thenReturn(List.of(leaveLink("FORMULARIO")));
+
+        assertDenied(() -> guard.assertCanDelete(objectId, uploader));
+
+        authenticate("storage:delete", "leave:write");
+        when(documentTypeRepository.findByTypeCodeIgnoreCaseAndStatusNot("FORMULARIO", StatusEnum.DELETED))
+                .thenReturn(Optional.of(documentType("FORMULARIO", DocumentDataClassEnum.COMUM)));
+        guard.assertCanDelete(objectId, uploader);
+    }
+
+    @Test
+    void deleteAtestadoRequiresOwnerSensitive() {
+        authenticate("storage:delete", "leave:write");
+        when(linkRepository.findAllByStorageObjectIdAndStatusNot(objectId, StatusEnum.DELETED))
+                .thenReturn(List.of(leaveLink("ATESTADO")));
+        when(documentTypeRepository.findByTypeCodeIgnoreCaseAndStatusNot("ATESTADO", StatusEnum.DELETED))
+                .thenReturn(Optional.of(documentType("ATESTADO", DocumentDataClassEnum.SENSIVEL)));
+
+        assertDenied(() -> guard.assertCanDelete(objectId, uploader));
+
+        authenticate("storage:delete", "leave:write", "leave:sensitive");
+        guard.assertCanDelete(objectId, uploader);
+    }
+
+    @Test
+    void deleteUnlinkedObjectOnlyByUploader() {
+        when(linkRepository.findAllByStorageObjectIdAndStatusNot(objectId, StatusEnum.DELETED))
+                .thenReturn(List.of());
+
+        authenticateAs(UUID.randomUUID(), "storage:delete");
+        assertDenied(() -> guard.assertCanDelete(objectId, uploader));
+        assertDenied(() -> guard.assertCanDelete(objectId, null));
+
+        authenticateAs(uploader, "storage:delete");
+        guard.assertCanDelete(objectId, uploader);
+    }
+
+    @Test
+    void linkRequiresOwnerWriteAndOwnUnlinkedUpload() {
+        when(linkRepository.findAllByStorageObjectIdAndStatusNot(objectId, StatusEnum.DELETED))
+                .thenReturn(List.of());
+
+        authenticateAs(uploader, "storage:write", "leave:read");
+        assertDenied(() -> guard.assertCanLink("leave_request", null, objectId, uploader));
+
+        authenticateAs(UUID.randomUUID(), "storage:write", "leave:write");
+        assertDenied(() -> guard.assertCanLink("leave_request", null, objectId, uploader));
+
+        authenticateAs(uploader, "storage:write", "leave:write");
+        assertDenied(() -> guard.assertCanLink("attendance_request", null, objectId, uploader));
+        guard.assertCanLink("leave_request", null, objectId, uploader);
+    }
+
+    @Test
+    void linkAlreadyLinkedObjectRequiresDownloadAccess() {
+        authenticateAs(uploader, "storage:write", "storage:read", "leave:read", "leave:write");
+        when(linkRepository.findAllByStorageObjectIdAndStatusNot(objectId, StatusEnum.DELETED))
+                .thenReturn(List.of(leaveLink("ATESTADO")));
+        when(documentTypeRepository.findByTypeCodeIgnoreCaseAndStatusNot("ATESTADO", StatusEnum.DELETED))
+                .thenReturn(Optional.of(documentType("ATESTADO", DocumentDataClassEnum.SENSIVEL)));
+
+        assertDenied(() -> guard.assertCanLink("leave_request", null, objectId, uploader));
+    }
+
+    @Test
+    void changingAtestadoToCommonTypeRequiresSensitive() {
+        authenticate("storage:write", "leave:write");
+        when(documentTypeRepository.findByTypeCodeIgnoreCaseAndStatusNot("ATESTADO", StatusEnum.DELETED))
+                .thenReturn(Optional.of(documentType("ATESTADO", DocumentDataClassEnum.SENSIVEL)));
+
+        assertDenied(() -> guard.assertCanChangeDocumentType(leaveLink("ATESTADO"), "FORMULARIO"));
+        assertDenied(() -> guard.assertCanChangeDocumentType(leaveLink(null), "ATESTADO"));
+    }
+
+    @Test
+    void ownUnlinkedUploadRejectsLinkedOrForeignObjects() {
+        authenticateAs(uploader, "storage:write");
+        when(linkRepository.findAllByStorageObjectIdAndStatusNot(objectId, StatusEnum.DELETED))
+                .thenReturn(List.of(leaveLink("FORMULARIO")));
+        assertDenied(() -> guard.assertOwnUnlinkedUpload(objectId, uploader));
+
+        when(linkRepository.findAllByStorageObjectIdAndStatusNot(objectId, StatusEnum.DELETED))
+                .thenReturn(List.of());
+        assertDenied(() -> guard.assertOwnUnlinkedUpload(objectId, UUID.randomUUID()));
+        guard.assertOwnUnlinkedUpload(objectId, uploader);
+    }
+
+    private static void assertDenied(org.assertj.core.api.ThrowableAssert.ThrowingCallable call) {
+        assertThatThrownBy(call)
+                .isInstanceOf(BusinessException.class)
+                .extracting(ex -> ((BusinessException) ex).getCode())
+                .isEqualTo(StorageExceptions.ACCESS_DENIED_CODE);
+    }
+
+    private void authenticateAs(UUID userId, String... authorities) {
+        List<SimpleGrantedAuthority> granted =
+                java.util.Arrays.stream(authorities).map(SimpleGrantedAuthority::new).toList();
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(userId, null, granted));
     }
 
     private void authenticate(String... authorities) {
